@@ -50,6 +50,18 @@ const ikonlar: Record<string, ReactNode> = {
   karbon: (
     <path d="M17.5 19H9a7 7 0 116.7-9h1.8a4.5 4.5 0 010 9z" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
   ),
+  sureklilik: (
+    <path d="M21 12a9 9 0 11-2.64-6.36 M21 3v6h-6 M12 8v4l3 2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+  ),
+  uyum: (
+    <path d="M12 3v18 M5 21h14 M3 8l4-4 4 4 M13 8l4-4 4 4 M3 8a4 4 0 008 0 M13 8a4 4 0 008 0 M7 4h10" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+  ),
+  lab: (
+    <path d="M9 3h6 M10 3v6L4.5 18.5A2 2 0 006.2 21h11.6a2 2 0 001.7-2.5L14 9V3 M7 15h10" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+  ),
+  yapayzeka: (
+    <path d="M9 3v2 M15 3v2 M9 19v2 M15 19v2 M3 9h2 M3 15h2 M19 9h2 M19 15h2 M7 5h10a2 2 0 012 2v10a2 2 0 01-2 2H7a2 2 0 01-2-2V7a2 2 0 012-2z M12 9l1 2 2 1-2 1-1 2-1-2-2-1 2-1z" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+  ),
 };
 
 export default function HizmetIkon({ ad, size = 26 }: { ad: string; size?: number }) {

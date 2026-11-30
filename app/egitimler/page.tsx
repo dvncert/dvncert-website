@@ -15,9 +15,9 @@ export const revalidate = 300;
 export async function generateMetadata(): Promise<Metadata> {
   return sayfaMetadataUret({
     yol: YOL,
-    title: "Eğitimler: ISO, Kalite Araçları, IATF ve Karbon Ayak İzi",
+    title: "Eğitimler: ISO, Kalite, IATF, Karbon Ayak İzi ve Yapay Zekâ",
     description:
-      "DVN Cert eğitimleri: ISO 9001, 14001, 45001, 50001, 27001, 22000 yönetim sistemleri; 8D, FMEA, SPC-MSA; IATF 16949, APQP-PPAP, VDA 6.3; enerji, su verimliliği ve karbon ayak izi. Online veya yüz yüze.",
+      "DVN Cert eğitimleri: ISO yönetim sistemleri, kalite araçları, Yalın ve Six Sigma, IATF 16949, karbon ve su ayak izi, ISO/IEC 17021-1 ve yapay zekâ. Online veya yüz yüze.",
   });
 }
 
@@ -57,7 +57,7 @@ export default async function EgitimlerSayfasi() {
       <HizmetHero
         etiket="Eğitimler"
         baslik="Yönetim Sistemleri ve Kalite Eğitimleri"
-        aciklama="Yönetim sistemleri, kalite araçları, otomotiv (IATF 16949) ile enerji, su ve karbon ayak izi alanlarında; denetim deneyimimizi uygulamalı eğitimlerle paylaşıyoruz. Genel katılıma açık, çevrim içi veya yüz yüze."
+        aciklama="Yönetim sistemlerinden kalite araçlarına, otomotivden karbon ayak izine ve yapay zekâya; denetim deneyimimizi uygulamalı eğitimlerle paylaşıyoruz. Genel katılıma açık, çevrim içi veya yüz yüze."
         kirintilar={[{ etiket: "Hizmetler", href: "/hizmetler" }, { etiket: "Eğitimler" }]}
         gorsel="/gorseller/sayfalar/egitimler.webp"
         kartBaslik="Eğitim süreci"
