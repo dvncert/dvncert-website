@@ -17,8 +17,8 @@ import type { BlogYazisi } from "@/lib/blog";
 export type Kaynak = { ad: string; kurum: string; url: string };
 
 const K = {
-  iso9001: { ad: "ISO 9001:2015 Kalite yönetim sistemleri — Şartlar", kurum: "ISO", url: "https://www.iso.org/standard/62085.html" },
-  iso14001: { ad: "ISO 14001:2015 Çevre yönetim sistemleri — Şartlar ve kullanım kılavuzu", kurum: "ISO", url: "https://www.iso.org/standard/60857.html" },
+  iso9001: { ad: "ISO 9001:2026 Kalite yönetim sistemleri — Şartlar", kurum: "ISO", url: "https://www.iso.org/standard/88464.html" },
+  iso14001: { ad: "ISO 14001:2026 Çevre yönetim sistemleri — Şartlar ve kullanım kılavuzu", kurum: "ISO", url: "https://www.iso.org/standard/92300.html" },
   iso45001: { ad: "ISO 45001:2018 İş sağlığı ve güvenliği yönetim sistemleri — Şartlar ve kullanım kılavuzu", kurum: "ISO", url: "https://www.iso.org/standard/63787.html" },
   iso50001: { ad: "ISO 50001:2018 Enerji yönetim sistemleri — Şartlar ve kullanım kılavuzu", kurum: "ISO", url: "https://www.iso.org/standard/69426.html" },
   iso22000: { ad: "ISO 22000:2018 Gıda güvenliği yönetim sistemleri — Gıda zincirindeki tüm kuruluşlar için şartlar", kurum: "ISO", url: "https://www.iso.org/standard/65464.html" },

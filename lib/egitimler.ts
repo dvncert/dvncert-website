@@ -55,11 +55,32 @@ const ON_KOSUL_YOK = "Ön koşul bulunmamaktadır; konuya ilgi duyan herkes kat�
 const ON_KOSUL_IC = "İlgili standardın temel düzeyde bilinmesi önerilir (zorunlu değildir).";
 const ON_KOSUL_BAS = "İlgili standardın ve yönetim sistemi tetkikinin temel düzeyde bilinmesi önerilir.";
 
+// ---- 2026 revizyonları (ISO 9001:2026 — 2026-09, 6. baskı; ISO 14001:2026 — 2026-04, 4. baskı) ----
+// Geçiş: her iki standart için üç yıllık geçiş süresi. Kesin tarihler uluslararası
+// geçiş dokümanlarıyla netleşir; sayfalarda gün bazlı tarih verilmez.
+const GECIS_9001 =
+  "ISO 9001'in yeni sürümü ISO 9001:2026, Eylül 2026'da yayımlandı. ISO 9001:2015 sertifikaları için üç yıllık bir geçiş süresi öngörülmektedir; eğitim içeriğimiz yeni sürüme göre güncellenmiştir ve 2015 sürümünden farkları ayrıca işlenir.";
+const GECIS_14001 =
+  "ISO 14001'in yeni sürümü ISO 14001:2026, Nisan 2026'da yayımlandı. ISO 14001:2015 sertifikaları için üç yıllık bir geçiş süresi öngörülmektedir; eğitim içeriğimiz yeni sürüme göre güncellenmiştir ve 2015 sürümünden farkları ayrıca işlenir.";
+const DEGISIKLIK_9001 =
+  "ISO 9001:2026 ile gelen değişiklikler: kalite kültürü ve etik davranış, risk ve fırsatların ayrı ele alınması, değişikliklerin planlanması ve iklim değişikliğinin kuruluş bağlamına dahil edilmesi";
+const DEGISIKLIK_14001 =
+  "ISO 14001:2026 ile gelen değişiklikler: genişleyen çevresel koşullar, çevresel risk ve fırsatlar, değişikliklerin planlanması ve dışarıdan sağlanan proses, ürün ve hizmetlerin kontrolü";
+const GECIS_KONU_9001 = "ISO 9001:2015'ten ISO 9001:2026'ya geçiş: fark analizi ve geçiş tetkiki";
+const GECIS_KONU_14001 = "ISO 14001:2015'ten ISO 14001:2026'ya geçiş: fark analizi ve geçiş tetkiki";
+function sssGecis(std: "ISO 9001" | "ISO 14001"): EgitimSSS {
+  const ay = std === "ISO 9001" ? "Eylül" : "Nisan";
+  return {
+    soru: `Eğitim ${std}:2026 sürümüne göre mi veriliyor?`,
+    cevap: `Evet. ${std}:2026, ${ay} 2026'da yayımlandı ve eğitim içeriğimiz yeni sürüme göre güncellendi. ${std}:2015 ile çalışan katılımcılar için iki sürüm arasındaki farklar ve geçiş süreci de eğitimde ayrıca ele alınır.`,
+  };
+}
+
 // ---- Konu omurgaları (standart konuları + seviye konuları) ----
 function konuTemel(std: string[]): string[] {
   return [
     "Standardın amacı, kapsamı ve sağladığı faydalar",
-    "Annex SL ortak üst yapı (HLS) ve madde yapısı",
+    "Uyumlaştırılmış yapı (Harmonized Structure, Annex SL) ve madde yapısı",
     "Terimler ve tanımlar",
     ...std,
     "PUKÖ (Planla-Uygula-Kontrol Et-Önlem Al) döngüsü ve sürekli iyileştirme",
@@ -89,13 +110,15 @@ function konuBas(std: string[]): string[] {
 
 // Standart bazlı konu kümeleri
 const K9001 = [
-  "Müşteri odağı, liderlik ve kalite politikası",
+  DEGISIKLIK_9001,
+  "Müşteri odağı, liderlik, kalite kültürü ve kalite politikası",
   "Süreç yaklaşımı ve kalite hedefleri",
   "Risk ve fırsatların ele alınması",
   "Operasyon, tasarım ve tedarik (dış kaynak) kontrolü",
   "Performans değerlendirme ve sürekli iyileştirme",
 ];
 const K14001 = [
+  DEGISIKLIK_14001,
   "Çevre boyutlarının ve etkilerinin belirlenmesi",
   "Uygunluk yükümlülükleri (yasal ve diğer gereklilikler)",
   "Yaşam döngüsü perspektifi",
@@ -134,7 +157,7 @@ export const egitimler: Egitim[] = [
     standart: "ISO 9001",
     seviye: "Temel",
     baslik: "ISO 9001 Temel Eğitimi",
-    kod: "ISO 9001:2015",
+    kod: "ISO 9001:2026",
     ikon: "kalite",
     gorsel: "/gorseller/egitimler/iso-9001-temel-egitimi.webp",
     sure: "1 gün",
@@ -142,14 +165,16 @@ export const egitimler: Egitim[] = [
     onKosul: ON_KOSUL_YOK,
     katilimBelgesi: BELGE,
     kimlerKatilabilir: "Kalite yönetim sistemini öğrenmek, kurmak veya sürdürmek isteyen herkes; kalite ekibi adayları ve standartla ilk kez tanışacak katılımcılar.",
-    seoTitle: "ISO 9001 Temel Eğitimi (Bilinçlendirme)",
-    seoAciklama: "ISO 9001:2015 Kalite Yönetim Sistemi temel/bilinçlendirme eğitimi: gereklilikler, terimler ve uygulama. Çevrim içi veya yüz yüze, genel katılım.",
-    kisaAciklama: "ISO 9001:2015 Kalite Yönetim Sistemi'nin gerekliliklerini ve uygulama mantığını baştan sona kavratan temel eğitim.",
+    seoTitle: "ISO 9001:2026 Temel Eğitimi (Bilinçlendirme)",
+    seoAciklama: "ISO 9001:2026 Kalite Yönetim Sistemi temel eğitimi: yeni sürümün gereklilikleri, 2015 sürümünden farklar ve geçiş. Çevrim içi veya yüz yüze, genel katılım.",
+    kisaAciklama: "ISO 9001:2026 Kalite Yönetim Sistemi'nin gerekliliklerini, 2015 sürümünden farklarını ve uygulama mantığını kavratan temel eğitim.",
     giris:
-      "ISO 9001 Temel Eğitimi, dünyanın en yaygın yönetim sistemi standardı olan ISO 9001:2015'in gerekliliklerini ve uygulama mantığını baştan sona kavramanızı sağlar. Standardın terminolojisi, madde yapısı ve kalite yönetimi ilkeleri uygulama örnekleriyle ele alınır.\n\n" +
+      "ISO 9001 Temel Eğitimi, dünyanın en yaygın yönetim sistemi standardı olan ISO 9001'in güncel sürümü ISO 9001:2026'nın gerekliliklerini ve uygulama mantığını baştan sona kavramanızı sağlar. Standardın terminolojisi, madde yapısı ve kalite yönetimi ilkeleri uygulama örnekleriyle ele alınır.\n\n" +
+      GECIS_9001 + "\n\n" +
       "Genel katılıma açık bu program; kalite yönetim sistemini öğrenmek, kurmak veya sürdürmek isteyen herkes için uygundur ve [ISO 9001 belgelendirme](/hizmetler/iso-9001) sürecine sağlam bir temel oluşturur. Bir sonraki adım için [ISO 9001 İç Tetkikçi Eğitimi](/egitimler/iso-9001-ic-tetkikci-egitimi) ile devam edebilirsiniz.",
     kazanimlar: [
-      "ISO 9001:2015'in amacını, kapsamını ve faydalarını açıklayabilme",
+      "ISO 9001:2026'nın amacını, kapsamını ve faydalarını açıklayabilme",
+      "2015 sürümünden farkları ve geçiş sürecini açıklayabilme",
       "Madde bazlı gereklilikleri ve kalite yönetimi kavramlarını anlama",
       "Süreç yaklaşımı, risk temelli düşünme ve PUKÖ döngüsünü yorumlayabilme",
       "Standardın kuruluştaki uygulamasını değerlendirebilme",
@@ -158,6 +183,7 @@ export const egitimler: Egitim[] = [
     konular: konuTemel(K9001),
     sss: [
       ...sssOrtak("ISO 9001 Temel Eğitimi", "1 gün", ON_KOSUL_YOK),
+      sssGecis("ISO 9001"),
       { soru: "ISO 9001 Temel Eğitimi ile İç Tetkikçi Eğitimi arasındaki fark nedir?", cevap: "Temel eğitim standardın gerekliliklerini öğretir; İç Tetkikçi Eğitimi ise bu gereklilikleri tetkik etmeyi (denetlemeyi) öğretir. Tetkik yapacaksanız temel eğitimin ardından İç Tetkikçi Eğitimi önerilir." },
     ],
     ilgiliHizmet: "iso-9001",
@@ -169,7 +195,7 @@ export const egitimler: Egitim[] = [
     standart: "ISO 9001",
     seviye: "İç Tetkikçi",
     baslik: "ISO 9001 İç Tetkikçi Eğitimi",
-    kod: "ISO 9001:2015",
+    kod: "ISO 9001:2026",
     ikon: "kalite",
     gorsel: "/gorseller/egitimler/iso-9001-ic-tetkikci-egitimi.webp",
     sure: "2 gün",
@@ -177,22 +203,25 @@ export const egitimler: Egitim[] = [
     onKosul: ON_KOSUL_IC,
     katilimBelgesi: BELGE,
     kimlerKatilabilir: "Kuruluşunda iç tetkik (iç denetim) yapacak veya yapan kişiler, kalite yönetim sistemi sorumluları ve süreç sahipleri.",
-    seoTitle: "ISO 9001 İç Tetkikçi (İç Denetçi) Eğitimi",
-    seoAciklama: "ISO 9001:2015 iç tetkikçi eğitimi: ISO 19011'e göre tetkik planlama, yürütme, uygunsuzluk yazma ve raporlama. Çevrim içi veya yüz yüze.",
+    seoTitle: "ISO 9001:2026 İç Tetkikçi (İç Denetçi) Eğitimi",
+    seoAciklama: "ISO 9001:2026 iç tetkikçi eğitimi: ISO 19011'e göre tetkik planlama, yürütme, uygunsuzluk yazma ve raporlama; yeni sürüm şartları. Çevrim içi veya yüz yüze.",
     kisaAciklama: "ISO 19011 esaslı; ISO 9001 kalite yönetim sisteminde iç tetkik planlama, yürütme ve raporlama becerisi kazandıran eğitim.",
     giris:
       "ISO 9001 İç Tetkikçi Eğitimi, kalite yönetim sisteminizin iç tetkiklerini ISO 19011 rehberliğinde planlayıp yürütecek yetkinliği kazandırır. Tetkik sorularının hazırlanmasından uygunsuzlukların yazılmasına kadar tüm iç tetkik süreci uygulamalı olarak işlenir.\n\n" +
+      GECIS_9001 + " İç tetkiklerin yeni şartlara göre yürütülmesi, geçiş hazırlığının da temel adımıdır.\n\n" +
       "Genel katılıma açık bu program, [ISO 9001 belgelendirme](/hizmetler/iso-9001) öncesi zorunlu olan iç tetkik gerekliliğini karşılamanıza yardımcı olur. Belgelendirme tetkikine hazırlık için [belgelendirme denetimine hazırlık](/blog/belgelendirme-denetimine-hazirlik) yazımızı da inceleyebilirsiniz.",
     kazanimlar: [
       "ISO 19011'e göre iç tetkik programı ve planı hazırlama",
-      "ISO 9001 gerekliliklerine göre tetkik sorusu ve kontrol listesi oluşturma",
+      "ISO 9001:2026 gerekliliklerine göre tetkik sorusu ve kontrol listesi oluşturma",
+      "Yeni sürümle gelen şartları (kalite kültürü, risk ve fırsatlar, değişiklik planlaması) tetkik edebilme",
       "Objektif kanıt toplama ve uygunsuzluk tespit etme",
       "Uygunsuzlukları doğru sınıflandırıp etkili biçimde yazabilme",
       "İç tetkik raporu hazırlama ve düzeltici faaliyetleri takip etme",
     ],
-    konular: konuIc(["ISO 9001 gerekliliklerinin tetkik bakışıyla gözden geçirilmesi", "Süreç yaklaşımının tetkikte uygulanması"]),
+    konular: konuIc(["ISO 9001:2026 gerekliliklerinin tetkik bakışıyla gözden geçirilmesi", DEGISIKLIK_9001, "Süreç yaklaşımının tetkikte uygulanması", GECIS_KONU_9001]),
     sss: [
       ...sssOrtak("ISO 9001 İç Tetkikçi Eğitimi", "2 gün", ON_KOSUL_IC),
+      sssGecis("ISO 9001"),
       { soru: "İç tetkikçi olmak için ISO 9001 Temel Eğitimi şart mı?", cevap: "Zorunlu değildir ancak önerilir. Standardın gerekliliklerine hâkim katılımcılar tetkik tekniklerine daha hızlı odaklanır. Temel bilgisi olmayanlar için önce ISO 9001 Temel Eğitimi tavsiye edilir." },
     ],
     ilgiliHizmet: "iso-9001",
@@ -204,7 +233,7 @@ export const egitimler: Egitim[] = [
     standart: "ISO 9001",
     seviye: "Baş Denetçi",
     baslik: "ISO 9001 Baş Denetçi Eğitimi",
-    kod: "ISO 9001:2015",
+    kod: "ISO 9001:2026",
     ikon: "kalite",
     gorsel: "/gorseller/egitimler/iso-9001-bas-denetci-egitimi.webp",
     sure: "5 gün",
@@ -212,22 +241,25 @@ export const egitimler: Egitim[] = [
     onKosul: ON_KOSUL_BAS,
     katilimBelgesi: BELGE,
     kimlerKatilabilir: "Denetçi/baş denetçi olmayı hedefleyen profesyoneller, yönetim sistemi danışmanları ve deneyimli kalite uzmanları.",
-    seoTitle: "ISO 9001 Baş Denetçi Eğitimi (Lead Auditor)",
-    seoAciklama: "ISO 9001:2015 baş denetçi (lead auditor) eğitimi: tetkik ekibi yönetimi, tüm tetkik döngüsü ve belgelendirme süreci. Çevrim içi veya yüz yüze.",
+    seoTitle: "ISO 9001:2026 Baş Denetçi Eğitimi (Lead Auditor)",
+    seoAciklama: "ISO 9001:2026 baş denetçi (lead auditor) eğitimi: tetkik ekibi yönetimi, tüm tetkik döngüsü, belgelendirme ve geçiş tetkiki. Çevrim içi veya yüz yüze.",
     kisaAciklama: "ISO 9001 kalite yönetim sisteminde tetkik ekibi yönetme ve tetkikin tüm döngüsünü yürütme yetkinliği kazandıran ileri düzey eğitim.",
     giris:
       "ISO 9001 Baş Denetçi Eğitimi, kalite yönetim sistemi tetkiklerini bir ekip lideri olarak baştan sona yönetecek ileri düzey yetkinliği kazandırır. Tetkikin başlatılmasından raporlama ve takibine kadar tüm döngü, belgelendirme (3. taraf) tetkik süreci perspektifiyle uygulamalı işlenir.\n\n" +
+      GECIS_9001 + " Geçiş tetkikinin nasıl planlanıp yürütüldüğü de programın parçasıdır.\n\n" +
       "Genel katılıma açık bu program; [ISO 9001 belgelendirme](/hizmetler/iso-9001) süreçlerini derinlemesine anlamak ve denetçilik kariyeri hedeflemek isteyenler içindir. Tetkik metodolojisi için [ISO 19011 Tetkik Eğitimi](/egitimler/iso-19011-tetkik-egitimi) tamamlayıcı niteliktedir.",
     kazanimlar: [
       "Tetkik ekibini yönetme ve baş tetkikçi rolünü üstlenme",
-      "ISO 9001 tetkikinin tüm döngüsünü planlama ve yürütme",
+      "ISO 9001:2026 tetkikinin tüm döngüsünü planlama ve yürütme",
+      "2015 sürümünden geçiş tetkikini planlama ve değerlendirme",
       "Açılış ve kapanış toplantılarını etkin biçimde yönetme",
       "Uygunsuzlukları sınıflandırma ve düzeltici faaliyetleri değerlendirme",
       "Belgelendirme tetkik süreçlerini ve tetkikçi tarafsızlığını kavrama",
     ],
-    konular: konuBas(["ISO 9001 gerekliliklerinin ileri düzeyde tetkik edilmesi", "Tetkik kanıtı ve bulgu değerlendirmede karar verme"]),
+    konular: konuBas(["ISO 9001:2026 gerekliliklerinin ileri düzeyde tetkik edilmesi", DEGISIKLIK_9001, "Tetkik kanıtı ve bulgu değerlendirmede karar verme", GECIS_KONU_9001]),
     sss: [
       ...sssOrtak("ISO 9001 Baş Denetçi Eğitimi", "5 gün", ON_KOSUL_BAS),
+      sssGecis("ISO 9001"),
       { soru: "Baş Denetçi Eğitimi ile İç Tetkikçi Eğitimi arasındaki fark nedir?", cevap: "İç Tetkikçi Eğitimi kuruluş içi tetkiklere odaklanır. Baş Denetçi Eğitimi ise tetkik ekibi liderliği, belgelendirme (3. taraf) tetkik süreci ve daha kapsamlı bir tetkik metodolojisi içerir; süresi de daha uzundur." },
     ],
     ilgiliHizmet: "iso-9001",
@@ -241,7 +273,7 @@ export const egitimler: Egitim[] = [
     standart: "ISO 14001",
     seviye: "Temel",
     baslik: "ISO 14001 Temel Eğitimi",
-    kod: "ISO 14001:2015",
+    kod: "ISO 14001:2026",
     ikon: "cevre",
     gorsel: "/gorseller/egitimler/iso-14001-temel-egitimi.webp",
     sure: "1 gün",
@@ -249,14 +281,16 @@ export const egitimler: Egitim[] = [
     onKosul: ON_KOSUL_YOK,
     katilimBelgesi: BELGE,
     kimlerKatilabilir: "Çevre yönetim sistemini öğrenmek, kurmak veya sürdürmek isteyen herkes; çevre ve sürdürülebilirlik ekibi adayları.",
-    seoTitle: "ISO 14001 Temel Eğitimi (Bilinçlendirme)",
-    seoAciklama: "ISO 14001:2015 Çevre Yönetim Sistemi temel eğitimi: çevre boyutları, uygunluk yükümlülükleri ve uygulama. Çevrim içi veya yüz yüze, genel katılım.",
-    kisaAciklama: "ISO 14001:2015 Çevre Yönetim Sistemi'nin gerekliliklerini ve çevre yönetimi yaklaşımını kavratan temel eğitim.",
+    seoTitle: "ISO 14001:2026 Temel Eğitimi (Bilinçlendirme)",
+    seoAciklama: "ISO 14001:2026 Çevre Yönetim Sistemi temel eğitimi: çevre boyutları, uygunluk yükümlülükleri, yeni sürümdeki değişiklikler ve geçiş. Çevrim içi veya yüz yüze.",
+    kisaAciklama: "ISO 14001:2026 Çevre Yönetim Sistemi'nin gerekliliklerini, 2015 sürümünden farklarını ve çevre yönetimi yaklaşımını kavratan temel eğitim.",
     giris:
       "ISO 14001 Temel Eğitimi, çevre yönetim sisteminin gerekliliklerini, çevre boyutları ve etkileri ile yaşam döngüsü perspektifini uygulama örnekleriyle kavramanızı sağlar. Standardın madde yapısı ve uygunluk yükümlülükleri ayrıntılı ele alınır.\n\n" +
+      GECIS_14001 + " Değişikliklerin ayrıntısı için [ISO 14001:2026 değişiklikler ve geçiş](/blog/iso-14001-2026-degisiklikler-ve-gecis) yazımıza bakabilirsiniz.\n\n" +
       "Genel katılıma açık bu program; [ISO 14001 belgelendirme](/hizmetler/iso-14001) sürecine temel hazırlık sağlar. Tetkik yetkinliği için [ISO 14001 İç Tetkikçi Eğitimi](/egitimler/iso-14001-ic-tetkikci-egitimi) ile devam edebilirsiniz.",
     kazanimlar: [
-      "ISO 14001:2015'in amacını, kapsamını ve faydalarını açıklayabilme",
+      "ISO 14001:2026'nın amacını, kapsamını ve faydalarını açıklayabilme",
+      "2015 sürümünden farkları ve geçiş sürecini açıklayabilme",
       "Çevre boyutları ve etkilerini belirleyebilme",
       "Uygunluk yükümlülüklerini ve yaşam döngüsü perspektifini anlama",
       "Standardın kuruluştaki uygulamasını değerlendirebilme",
@@ -265,6 +299,7 @@ export const egitimler: Egitim[] = [
     konular: konuTemel(K14001),
     sss: [
       ...sssOrtak("ISO 14001 Temel Eğitimi", "1 gün", ON_KOSUL_YOK),
+      sssGecis("ISO 14001"),
       { soru: "ISO 14001 eğitimi ISO 9001 ile birlikte alınabilir mi?", cevap: "Evet. Birden fazla standardı tek sistemde yönetmek isteyenler için Entegre Yönetim Sistemi Eğitimi de uygundur; ISO 9001 ve ISO 45001 ile ortak yapıyı birlikte ele alır." },
     ],
     ilgiliHizmet: "iso-14001",
@@ -276,7 +311,7 @@ export const egitimler: Egitim[] = [
     standart: "ISO 14001",
     seviye: "İç Tetkikçi",
     baslik: "ISO 14001 İç Tetkikçi Eğitimi",
-    kod: "ISO 14001:2015",
+    kod: "ISO 14001:2026",
     ikon: "cevre",
     gorsel: "/gorseller/egitimler/iso-14001-ic-tetkikci-egitimi.webp",
     sure: "2 gün",
@@ -284,22 +319,25 @@ export const egitimler: Egitim[] = [
     onKosul: ON_KOSUL_IC,
     katilimBelgesi: BELGE,
     kimlerKatilabilir: "Çevre yönetim sisteminde iç tetkik yapacak/yapan kişiler ve çevre yönetim sistemi sorumluları.",
-    seoTitle: "ISO 14001 İç Tetkikçi (İç Denetçi) Eğitimi",
-    seoAciklama: "ISO 14001:2015 iç tetkikçi (iç denetçi) eğitimi. ISO 19011'e göre çevre yönetim sistemi iç tetkiki planlama, yürütme ve raporlama; genel katılıma açık.",
+    seoTitle: "ISO 14001:2026 İç Tetkikçi (İç Denetçi) Eğitimi",
+    seoAciklama: "ISO 14001:2026 iç tetkikçi (iç denetçi) eğitimi. ISO 19011'e göre çevre yönetim sistemi iç tetkiki, yeni sürüm şartları ve raporlama; genel katılıma açık.",
     kisaAciklama: "ISO 19011 esaslı; ISO 14001 çevre yönetim sisteminde iç tetkik yürütme becerisi kazandıran eğitim.",
     giris:
       "ISO 14001 İç Tetkikçi Eğitimi, çevre yönetim sisteminizin iç tetkiklerini ISO 19011 rehberliğinde planlayıp yürütecek yetkinliği kazandırır. Çevre boyutları, uygunluk yükümlülükleri ve performans göstergeleri tetkik bakışıyla ele alınır.\n\n" +
+      GECIS_14001 + " Yeni sürüm, iç tetkiklerde tetkik amaçlarının da açıkça tanımlanmasını beklemektedir.\n\n" +
       "Genel katılıma açık bu program, [ISO 14001 belgelendirme](/hizmetler/iso-14001) öncesi gerekli iç tetkik şartını karşılamanıza yardımcı olur.",
     kazanimlar: [
       "ISO 19011'e göre çevre yönetim sistemi iç tetkik planı hazırlama",
-      "ISO 14001 gerekliliklerine göre tetkik sorusu ve kontrol listesi oluşturma",
+      "ISO 14001:2026 gerekliliklerine göre tetkik sorusu ve kontrol listesi oluşturma",
+      "Yeni sürümle gelen şartları (çevresel koşullar, risk ve fırsatlar, değişiklik planlaması) tetkik edebilme",
       "Çevre boyutları ve uygunluk yükümlülüklerini tetkik etme",
       "Uygunsuzlukları sınıflandırıp etkili biçimde yazabilme",
       "İç tetkik raporu hazırlama ve düzeltici faaliyetleri takip etme",
     ],
-    konular: konuIc(["ISO 14001 gerekliliklerinin tetkik bakışıyla gözden geçirilmesi", "Çevre boyutları ve uygunluk yükümlülüklerinin tetkiki"]),
+    konular: konuIc(["ISO 14001:2026 gerekliliklerinin tetkik bakışıyla gözden geçirilmesi", DEGISIKLIK_14001, "Çevre boyutları ve uygunluk yükümlülüklerinin tetkiki", GECIS_KONU_14001]),
     sss: [
       ...sssOrtak("ISO 14001 İç Tetkikçi Eğitimi", "2 gün", ON_KOSUL_IC),
+      sssGecis("ISO 14001"),
       { soru: "Çevre mevzuatı bilgisi gerekli mi?", cevap: "Temel düzeyde uygunluk yükümlülükleri kavramı eğitimde ele alınır. Derinlemesine mevzuat uzmanlığı şart değildir; tetkik, uygunluğun nasıl değerlendirileceğine odaklanır." },
     ],
     ilgiliHizmet: "iso-14001",
@@ -311,7 +349,7 @@ export const egitimler: Egitim[] = [
     standart: "ISO 14001",
     seviye: "Baş Denetçi",
     baslik: "ISO 14001 Baş Denetçi Eğitimi",
-    kod: "ISO 14001:2015",
+    kod: "ISO 14001:2026",
     ikon: "cevre",
     gorsel: "/gorseller/egitimler/iso-14001-bas-denetci-egitimi.webp",
     sure: "5 gün",
@@ -319,22 +357,25 @@ export const egitimler: Egitim[] = [
     onKosul: ON_KOSUL_BAS,
     katilimBelgesi: BELGE,
     kimlerKatilabilir: "Çevre alanında denetçi/baş denetçi olmayı hedefleyenler, danışmanlar ve deneyimli çevre yönetimi uzmanları.",
-    seoTitle: "ISO 14001 Baş Denetçi Eğitimi (Lead Auditor)",
-    seoAciklama: "ISO 14001:2015 baş denetçi (lead auditor) eğitimi. Tetkik ekibi yönetimi, tüm tetkik döngüsü ve belgelendirme süreci; genel katılıma açık.",
+    seoTitle: "ISO 14001:2026 Baş Denetçi Eğitimi (Lead Auditor)",
+    seoAciklama: "ISO 14001:2026 baş denetçi (lead auditor) eğitimi. Tetkik ekibi yönetimi, tüm tetkik döngüsü, belgelendirme ve geçiş tetkiki; genel katılıma açık.",
     kisaAciklama: "ISO 14001 çevre yönetim sisteminde tetkik ekibi yönetme ve tetkikin tüm döngüsünü yürütme yetkinliği kazandıran ileri düzey eğitim.",
     giris:
       "ISO 14001 Baş Denetçi Eğitimi, çevre yönetim sistemi tetkiklerini bir ekip lideri olarak baştan sona yönetecek ileri düzey yetkinliği kazandırır. Tüm tetkik döngüsü, belgelendirme (3. taraf) tetkik süreci perspektifiyle uygulamalı işlenir.\n\n" +
+      GECIS_14001 + " Geçiş tetkikinin nasıl planlanıp yürütüldüğü de programın parçasıdır.\n\n" +
       "Genel katılıma açık bu program; [ISO 14001 belgelendirme](/hizmetler/iso-14001) süreçlerini derinlemesine anlamak ve çevre denetçiliği kariyeri hedeflemek isteyenler içindir.",
     kazanimlar: [
       "Tetkik ekibini yönetme ve baş tetkikçi rolünü üstlenme",
-      "ISO 14001 tetkikinin tüm döngüsünü planlama ve yürütme",
+      "ISO 14001:2026 tetkikinin tüm döngüsünü planlama ve yürütme",
+      "2015 sürümünden geçiş tetkikini planlama ve değerlendirme",
       "Açılış ve kapanış toplantılarını etkin biçimde yönetme",
       "Uygunsuzlukları sınıflandırma ve düzeltici faaliyetleri değerlendirme",
       "Belgelendirme tetkik süreçlerini ve tetkikçi tarafsızlığını kavrama",
     ],
-    konular: konuBas(["ISO 14001 gerekliliklerinin ileri düzeyde tetkik edilmesi", "Çevre performansı ve uygunluk değerlendirmede karar verme"]),
+    konular: konuBas(["ISO 14001:2026 gerekliliklerinin ileri düzeyde tetkik edilmesi", DEGISIKLIK_14001, "Çevre performansı ve uygunluk değerlendirmede karar verme", GECIS_KONU_14001]),
     sss: [
       ...sssOrtak("ISO 14001 Baş Denetçi Eğitimi", "5 gün", ON_KOSUL_BAS),
+      sssGecis("ISO 14001"),
       { soru: "ISO 9001 baş denetçisiysem ISO 14001 için tekrar mı eğitim almalıyım?", cevap: "Tetkik metodolojisi ortak olsa da her standardın gereklilikleri farklıdır. ISO 14001'in çevre boyutları ve uygunluk yükümlülükleri gibi konularına özgü yetkinlik için standarda özel eğitim önerilir." },
     ],
     ilgiliHizmet: "iso-14001",
