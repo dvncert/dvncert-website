@@ -46,8 +46,8 @@ export default function Footer() {
               />
             </div>
             <p style={{ fontSize: 12, lineHeight: 1.6, margin: "0 0 14px" }}>Bağımsız ve tarafsız bir uygunluk değerlendirme kuruluşu.</p>
-            <a href="mailto:info@dvncert.com" style={{ fontSize: 11, color: "#94a3b8", display: "block", marginBottom: 6 }}>✉ info@dvncert.com</a>
-            <a href="tel:+905300448037" style={{ fontSize: 11, color: "#94a3b8", display: "block", marginBottom: 6 }}>☎ +90 530 044 80 37</a>
+            <a href="mailto:info@dvncert.com" style={{ fontSize: 11, color: "#94a3b8", display: "block", minHeight: 24, lineHeight: "24px", marginBottom: 4 }}>✉ info@dvncert.com</a>
+            <a href="tel:+905300448037" style={{ fontSize: 11, color: "#94a3b8", display: "block", minHeight: 24, lineHeight: "24px", marginBottom: 4 }}>☎ +90 530 044 80 37</a>
             <p style={{ fontSize: 11, color: "#94a3b8", margin: 0 }}>📍 Güzelyalı Mah. Eyüp Sultan Cad. No:32/A Pendik / İstanbul</p>
             <p style={{ fontSize: 11.5, color: "var(--dvn-altin-acik)", fontWeight: 500, margin: "18px 0 0" }}>Bültenimize abone olun</p>
             <p style={{ fontSize: 11, color: "#94a3b8", margin: "2px 0 0" }}>Duyuru ve içeriklerden haberdar olun.</p>

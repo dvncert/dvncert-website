@@ -1,16 +1,15 @@
-import { siteConfig } from "@/lib/site-config";
 import { yorumlariGetir } from "@/lib/icerik";
-import { schemaScript } from "@/lib/seo-schemas";
 
 /**
  * Ana sayfa "Müşteri Yorumları" bölümü.
  *
- * Veri lib/yorumlar.ts'ten gelir. Liste boşken bölüm RENDER EDİLMEZ ve hiçbir
- * şema üretilmez (sahte yorum yok). Puanı olan yorumlar AggregateRating'e dahil
- * edilir. Review/AggregateRating, Organization (@id) üzerine eklenir.
+ * Veri lib/yorumlar.ts'ten gelir. Liste boşken bölüm RENDER EDİLMEZ (sahte yorum yok).
  *
- * Not: Google, kuruluşun kendi sitesinde topladığı "kendi kendine" yorumlar için
- * zengin sonuç (yıldız) göstermeyebilir; şema yine de geçerli ve standarda uygundur.
+ * Bilinçli olarak YAPILANDIRILMIŞ VERİ ÜRETİLMEZ: Google, kuruluşun kendi
+ * sitesinde yayınladığı yorumları Organization/LocalBusiness için "kendi
+ * kendine hizmet eden yorum" sayar ve Review/AggregateRating işaretlemesini
+ * yönergelere aykırı kabul eder. Yorumlar yalnızca görünür içerik olarak
+ * kalır; yıldız/puan sinyali Google İşletme Profili yorumlarından gelmelidir.
  */
 export default async function MusteriYorumlari() {
   const musteriYorumlari = await yorumlariGetir();
@@ -21,32 +20,6 @@ export default async function MusteriYorumlari() {
     puanli.length > 0
       ? Number((puanli.reduce((t, y) => t + (y.puan as number), 0) / puanli.length).toFixed(1))
       : null;
-
-  const yorumLd = {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    "@id": `${siteConfig.url}/#organization`,
-    ...(ortalama !== null
-      ? {
-          aggregateRating: {
-            "@type": "AggregateRating",
-            ratingValue: ortalama,
-            reviewCount: puanli.length,
-            bestRating: 5,
-            worstRating: 1,
-          },
-        }
-      : {}),
-    review: musteriYorumlari.map((y) => ({
-      "@type": "Review",
-      author: { "@type": "Person", name: y.isim },
-      reviewBody: y.yorum,
-      ...(typeof y.puan === "number"
-        ? { reviewRating: { "@type": "Rating", ratingValue: y.puan, bestRating: 5, worstRating: 1 } }
-        : {}),
-      ...(y.tarih ? { datePublished: y.tarih } : {}),
-    })),
-  };
 
   const basHarfler = (isim: string) =>
     isim
@@ -59,8 +32,6 @@ export default async function MusteriYorumlari() {
 
   return (
     <section className="dvn-yorum-bolum">
-      <script type="application/ld+json" dangerouslySetInnerHTML={schemaScript(yorumLd)} />
-
       <span className="dvn-glow-orb dvn-glow-orb--altin dvn-yorum-orb" aria-hidden />
 
       <div style={{ maxWidth: 1280, margin: "0 auto", position: "relative" }}>

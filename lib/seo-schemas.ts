@@ -343,6 +343,8 @@ export function blogPostingSchema(params: {
   url: string;
   yazar?: string;
   gorselUrl?: string;
+  /** Yazının dayandığı birincil kaynaklar (lib/blog-kaynaklar.ts) */
+  kaynaklar?: { ad: string; kurum: string; url: string }[];
 }) {
   return {
     "@context": "https://schema.org",
@@ -368,6 +370,16 @@ export function blogPostingSchema(params: {
       "@type": "WebPage",
       "@id": `${siteConfig.url}${params.url}`,
     },
+    ...(params.kaynaklar?.length
+      ? {
+          citation: params.kaynaklar.map((k) => ({
+            "@type": "CreativeWork",
+            name: k.ad,
+            url: k.url,
+            publisher: { "@type": "Organization", name: k.kurum },
+          })),
+        }
+      : {}),
   };
 }
 

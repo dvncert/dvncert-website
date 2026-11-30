@@ -8,6 +8,7 @@ import { tarihiBicimle } from "@/lib/duyurular";
 import { bloglariGetir, blogDetay, benzerBloglar, kategoriSlug } from "@/lib/icerik";
 import { hizmetGetir } from "@/lib/hizmetler";
 import { blogSSSGetir } from "@/lib/blog-sss";
+import { blogKaynaklari } from "@/lib/blog-kaynaklar";
 import { blogSeoAciklama, blogSeoBaslik } from "@/lib/blog-seo";
 import { siteConfig } from "@/lib/site-config";
 import { seoBaslik } from "@/lib/seo-baslik";
@@ -122,6 +123,7 @@ export default async function BlogDetaySayfasi({ params }: Params) {
     .filter((h): h is NonNullable<typeof h> => Boolean(h));
 
   const sss = blogSSSGetir(yazi.slug);
+  const kaynaklar = blogKaynaklari(yazi);
   const benzerler = await benzerBloglar(yazi.slug, 3);
 
   return (
@@ -137,6 +139,7 @@ export default async function BlogDetaySayfasi({ params }: Params) {
             url: `/blog/${yazi.slug}`,
             yazar: yazi.yazar,
             gorselUrl: yazi.gorsel ? `${siteConfig.url}${yazi.gorsel}` : undefined,
+            kaynaklar,
           })
         )}
       />
@@ -222,6 +225,28 @@ export default async function BlogDetaySayfasi({ params }: Params) {
                 .dvn-sss[open] { border-color: rgba(212,169,63,0.5) !important; }
                 .dvn-sss-baslik:hover { color: var(--dvn-turuncu) !important; }
               `}</style>
+            </div>
+          )}
+
+          {/* Kaynaklar — birincil, resmî kaynaklar (lib/blog-kaynaklar.ts) */}
+          {kaynaklar.length > 0 && (
+            <div style={{ marginTop: 36, paddingTop: 24, borderTop: "0.5px solid var(--dvn-gri-300)" }}>
+              <h2 style={{ fontSize: 16, fontWeight: 600, color: "var(--dvn-lacivert)", margin: "0 0 12px" }}>Kaynaklar</h2>
+              <ol style={{ margin: 0, paddingLeft: 20, fontSize: 13.5, lineHeight: 1.7, color: "var(--dvn-gri-700)" }}>
+                {kaynaklar.map((k) => (
+                  <li key={k.url} style={{ marginBottom: 4 }}>
+                    <a
+                      href={k.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{ color: "var(--dvn-lacivert)", textDecoration: "underline", textUnderlineOffset: "2px" }}
+                    >
+                      {k.ad}
+                    </a>
+                    <span style={{ color: "var(--dvn-gri-500)" }}> · {k.kurum}</span>
+                  </li>
+                ))}
+              </ol>
             </div>
           )}
 

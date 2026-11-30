@@ -75,7 +75,7 @@ export default function CookieConsent() {
           çerezler yalnızca onayınızla çalışır. Ayrıntılar için{" "}
           <Link
             href="/cerez-politikasi"
-            style={{ color: "var(--dvn-turuncu)", textDecoration: "underline", textUnderlineOffset: "2px", fontWeight: 500 }}
+            style={{ color: "var(--dvn-turuncu-koyu)", textDecoration: "underline", textUnderlineOffset: "2px", fontWeight: 500 }}
           >
             Çerez Politikası
           </Link>

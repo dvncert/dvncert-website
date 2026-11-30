@@ -43,6 +43,8 @@ html {
   /* Turuncu Tonları */
   --dvn-turuncu: #F58220;
   --dvn-turuncu-acik: #FFA050;
+  /* Beyaz zeminde yazı/yazı zemini için WCAG AA (4.5:1) uyumlu koyu ton */
+  --dvn-turuncu-koyu: #B4560A;
   --dvn-turuncu-soluk: #FFF0E0;
 
   /* Nötr Renkler */
@@ -207,16 +209,28 @@ html {
 .dvn-hero-noktalar {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 14px;
 }
 
 .dvn-hero-nokta {
+  position: relative;
   width: 10px;
   height: 10px;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.35);
   border: 1px solid rgba(255, 255, 255, 0.5);
   transition: all 0.3s ease;
+}
+
+/* Görsel nokta 10px kalır; dokunma alanı 24x24px (WCAG 2.5.8) */
+.dvn-hero-nokta::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 24px);
+  height: 24px;
+  transform: translate(-50%, -50%);
 }
 
 .dvn-hero-nokta:hover { background: rgba(255, 255, 255, 0.65); }

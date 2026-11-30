@@ -244,7 +244,7 @@ export default function Header({ ekstraOgeler = [] }: { ekstraOgeler?: EkstraOge
               href="https://dbys.dvncert.com"
               target="_blank"
               style={{
-                background: "var(--dvn-turuncu)",
+                background: "var(--dvn-turuncu-koyu)",
                 color: "#ffffff",
                 padding: "5px 14px",
                 borderRadius: 6,
