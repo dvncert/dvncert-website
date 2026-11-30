@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import SayfaBaslik from "../../components/SayfaBaslik";
 import KapakGorsel from "../../components/KapakGorsel";
 import { metniBaglantiyaCevir } from "../../components/IcerikMetin";
-import { tarihiBicimle } from "@/lib/duyurular";
 import { bloglariGetir, blogDetay, benzerBloglar, kategoriSlug } from "@/lib/icerik";
 import { hizmetGetir } from "@/lib/hizmetler";
 import { blogSSSGetir } from "@/lib/blog-sss";
@@ -170,16 +169,7 @@ export default async function BlogDetaySayfasi({ params }: Params) {
 
       <article style={{ background: "white", padding: "50px 32px 70px" }}>
         <div style={{ maxWidth: 760, margin: "0 auto" }}>
-          {/* Tarih */}
-          <div style={{ display: "flex", alignItems: "center", gap: 8, color: "var(--dvn-gri-500)", fontSize: 13, marginBottom: 28, paddingBottom: 22, borderBottom: "0.5px solid var(--dvn-gri-300)" }}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-              <rect x="3" y="4" width="18" height="18" rx="2" stroke="currentColor" strokeWidth="1.7" />
-              <path d="M16 2v4M8 2v4M3 10h18" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-            </svg>
-            {tarihiBicimle(yazi.tarih)}
-            {yazi.guncellenme && yazi.guncellenme > yazi.tarih && <span>· Güncellendi: {tarihiBicimle(yazi.guncellenme)}</span>}
-          </div>
-
+          {/* Yayın/güncelleme tarihi yalnızca şemada (BlogPosting); sayfada gösterilmez. */}
           {/* Gövde */}
           {icerikBloklari(yazi.icerik)}
 

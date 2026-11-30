@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import SayfaBaslik from "../../components/SayfaBaslik";
-import KapakGorsel from "../../components/KapakGorsel";
+import HizmetHero from "../../components/HizmetHero";
 import HizmetIkon from "../../components/HizmetIkon";
 import IcerikMetin from "../../components/IcerikMetin";
 import IlgiliYazilar from "../../components/IlgiliYazilar";
@@ -10,7 +9,6 @@ import { hizmetler, hizmetGetir, HIZMET_TABAN_GUNCELLEME } from "@/lib/hizmetler
 import { hizmetIcerikGetirDB, sayfaKapakGetir } from "@/lib/sayfa-icerigi";
 import { sayfaMetadataUret } from "@/lib/seo-yardimci";
 import { siteConfig } from "@/lib/site-config";
-import { tarihiBicimle } from "@/lib/duyurular";
 import { serviceSchema, webPageSchema, breadcrumbSchema, faqSchema, schemaScript } from "@/lib/seo-schemas";
 
 type Params = { params: Promise<{ slug: string }> };
@@ -91,28 +89,23 @@ export default async function HizmetDetaySayfasi({ params }: Params) {
         />
       )}
 
-      <SayfaBaslik
+      <HizmetHero
         etiket={hizmet.kod ?? hizmet.kategori}
         baslik={hizmet.baslik}
         aciklama={hizmet.kisaAciklama}
         kirintilar={[{ etiket: "Hizmetler", href: "/hizmetler" }, { etiket: hizmet.baslik }]}
-      />
-
-      <KapakGorsel
-        src={kapakSrc ?? hizmet.gorsel}
-        alt={`${hizmet.baslik} - DVN Cert belgelendirme`}
-        ikon={hizmet.ikon}
-        etiket={hizmet.baslik}
-        oncelik
+        gorsel={kapakSrc ?? hizmet.gorsel}
+        adimlar={hizmet.surec}
+        baglantilar={altStandartlar.map((s) => ({ baslik: s.baslik, href: `/hizmetler/${s.slug}` }))}
+        platformOzellikleri={hizmet.platform?.ozellikler.map((o) => o.baslik)}
+        kartBaslik={hizmet.kategori === "Denetim" ? "Denetim akışı" : "Belgelendirme akışı"}
       />
 
       {/* Giriş */}
       <section style={{ background: "white", padding: "60px 32px" }}>
         <div style={{ maxWidth: 860, margin: "0 auto" }}>
+          {/* Güncelleme tarihi yalnızca şemada (WebPage dateModified); sayfada gösterilmez. */}
           <IcerikMetin metin={hizmet.giris} paragrafStil={{ margin: "0 0 18px" }} />
-          <p style={{ fontSize: 12.5, color: "var(--dvn-gri-500)", margin: "6px 0 0" }}>
-            Son güncelleme: <time dateTime={guncellenme}>{tarihiBicimle(guncellenme)}</time>
-          </p>
         </div>
       </section>
 
@@ -337,7 +330,7 @@ export default async function HizmetDetaySayfasi({ params }: Params) {
 
       {/* Süreç */}
       {hizmet.surec && hizmet.surec.length > 0 && (
-        <section style={{ background: altStandartlar.length > 0 ? "var(--dvn-gri-50)" : "white", padding: "60px 32px" }}>
+        <section id="surec" style={{ background: altStandartlar.length > 0 ? "var(--dvn-gri-50)" : "white", padding: "60px 32px", scrollMarginTop: 90 }}>
           <div style={{ maxWidth: 1100, margin: "0 auto" }}>
             <div style={{ textAlign: "center", marginBottom: 40 }}>
               <p style={{ fontSize: 11, color: "var(--dvn-turuncu)", fontWeight: 500, letterSpacing: "1.5px", margin: "0 0 8px" }}>

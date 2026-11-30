@@ -11,8 +11,9 @@ doğrulanabilir bir varlık olarak tanıması. Kayıt açıldıktan sonra Q-numa
 - Kişisel değil kurumsal bir Wikidata hesabıyla açın (ör. "DVN Cert Kurumsal"); kullanıcı sayfasında
   kuruma bağlı olduğunuzu belirtin (çıkar çatışması beyanı Wikidata kuralıdır).
 - Kayıt **tanıtım metni içermemeli**: yalnızca doğrulanabilir olgular.
-- Kabul görmesi için en az bir **bağımsız, kamuya açık kaynak** gerekir. En güçlüsü Türkiye Ticaret Sicili
-  Gazetesi kuruluş ilanıdır (ilan tarihi/sayısı ve bağlantısı). Bu olmadan kayıt silinebilir.
+- Kabul görmesi için en az bir **bağımsız, kamuya açık kaynak** gerekir. Ticaret Sicili Gazetesi ilanı
+  kayıt sırasında referans olarak sizin tarafınızdan eklenir; içeriği bu dosyaya veya siteye aktarılmaz.
+  Bu kaynak olmadan kayıt silinebilir.
 
 ## Etiket ve açıklamalar
 
@@ -21,7 +22,7 @@ doğrulanabilir bir varlık olarak tanıması. Kayıt açıldıktan sonra Q-numa
 | tr | DVN Cert | İstanbul merkezli yönetim sistemi belgelendirme kuruluşu |
 | en | DVN Cert | management system certification body based in Istanbul, Turkey |
 
-Diğer adlar (alias): `DVN CERT Belgelendirme Hizmetleri Ltd. Şti.`, `DVN Cert Belgelendirme`
+Diğer adlar (alias): `DVN CERT Belgelendirme Hizmetleri Ltd. Şti.`, `DVN Cert Belgelendirme`, `Esse Belgelendirme` (önceki unvan)
 
 ## İfadeler (statements)
 
@@ -32,8 +33,9 @@ Diğer adlar (alias): `DVN CERT Belgelendirme Hizmetleri Ltd. Şti.`, `DVN Cert 
 | P17 country | Q43 (Turkey) | |
 | P159 headquarters location | Q857056 (Pendik) | doğrulandı |
 | P856 official website | https://www.dvncert.com | |
-| P1448 official name | DVN CERT Belgelendirme Hizmetleri Ltd. Şti. (tr) | |
-| P571 inception | **kuruluş tarihi — ticaret sicilinden doldurun** | kaynak: Ticaret Sicili Gazetesi |
+| P1448 official name | DVN CERT Belgelendirme Hizmetleri Ltd. Şti. (tr) — niteleyici P580 start time: 2024-12 | Aralık 2024'ten itibaren |
+| P571 inception | 2011 | 2011'de Esse Belgelendirme unvanıyla faaliyete başladı |
+| P1448 official name | Esse Belgelendirme (tr) — niteleyici P582 end time: 2024-12 | önceki unvan |
 | P4264 LinkedIn company ID | dvncert | doğrulandı |
 | P2003 Instagram username | dvncertification | doğrulandı |
 | P2671 Google Knowledge Graph ID | /g/11yj4stvq1 | Haritalar kaydından |
