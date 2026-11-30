@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { siteConfig } from "@/lib/site-config";
 
-const kapsamStandartlari = ["ISO 9001:2015", "ISO 14001:2015", "ISO 45001:2018", "ISO 50001:2018"];
+const kapsamStandartlari = ["ISO 9001:2026", "ISO 14001:2026", "ISO 45001:2018", "ISO 50001:2018"];
 
 const guclerimiz = [
   "Bağımsız ve tarafsız değerlendirme",

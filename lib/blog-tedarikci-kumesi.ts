@@ -89,7 +89,7 @@ export const tedarikciKumesi: BlogYazisi[] = [
     kategori: "Denetim",
     gorsel: "/gorseller/blog/iso-9001-tedarikci-denetimi-zorunlu-mu.webp",
     icerik:
-      "Kısa yanıt: ISO 9001:2015, her tedarikçinin yerinde denetlenmesini zorunlu tutmaz. Standart, kuruluşun dış tedarikçileri değerlendirme, seçme, performanslarını izleme ve yeniden değerlendirme kriterlerini belirleyip uygulamasını ister (madde 8.4.1). Kontrolün türü ve sıkılığı ise tedarikçinin ürün ve hizmet uygunluğu üzerindeki etkisine göre belirlenir (madde 8.4.2). Kritik ve yüksek riskli tedarikçilerde bu kontrolün en güçlü yolu tedarikçi denetimidir.\n\n" +
+      "Kısa yanıt: ISO 9001, her tedarikçinin yerinde denetlenmesini zorunlu tutmaz. Standart, kuruluşun dış tedarikçileri değerlendirme, seçme, performanslarını izleme ve yeniden değerlendirme kriterlerini belirleyip uygulamasını ister (madde 8.4.1). Kontrolün türü ve sıkılığı ise tedarikçinin ürün ve hizmet uygunluğu üzerindeki etkisine göre belirlenir (madde 8.4.2). Kritik ve yüksek riskli tedarikçilerde bu kontrolün en güçlü yolu tedarikçi denetimidir.\n\n" +
       "## ISO 9001 madde 8.4 ne ister?\n\n" +
       "Madde 8.4, \"dışarıdan sağlanan proses, ürün ve hizmetlerin kontrolü\" başlığını taşır ve üç bölümden oluşur:\n\n" +
       "- 8.4.1 Genel: Dışarıdan sağlanan ürün ve hizmetlerin şartlara uygunluğunun güvence altına alınması; dış tedarikçilerin değerlendirilmesi, seçilmesi, performanslarının izlenmesi ve yeniden değerlendirilmesi için kriterlerin belirlenmesi ve bu faaliyetlerin kayıtlarının saklanması\n" +

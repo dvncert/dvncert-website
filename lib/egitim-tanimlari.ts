@@ -8,8 +8,8 @@
  */
 
 const YONETIM_SISTEMLERI = [
-  "ISO 9001:2015 Kalite Yönetim Sistemi",
-  "ISO 14001:2015 Çevre Yönetim Sistemi",
+  "ISO 9001:2026 Kalite Yönetim Sistemi",
+  "ISO 14001:2026 Çevre Yönetim Sistemi",
   "ISO 45001:2018 İş Sağlığı ve Güvenliği Yönetim Sistemi",
   "ISO 50001:2018 Enerji Yönetim Sistemi",
   "ISO/IEC 27001:2022 Bilgi Güvenliği Yönetim Sistemi",

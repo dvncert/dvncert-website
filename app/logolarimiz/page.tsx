@@ -56,7 +56,7 @@ const kullanimTablosu = {
 };
 
 const ornekAciklama =
-  "Bu ürün; DVN Cert tarafından ISO 9001:2015'e göre belgelendirilmiş kalite yönetim sistemine sahip, ABC Ltd. Şti. tarafından üretilmiştir.";
+  "Bu ürün; DVN Cert tarafından ISO 9001:2026'ya göre belgelendirilmiş kalite yönetim sistemine sahip, ABC Ltd. Şti. tarafından üretilmiştir.";
 
 /**
  * Kullanım matrisinin görsel karşılığı: ürün / taşıma kolisi / reklam malzemesi.

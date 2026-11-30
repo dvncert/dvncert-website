@@ -29,7 +29,7 @@ export type IsoSistemFormlari = {
 export type IsoIcerik = {
   slug: string;
   stdAd: string; // "ISO 14001"
-  stdKod: string; // "ISO 14001:2015"
+  stdKod: string; // "ISO 14001:2026"
   sistemAdiBuyuk: string; // "Çevre Yönetim Sistemi"
   sistem: IsoSistemFormlari;
   politika: string; // "Çevre politikası"
@@ -70,7 +70,7 @@ export const isoIcerikler: Record<string, IsoIcerik> = {
   "iso-9001": {
     slug: "iso-9001",
     stdAd: "ISO 9001",
-    stdKod: "ISO 9001:2015",
+    stdKod: "ISO 9001:2026",
     sistemAdiBuyuk: "Kalite Yönetim Sistemi",
     sistem: {
       i: "kalite yönetim sistemi",
@@ -79,12 +79,13 @@ export const isoIcerikler: Record<string, IsoIcerik> = {
       cumleBasi: "Kalite yönetim sisteminin",
     },
     politika: "Kalite politikası",
-    metaTitle: "ISO 9001:2015 Kalite Yönetim Sistemi Belgelendirmesi",
+    metaTitle: "ISO 9001:2026 Kalite Yönetim Sistemi Belgelendirmesi",
     metaDescription:
-      "ISO 9001:2015 kalite yönetim sistemi belgelendirmesi: süreç yönetimi, müşteri memnuniyeti ve sürekli iyileştirme. Adım adım başvuru rehberi.",
+      "ISO 9001:2026 kalite yönetim sistemi belgelendirmesi: süreç yönetimi, müşteri memnuniyeti ve sürekli iyileştirme. 2015 sürümünden geçiş ve adım adım başvuru rehberi.",
     keywords: [
       "ISO 9001 belgesi",
-      "ISO 9001:2015",
+      "ISO 9001:2026",
+      "ISO 9001:2015 geçiş",
       "ISO 9001 nasıl alınır",
       "ISO 9001 belgesi nedir",
       "kalite yönetim sistemi belgesi",
@@ -93,19 +94,19 @@ export const isoIcerikler: Record<string, IsoIcerik> = {
       "ISO 9001 belgesi geçerlilik süresi",
       "ISO 9001 faydaları",
     ],
-    ogTitle: "ISO 9001:2015 Kalite Yönetim Sistemi Belgelendirmesi",
+    ogTitle: "ISO 9001:2026 Kalite Yönetim Sistemi Belgelendirmesi",
     ogDescription:
-      "ISO 9001:2015 belgelendirmesi. Adım adım rehber, faydalar ve sertifika geçerlilik bilgileri.",
+      "ISO 9001:2026 belgelendirmesi. Adım adım rehber, faydalar, geçiş ve sertifika geçerlilik bilgileri.",
     nedirParagraflar: [
       "ISO 9001, kuruluşların kalite yönetim sistemi kurmasını ve sürdürmesini sağlayan uluslararası bir standarttır. Uluslararası Standartlar Örgütü (ISO) tarafından yayımlanan bu standart, dünyada en yaygın kullanılan yönetim sistemi standardıdır.",
       "ISO 9001 belgesi, bir kuruluşun ürünlerini ve hizmetlerini tutarlı bir kalitede üretebildiğini, müşteri beklentilerini karşılayabildiğini ve süreçlerini sürekli iyileştirebildiğini gösteren resmi bir dokümandır. Bu belge, bağımsız belgelendirme kuruluşları tarafından yapılan denetimler sonucunda düzenlenir.",
-      "Standardın güncel sürümü, Eylül 2026'da yayımlanan ISO 9001:2026'dır. Yeni sürüm; kalite kültürü ve etik davranışa ilişkin liderlik beklentilerini, risk ve fırsatların ayrı ele alınmasını ve iklim değişikliğinin kuruluş bağlamında değerlendirilmesini öne çıkarır. ISO 9001:2015 sertifikaları için üç yıllık bir geçiş süresi öngörülmektedir; bu süre içinde belgeli kuruluşların geçiş tetkikini tamamlaması gerekir.",
+      "Standardın güncel sürümü, Eylül 2026'da yayımlanan ISO 9001:2026'dır. Yeni sürüm; kalite kültürü ve etik davranışa ilişkin liderlik beklentilerini, risk ve fırsatların ayrı ele alınmasını ve iklim değişikliğinin kuruluş bağlamında değerlendirilmesini öne çıkarır. ISO 9001:2015 sertifikaları için üç yıllık bir geçiş süresi öngörülmektedir. DVN Cert, belgelendirme tetkiklerini ISO 9001:2026'ya göre yürütür; ISO 9001:2015 belgesi olan kuruluşlar için geçiş tetkiki, gözetim veya yeniden belgelendirme tetkikiyle birlikte ya da ayrı olarak planlanır.",
       "ISO 9000 ailesi olarak bilinen standartlar grubunun temel üyesi olan ISO 9001, sektör fark etmeksizin her ölçekte kuruluşa uygulanabilir. Üretim, hizmet, sağlık, eğitim, inşaat, bilgi teknolojileri, tekstil, gıda, lojistik ve daha pek çok sektörden binlerce kuruluş ISO 9001 belgesine sahiptir. KOBİ ölçeğindeki bir aile işletmesinden çok uluslu bir holding şirketine kadar, faaliyet alanı veya çalışan sayısı fark etmeksizin standart şartlarını karşılayan her organizasyon ISO 9001 belgesi alabilir.",
     ],
     bolum2Baslik: "ISO 9001 Kalite Yönetim Sisteminin Temel İlkeleri",
     bolum2Etiket: "İlkeler",
     bolum2Giris:
-      "ISO 9001:2015 standardı, kuruluşların kalite yönetim sistemini etkin bir şekilde kurması için yedi temel ilke üzerine inşa edilmiştir. Bu ilkeler, standardın felsefi temelini oluşturur ve uygulama yapan her kuruluşun bu ilkeleri anlaması ile başarıya ulaşması mümkündür.",
+      "ISO 9001 standardı, kuruluşların kalite yönetim sistemini etkin bir şekilde kurması için yedi temel ilke üzerine inşa edilmiştir. Bu ilkeler, standardın felsefi temelini oluşturur ve uygulama yapan her kuruluşun bu ilkeleri anlaması ile başarıya ulaşması mümkündür.",
     bolum2Kartlar: [
       {
         baslik: "Müşteri Odaklılık",
@@ -130,7 +131,7 @@ export const isoIcerikler: Record<string, IsoIcerik> = {
       {
         baslik: "İyileştirme",
         metin:
-          "Başarılı kuruluşların temel özelliği, sürekli iyileştirmeyi kalıcı bir hedef olarak benimsemiş olmalarıdır. ISO 9001:2015, kuruluşların düzeltici faaliyetler, iç tetkikler, yönetim gözden geçirmeleri ve performans analizleri yoluyla sistemini sürekli geliştirmesini beklemektedir. İyileştirme bir defalık bir proje değil, kurumsal bir alışkanlıktır.",
+          "Başarılı kuruluşların temel özelliği, sürekli iyileştirmeyi kalıcı bir hedef olarak benimsemiş olmalarıdır. ISO 9001, kuruluşların düzeltici faaliyetler, iç tetkikler, yönetim gözden geçirmeleri ve performans analizleri yoluyla sistemini sürekli geliştirmesini beklemektedir. İyileştirme bir defalık bir proje değil, kurumsal bir alışkanlıktır.",
       },
       {
         baslik: "Kanıta Dayalı Karar Verme",
@@ -170,7 +171,7 @@ export const isoIcerikler: Record<string, IsoIcerik> = {
   "iso-14001": {
     slug: "iso-14001",
     stdAd: "ISO 14001",
-    stdKod: "ISO 14001:2015",
+    stdKod: "ISO 14001:2026",
     sistemAdiBuyuk: "Çevre Yönetim Sistemi",
     sistem: {
       i: "çevre yönetim sistemi",
@@ -179,12 +180,13 @@ export const isoIcerikler: Record<string, IsoIcerik> = {
       cumleBasi: "Çevre yönetim sisteminin",
     },
     politika: "Çevre politikası",
-    metaTitle: "ISO 14001:2015 Çevre Yönetim Sistemi Belgelendirmesi",
+    metaTitle: "ISO 14001:2026 Çevre Yönetim Sistemi Belgelendirmesi",
     metaDescription:
-      "ISO 14001:2015 çevre yönetim sistemi belgelendirmesi: çevresel etkilerin yönetimi, yasal uyum ve atık/kaynak verimliliği. Adım adım başvuru rehberi.",
+      "ISO 14001:2026 çevre yönetim sistemi belgelendirmesi: çevresel etkilerin yönetimi, yasal uyum ve kaynak verimliliği. 2015 sürümünden geçiş ve başvuru rehberi.",
     keywords: [
       "ISO 14001 belgesi",
-      "ISO 14001:2015",
+      "ISO 14001:2026",
+      "ISO 14001:2015 geçiş",
       "ISO 14001 nasıl alınır",
       "ISO 14001 belgesi nedir",
       "çevre yönetim sistemi belgesi",
@@ -193,19 +195,19 @@ export const isoIcerikler: Record<string, IsoIcerik> = {
       "ISO 14001 belgesi geçerlilik süresi",
       "ISO 14001 faydaları",
     ],
-    ogTitle: "ISO 14001:2015 Çevre Yönetim Sistemi Belgelendirmesi",
+    ogTitle: "ISO 14001:2026 Çevre Yönetim Sistemi Belgelendirmesi",
     ogDescription:
-      "ISO 14001:2015 belgelendirmesi. Adım adım rehber, faydalar ve sertifika geçerlilik bilgileri.",
+      "ISO 14001:2026 belgelendirmesi. Adım adım rehber, faydalar, geçiş ve sertifika geçerlilik bilgileri.",
     nedirParagraflar: [
       "ISO 14001, kuruluşların çevresel sorumluluklarını sistematik bir şekilde yönetmesini sağlayan uluslararası çevre yönetim sistemi standardıdır. Uluslararası Standartlar Örgütü (ISO) tarafından yayımlanan standart, faaliyetlerin çevre üzerindeki etkilerini kontrol altına almayı ve çevre performansını sürekli iyileştirmeyi amaçlar.",
       "ISO 14001 belgesi, bir kuruluşun çevresel etkilerini tanımladığını, yasal yükümlülüklerine uyduğunu ve kirliliği önlemeye yönelik bir yönetim sistemi kurduğunu gösteren resmi bir dokümandır. Bu belge, bağımsız belgelendirme kuruluşları tarafından yapılan denetimler sonucunda düzenlenir.",
-      "Standardın güncel sürümü, Nisan 2026'da yayımlanan ISO 14001:2026'dır. Uyumlaştırılmış yapısı (Harmonized Structure) sayesinde ISO 9001 gibi diğer yönetim sistemi standartlarıyla kolayca entegre edilebilir. Yeni sürüm; çevresel koşulların daha geniş ele alınmasını, çevresel risk ve fırsatları, değişikliklerin planlanmasını ve dışarıdan sağlanan proses, ürün ve hizmetlerin kontrolünü öne çıkarır. ISO 14001:2015 sertifikaları için üç yıllık bir geçiş süresi öngörülmektedir.",
+      "Standardın güncel sürümü, Nisan 2026'da yayımlanan ISO 14001:2026'dır. Uyumlaştırılmış yapısı (Harmonized Structure) sayesinde ISO 9001 gibi diğer yönetim sistemi standartlarıyla kolayca entegre edilebilir. Yeni sürüm; çevresel koşulların daha geniş ele alınmasını, çevresel risk ve fırsatları, değişikliklerin planlanmasını ve dışarıdan sağlanan proses, ürün ve hizmetlerin kontrolünü öne çıkarır. ISO 14001:2015 sertifikaları için üç yıllık bir geçiş süresi öngörülmektedir. DVN Cert, belgelendirme tetkiklerini ISO 14001:2026'ya göre yürütür; ISO 14001:2015 belgesi olan kuruluşlar için geçiş tetkiki, gözetim veya yeniden belgelendirme tetkikiyle birlikte ya da ayrı olarak planlanır.",
       "ISO 14001, sektör fark etmeksizin her ölçekte kuruluşa uygulanabilir. Üretim tesislerinden hizmet işletmelerine, inşaat firmalarından kamu kurumlarına kadar çevresel ayak izini azaltmak isteyen her organizasyon bu standardı uygulayabilir. Enerji, kimya, gıda, tekstil, metal ve lojistik gibi çevresel etkisi yüksek sektörlerde özellikle değerlidir.",
     ],
     bolum2Baslik: "ISO 14001 Çevre Yönetim Sisteminin Temel Unsurları",
     bolum2Etiket: "Unsurlar",
     bolum2Giris:
-      "ISO 14001:2015 standardı, kuruluşların çevre yönetim sistemini etkin bir şekilde kurması için birbiriyle ilişkili temel unsurlar üzerine inşa edilmiştir. Bu unsurlar, çevresel performansın sistematik biçimde planlanması, uygulanması ve iyileştirilmesini sağlar.",
+      "ISO 14001 standardı, kuruluşların çevre yönetim sistemini etkin bir şekilde kurması için birbiriyle ilişkili temel unsurlar üzerine inşa edilmiştir. Bu unsurlar, çevresel performansın sistematik biçimde planlanması, uygulanması ve iyileştirilmesini sağlar.",
     bolum2Kartlar: [
       {
         baslik: "Çevre Politikası",
@@ -225,7 +227,7 @@ export const isoIcerikler: Record<string, IsoIcerik> = {
       {
         baslik: "Yaşam Döngüsü Bakış Açısı",
         metin:
-          "ISO 14001:2015, çevresel etkilerin yalnızca kendi sahasında değil; hammadde temininden tasarıma, kullanımdan ürünün kullanım ömrü sonuna kadar tüm aşamalarda değerlendirilmesini ister. Bu yaklaşım, kuruluşun tedarik zinciri ve ürün tasarımı üzerindeki etkisini kullanarak çevresel yükü kaynağında azaltmasını sağlar. Satın alma kriterleri ve dış kaynaklı süreçler de bu bakış açısıyla ele alınır. Etki, çoğu zaman ürünün doğduğu yerde başlar.",
+          "ISO 14001, çevresel etkilerin yalnızca kendi sahasında değil; hammadde temininden tasarıma, kullanımdan ürünün kullanım ömrü sonuna kadar tüm aşamalarda değerlendirilmesini ister. Bu yaklaşım, kuruluşun tedarik zinciri ve ürün tasarımı üzerindeki etkisini kullanarak çevresel yükü kaynağında azaltmasını sağlar. Satın alma kriterleri ve dış kaynaklı süreçler de bu bakış açısıyla ele alınır. Etki, çoğu zaman ürünün doğduğu yerde başlar.",
       },
       {
         baslik: "Operasyonel Kontrol",

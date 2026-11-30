@@ -192,7 +192,7 @@ export const blogSSS: Record<string, BlogSSSorusu[]> = {
     {
       soru: "ISO 9001 madde 8.4 nedir?",
       cevap:
-        "ISO 9001:2015 madde 8.4, dışarıdan sağlanan proses, ürün ve hizmetlerin kontrolünü düzenler. Dış tedarikçilerin değerlendirme ve seçim kriterlerinin belirlenmesini, kontrolün türü ve kapsamının riske göre tanımlanmasını ve şartların tedarikçiye açıkça iletilmesini ister.",
+        "ISO 9001 madde 8.4, dışarıdan sağlanan proses, ürün ve hizmetlerin kontrolünü düzenler. Dış tedarikçilerin değerlendirme ve seçim kriterlerinin belirlenmesini, kontrolün türü ve kapsamının riske göre tanımlanmasını ve şartların tedarikçiye açıkça iletilmesini ister.",
     },
     {
       soru: "Hangi tedarikçiler denetlenmelidir?",
@@ -640,7 +640,7 @@ export const blogSSS: Record<string, BlogSSSorusu[]> = {
     {
       soru: "ISO 14001 belgesi nedir?",
       cevap:
-        "ISO 14001 belgesi, bir kuruluşun ISO 14001:2015 çevre yönetim sistemi standardına göre çevresel etkilerini kontrol altına aldığını ve çevresel performansını sürekli iyileştirdiğini gösteren sertifikadır. Bağımsız bir belgelendirme kuruluşunun tetkiki sonucunda verilir.",
+        "ISO 14001 belgesi, bir kuruluşun ISO 14001 çevre yönetim sistemi standardına göre çevresel etkilerini kontrol altına aldığını ve çevresel performansını sürekli iyileştirdiğini gösteren sertifikadır. Bağımsız bir belgelendirme kuruluşunun tetkiki sonucunda verilir.",
     },
     {
       soru: "ISO 14001 belgesinin faydaları nelerdir?",

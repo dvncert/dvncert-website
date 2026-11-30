@@ -9,7 +9,7 @@ export type SurecAdimi = { baslik: string; aciklama: string };
 
 export type Hizmet = {
   slug: string;
-  /** Standart kodu, ör. "ISO 9001:2015" (varsa) */
+  /** Standart kodu, ör. "ISO 9001:2026" (varsa) */
   kod?: string;
   /** Gruplama için: "Sistem Belgelendirme" | "Denetim" */
   kategori: string;
@@ -126,7 +126,7 @@ export const hizmetler: Hizmet[] = [
   },
   {
     slug: "iso-9001",
-    kod: "ISO 9001:2015",
+    kod: "ISO 9001:2026",
     kategori: "Sistem Belgelendirme",
     baslik: "ISO 9001 Kalite Yönetim Sistemi",
     kisaAciklama:
@@ -146,7 +146,7 @@ export const hizmetler: Hizmet[] = [
   },
   {
     slug: "iso-14001",
-    kod: "ISO 14001:2015",
+    kod: "ISO 14001:2026",
     kategori: "Sistem Belgelendirme",
     baslik: "ISO 14001 Çevre Yönetim Sistemi",
     kisaAciklama:

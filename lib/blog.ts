@@ -57,7 +57,7 @@ export const blogYazilari: BlogYazisi[] = [
     kategori: "Yönetim Sistemleri",
     gorsel: "/gorseller/blog/iso-9001-belgesi.webp",
     icerik:
-      "ISO 9001 belgesi, bir kuruluşun kalite yönetim sisteminin ISO 9001:2015 standardının şartlarını karşıladığının bağımsız bir belgelendirme kuruluşu tarafından doğrulandığını gösteren sertifikadır. Bu yazıda belgenin ne anlama geldiğini, üzerinde hangi bilgilerin bulunduğunu, geçerlilik süresini ve doğruluğunun nasıl teyit edileceğini ele alıyoruz. Belgeyi almaya yönelik süreç adımları için [ISO 9001 belgelendirme nedir ve nasıl alınır](/blog/iso-9001-belgelendirme-nedir-nasil-alinir) yazımızı inceleyebilirsiniz.\n\n" +
+      "ISO 9001 belgesi, bir kuruluşun kalite yönetim sisteminin ISO 9001 standardının şartlarını karşıladığının bağımsız bir belgelendirme kuruluşu tarafından doğrulandığını gösteren sertifikadır. Bu yazıda belgenin ne anlama geldiğini, üzerinde hangi bilgilerin bulunduğunu, geçerlilik süresini ve doğruluğunun nasıl teyit edileceğini ele alıyoruz. Belgeyi almaya yönelik süreç adımları için [ISO 9001 belgelendirme nedir ve nasıl alınır](/blog/iso-9001-belgelendirme-nedir-nasil-alinir) yazımızı inceleyebilirsiniz.\n\n" +
       "## ISO 9001 belgesi nedir?\n\n" +
       "ISO 9001 belgesi, kuruluşun tanımlı bir kapsam dahilinde kurduğu ve uyguladığı kalite yönetim sisteminin standart şartlarına uygun bulunduğunu gösterir. Belge, tetkik ekibinin bulgularının ardından, denetimi yapanlardan bağımsız bir karar mercii tarafından verilen belgelendirme kararına dayanır. Bu ayrım, ISO/IEC 17021-1 standardının tarafsızlık şartlarının bir gereğidir.\n\n" +
       "## ISO 9001 belgesi neyi gösterir, neyi göstermez?\n\n" +
@@ -66,7 +66,7 @@ export const blogYazilari: BlogYazisi[] = [
       "Bir ISO 9001 belgesi üzerinde tipik olarak şu bilgiler bulunur:\n" +
       "- Belgelendirilen kuruluşun ticari unvanı ve belgeye konu adres bilgileri\n" +
       "- Belgelendirme kapsamı; yani hangi faaliyet, ürün ve hizmetlerin sistem kapsamında olduğu\n" +
-      "- Uygulanan standart ve sürümü (ISO 9001:2015)\n" +
+      "- Uygulanan standart ve sürümü (ör. ISO 9001:2026)\n" +
       "- Belge numarası, ilk yayın tarihi, revizyon bilgisi ve geçerlilik tarihi\n" +
       "- Belgeyi düzenleyen belgelendirme kuruluşunun adı ve imza/onay bilgisi\n\n" +
       "Kapsam ifadesinin nasıl belirlendiği, belgenin hangi faaliyetleri kapsadığını doğrudan etkiler; ayrıntı için [belgelendirme kapsamı nasıl belirlenir](/blog/belgelendirme-kapsami-nasil-belirlenir) yazımıza bakabilirsiniz.\n\n" +
@@ -182,7 +182,7 @@ export const blogYazilari: BlogYazisi[] = [
     kategori: "Yönetim Sistemleri",
     gorsel: "/gorseller/blog/iso-9001-kobiler-icin.webp",
     icerik:
-      "Küçük ve orta ölçekli işletmeler (KOBİ), ISO 9001 belgelendirmesini genellikle büyük kuruluşlara özgü bir süreç olarak görme eğilimindedir. Oysa ISO 9001:2015 standardı, kuruluş büyüklüğüne veya sektörüne dair herhangi bir asgari şart içermez; standart, her ölçekteki kuruluşun kendi yapısına uyarlayabileceği bir kalite yönetim sistemi çerçevesi sunar.\n\n" +
+      "Küçük ve orta ölçekli işletmeler (KOBİ), ISO 9001 belgelendirmesini genellikle büyük kuruluşlara özgü bir süreç olarak görme eğilimindedir. Oysa ISO 9001 standardı, kuruluş büyüklüğüne veya sektörüne dair herhangi bir asgari şart içermez; standart, her ölçekteki kuruluşun kendi yapısına uyarlayabileceği bir kalite yönetim sistemi çerçevesi sunar.\n\n" +
       "## ISO 9001 yalnızca büyük kuruluşlar için mi?\n\n" +
       "Hayır. ISO 9001, kuruluşun çalışan sayısına, cirosuna veya sektörüne bakmaksızın uygulanabilecek şekilde tasarlanmıştır. Standardın şartları; süreçlerin tanımlanması, sorumlulukların netleştirilmesi ve performansın izlenmesi gibi ilkeler etrafında kurulur. Bu ilkeler on kişilik bir işletmede de yüzlerce çalışanı olan bir kuruluşta da aynı şekilde geçerlidir. Fark, sistemin ne kadar karmaşık dokümantasyon ve kaç ayrı rol ile yürütüldüğündedir; standart bu ayrıntıyı kuruluşun kendi yapısına bırakır.\n\n" +
       "## KOBİ'lerde belgelendirme kapsamı nasıl belirlenir?\n\n" +
@@ -422,7 +422,7 @@ export const blogYazilari: BlogYazisi[] = [
     icerik:
       "ISO 9001, dünya genelinde en yaygın kullanılan kalite yönetim sistemi standardıdır. Bir kuruluşun ürün ve hizmetlerini tutarlı biçimde, müşteri ve yasal gerekliliklere uygun olarak sunma yeteneğini güvence altına alır. ISO 9001 belgelendirme ise bu sistemin bağımsız, tarafsız bir belgelendirme kuruluşu tarafından doğrulanmasıdır.\n\n" +
       "## ISO 9001 belgelendirme nedir?\n\n" +
-      "ISO 9001 belgelendirme; kuruluşunuzun kurduğu kalite yönetim sisteminin ISO 9001:2015 standardının şartlarını karşıladığının, bağımsız bir belgelendirme kuruluşunca yapılan denetimle teyit edilmesi ve sonucunda sertifika düzenlenmesidir. Belge, sisteminizin belgelendirme kuruluşundan bağımsız olarak kurulduğunu ve sürdürüldüğünü gösterir.\n\n" +
+      "ISO 9001 belgelendirme; kuruluşunuzun kurduğu kalite yönetim sisteminin ISO 9001 standardının şartlarını karşıladığının, bağımsız bir belgelendirme kuruluşunca yapılan denetimle teyit edilmesi ve sonucunda sertifika düzenlenmesidir. Belge, sisteminizin belgelendirme kuruluşundan bağımsız olarak kurulduğunu ve sürdürüldüğünü gösterir.\n\n" +
       "## ISO 9001 belgesi neden alınır?\n\n" +
       "- Müşteri memnuniyetini ve süreç tutarlılığını artırmak\n" +
       "- İhale ve tedarikçi ön yeterlilik şartlarını karşılamak\n" +
@@ -477,7 +477,7 @@ export const blogYazilari: BlogYazisi[] = [
     icerik:
       "Çevresel sorumluluk, artık yalnızca yasal bir zorunluluk değil; müşteri, yatırımcı ve tedarik zinciri beklentisidir. ISO 14001, kuruluşların çevresel etkilerini sistematik biçimde yönetmesini sağlayan uluslararası çevre yönetim sistemi standardıdır.\n\n" +
       "## ISO 14001 nedir?\n\n" +
-      "ISO 14001:2015, bir kuruluşun faaliyet, ürün ve hizmetlerinden kaynaklanan çevresel etkileri kontrol altına almasına ve çevresel performansını sürekli iyileştirmesine yönelik şartları belirleyen yönetim sistemi standardıdır. Yaşam döngüsü bakış açısı ve yasal uyum bu sistemin temelidir.\n\n" +
+      "ISO 14001, bir kuruluşun faaliyet, ürün ve hizmetlerinden kaynaklanan çevresel etkileri kontrol altına almasına ve çevresel performansını sürekli iyileştirmesine yönelik şartları belirleyen yönetim sistemi standardıdır. Yaşam döngüsü bakış açısı ve yasal uyum bu sistemin temelidir.\n\n" +
       "## ISO 14001 belgesinin faydaları\n\n" +
       "- Çevre mevzuatına uyumu gösterebilmek ve yaptırım riskini azaltmak\n" +
       "- Enerji, su ve hammadde kullanımını iyileştirerek maliyet düşürmek\n" +
