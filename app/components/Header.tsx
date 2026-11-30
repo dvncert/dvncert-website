@@ -394,7 +394,7 @@ export default function Header({ ekstraOgeler = [] }: { ekstraOgeler?: EkstraOge
 
             <Link href="/kariyer">Kariyer</Link>
             <Link href="/duyurular">Duyurular</Link>
-            <Link href="/blog">Blog</Link>
+            {/* Blog üst menüde yok; footer'da bağlantısı var. */}
 
             {ekstraOgeler.map((o) => (
               <Link
@@ -622,7 +622,6 @@ export default function Header({ ekstraOgeler = [] }: { ekstraOgeler?: EkstraOge
 
           <Link href="/kariyer" onClick={() => setMobilMenuAcik(false)}>Kariyer</Link>
           <Link href="/duyurular" onClick={() => setMobilMenuAcik(false)}>Duyurular</Link>
-          <Link href="/blog" onClick={() => setMobilMenuAcik(false)}>Blog</Link>
 
           {ekstraOgeler.map((o) => (
             <Link
