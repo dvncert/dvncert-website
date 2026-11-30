@@ -15,9 +15,9 @@ export const revalidate = 300;
 export async function generateMetadata(): Promise<Metadata> {
   return sayfaMetadataUret({
     yol: YOL,
-    title: "ISO Eğitimleri (Temel, İç Tetkikçi, Baş Denetçi)",
+    title: "Eğitimler: ISO, Kalite Araçları, IATF ve Karbon Ayak İzi",
     description:
-      "DVN Cert ISO eğitimleri: ISO 9001, 14001, 45001, 50001 ve ISO 19011 temel, iç tetkikçi ve baş denetçi eğitimleri. Çevrim içi veya yüz yüze, genel katılıma açık.",
+      "DVN Cert eğitimleri: ISO 9001, 14001, 45001, 50001, 27001, 22000 yönetim sistemleri; 8D, FMEA, SPC-MSA; IATF 16949, APQP-PPAP, VDA 6.3; enerji, su verimliliği ve karbon ayak izi. Online veya yüz yüze.",
   });
 }
 
@@ -56,8 +56,8 @@ export default async function EgitimlerSayfasi() {
 
       <HizmetHero
         etiket="Eğitimler"
-        baslik="ISO Yönetim Sistemleri Eğitimleri"
-        aciklama="Belgelendirme deneyimimizden edindiğimiz bilgi birikimini temel, iç tetkikçi ve baş denetçi eğitimleriyle paylaşıyoruz. Genel katılıma açık; çevrim içi veya yüz yüze."
+        baslik="Yönetim Sistemleri ve Kalite Eğitimleri"
+        aciklama="Yönetim sistemleri, kalite araçları, otomotiv (IATF 16949) ile enerji, su ve karbon ayak izi alanlarında; denetim deneyimimizi uygulamalı eğitimlerle paylaşıyoruz. Genel katılıma açık, çevrim içi veya yüz yüze."
         kirintilar={[{ etiket: "Hizmetler", href: "/hizmetler" }, { etiket: "Eğitimler" }]}
         gorsel="/gorseller/sayfalar/egitimler.webp"
         kartBaslik="Eğitim süreci"
@@ -93,7 +93,7 @@ export default async function EgitimlerSayfasi() {
           {gruplar.map((grup) => (
             <div key={grup.standart}>
               <h3 style={{ color: "var(--dvn-lacivert)", fontSize: 18, fontWeight: 600, margin: "0 0 16px", paddingBottom: 10, borderBottom: "0.5px solid var(--dvn-gri-300)" }}>
-                {grup.standart} Eğitimleri
+                {grup.baslik}
               </h3>
               <div className="dvn-egitim-grid" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 16 }}>
                 {grup.egitimler.map((e) => (
