@@ -1,6 +1,5 @@
 import Link from "next/link";
-import SayfaBaslik from "./SayfaBaslik";
-import KapakGorsel from "./KapakGorsel";
+import HizmetHero from "./HizmetHero";
 import Akordeon from "./Akordeon";
 import IlgiliYazilar from "./IlgiliYazilar";
 import { hizmetGetir } from "@/lib/hizmetler";
@@ -196,20 +195,22 @@ export default async function IsoStandartSayfasi({ slug }: { slug: string }) {
       <script type="application/ld+json" dangerouslySetInnerHTML={schemaScript(breadcrumbLd)} />
       <script type="application/ld+json" dangerouslySetInnerHTML={schemaScript(faqSchema(sss))} />
 
-      {/* Header + breadcrumb + hero */}
-      <SayfaBaslik
+      {/* İlk ekran: başlık, çağrılar ve animasyonlu belgelendirme akışı */}
+      <HizmetHero
         etiket={hizmet.kod ?? hizmet.kategori}
         baslik={hizmet.baslik}
         aciklama={hizmet.kisaAciklama}
         kirintilar={[{ etiket: "Hizmetler", href: "/hizmetler" }, { etiket: hizmet.baslik }]}
-      />
-
-      <KapakGorsel
-        src={hizmet.gorsel}
-        alt={`${hizmet.baslik} - DVN Cert belgelendirme`}
-        ikon={hizmet.ikon}
-        etiket={hizmet.baslik}
-        oncelik
+        gorsel={hizmet.gorsel}
+        kartBaslik="Belgelendirme akışı"
+        surecHref="#nasil-alinir"
+        adimlar={[
+          { baslik: "Başvuru ve Sözleşme", aciklama: "Kapsam netleşir, teklif ve sözleşme DBYS üzerinden online yürür." },
+          { baslik: "Aşama 1 Tetkiki", aciklama: `${sistem.nin.charAt(0).toLocaleUpperCase("tr-TR")}${sistem.nin.slice(1)} hazırlık durumu ve dokümantasyonu değerlendirilir.` },
+          { baslik: "Aşama 2 Tetkiki", aciklama: `${stdKod} şartlarının uygulanması yerinde ve kapsamlı olarak denetlenir.` },
+          { baslik: "Karar ve Sertifika", aciklama: `Tetkik ekibinden bağımsız karar sonrası ${stdKod} sertifikası düzenlenir.` },
+          { baslik: "Gözetim ve Yenileme", aciklama: "3 yıl geçerlilik boyunca yıllık gözetim, sonunda yeniden belgelendirme." },
+        ]}
       />
 
       {/* İçerik girişi + hızlı bağlantılar */}

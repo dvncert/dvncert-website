@@ -27,6 +27,7 @@ export default function HizmetHero({
   baglantilar = [],
   platformOzellikleri = [],
   kartBaslik = "Süreç akışı",
+  surecHref = "#surec",
 }: {
   etiket?: string;
   baslik: string;
@@ -39,11 +40,17 @@ export default function HizmetHero({
   platformOzellikleri?: string[];
   /** Animasyonlu kartın başlığı, ör. "Denetim akışı" */
   kartBaslik?: string;
+  /** "Süreci inceleyin" butonunun hedefi (sayfadaki süreç bölümünün id'si) */
+  surecHref?: string;
 }) {
   const tumKirintilar: Kirinti[] = [{ etiket: "Ana Sayfa", href: "/" }, ...kirintilar];
   const adimSuresi = 2.4; // saniye
   const dongu = adimlar.length * adimSuresi;
   const rakamlar = siteConfig.rakamlar.slice(0, 3);
+  // Adım sayısına göre vurgu dilimi: her adım döngünün 1/N'inde yanar.
+  const dilim = 100 / Math.max(adimlar.length, 1);
+  const yuzde = (x: number) => `${Math.min(x, 99.9).toFixed(2)}%`;
+  const [acil, tut, son] = [yuzde(dilim * 0.16), yuzde(dilim * 0.8), yuzde(dilim * 1.04)];
 
   return (
     <section className="dvn-hh">
@@ -81,7 +88,7 @@ export default function HizmetHero({
               </svg>
             </Link>
             {adimlar.length > 0 && (
-              <a href="#surec" className="dvn-hh-btn-ikincil">
+              <a href={surecHref} className="dvn-hh-btn-ikincil">
                 Süreci inceleyin
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden>
                   <path d="M12 5v14M6 13l6 6 6-6" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
@@ -255,16 +262,16 @@ export default function HizmetHero({
         @keyframes dvn-hh-zipla { 0%,100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
         @keyframes dvn-hh-nabiz { 0% { box-shadow: 0 0 0 0 rgba(22,163,74,0.5); } 100% { box-shadow: 0 0 0 8px rgba(22,163,74,0); } }
         @keyframes dvn-hh-dolum { from { transform: scaleY(0); } to { transform: scaleY(1); } }
-        /* Her adım döngünün kendi diliminde (~%25) vurgulanır; gecikme li başına verilir. */
+        /* Her adım döngünün kendi diliminde (1/N) vurgulanır; gecikme li başına verilir. */
         @keyframes dvn-hh-vurgu {
           0% { background: transparent; }
-          4%, 20% { background: var(--dvn-turuncu-soluk); }
-          26%, 100% { background: transparent; }
+          ${acil}, ${tut} { background: var(--dvn-turuncu-soluk); }
+          ${son}, 100% { background: transparent; }
         }
         @keyframes dvn-hh-no {
           0% { background: #fff; color: var(--dvn-lacivert); border-color: var(--dvn-gri-300); transform: scale(1); }
-          4%, 20% { background: var(--dvn-turuncu-koyu); color: #fff; border-color: var(--dvn-turuncu-koyu); transform: scale(1.08); }
-          26%, 100% { background: #fff; color: var(--dvn-lacivert); border-color: var(--dvn-gri-300); transform: scale(1); }
+          ${acil}, ${tut} { background: var(--dvn-turuncu-koyu); color: #fff; border-color: var(--dvn-turuncu-koyu); transform: scale(1.08); }
+          ${son}, 100% { background: #fff; color: var(--dvn-lacivert); border-color: var(--dvn-gri-300); transform: scale(1); }
         }
 
         @media (max-width: 980px) {
