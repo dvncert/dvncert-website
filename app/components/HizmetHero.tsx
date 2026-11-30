@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { siteConfig } from "@/lib/site-config";
 import type { Kirinti } from "./SayfaBaslik";
 
@@ -28,6 +29,9 @@ export default function HizmetHero({
   platformOzellikleri = [],
   kartBaslik = "Süreç akışı",
   surecHref = "#surec",
+  surecEtiket = "Süreci inceleyin",
+  cta,
+  kart,
 }: {
   etiket?: string;
   baslik: string;
@@ -42,6 +46,11 @@ export default function HizmetHero({
   kartBaslik?: string;
   /** "Süreci inceleyin" butonunun hedefi (sayfadaki süreç bölümünün id'si) */
   surecHref?: string;
+  surecEtiket?: string;
+  /** Birincil çağrı (varsayılan: "Teklif İsteyin" → /iletisim) */
+  cta?: ReactNode;
+  /** Sağdaki kartın yerine gösterilecek özel içerik */
+  kart?: ReactNode;
 }) {
   const tumKirintilar: Kirinti[] = [{ etiket: "Ana Sayfa", href: "/" }, ...kirintilar];
   const adimSuresi = 2.4; // saniye
@@ -81,15 +90,17 @@ export default function HizmetHero({
           <p className="dvn-hh-aciklama">{aciklama}</p>
 
           <div className="dvn-hh-cta">
+            {cta ?? (
             <Link href="/iletisim" className="dvn-btn-primary dvn-hh-btn">
               Teklif İsteyin
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden>
                 <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </Link>
-            {adimlar.length > 0 && (
+            )}
+            {(adimlar.length > 0 || kart) && (
               <a href={surecHref} className="dvn-hh-btn-ikincil">
-                Süreci inceleyin
+                {surecEtiket}
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden>
                   <path d="M12 5v14M6 13l6 6 6-6" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
@@ -108,7 +119,9 @@ export default function HizmetHero({
         </div>
 
         {/* SAĞ — animasyonlu kart */}
-        {(adimlar.length > 0 || baglantilar.length > 0) && (
+        {kart ? (
+          <div className="dvn-hh-kart">{kart}</div>
+        ) : (adimlar.length > 0 || baglantilar.length > 0) && (
           <div className="dvn-hh-kart">
             {adimlar.length > 0 ? (
               <>

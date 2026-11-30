@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import SayfaBaslik from "../components/SayfaBaslik";
-import KapakGorsel from "../components/KapakGorsel";
+import HizmetHero from "../components/HizmetHero";
+import EgitimHaberVer from "../components/EgitimHaberVer";
 import HizmetIkon from "../components/HizmetIkon";
 import { courseSchema, breadcrumbSchema, schemaScript } from "@/lib/seo-schemas";
 import { sayfaIcerigiGetir, alanDegeri } from "@/lib/sayfa-icerigi";
@@ -25,6 +25,7 @@ export default async function EgitimlerSayfasi() {
   const icerik = await sayfaIcerigiGetir(YOL);
   const al = (anahtar: string) => alanDegeri(icerik, YOL, anahtar);
   const gruplar = egitimGruplari();
+  const secenekler = gruplar.flatMap((g) => g.egitimler).map((e) => ({ ad: e.baslik, slug: e.slug }));
 
   return (
     <main>
@@ -53,14 +54,23 @@ export default async function EgitimlerSayfasi() {
         />
       ))}
 
-      <SayfaBaslik
-        etiket="HİZMETLERİMİZ"
-        baslik="Eğitimler"
-        aciklama="Uluslararası belgelendirme deneyimimizden edindiğimiz bilgi birikimini, genel katılıma açık profesyonel eğitim programlarımızla paylaşıyoruz."
+      <HizmetHero
+        etiket="Eğitimler"
+        baslik="ISO Yönetim Sistemleri Eğitimleri"
+        aciklama="Belgelendirme deneyimimizden edindiğimiz bilgi birikimini temel, iç tetkikçi ve baş denetçi eğitimleriyle paylaşıyoruz. Genel katılıma açık; çevrim içi veya yüz yüze."
         kirintilar={[{ etiket: "Hizmetler", href: "/hizmetler" }, { etiket: "Eğitimler" }]}
+        gorsel="/gorseller/sayfalar/egitimler.webp"
+        kartBaslik="Eğitim süreci"
+        surecHref="#egitimler"
+        surecEtiket="Eğitimleri inceleyin"
+        cta={<EgitimHaberVer secenekler={secenekler} />}
+        adimlar={[
+          { baslik: "Kayıt oluşturun", aciklama: "İlgilendiğiniz eğitim için ad, telefon ve e-posta bilgilerinizi bırakın." },
+          { baslik: "Tarih bildirimi", aciklama: "Eğitim tarihi kesinleştiğinde sizi arar veya e-postayla bilgilendiririz." },
+          { baslik: "Eğitim", aciklama: "Çevrim içi (canlı) veya yüz yüze sınıf ortamında, genel katılıma açık." },
+          { baslik: "Katılım belgesi", aciklama: "Eğitimi tamamlayanlara verilen belge, numara veya QR kodla doğrulanabilir." },
+        ]}
       />
-
-      <KapakGorsel src="/gorseller/sayfalar/egitimler.webp" alt="DVN Cert ISO yönetim sistemleri eğitimleri" ikon="egitim" etiket="ISO Yönetim Sistemleri Eğitimleri" oncelik />
 
       {/* Giriş */}
       <section className="dvn-reveal" style={{ background: "white", padding: "60px 32px 36px" }}>
@@ -78,7 +88,7 @@ export default async function EgitimlerSayfasi() {
       </section>
 
       {/* Eğitim grupları */}
-      <section className="dvn-reveal" style={{ background: "white", padding: "0 32px 60px" }}>
+      <section id="egitimler" className="dvn-reveal" style={{ background: "white", padding: "0 32px 60px", scrollMarginTop: 90 }}>
         <div style={{ maxWidth: 1100, margin: "0 auto", display: "flex", flexDirection: "column", gap: 44 }}>
           {gruplar.map((grup) => (
             <div key={grup.standart}>
@@ -87,29 +97,34 @@ export default async function EgitimlerSayfasi() {
               </h3>
               <div className="dvn-egitim-grid" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 16 }}>
                 {grup.egitimler.map((e) => (
-                  <Link
+                  <div
                     key={e.slug}
-                    href={`/egitimler/${e.slug}`}
                     className="dvn-egitim-kart"
-                    style={{ display: "flex", flexDirection: "column", gap: 12, background: "var(--dvn-gri-50)", borderRadius: 14, padding: "22px 22px", border: "0.5px solid var(--dvn-gri-300)", textDecoration: "none", color: "inherit", transition: "all 0.3s ease" }}
+                    style={{ display: "flex", flexDirection: "column", gap: 12, background: "var(--dvn-gri-50)", borderRadius: 14, padding: "22px 22px", border: "0.5px solid var(--dvn-gri-300)", color: "inherit", transition: "all 0.3s ease" }}
                   >
                     <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                       <div className="dvn-egitim-ikon" style={{ flexShrink: 0, width: 46, height: 46, borderRadius: 11, background: "var(--dvn-gradient-lacivert)", color: "var(--dvn-altin-acik)", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 6px 16px rgba(2,35,152,0.15)" }}>
                         <HizmetIkon ad={e.ikon} size={23} />
                       </div>
-                      <span style={{ fontSize: 11, fontWeight: 600, color: "var(--dvn-turuncu)", letterSpacing: "0.5px" }}>{e.sure} · {e.seviye}</span>
+                      <span style={{ fontSize: 11, fontWeight: 600, color: "var(--dvn-turuncu-koyu)", letterSpacing: "0.5px" }}>{e.sure} · {e.seviye}</span>
                     </div>
                     <div>
-                      <h4 style={{ color: "var(--dvn-lacivert)", fontSize: 15, fontWeight: 600, margin: "0 0 6px", lineHeight: 1.35 }}>{e.baslik}</h4>
+                      <h4 style={{ color: "var(--dvn-lacivert)", fontSize: 15, fontWeight: 600, margin: "0 0 6px", lineHeight: 1.35 }}>
+                        {/* Kartın tamamı bu bağlantıyla tıklanır (::after); buton üstte kalır. */}
+                        <Link href={`/egitimler/${e.slug}`} className="dvn-egitim-kart-link">{e.baslik}</Link>
+                      </h4>
                       <p style={{ fontSize: 13, color: "var(--dvn-gri-500)", lineHeight: 1.6, margin: 0 }}>{e.kisaAciklama}</p>
                     </div>
-                    <span style={{ marginTop: "auto", display: "inline-flex", alignItems: "center", gap: 5, fontSize: 13, fontWeight: 500, color: "var(--dvn-turuncu)" }}>
-                      İncele
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-                        <path d="M5 12h14M13 5l7 7-7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                      </svg>
-                    </span>
-                  </Link>
+                    <div style={{ marginTop: "auto", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
+                      <span aria-hidden style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: 13, fontWeight: 500, color: "var(--dvn-lacivert)" }}>
+                        İncele
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                          <path d="M5 12h14M13 5l7 7-7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                      </span>
+                      <EgitimHaberVer egitim={{ ad: e.baslik, slug: e.slug }} gorunum="kart" />
+                    </div>
+                  </div>
                 ))}
               </div>
             </div>
@@ -159,6 +174,10 @@ export default async function EgitimlerSayfasi() {
           border-color: rgba(212,169,63,0.4) !important;
         }
         .dvn-egitim-kart:hover::before { transform: scaleX(1); }
+        .dvn-egitim-kart-link { color: inherit; }
+        .dvn-egitim-kart-link::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: 14px; }
+        .dvn-egitim-kart-link:focus-visible { outline: none; }
+        .dvn-egitim-kart:has(.dvn-egitim-kart-link:focus-visible) { outline: 2px solid var(--dvn-lacivert); outline-offset: 2px; }
         .dvn-egitim-ikon { transition: transform 0.32s ease; }
         .dvn-egitim-kart:hover .dvn-egitim-ikon { transform: scale(1.08) rotate(-3deg); }
         @media (max-width: 900px) {

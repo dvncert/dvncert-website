@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import SayfaBaslik from "../../components/SayfaBaslik";
-import KapakGorsel from "../../components/KapakGorsel";
+import HizmetHero from "../../components/HizmetHero";
 import HizmetIkon from "../../components/HizmetIkon";
 import IcerikMetin from "../../components/IcerikMetin";
-import EgitimKayitFormu from "../../components/EgitimKayitFormu";
+import EgitimHaberVer from "../../components/EgitimHaberVer";
 import { egitimler, egitimGetir } from "@/lib/egitimler";
 import { hizmetGetir } from "@/lib/hizmetler";
 import { blogGetir } from "@/lib/blog";
@@ -81,36 +80,35 @@ export default async function EgitimDetaySayfasi({ params }: Params) {
         />
       )}
 
-      <SayfaBaslik
+      <HizmetHero
         etiket={egitim.kod ?? egitim.standart}
         baslik={egitim.baslik}
         aciklama={egitim.kisaAciklama}
         kirintilar={[{ etiket: "Eğitimler", href: "/egitimler" }, { etiket: egitim.baslik }]}
+        gorsel={egitim.gorsel}
+        surecHref="#icerik"
+        surecEtiket="Eğitim içeriği"
+        cta={<EgitimHaberVer egitim={{ ad: egitim.baslik, slug: egitim.slug }} />}
+        kart={
+          <>
+            <div className="dvn-hh-kart-ust">
+              <span>Eğitim künyesi</span>
+              <span className="dvn-hh-canli" aria-hidden>
+                <i /> genel katılıma açık
+              </span>
+            </div>
+            <dl className="dvn-egitim-kunye">
+              {kunye.map((k, i) => (
+                <div key={k.etiket} style={{ animationDelay: `${0.15 + i * 0.1}s` }}>
+                  <dt>{k.etiket}</dt>
+                  <dd>{k.deger}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="dvn-egitim-kunye-not">{egitim.onKosul}</p>
+          </>
+        }
       />
-
-      <KapakGorsel src={egitim.gorsel} alt={`${egitim.baslik} - DVN Cert eğitim programı`} ikon={egitim.ikon} etiket={egitim.baslik} oncelik />
-
-      {/* Künye */}
-      <section style={{ background: "white", padding: "40px 32px 0" }}>
-        <div style={{ maxWidth: 860, margin: "0 auto" }}>
-          <div
-            className="dvn-kunye-grid"
-            style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 14 }}
-          >
-            {kunye.map((k) => (
-              <div
-                key={k.etiket}
-                style={{ background: "var(--dvn-gri-50)", borderRadius: 12, padding: "16px 18px", border: "0.5px solid var(--dvn-gri-300)" }}
-              >
-                <p style={{ fontSize: 10.5, color: "var(--dvn-turuncu)", fontWeight: 600, letterSpacing: "1px", margin: "0 0 6px", textTransform: "uppercase" }}>
-                  {k.etiket}
-                </p>
-                <p style={{ fontSize: 14, color: "var(--dvn-lacivert)", fontWeight: 600, margin: 0, lineHeight: 1.35 }}>{k.deger}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
 
       {/* Tanıtım */}
       <section style={{ background: "white", padding: "36px 32px 56px" }}>
@@ -149,7 +147,7 @@ export default async function EgitimDetaySayfasi({ params }: Params) {
       </section>
 
       {/* Eğitim içeriği (konular) */}
-      <section style={{ background: "white", padding: "60px 32px" }}>
+      <section id="icerik" style={{ background: "white", padding: "60px 32px", scrollMarginTop: 90 }}>
         <div style={{ maxWidth: 860, margin: "0 auto" }}>
           <div style={{ marginBottom: 28 }}>
             <p style={{ fontSize: 11, color: "var(--dvn-turuncu)", fontWeight: 500, letterSpacing: "1.5px", margin: "0 0 8px" }}>
@@ -268,19 +266,21 @@ export default async function EgitimDetaySayfasi({ params }: Params) {
         </section>
       )}
 
-      {/* Ön kayıt formu */}
+      {/* Kayıt çağrısı */}
       <section style={{ background: "white", padding: "60px 32px" }}>
-        <div style={{ maxWidth: 760, margin: "0 auto", background: "var(--dvn-gri-50)", borderRadius: 16, padding: "32px 28px", border: "0.5px solid var(--dvn-gri-300)" }}>
-          <p style={{ fontSize: 11, color: "var(--dvn-turuncu)", fontWeight: 500, letterSpacing: "1.5px", margin: "0 0 8px" }}>
-            ÖN KAYIT
-          </p>
-          <h2 style={{ color: "var(--dvn-lacivert)", fontSize: 21, fontWeight: 500, margin: "0 0 6px", lineHeight: 1.3 }}>
-            {egitim.baslik} için ön kayıt
-          </h2>
-          <p style={{ fontSize: 14, color: "var(--dvn-gri-500)", lineHeight: 1.7, margin: "0 0 22px" }}>
-            Genel katılıma açık bu eğitimin tarihleri ve kayıt bilgileri için ön kayıt oluşturun; sizinle iletişime geçelim.
-          </p>
-          <EgitimKayitFormu egitimAdi={egitim.baslik} egitimSlug={egitim.slug} />
+        <div style={{ maxWidth: 760, margin: "0 auto", background: "var(--dvn-gri-50)", borderRadius: 16, padding: "32px 28px", border: "0.5px solid var(--dvn-gri-300)", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 20, flexWrap: "wrap" }}>
+          <div style={{ flex: "1 1 320px" }}>
+            <p style={{ fontSize: 11, color: "var(--dvn-turuncu-koyu)", fontWeight: 600, letterSpacing: "1.5px", margin: "0 0 8px" }}>
+              EĞİTİM KAYDI
+            </p>
+            <h2 style={{ color: "var(--dvn-lacivert)", fontSize: 21, fontWeight: 500, margin: "0 0 6px", lineHeight: 1.3 }}>
+              {egitim.baslik} için kayıt oluşturun
+            </h2>
+            <p style={{ fontSize: 14, color: "var(--dvn-gri-500)", lineHeight: 1.7, margin: 0 }}>
+              Ad, telefon ve e-posta bilgilerinizi bırakın; eğitim tarihi kesinleştiğinde size haber verelim.
+            </p>
+          </div>
+          <EgitimHaberVer egitim={{ ad: egitim.baslik, slug: egitim.slug }} />
         </div>
       </section>
 
@@ -303,6 +303,12 @@ export default async function EgitimDetaySayfasi({ params }: Params) {
       </section>
 
       <style>{`
+        .dvn-egitim-kunye { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .dvn-egitim-kunye > div { background: var(--dvn-gri-50); border: 1px solid var(--dvn-gri-200); border-radius: 12px; padding: 14px 16px; animation: dvn-hh-gir 0.5s ease both; }
+        .dvn-egitim-kunye dt { font-size: 10.5px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--dvn-turuncu-koyu); margin: 0 0 5px; }
+        .dvn-egitim-kunye dd { margin: 0; font-size: 15px; font-weight: 600; color: var(--dvn-lacivert); line-height: 1.35; }
+        .dvn-egitim-kunye-not { font-size: 12.5px; line-height: 1.55; color: var(--dvn-gri-500); margin: 14px 0 0; padding-top: 12px; border-top: 1px dashed var(--dvn-gri-300); }
+        @media (prefers-reduced-motion: reduce) { .dvn-egitim-kunye > div { animation: none; } }
         .dvn-std-kart:hover { transform: translateY(-4px); box-shadow: 0 12px 28px rgba(2,35,152,0.1) !important; }
         .dvn-sss-baslik::-webkit-details-marker { display: none; }
         .dvn-sss[open] .dvn-sss-ok { transform: rotate(180deg); }
@@ -312,7 +318,6 @@ export default async function EgitimDetaySayfasi({ params }: Params) {
         @media (max-width: 820px) {
           .dvn-fayda-grid { grid-template-columns: 1fr !important; }
           .dvn-std-kart-grid { grid-template-columns: 1fr !important; }
-          .dvn-kunye-grid { grid-template-columns: 1fr 1fr !important; }
         }
       `}</style>
     </main>

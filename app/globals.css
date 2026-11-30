@@ -961,3 +961,61 @@ img {
 .dvn-tablo td { padding: 10px 14px; border-top: 0.5px solid var(--dvn-gri-300); vertical-align: top; }
 .dvn-tablo tbody tr:nth-child(even) td { background: var(--dvn-gri-50); }
 .dvn-tablo td:first-child { font-weight: 600; color: var(--dvn-lacivert); }
+
+/* ==========================================
+   EĞİTİM KAYIT PENCERESİ (app/components/EgitimHaberVer.tsx)
+   ========================================== */
+.dvn-ehv-btn { padding: 13px 24px !important; font-size: 14.5px !important; border: none; cursor: pointer; font-family: inherit; }
+.dvn-ehv-kart-btn {
+  position: relative; z-index: 2;
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: inherit; font-size: 12.5px; font-weight: 600;
+  color: var(--dvn-turuncu-koyu); background: #fff;
+  border: 1px solid rgba(180,86,10,0.35); border-radius: 999px;
+  padding: 7px 13px; min-height: 32px; cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.dvn-ehv-kart-btn:hover { background: var(--dvn-turuncu-koyu); color: #fff; border-color: var(--dvn-turuncu-koyu); }
+
+.dvn-ehv {
+  /* Genel sıfırlama (* { margin: 0 }) tarayıcının ortalamasını bozar; açıkça ortala. */
+  position: fixed; inset: 0; margin: auto; height: fit-content;
+  border: none; padding: 0; border-radius: 18px;
+  width: min(460px, calc(100vw - 28px)); max-height: calc(100dvh - 28px);
+  box-shadow: 0 30px 80px rgba(1,15,70,0.45);
+  color: var(--dvn-gri-700);
+}
+.dvn-ehv::backdrop { background: rgba(1,18,64,0.62); backdrop-filter: blur(3px); }
+.dvn-ehv[open] { animation: dvn-ehv-gir 0.28s cubic-bezier(.2,.7,.2,1); }
+@keyframes dvn-ehv-gir { from { opacity: 0; transform: translateY(16px) scale(0.98); } to { opacity: 1; transform: none; } }
+.dvn-ehv-ic { position: relative; padding: 28px 26px 24px; }
+.dvn-ehv-kapat {
+  position: absolute; top: 12px; right: 12px; width: 36px; height: 36px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: none; border-radius: 50%; background: var(--dvn-gri-50); color: var(--dvn-gri-500); cursor: pointer;
+}
+.dvn-ehv-kapat:hover { background: var(--dvn-gri-200); color: var(--dvn-lacivert); }
+.dvn-ehv-etiket { font-size: 11px; font-weight: 700; letter-spacing: 1.5px; color: var(--dvn-turuncu-koyu); margin: 0 0 6px; }
+.dvn-ehv h2 { font-size: 20px; font-weight: 600; color: var(--dvn-lacivert); margin: 0 36px 6px 0; line-height: 1.3; }
+.dvn-ehv-aciklama { font-size: 13.5px; line-height: 1.6; color: var(--dvn-gri-500); margin: 0 0 18px; }
+.dvn-ehv-form { display: grid; gap: 12px; position: relative; }
+.dvn-ehv-form label { display: flex; flex-direction: column; gap: 5px; }
+.dvn-ehv-form label > span { font-size: 12.5px; font-weight: 600; color: var(--dvn-gri-700); }
+.dvn-ehv-form input:not([type="checkbox"]), .dvn-ehv-form select {
+  font-family: inherit; font-size: 14.5px; color: var(--dvn-lacivert);
+  background: #fff; border: 1px solid var(--dvn-gri-300); border-radius: 10px;
+  padding: 11px 13px; width: 100%;
+}
+.dvn-ehv-form input:focus, .dvn-ehv-form select:focus { outline: none; border-color: var(--dvn-lacivert); box-shadow: 0 0 0 3px rgba(2,35,152,0.12); }
+.dvn-ehv-form .dvn-ehv-kvkk { flex-direction: row; align-items: flex-start; gap: 9px; margin-top: 2px; }
+.dvn-ehv-kvkk input { width: 17px; height: 17px; margin-top: 2px; flex-shrink: 0; accent-color: var(--dvn-turuncu-koyu); }
+.dvn-ehv-form .dvn-ehv-kvkk > span { font-size: 12.5px; font-weight: 400; line-height: 1.5; color: var(--dvn-gri-500); }
+.dvn-ehv-kvkk a { color: var(--dvn-lacivert); text-decoration: underline; text-underline-offset: 2px; }
+.dvn-ehv-gonder { justify-content: center; width: 100%; margin-top: 4px; }
+.dvn-ehv-gonder:disabled { opacity: 0.7; cursor: default; }
+.dvn-ehv-hata { font-size: 13px; color: #b42318; margin: 0; }
+.dvn-ehv-tamam { text-align: center; padding: 10px 4px 4px; }
+.dvn-ehv-tamam h2 { margin: 14px 0 6px; }
+.dvn-ehv-tamam p { font-size: 14px; line-height: 1.6; color: var(--dvn-gri-500); margin: 0 0 20px; }
+.dvn-ehv-tamam-ikon { display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 50%; background: #e7f6ec; color: #16a34a; }
+@media (prefers-reduced-motion: reduce) { .dvn-ehv[open] { animation: none; } }
