@@ -14,7 +14,7 @@ export default async function IlgiliYazilar({
   arkaplan = "white",
   limit = 3,
 }: {
-  hizmetSlug: string;
+  hizmetSlug: string | string[];
   arkaplan?: string;
   limit?: number;
 }) {

@@ -96,7 +96,7 @@ export const bayiKumesi: BlogYazisi[] = [
       "Evet, franchise sözleşmesi markaya denetim hakkı tanıyorsa habersiz denetim yapılabilir ve noktanın olağan işleyişini en doğru gösteren yöntem budur. Kayıt ve belge incelemesi ağırlıklı denetimlerde ise önceden bildirim, ilgili sorumlunun hazır bulunmasını sağlar. Birçok marka iki yöntemi belirli bir oranla birlikte kullanır.\n\n" +
       "## Denetimi neden bağımsız bir kuruluş yapmalı?\n\n" +
       "Markanın saha ekibi franchise alanla ticari ve kişisel bir ilişki içindedir; bu durum değerlendirmenin tarafsızlığını zayıflatabilir ve noktalar arasında tutarsız puanlamaya yol açabilir. Bağımsız bir denetçi tüm noktaları aynı ölçütle değerlendirir; raporlar, sözleşme yaptırımı gibi hassas kararlarda daha kolay savunulur. Bağımsız denetimin tedarik zincirindeki karşılığı için [tedarikçi denetimi](" + TEDARIKCI + ") hizmetimize bakabilirsiniz.",
-    ilgiliHizmetler: ["sube-denetimi", "bayi-denetimi"],
+    ilgiliHizmetler: ["sube-denetimi", "bayi-denetimi", "ikinci-taraf-denetim"],
   },
   {
     slug: "tedarikci-denetim-firmasi-nasil-secilir",
@@ -130,6 +130,6 @@ export const bayiKumesi: BlogYazisi[] = [
       "En sık hata, denetim firmasını yalnızca denetim günü ücretine göre seçmektir. Düşük ücretli ama kanıtsız, puanlaması belirsiz veya takibi yapılmayan bir denetim, uygunsuzlukların kapanmasını sağlamaz ve satın alma kararlarına güvenilir veri üretmez. Değerlendirmeyi denetim başına maliyet yerine, kapanan uygunsuzluk ve azalan kalite şikâyeti gibi sonuçlar üzerinden yapmak daha doğrudur.\n\n" +
       "## DVN Cert bu kriterleri nasıl karşılar?\n\n" +
       "DVN Cert, ikinci taraf denetimlerini tarafsızlık, bağımsızlık ve gizlilik ilkeleriyle yürütür; denetlediği taraflara danışmanlık vermez. Kontrol listelerini sizin şartnamenize ve standartlarınıza göre birlikte hazırlar, bulguları kanıtlarıyla birlikte puanlanmış raporla sunar. Tedarikçi denetimleri, [DBYS üzerinden online](/blog/tedarikci-denetim-yonetimi-yazilimi) yönetilir: denetim planlaması, denetçi ataması, bulgu ve uygunsuzluk takibi ve raporların online onayı tek sistemde yürür. Hizmetlerimiz için [tedarikçi denetimi](" + TEDARIKCI + "), [şube ve mağaza denetimi](" + SUBE + ") ve [bayi denetimi](" + BAYI + ") sayfalarımızı inceleyebilirsiniz.",
-    ilgiliHizmetler: ["tedarikci-denetimi", "bayi-denetimi", "sube-denetimi"],
+    ilgiliHizmetler: ["tedarikci-denetimi", "bayi-denetimi", "sube-denetimi", "ikinci-taraf-denetim"],
   },
 ];

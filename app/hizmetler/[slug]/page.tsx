@@ -57,6 +57,7 @@ export default async function HizmetDetaySayfasi({ params }: Params) {
             hizmetTipi: hizmet.kategori,
             alternatifAdlar: hizmet.alternatifAdlar,
             hedefKitle: hizmet.hedefKitle,
+            altHizmetler: hizmet.altKartlar?.kartlar.map((k) => ({ ad: k.baslik, url: k.href, aciklama: k.aciklama })),
           })
         )}
       />
@@ -98,7 +99,7 @@ export default async function HizmetDetaySayfasi({ params }: Params) {
         adimlar={hizmet.surec}
         baglantilar={altStandartlar.map((s) => ({ baslik: s.baslik, href: `/hizmetler/${s.slug}` }))}
         platformOzellikleri={hizmet.platform?.ozellikler.map((o) => o.baslik)}
-        kartBaslik={hizmet.kategori === "Denetim" ? "Denetim akışı" : "Belgelendirme akışı"}
+        kartBaslik={hizmet.kategori === "Sistem Belgelendirme" ? "Belgelendirme akışı" : "Denetim akışı"}
       />
 
       {/* Giriş */}
@@ -108,6 +109,66 @@ export default async function HizmetDetaySayfasi({ params }: Params) {
           <IcerikMetin metin={hizmet.giris} paragrafStil={{ margin: "0 0 18px" }} />
         </div>
       </section>
+
+      {/* Alt hizmet / konu kartları (merkez sayfalar) */}
+      {hizmet.altKartlar && (
+        <section style={{ background: "white", padding: "0 32px 60px" }}>
+          <div style={{ maxWidth: 1100, margin: "0 auto" }}>
+            <div style={{ marginBottom: 30 }}>
+              <p style={{ fontSize: 11, color: "var(--dvn-turuncu)", fontWeight: 500, letterSpacing: "1.5px", margin: "0 0 8px" }}>
+                {hizmet.altKartlar.etiket}
+              </p>
+              <h2 style={{ color: "var(--dvn-lacivert)", fontSize: 25, fontWeight: 500, margin: 0, lineHeight: 1.3 }}>
+                {hizmet.altKartlar.baslik}
+              </h2>
+              {hizmet.altKartlar.aciklama && (
+                <p style={{ fontSize: 15, color: "var(--dvn-gri-700)", lineHeight: 1.7, margin: "10px 0 0", maxWidth: 820 }}>
+                  {hizmet.altKartlar.aciklama}
+                </p>
+              )}
+            </div>
+            <div className="dvn-altkart-grid" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 18 }}>
+              {hizmet.altKartlar.kartlar.map((k) => (
+                <Link
+                  key={k.href}
+                  href={k.href}
+                  className="dvn-std-kart"
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: 12,
+                    background: "var(--dvn-gri-50)",
+                    borderRadius: 14,
+                    padding: "24px 22px",
+                    border: "0.5px solid var(--dvn-gri-300)",
+                    borderLeft: "3px solid var(--dvn-turuncu)",
+                    textDecoration: "none",
+                    color: "inherit",
+                    transition: "all 0.3s ease",
+                  }}
+                >
+                  <div
+                    style={{
+                      width: 44,
+                      height: 44,
+                      borderRadius: 11,
+                      background: "var(--dvn-altin-soluk)",
+                      color: "var(--dvn-altin)",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    <HizmetIkon ad={k.ikon ?? "denetim"} size={22} />
+                  </div>
+                  <h3 style={{ color: "var(--dvn-lacivert)", fontSize: 16, fontWeight: 600, margin: 0, lineHeight: 1.3 }}>{k.baslik}</h3>
+                  <p style={{ fontSize: 13, color: "var(--dvn-gri-500)", lineHeight: 1.6, margin: 0 }}>{k.aciklama}</p>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Karşılaştırma tablosu */}
       {hizmet.karsilastirma && (
@@ -429,7 +490,15 @@ export default async function HizmetDetaySayfasi({ params }: Params) {
       )}
 
       {/* İlgili blog yazıları (hizmet → blog geri linkleme) */}
-      <IlgiliYazilar hizmetSlug={hizmet.slug} arkaplan="white" />
+      <IlgiliYazilar
+        hizmetSlug={
+          hizmet.altKartlar
+            ? [hizmet.slug, ...hizmet.altKartlar.kartlar.filter((k) => k.href.startsWith("/hizmetler/")).map((k) => k.href.slice("/hizmetler/".length))]
+            : hizmet.slug
+        }
+        arkaplan="white"
+        limit={hizmet.altKartlar ? 6 : 3}
+      />
 
       {/* CTA */}
       <section style={{ background: "white", padding: "0 32px 70px" }}>
@@ -508,11 +577,13 @@ export default async function HizmetDetaySayfasi({ params }: Params) {
         @media (max-width: 820px) {
           .dvn-fayda-grid { grid-template-columns: 1fr !important; }
           .dvn-std-kart-grid { grid-template-columns: 1fr !important; }
+          .dvn-altkart-grid { grid-template-columns: 1fr 1fr !important; }
           .dvn-surec-grid { grid-template-columns: 1fr 1fr !important; }
           .dvn-platform-grid { grid-template-columns: 1fr 1fr !important; }
         }
         @media (max-width: 560px) {
           .dvn-platform-grid { grid-template-columns: 1fr !important; }
+          .dvn-altkart-grid { grid-template-columns: 1fr !important; }
         }
         @media (max-width: 520px) {
           .dvn-surec-grid { grid-template-columns: 1fr !important; }

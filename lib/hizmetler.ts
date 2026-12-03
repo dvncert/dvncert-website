@@ -55,6 +55,13 @@ export type Hizmet = {
     sutunlar: string[];
     satirlar: string[][];
   };
+  /** Merkez (hub) sayfalarda alt hizmet/konu kartları; Service şemasında hasOfferCatalog olarak da verilir. */
+  altKartlar?: {
+    etiket: string;
+    baslik: string;
+    aciklama?: string;
+    kartlar: { baslik: string; aciklama: string; href: string; ikon?: string }[];
+  };
 };
 
 /** Hizmetlerde guncellenme verilmemişse kullanılan taban tarih. */
@@ -205,6 +212,121 @@ export const hizmetler: Hizmet[] = [
     surec: isoSurec,
   },
   {
+    slug: "ikinci-taraf-denetim",
+    kategori: "İkinci Taraf Denetim",
+    baslik: "İkinci Taraf Denetim",
+    seoTitle: "İkinci Taraf Denetim (2. Taraf Denetim) Nedir? Türleri ve Hizmeti",
+    seoAciklama:
+      "İkinci taraf denetim; tedarikçi, fason üretici, şube, franchise ve bayilerin müşteri kuruluş adına denetlenmesidir. Türleri, kriterleri, rapor ve süreç.",
+    alternatifAdlar: ["2. taraf denetim", "2. taraf denetimi", "İkinci taraf denetimi", "Second-party audit", "Müşteri denetimi", "İş ortağı denetimi"],
+    hedefKitle: [
+      "Satın alma ve tedarik zinciri yöneticileri",
+      "Kalite yöneticileri",
+      "Zincir mağaza, franchise ve bayi ağı yöneten markalar",
+      "Üretici firmalar",
+    ],
+    guncellenme: "2026-12-03",
+    kisaAciklama:
+      "Tedarikçi, fason üretici, alt yüklenici, şube, franchise ve bayilerinizi sizin kriterlerinize göre bağımsız tetkikçilerle denetliyor, puanlanmış raporla sunuyoruz.",
+    ikon: "denetim",
+    gorsel: "/gorseller/hizmetler/tedarikci-denetimi.webp",
+    giris:
+      "İkinci taraf denetim (2. taraf denetim), bir kuruluşun kendisiyle sözleşme ilişkisi bulunan bir tarafı (tedarikçisini, fason üreticisini, alt yüklenicisini, şubesini, franchise alanını veya bayisini) kendi belirlediği kriterlere göre denetlemesi ya da bağımsız bir denetim kuruluşuna denetletmesidir. Denetim müşteri kuruluş adına yapılır ve sonucunda sertifika değil, puanlanmış bir denetim raporu düzenlenir.\n\n" +
+      "Denetimler denetimi kimin yaptığına göre üçe ayrılır: birinci taraf denetim kuruluşun kendi iç denetimidir, üçüncü taraf denetim ise bağımsız bir belgelendirme kuruluşunun sertifikayla sonuçlanan denetimidir. İkinci taraf denetim bu ikisinin arasında durur: denetleyen, denetlenenle ticari ilişkisi olan müşteri taraftır. Ayrıntılı karşılaştırma için [birinci, ikinci ve üçüncü taraf denetim farkı](/blog/birinci-ikinci-ucuncu-taraf-denetim-farki) yazımıza bakabilirsiniz.\n\n" +
+      "İkinci taraf denetimin en yaygın türü [tedarikçi denetimi](/hizmetler/tedarikci-denetimi)dir; satın alınan ürün ve hizmetin kalitesini etkileyen tedarikçi, [fason üretici](/blog/fason-uretici-denetimi) ve alt yükleniciler bu kapsamda denetlenir. Markanın kendi işlettiği ya da franchise modelindeki satış noktaları için [şube ve mağaza denetimi](/hizmetler/sube-denetimi) ve [franchise denetimi](/blog/franchise-denetimi-nedir), bağımsız iş ortaklarının işlettiği satış, servis ve dağıtım noktaları için [bayi denetimi](/hizmetler/bayi-denetimi) uygulanır. Yerinde ziyaretin zor olduğu durumlarda denetimin bir bölümü [uzaktan](/blog/uzaktan-tedarikci-denetimi) yürütülebilir.\n\n" +
+      "Denetim kriterleri müşteri kuruluşun ihtiyacına göre belirlenir: tedarikçi şartnamesi, sözleşme şartları, marka ve operasyon standartları, yasal yükümlülükler ile ISO 9001, ISO 14001, ISO 45001, IATF 16949 ve VDA 6.3 gibi standartların ilgili maddeleri bir arada kullanılabilir. Denetimin planlanması, yürütülmesi ve raporlanmasında yönetim sistemleri denetim kılavuzu ISO 19011 esas alınır. ISO 9001 madde 8.4, dış tedarikçilerin risk temelli kontrolünü istediği için ikinci taraf denetim, belgeli kuruluşların tedarikçi kontrolünde en çok başvurduğu yöntemdir; ayrıntısı [ISO 9001'de tedarikçi denetimi zorunlu mu](/blog/iso-9001-tedarikci-denetimi-zorunlu-mu) yazımızda.\n\n" +
+      "Bağımsız bir kuruluşa yaptırılan ikinci taraf denetim, iç ekiplerin ticari ilişkiden etkilenebilen değerlendirmesine göre daha tarafsızdır; tüm tedarikçi, şube veya bayilerin aynı kontrol listesi ve puanlama mantığıyla karşılaştırılmasını sağlar. Denetim firması seçerken nelere bakılacağını [tedarikçi denetim firması nasıl seçilir](/blog/tedarikci-denetim-firmasi-nasil-secilir) yazımızda ele aldık.\n\n" +
+      "DVN Cert'in ana faaliyeti ISO 9001, ISO 14001, ISO 45001 ve ISO 50001 yönetim sistemi belgelendirmesidir. Belgelendirme tetkiklerini yürüten sektörel uzman tetkikçi kadromuzla ikinci taraf denetimleri de tarafsızlık, bağımsızlık ve gizlilik ilkeleriyle yürütür; tüm denetimleri DBYS (Denetim ve Belgelendirme Yönetim Sistemi) üzerinden online yönetiriz.",
+    karsilastirma: {
+      baslik: "Birinci, ikinci ve üçüncü taraf denetim farkı",
+      aciklama: "Üç denetim türü, denetimi kimin yaptığına, neye göre yapıldığına ve sonucunda ne çıktığına göre ayrılır.",
+      sutunlar: ["Kriter", "Birinci taraf (iç denetim)", "İkinci taraf denetim", "Üçüncü taraf (belgelendirme denetimi)"],
+      satirlar: [
+        ["Denetimi kim yapar?", "Kuruluşun kendi iç denetçileri", "Müşteri kuruluş veya onun adına bağımsız denetim kuruluşu", "Bağımsız belgelendirme kuruluşu"],
+        ["Denetlenen kim?", "Kuruluşun kendisi", "Tedarikçi, fason üretici, alt yüklenici, şube, franchise alan veya bayi", "Belgelendirme başvurusu yapan kuruluş"],
+        ["Neye göre denetlenir?", "Kuruluşun kendi yönetim sistemi ve prosedürleri", "Müşterinin kriterleri, sözleşme ve marka standartları, ilgili ISO standartları", "İlgili ISO standardının gereklilikleri"],
+        ["Sonucunda ne çıkar?", "İç denetim raporu ve düzeltici faaliyetler", "Puanlanmış denetim raporu; onay, gelişim planı veya ret kararına girdi", "Belgelendirme kararı ve sertifika"],
+        ["Yol gösteren standart", "ISO 19011", "ISO 19011", "ISO/IEC 17021-1 (belgelendirme kuruluşu için)"],
+      ],
+    },
+    altKartlar: {
+      etiket: "İKİNCİ TARAF DENETİM TÜRLERİ",
+      baslik: "Hangi tarafları denetliyoruz?",
+      aciklama: "İkinci taraf denetim, denetlenen tarafa göre farklı adlar alır; yöntem aynıdır, kriterler ve odak değişir.",
+      kartlar: [
+        { baslik: "Tedarikçi Denetimi", aciklama: "Ürün ve hizmet aldığınız tedarikçilerin kalite, çevre, İSG ve sözleşme şartlarına uygunluğu.", href: "/hizmetler/tedarikci-denetimi", ikon: "denetim" },
+        { baslik: "Fason Üretici ve Alt Yüklenici Denetimi", aciklama: "Sizin adınıza üretim veya hizmet yapan firmaların süreç, kayıt ve kalite kontrolleri.", href: "/blog/fason-uretici-denetimi", ikon: "kalite" },
+        { baslik: "Şube ve Mağaza Denetimi", aciklama: "Zincir işletmelerin satış noktalarında marka standardı, hijyen, İSG ve operasyon uyumu.", href: "/hizmetler/sube-denetimi", ikon: "denetim" },
+        { baslik: "Franchise Denetimi", aciklama: "Franchise alanların operasyon el kitabı, ürün ve görsel kimlik standartlarına uyumu.", href: "/blog/franchise-denetimi-nedir", ikon: "sistem" },
+        { baslik: "Bayi Denetimi", aciklama: "Bayi, yetkili satıcı, yetkili servis ve distribütörlerin bayi sözleşmesine ve servis standartlarına uyumu.", href: "/hizmetler/bayi-denetimi", ikon: "denetim" },
+        { baslik: "Uzaktan (Online) Denetim", aciklama: "Doküman, kayıt ve görüşmelerin video konferansla yürütüldüğü uzaktan veya karma denetim.", href: "/blog/uzaktan-tedarikci-denetimi", ikon: "sistem" },
+      ],
+    },
+    faydalar: [
+      "Tedarikçi, şube ve bayilerin sizin kriterlerinize göre bağımsız ve kanıta dayalı değerlendirilmesi",
+      "Tüm denetlenen taraflarda aynı kontrol listesi ve puanlama ile karşılaştırılabilir veri",
+      "Tedarik zinciri ve satış ağındaki risklerin sorun yaşanmadan önce tespiti",
+      "ISO 9001 madde 8.4 kapsamında dış tedarikçi kontrolüne nesnel kanıt",
+      "Onay, gelişim planı, teşvik veya sözleşme kararlarına savunulabilir dayanak",
+      "Sektörel uzman tetkikçilerle yerinde, uzaktan veya karma denetim",
+      "DBYS ile online planlama, kanıtlı bulgular, uygunsuzluk takibi ve rapor onayı",
+      "Puanlanmış, önceliklendirilmiş ve uygulanabilir denetim raporu",
+    ],
+    surec: [
+      { baslik: "Kapsam ve Kriterler", aciklama: "Denetlenecek taraflar, kriterler, kontrol listesi ve puanlama ağırlıkları birlikte belirlenir." },
+      { baslik: "Saha Denetimi", aciklama: "Denetlenen tarafta faaliyetler gözlemlenir, kayıt ve dokümanlar incelenir, görüşmeler yapılır." },
+      { baslik: "Raporlama", aciklama: "Bulgular kanıtlarıyla puanlanır; DBYS üzerinden online onaylanan rapor paylaşılır." },
+      { baslik: "Takip", aciklama: "Düzeltici faaliyetler izlenir; gerektiğinde doğrulama denetimi yapılır." },
+    ],
+    sss: [
+      {
+        soru: "İkinci taraf denetim nedir?",
+        cevap:
+          "İkinci taraf denetim, bir kuruluşun tedarikçisini, fason üreticisini, alt yüklenicisini, şubesini, franchise alanını veya bayisini kendi belirlediği kriterlere göre denetlemesi ya da bağımsız bir denetim kuruluşuna denetletmesidir. Sonucunda sertifika değil, puanlanmış bir denetim raporu düzenlenir.",
+      },
+      {
+        soru: "İkinci taraf denetimi kim yapar?",
+        cevap:
+          "Denetimi, denetlenen tarafla ticari ilişkisi olan müşteri kuruluşun kendi denetçileri ya da müşteri kuruluş adına çalışan bağımsız bir denetim kuruluşu yapar. Bağımsız kuruluşa yaptırılan denetim, ticari ilişkiden kaynaklanan etkiyi azaltır ve tüm tarafların aynı ölçütle karşılaştırılmasını sağlar.",
+      },
+      {
+        soru: "Birinci, ikinci ve üçüncü taraf denetim arasındaki fark nedir?",
+        cevap:
+          "Birinci taraf denetim kuruluşun kendi iç denetimidir. İkinci taraf denetim, müşterinin tedarikçisini veya iş ortağını kendi kriterlerine göre denetlemesidir ve rapor üretir. Üçüncü taraf denetim ise bağımsız bir belgelendirme kuruluşunun ISO standardına göre yaptığı ve sertifikayla sonuçlanan denetimdir.",
+      },
+      {
+        soru: "İkinci taraf denetim türleri nelerdir?",
+        cevap:
+          "Denetlenen tarafa göre başlıca türler tedarikçi denetimi, fason üretici ve alt yüklenici denetimi, şube ve mağaza denetimi, franchise denetimi ve bayi (yetkili satıcı, yetkili servis, distribütör) denetimidir. Her biri yerinde, uzaktan veya karma yöntemle yürütülebilir.",
+      },
+      {
+        soru: "İkinci taraf denetim hangi standarda göre yapılır?",
+        cevap:
+          "İkinci taraf denetim için tek bir zorunlu standart yoktur; kriterleri müşteri kuruluş belirler. Tedarikçi şartnamesi, sözleşme ve marka standartları, yasal yükümlülükler ile ISO 9001, ISO 14001, ISO 45001, IATF 16949 veya VDA 6.3 gibi standartların ilgili maddeleri kullanılabilir. Denetimin nasıl yürütüleceğine ise ISO 19011 yol gösterir.",
+      },
+      {
+        soru: "İkinci taraf denetim sonucunda sertifika verilir mi?",
+        cevap:
+          "Hayır. İkinci taraf denetimin çıktısı puanlanmış bir denetim raporudur; müşteri kuruluş bu rapora göre tedarikçiyi onaylar, gelişim planı ister veya ilişkiyi sonlandırır. Sertifika yalnızca üçüncü taraf belgelendirme denetiminde düzenlenir.",
+      },
+      {
+        soru: "ISO 9001 belgeli tedarikçi ayrıca denetlenmeli mi?",
+        cevap:
+          "Gerekebilir. ISO 9001 belgesi tedarikçinin bir kalite yönetim sistemi işlettiğini gösterir, ancak sizin ürününüze özel teknik şartları, sözleşme yükümlülüklerini ve kritik süreç kontrollerini karşıladığını garanti etmez. Kritik tedarikçilerde ikinci taraf denetim bu boşluğu kapatır.",
+      },
+      {
+        soru: "İkinci taraf denetimin ücreti neye göre belirlenir?",
+        cevap:
+          "Ücret; denetlenecek taraf ve tesis sayısına, konumlarına, denetim kapsamına ve kriterlerine, sahada geçecek gün sayısına ve denetimin yerinde, uzaktan veya karma yapılmasına göre belirlenir. Kapsam netleştikten sonra kuruluşunuza özel teklif hazırlanır.",
+      },
+      {
+        soru: "İkinci taraf denetimler online takip edilebilir mi?",
+        cevap:
+          "Evet. DVN Cert ikinci taraf denetimleri DBYS (Denetim ve Belgelendirme Yönetim Sistemi) üzerinden yönetir: planlama, denetçi ataması, soru listeleri üzerinden kanıtlı bulgular, uygunsuzluk takibi ve raporların online onayı tek sistemde yürür; müşteriler raporlara anında erişir.",
+      },
+    ],
+  },
+  {
     slug: "tedarikci-denetimi",
     kategori: "Denetim",
     baslik: "Tedarikçi Denetimi",
@@ -231,7 +353,7 @@ export const hizmetler: Hizmet[] = [
     ikon: "denetim",
     gorsel: "/gorseller/hizmetler/tedarikci-denetimi.webp",
     giris:
-      "Tedarikçi denetimi (ikinci taraf denetim); bir kuruluşun mal veya hizmet satın aldığı tedarikçilerini, fason üreticilerini, alt yüklenicilerini ve iş ortaklarını belirlenen standartlara, sözleşme şartlarına ve yasal gerekliliklere uygunluk açısından yerinde değerlendirmesidir. Denetim müşteri kuruluş adına yapılır ve sonucunda sertifika değil, puanlanmış bir denetim raporu düzenlenir; tedarik zincirindeki riskleri yönetmenin en etkili yollarından biridir. İç denetim ve belgelendirme denetimiyle karşılaştırması için [birinci, ikinci ve üçüncü taraf denetim farkı](/blog/birinci-ikinci-ucuncu-taraf-denetim-farki) yazımıza bakabilirsiniz.\n\n" +
+      "Tedarikçi denetimi ([ikinci taraf denetim](/hizmetler/ikinci-taraf-denetim)); bir kuruluşun mal veya hizmet satın aldığı tedarikçilerini, fason üreticilerini, alt yüklenicilerini ve iş ortaklarını belirlenen standartlara, sözleşme şartlarına ve yasal gerekliliklere uygunluk açısından yerinde değerlendirmesidir. Denetim müşteri kuruluş adına yapılır ve sonucunda sertifika değil, puanlanmış bir denetim raporu düzenlenir; tedarik zincirindeki riskleri yönetmenin en etkili yollarından biridir. İç denetim ve belgelendirme denetimiyle karşılaştırması için [birinci, ikinci ve üçüncü taraf denetim farkı](/blog/birinci-ikinci-ucuncu-taraf-denetim-farki) yazımıza bakabilirsiniz.\n\n" +
       "Tedarikçi beyanları, anketler ve belgeler tek başına yeterli güvence sağlamaz. Bağımsız bir tedarikçi denetimi; üretim koşullarını, kalite kontrol uygulamalarını, kayıtları ve yasal uyumu sahada kanıta dayalı olarak doğrular. Böylece tedarikçi seçimi, onayı ve performans değerlendirmesi kararlarınızı nesnel verilere dayandırırsınız. Tedarikçi denetiminin iç denetim ve belgelendirme denetiminden farkını [tedarikçi denetimi nedir](/blog/tedarikci-denetimi-nedir) yazımızda ele aldık.\n\n" +
       "Tedarikçi denetimi; yeni tedarikçi onayı öncesinde, kritik tedarikçilerin periyodik izlenmesinde, kalite şikâyeti veya uygunsuzluk sonrasında ve yeni bir sözleşme başlamadan önce planlanabilir. Denetim kriterleri ISO 9001, ISO 14001, ISO 45001 gibi standartlardan, müşteri ve sektör şartlarından ya da doğrudan sizin tedarikçi şartnamenizden oluşabilir. Sürecin adım adım nasıl yürütüldüğünü [tedarikçi denetimi nasıl yapılır](/blog/tedarikci-denetimi-nasil-yapilir), hangi başlıkların değerlendirildiğini [tedarikçi denetimi kontrol listesi](/blog/tedarikci-denetimi-kontrol-listesi) ve puanlamanın nasıl yapıldığını [tedarikçi değerlendirme kriterleri](/blog/tedarikci-degerlendirme-kriterleri) yazılarımızda bulabilirsiniz. ISO 9001 madde 8.4 açısından hangi tedarikçilerin denetlenmesi gerektiğini [ISO 9001'de tedarikçi denetimi zorunlu mu](/blog/iso-9001-tedarikci-denetimi-zorunlu-mu), sahada sorulan soruları [tedarikçi denetiminde sorulacak sorular](/blog/tedarikci-denetimi-sorulari), raporun yapısını ise [tedarikçi denetim raporu](/blog/tedarikci-denetim-raporu) yazımızda ele aldık.\n\n" +
       "Sektörünüze özgü denetim başlıkları için [gıda tedarikçi denetimi](/blog/gida-tedarikci-denetimi), [tekstil tedarikçi denetimi](/blog/tekstil-tedarikci-denetimi) ve [otomotiv tedarikçi denetimi](/blog/otomotiv-tedarikci-denetimi) rehberlerimize göz atabilirsiniz. Sizin adınıza üretim yapan firmalar için [fason üretici denetimi](/blog/fason-uretici-denetimi), yerinde ziyaretin zor olduğu durumlar için [uzaktan tedarikçi denetimi](/blog/uzaktan-tedarikci-denetimi) yazılarımız yol gösterir. Aynı bağımsız denetim yaklaşımını zincir mağaza, bayi ve franchise ağınıza uygulamak için [şube ve mağaza denetimi](/hizmetler/sube-denetimi) hizmetimizi inceleyebilirsiniz.\n\n" +
@@ -368,7 +490,7 @@ export const hizmetler: Hizmet[] = [
     ikon: "denetim",
     gorsel: "/gorseller/hizmetler/sube-denetimi.webp",
     giris:
-      "Şube denetimi (mağaza denetimi); zincir işletmelerin, bayi ve franchise ağlarının kendi şubelerini veya iş ortaklarının işlettiği satış noktalarını belirlenen marka standartlarına, operasyonel prosedürlere, hijyen ve güvenlik kurallarına uygunluk açısından bağımsız olarak değerlendirmesidir. Franchise denetimi ve satış noktası denetimi de bu hizmetin kapsamındadır; bağımsız iş ortaklarının işlettiği satış ve servis noktaları için ayrıca [bayi denetimi](/hizmetler/bayi-denetimi) hizmetimizi sunuyoruz.\n\n" +
+      "Şube denetimi (mağaza denetimi); zincir işletmelerin, bayi ve franchise ağlarının kendi şubelerini veya iş ortaklarının işlettiği satış noktalarını belirlenen marka standartlarına, operasyonel prosedürlere, hijyen ve güvenlik kurallarına uygunluk açısından bağımsız olarak değerlendirmesidir. Franchise denetimi ve satış noktası denetimi de bu hizmetin kapsamındadır; bağımsız iş ortaklarının işlettiği satış ve servis noktaları için ayrıca [bayi denetimi](/hizmetler/bayi-denetimi) hizmetimizi sunuyoruz. Şube denetimi, denetimin marka adına ve markanın kriterlerine göre yapıldığı bir [ikinci taraf denetim](/hizmetler/ikinci-taraf-denetim) türüdür.\n\n" +
       "Çok şubeli yapılarda hizmet kalitesini her noktada aynı seviyede tutmak markaların en büyük zorluklarından biridir. Bölge müdürlerinin yaptığı iç kontroller zamanla rutinleşir ve şubeler arasında karşılaştırılabilir veri üretmez. Bağımsız bir denetçinin aynı kontrol listesiyle yaptığı düzenli şube denetimleri; standartlardan sapmaları erken tespit eder, şubeler arası tutarlılığı artırır ve müşteri deneyimini korur.\n\n" +
       "Denetimde tipik olarak mağaza düzeni ve görsel marka uyumu, ürün teşhiri ve fiyat etiketleri, hijyen ve gıda güvenliği, stok ve son kullanma tarihi kontrolleri, iş sağlığı ve güvenliği, kasa ve nakit prosedürleri, personel görünümü ve müşteri karşılama standartları değerlendirilir. Kontrol listesi markanıza özel hazırlanır; hangi başlıkların yer aldığını [şube denetimi kontrol listesi](/blog/sube-denetimi-kontrol-listesi) yazımızda ayrıntılı ele aldık.\n\n" +
       "Franchise denetimi, şube denetiminin franchise sözleşmesine odaklanan biçimidir. Franchise veren marka; franchise alanın işlettiği noktada operasyon el kitabına, görsel kimlik ve ürün standartlarına, onaylı tedarikçi ve ürün kullanımına, eğitim yükümlülüklerine ve hijyen-güvenlik kurallarına uyulup uyulmadığını bağımsız bir denetçiyle doğrular. Denetim sonuçları, franchise alanlarla yapılan performans görüşmelerine, destek ve eğitim planlarına ve gerektiğinde sözleşme yaptırımlarına nesnel bir dayanak sağlar.\n\n" +
@@ -486,7 +608,7 @@ export const hizmetler: Hizmet[] = [
       "Bayi, yetkili satıcı, yetkili servis ve distribütör ağınızı; bayi sözleşmesine, marka standartlarına, satış ve servis kalitesine uygunluk açısından yerinde ve bağımsızca denetliyoruz.",
     ikon: "denetim",
     giris:
-      "Bayi denetimi; bir üreticinin veya markanın, kendi adına satış, servis ya da dağıtım yapan bağımsız işletmeleri (bayi, yetkili satıcı, yetkili servis, distribütör) bayi sözleşmesine, marka standartlarına, satış ve servis prosedürlerine ve yasal yükümlülüklere uygunluk açısından yerinde değerlendirmesidir. Denetlenen taraf markanın iş ortağı olduğu ve denetim marka adına yürütüldüğü için bayi denetimi bir ikinci taraf denetimdir.\n\n" +
+      "Bayi denetimi; bir üreticinin veya markanın, kendi adına satış, servis ya da dağıtım yapan bağımsız işletmeleri (bayi, yetkili satıcı, yetkili servis, distribütör) bayi sözleşmesine, marka standartlarına, satış ve servis prosedürlerine ve yasal yükümlülüklere uygunluk açısından yerinde değerlendirmesidir. Denetlenen taraf markanın iş ortağı olduğu ve denetim marka adına yürütüldüğü için bayi denetimi bir [ikinci taraf denetim](/hizmetler/ikinci-taraf-denetim)dir.\n\n" +
       "Bayiler markanın müşteriyle buluştuğu noktadır; ancak bayi, markanın değil kendi sahibinin işletmesidir. Bu nedenle şirketin kendi şubelerinde uygulanan doğrudan yönetim araçları bayide aynı etkiyi göstermez. Bölge satış ekiplerinin ziyaretleri ise çoğu zaman ticari ilişkinin gölgesinde kalır ve bayiler arasında karşılaştırılabilir veri üretmez. Bağımsız bir denetçinin aynı kontrol listesiyle yürüttüğü bayi denetimi; standartlardan sapmaları kanıtıyla ortaya koyar, bayiler arasında adil bir kıyas sağlar ve teşvik, prim veya sözleşme kararlarına nesnel bir dayanak oluşturur.\n\n" +
       "Bayi denetiminde tipik olarak şu başlıklar değerlendirilir: bayi sözleşmesindeki yükümlülükler (yetki bölgesi, asgari stok, personel ve eğitim şartları), görsel kimlik ve showroom standartları, ürün teşhiri ve fiyatlandırma, satış süreci ve müşteri karşılama, satış sonrası hizmet ve servis süreçleri, orijinal yedek parça ve onaylı ürün kullanımı, garanti işlemleri ve kayıtları, müşteri şikâyetlerinin yönetimi, iş sağlığı ve güvenliği, çevre ve atık yönetimi ile ticari ve yasal belgelerin geçerliliği. Kontrol listesi markanızın bayi standartlarına göre birlikte hazırlanır; sık kullanılan başlıkları [bayi denetimi kontrol listesi](/blog/bayi-denetimi-kontrol-listesi) yazımızda ayrıntılı ele aldık.\n\n" +
       "Bayi denetimi; otomotiv ve iş makinesi bayileri, beyaz eşya ve elektronik yetkili satıcıları, akaryakıt ve LPG istasyonları, tarım makineleri ve gübre-ilaç bayileri, yapı malzemeleri ve mobilya bayileri, telekom ve bankacılık acenteleri ile yetkili servis ağları gibi bağımsız iş ortaklarıyla çalışan tüm dağıtım modellerinde uygulanır. Şirketin kendi işlettiği ya da franchise modelindeki satış noktaları için [şube ve mağaza denetimi](/hizmetler/sube-denetimi), tedarik zincirinin üretim tarafı için ise [tedarikçi denetimi](/hizmetler/tedarikci-denetimi) hizmetimizi inceleyebilirsiniz.\n\n" +

@@ -37,12 +37,13 @@ export async function GET() {
     "## Belgelendirme hizmetleri",
     "",
     ...hizmetler
-      .filter((h) => h.kategori !== "Denetim")
+      .filter((h) => h.kategori === "Sistem Belgelendirme")
       .map((h) => satir(h.baslik, `/hizmetler/${h.slug}`, h.kisaAciklama)),
     satir("Sertifika Sorgula", "/sertifika-sorgula", "Eğitim sertifikalarını numara veya QR ile doğrulama; ISO belgeleri için doğrulama talebi"),
     "",
     "## İkinci taraf denetim: tedarikçi, şube ve bayi denetimi",
     "",
+    satir("İkinci Taraf Denetim (merkez sayfa)", "/hizmetler/ikinci-taraf-denetim", "İkinci taraf denetimin tanımı, türleri (tedarikçi, fason üretici, alt yüklenici, şube, franchise, bayi), kriterleri, birinci/üçüncü taraf farkı ve SSS"),
     satir("Tedarikçi Denetimi Hizmeti", "/hizmetler/tedarikci-denetimi", tedarikciHizmeti?.kisaAciklama),
     satir("Şube ve Mağaza Denetimi", "/hizmetler/sube-denetimi", "Zincir mağaza ve franchise ağları için ikinci taraf denetim"),
     satir("Bayi Denetimi", "/hizmetler/bayi-denetimi", hizmetler.find((h) => h.slug === "bayi-denetimi")?.kisaAciklama),

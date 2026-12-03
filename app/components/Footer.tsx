@@ -72,6 +72,7 @@ export default function Footer() {
               <Link href="/hizmetler/iso-14001" style={{ fontSize: 12, color: "#94a3b8" }}>ISO 14001</Link>
               <Link href="/hizmetler/iso-45001" style={{ fontSize: 12, color: "#94a3b8" }}>ISO 45001</Link>
               <Link href="/hizmetler/iso-50001" style={{ fontSize: 12, color: "#94a3b8" }}>ISO 50001</Link>
+              <Link href="/hizmetler/ikinci-taraf-denetim" style={{ fontSize: 12, color: "#94a3b8" }}>İkinci Taraf Denetim</Link>
               <Link href="/hizmetler/tedarikci-denetimi" style={{ fontSize: 12, color: "#94a3b8" }}>Tedarikçi Denetimi</Link>
               <Link href="/hizmetler/sube-denetimi" style={{ fontSize: 12, color: "#94a3b8" }}>Şube Denetimi</Link>
               <Link href="/hizmetler/bayi-denetimi" style={{ fontSize: 12, color: "#94a3b8" }}>Bayi Denetimi</Link>

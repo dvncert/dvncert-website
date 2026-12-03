@@ -90,8 +90,8 @@ const hizmetlerMenu: {
     ],
   },
   {
-    baslik: "Denetim Hizmetleri",
-    href: "/hizmetler/tedarikci-denetimi",
+    baslik: "İkinci Taraf Denetim",
+    href: "/hizmetler/ikinci-taraf-denetim",
     ikon: "denetim",
     alt: [
       { baslik: "Tedarikçi Denetimi", href: "/hizmetler/tedarikci-denetimi" },

@@ -121,6 +121,15 @@ export default function HizmetlerSayfasi() {
               Tedarik zincirinizi, kendi şubelerinizi ve bayi ağınızı sizin kriterlerinize göre, bağımsız denetçilerle ve
               puanlanmış raporlarla denetliyoruz.
             </p>
+            <Link
+              href="/hizmetler/ikinci-taraf-denetim"
+              style={{ display: "inline-flex", alignItems: "center", gap: 4, marginTop: 14, fontSize: 13.5, color: "var(--dvn-turuncu)", fontWeight: 500 }}
+            >
+              İkinci taraf denetim nedir, türleri nelerdir?
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden>
+                <path d="M5 12h14M13 5l7 7-7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </Link>
           </div>
 
           <div className="dvn-denetim-grid" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 20 }}>

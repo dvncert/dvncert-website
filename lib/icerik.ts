@@ -117,12 +117,19 @@ export async function blogDetay(slug: string): Promise<BlogYazisi | undefined> {
  * (hizmet → blog geri linkleme). En yeni yazı önce; `limit` ile sınırlanır.
  */
 export async function hizmeteGoreBloglar(
-  hizmetSlug: string,
+  hizmetSlug: string | string[],
   limit = 3
 ): Promise<BlogYazisi[]> {
   const yazilar = await bloglariGetir();
+  // Birden çok slug verilirse (merkez sayfalar) önce ilk slug'a bağlı yazılar, sonra diğerleri gelir.
+  const sluglar = Array.isArray(hizmetSlug) ? hizmetSlug : [hizmetSlug];
+  const oncelik = (y: BlogYazisi) => {
+    const i = sluglar.findIndex((s) => (y.ilgiliHizmetler ?? []).includes(s));
+    return i === -1 ? Infinity : i === 0 ? 0 : 1;
+  };
   return yazilar
-    .filter((y) => (y.ilgiliHizmetler ?? []).includes(hizmetSlug))
+    .filter((y) => oncelik(y) !== Infinity)
+    .sort((a, b) => oncelik(a) - oncelik(b))
     .slice(0, limit);
 }
 

@@ -39,7 +39,7 @@ const hizmetler = [
     aciklama:
       "Tedarikçi, şube ve bayi ağınızda kurumunuza özel kontrol kriterleriyle bağımsız ikinci taraf denetim.",
     maddeler: ["Tedarikçi riski", "Şube ve bayi uyumu", "Puanlı raporlama"],
-    link: "/hizmetler/tedarikci-denetimi",
+    link: "/hizmetler/ikinci-taraf-denetim",
   },
   {
     ikon: "egitim",

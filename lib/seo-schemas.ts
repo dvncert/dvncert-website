@@ -176,10 +176,29 @@ export function serviceSchema(params: {
   alternatifAdlar?: string[];
   /** Hedef kitle (ör. "Franchise ağları") — audience olarak verilir. */
   hedefKitle?: string[];
+  /** Merkez hizmet sayfalarında alt hizmetler — hasOfferCatalog olarak verilir. */
+  altHizmetler?: { ad: string; url: string; aciklama?: string }[];
 }) {
   return {
     "@context": "https://schema.org",
     "@type": "Service",
+    ...(params.altHizmetler?.length
+      ? {
+          hasOfferCatalog: {
+            "@type": "OfferCatalog",
+            name: `${params.ad} türleri`,
+            itemListElement: params.altHizmetler.map((a) => ({
+              "@type": "Offer",
+              itemOffered: {
+                "@type": "Service",
+                name: a.ad,
+                url: `${siteConfig.url}${a.url}`,
+                ...(a.aciklama ? { description: a.aciklama } : {}),
+              },
+            })),
+          },
+        }
+      : {}),
     "@id": `${siteConfig.url}${params.url}#service`,
     name: params.ad,
     ...(params.alternatifAdlar?.length ? { alternateName: params.alternatifAdlar } : {}),

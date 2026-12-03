@@ -78,7 +78,7 @@ export const tedarikciKumesi: BlogYazisi[] = [
       "- Yeni tedarikçi onayı, kritik tedarikçi izlemesi, kalite şikâyeti sonrası doğrulama için: ikinci taraf (tedarikçi) denetimi\n" +
       "- Müşterilere ve pazara yönetim sisteminizi belgeyle kanıtlamak için: üçüncü taraf (belgelendirme) denetimi\n\n" +
       "Üç denetim türü birbirinin alternatifi değil, tamamlayıcısıdır. İkinci taraf denetiminin adımlarını [tedarikçi denetimi nasıl yapılır](/blog/tedarikci-denetimi-nasil-yapilir) yazımızda anlattık. Tedarikçilerinizi bağımsız bir gözle denetletmek için [tedarikçi denetimi hizmetimizi](" + HIZMET + ") inceleyebilirsiniz.",
-    ilgiliHizmetler: ["tedarikci-denetimi", "sube-denetimi"],
+    ilgiliHizmetler: ["ikinci-taraf-denetim", "tedarikci-denetimi", "sube-denetimi"],
   },
   {
     slug: "iso-9001-tedarikci-denetimi-zorunlu-mu",
@@ -251,7 +251,7 @@ export const tedarikciKumesi: BlogYazisi[] = [
       "## Fason üreticinin ISO belgesi denetim ihtiyacını ortadan kaldırır mı?\n\n" +
       "Hayır. Fason üreticinin ISO 9001 veya benzeri bir belgesi, genel bir yönetim sisteminin varlığını gösterir; sizin reçetenizin, şartnamenizin ve etiketinizin doğru uygulandığını göstermez. Belge, tedarikçi seçiminde olumlu bir kriterdir; kritik fason üreticilerde ise yerinde denetimin yerini tutmaz.\n\n" +
       "Fason üreticilerinizi ve alt yüklenicilerinizi bağımsız, gizlilik ilkesine bağlı denetçilerle denetletmek için [tedarikçi denetimi hizmetimizi](" + HIZMET + ") inceleyebilirsiniz.",
-    ilgiliHizmetler: ["tedarikci-denetimi"],
+    ilgiliHizmetler: ["tedarikci-denetimi", "ikinci-taraf-denetim"],
   },
   {
     slug: "uzaktan-tedarikci-denetimi",
@@ -287,6 +287,6 @@ export const tedarikciKumesi: BlogYazisi[] = [
       "## Karma (hibrit) denetim yaklaşımı\n\n" +
       "Uygulamada en verimli yöntem çoğu zaman karma denetimdir: Doküman incelemesi ve yönetim görüşmeleri uzaktan yapılır, saha gözlemi için daha kısa bir yerinde ziyaret planlanır. Böylece sahada geçen süre gerçekten gözlem gerektiren konulara ayrılır.\n\n" +
       "Hangi tedarikçi için hangi yöntemin uygun olduğunu risk sınıfına göre belirlemek için [tedarikçi değerlendirme kriterleri](/blog/tedarikci-degerlendirme-kriterleri) yazımıza bakabilirsiniz. DVN Cert, [tedarikçi denetimi hizmetinde](" + HIZMET + ") yerinde, uzaktan ve karma denetim seçenekleri sunar.",
-    ilgiliHizmetler: ["tedarikci-denetimi"],
+    ilgiliHizmetler: ["tedarikci-denetimi", "ikinci-taraf-denetim"],
   },
 ];
