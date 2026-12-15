@@ -9,7 +9,7 @@ import { crmCariHareketleri, crmCariler, crmEvraklar, crmGozetimler, crmIsler, c
 import { crmAyarYaz } from "@/lib/crm/ayarlar";
 import { basimTalebiBildir, faturaBildir, gozetimBildir } from "@/lib/crm/bildirim";
 import { dbKurus, gozetimAdi, gozetimTakvimi, HAREKETLER, KDV_ORANI, kurusDb, kurusOku, tarihGecerli } from "@/lib/crm/hesap";
-import { cariyeIsle, evrakIcerigi } from "@/lib/crm/veri";
+import { cariyeIsle, evrakIcerigi, parasutaBagli } from "@/lib/crm/veri";
 import { yetkiKontrol } from "@/lib/crm/yetki";
 
 const EPOSTA = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -124,6 +124,7 @@ export async function hareketEkle(fd: FormData) {
   const tutarK = kurusOku(s(fd, "tutar"));
   const tarih = s(fd, "tarih");
   if (!ELLE_GIRILEN.includes(tur) || !tutarK || !tarihGecerli(tarih)) don(geri, "hareket");
+  if (tur === "tahsilat" && (await parasutaBagli(cariId))) don(geri, "parasuttahsilat");
   await db.insert(crmCariHareketleri).values({
     cariId,
     tur,
@@ -412,7 +413,7 @@ export async function basimTalebiGonder(fd: FormData) {
   if (!isler.length) don(geri, "talepis");
   if (isler.some((i) => !i.kapsam)) don(geri, "talepkapsam");
   const evraklar = evrakIdleri.length
-    ? await db.select().from(crmEvraklar).where(and(inArray(crmEvraklar.id, evrakIdleri), eq(crmEvraklar.cariId, musteriId), eq(crmEvraklar.tamam, true))).orderBy(crmEvraklar.id)
+    ? await db.select().from(crmEvraklar).where(and(inArray(crmEvraklar.id, evrakIdleri), eq(crmEvraklar.cariId, musteriId), eq(crmEvraklar.tamam, true), ne(crmEvraklar.tur, "fatura"))).orderBy(crmEvraklar.id)
     : [];
   if (evraklar.reduce((t, e) => t + e.boyut, 0) > EK_SINIRI) don(geri, "talepboyut");
 

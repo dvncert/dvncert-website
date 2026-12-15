@@ -170,7 +170,7 @@ export async function teklifiCariyeIsle(fd: FormData) {
   const h = teklifHesapla(t);
   const tamam = await db.transaction(async (tx) => {
     if (!(await isleme(tx, t.id)).length) return false;
-    if (h.toplam > 0) {
+    if (h.toplam > 0 && !musteri.parasutId) {
       await tx.insert(crmCariHareketleri).values({
         cariId: t.musteriId, tur: "satis", tarih, aciklama: `${TEKLIF_TURLERI[t.tur as TeklifTuru].ad} (${t.no})`,
         matrah: kurusDb(h.matrah), kdv: kurusDb(h.kdv), toplam: kurusDb(h.toplam), kaynak: `teklif:${t.id}:satis`,

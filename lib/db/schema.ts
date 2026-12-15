@@ -426,6 +426,8 @@ export const crmCariler = pgTable("crm_cariler", {
   belgeAdresleri: text("belge_adresleri"),
   iban: varchar("iban", { length: 40 }),
   notlar: text("notlar"),
+  /** Doluysa müşterinin satış ve tahsilat kayıtları Paraşüt'ten gelir (bkz. lib/crm/parasut-esitle.ts). */
+  parasutId: varchar("parasut_id", { length: 30 }).unique(),
   aktif: boolean("aktif").default(true).notNull(),
   olusturulma: timestamp("olusturulma", { withTimezone: true }).defaultNow().notNull(),
   guncellenme: timestamp("guncellenme", { withTimezone: true }).defaultNow().notNull(),
@@ -524,7 +526,7 @@ export const crmEvraklar = pgTable("crm_evraklar", {
   cariId: integer("cari_id").notNull().references(() => crmCariler.id, { onDelete: "cascade" }),
   isId: integer("is_id").references(() => crmIsler.id, { onDelete: "set null" }),
   gozetimId: integer("gozetim_id").references(() => crmGozetimler.id, { onDelete: "set null" }),
-  /** vergi_levhasi | faaliyet_belgesi | imza_sirkusu | ticaret_sicil | belge | ek */
+  /** vergi_levhasi | faaliyet_belgesi | imza_sirkusu | ticaret_sicil | belge | ek | fatura (Paraşüt'ten) */
   tur: varchar("tur", { length: 20 }).notNull(),
   ad: text("ad").notNull(),
   dosyaAdi: varchar("dosya_adi", { length: 255 }).notNull(),
@@ -578,6 +580,40 @@ export const crmTeklifler = pgTable("crm_teklifler", {
   olusturulma: timestamp("olusturulma", { withTimezone: true }).defaultNow().notNull(),
   guncellenme: timestamp("guncellenme", { withTimezone: true }).defaultNow().notNull(),
 }, (t) => [index("crm_teklifler_musteri_idx").on(t.musteriId)]);
+
+/** Paraşüt'te adına fatura kesilmiş firmalar; CRM kartıyla crmCariler.parasutId üzerinden eşleşir. */
+export const crmParasutCariler = pgTable("crm_parasut_cariler", {
+  parasutId: varchar("parasut_id", { length: 30 }).primaryKey(),
+  ad: text("ad").notNull(),
+  vergiDairesi: varchar("vergi_dairesi", { length: 120 }),
+  vergiNo: varchar("vergi_no", { length: 20 }),
+  email: text("email"),
+  telefon: varchar("telefon", { length: 40 }),
+  adres: text("adres"),
+  /** Eşleşmesi elle kaldırılan firma kendiliğinden yeniden eşleştirilmez. */
+  otomatik: boolean("otomatik").default(true).notNull(),
+});
+
+/** Paraşüt satış faturaları. Tutarlar TL; dövizli faturada fatura kuruyla çevrilir. */
+export const crmFaturalar = pgTable("crm_faturalar", {
+  parasutId: varchar("parasut_id", { length: 30 }).primaryKey(),
+  parasutCariId: varchar("parasut_cari_id", { length: 30 }).notNull().references(() => crmParasutCariler.parasutId, { onDelete: "cascade" }),
+  no: varchar("no", { length: 60 }),
+  aciklama: text("aciklama").notNull().default(""),
+  tarih: varchar("tarih", { length: 10 }).notNull(),
+  vade: varchar("vade", { length: 10 }),
+  paraBirimi: varchar("para_birimi", { length: 3 }).notNull().default("TRL"),
+  matrah: numeric("matrah", { precision: 14, scale: 2 }).notNull(),
+  kdv: numeric("kdv", { precision: 14, scale: 2 }).notNull(),
+  toplam: numeric("toplam", { precision: 14, scale: 2 }).notNull(),
+  kalan: numeric("kalan", { precision: 14, scale: 2 }).notNull(),
+  odemeler: jsonb("odemeler").$type<{ id: string; tarih: string; tutar: number }[]>().notNull(),
+  /** Resmileşmiş belgenin API yolu ("e_archives/123"); taslakta boş. */
+  eBelge: varchar("e_belge", { length: 60 }),
+  evrakId: integer("evrak_id").references(() => crmEvraklar.id, { onDelete: "set null" }),
+  /** PDF'in en son istendiği an; alınamayan dosya bir saat sonra yeniden denenir. */
+  pdfDenemesi: timestamp("pdf_denemesi", { withTimezone: true }),
+}, (t) => [index("crm_faturalar_cari_idx").on(t.parasutCariId)]);
 
 /** Giden CRM e-postalarının kaydı. */
 export const crmBildirimler = pgTable("crm_bildirimler", {

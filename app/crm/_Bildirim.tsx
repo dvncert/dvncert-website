@@ -9,10 +9,15 @@ const IYI: Record<string, string> = {
   silindi: "Silindi.",
   gonderildi: "E-posta gönderildi.",
   talep: "Belge basım talebi tedarikçiye gönderildi.",
-  belge: "Kaydedildi, cariye işlendi ve muhasebeye fatura bildirimi gönderildi.",
+  belge: "Kaydedildi ve muhasebeye fatura bildirimi gönderildi.",
   kopya: "Teklif kopyalandı. Bilgileri düzenleyip kaydedin.",
   baglanti: "Müşteri bağlantısı açıldı. Aşağıdan kopyalayıp paylaşabilirsiniz.",
   teklifis: "Teklifteki her kalem için iş açıldı.",
+  parasutbagli: "Paraşüt hesabı bağlandı. Şimdi faturaları getirebilirsiniz.",
+  parasutkesildi: "Paraşüt bağlantısı kaldırıldı. Alınan faturalar duruyor.",
+  parasuteklendi: "Müşteri kartları açıldı, faturaları ve tahsilatları cariye işlendi.",
+  eslesmekalkti: "Eşleşme kaldırıldı.",
+  eslesti: "Eşleştirildi. Faturaları ve tahsilatları cariye işlendi.",
   yenileme: "Yenileme için yeni iş açıldı. Yeni belge çıkınca bilgilerini buraya girin.",
 };
 const HATA: Record<string, string> = {
@@ -35,8 +40,12 @@ const HATA: Record<string, string> = {
   talepboyut: "Seçilen ekler 25 MB sınırını aşıyor. Bazı dosyaların seçimini kaldırın.",
   teklifsure: "Teklifin geçerlilik tarihi geçmiş. Önce tarihi güncelleyin.",
   teklifislendi: "İşleme alınmış teklif silinemez.",
+  parasuttahsilat: "Bu müşterinin tahsilatları Paraşüt'ten geliyor. Tahsilatı Paraşüt'e girin.",
+  parasutret: "Paraşüt bağlantısı onaylanmadı. Yeniden deneyin.",
+  parasuthata: "Paraşüt bağlantısı kurulamadı. Uygulama bilgilerini kontrol edip yeniden deneyin.",
+  eslesme: "Bu firma ya da müşteri zaten eşleşmiş. Sayfayı yenileyip tekrar deneyin.",
   gonderilemedi: "E-posta gönderilemedi. Lütfen tekrar deneyin.",
-  muhasebe: "Kaydedildi ve cariye işlendi, ancak muhasebeye e-posta gönderilemedi.",
+  muhasebe: "Kaydedildi, ancak muhasebeye e-posta gönderilemedi.",
 };
 
 let kapanan = "";

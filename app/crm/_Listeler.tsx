@@ -7,6 +7,7 @@ import { Award, Building2, CalendarClock, Download, Eye, FileCheck2, FileWarning
 import { ayEkle, AYLAR, bugun, dbKurus, gunFarki, KDV_ORANI, kdvHesapla, paraTam, paraYaz, standartNo, tarihYaz } from "@/lib/crm/hesap";
 import { TEKLIF_DURUMLARI, TEKLIF_TURLERI } from "@/lib/crm/teklif";
 import type { teklifSatirlari } from "@/lib/crm/teklif-veri";
+import type { cariFaturalari } from "@/lib/crm/parasut-esitle";
 import type { cariSatirlari, isSatirlari } from "@/lib/crm/veri";
 import EvrakYukle from "./_EvrakYukle";
 import { Avatar, Bakiye, Bos, Durum, Kalan, Std, StdIkon, TeklifIkon } from "./_parcalar";
@@ -385,6 +386,40 @@ export function CariCubuklari({ baslik, satirlar, renk, bos }: { baslik: string;
         </div>
       )}
     </section>
+  );
+}
+
+export function FaturaSatirlari({ satirlar }: { satirlar: Awaited<ReturnType<typeof cariFaturalari>> }) {
+  return (
+    <table className="crm-tablo">
+      <thead><tr><th>Fatura</th><th>Tarih</th><th className="sayi">Toplam</th><th className="sayi">Ödenen</th><th className="sayi">Kalan</th><th>Durum</th><th>PDF</th></tr></thead>
+      <tbody>
+        {satirlar.map((f) => {
+          const [toplam, kalan] = [dbKurus(f.toplam), dbKurus(f.kalan)];
+          const [renk, durum] = !kalan ? ["iyi", "Ödendi"] : f.vade && f.vade < bugun() ? ["kotu", "Vadesi geçti"] : kalan < toplam ? ["uyari", "Kısmen ödendi"] : ["bilgi", "Ödeme bekliyor"];
+          return (
+            <tr key={f.parasutId}>
+              <td>{f.no ?? "Numarasız"}{f.aciklama && <small>{f.aciklama}</small>}</td>
+              <td style={{ whiteSpace: "nowrap" }}>{tarihYaz(f.tarih)}{f.vade && <small>Vade {tarihYaz(f.vade)}</small>}</td>
+              <td className="sayi">{paraYaz(toplam)}<small>KDV {paraYaz(dbKurus(f.kdv))}</small>{f.paraBirimi !== "TRL" && <small>{f.paraBirimi} fatura, kendi kuruyla</small>}</td>
+              <td className="sayi">{paraYaz(toplam - kalan)}</td>
+              <td className="sayi">{paraYaz(kalan)}</td>
+              <td><span className={`crm-etiket crm-etiket-${renk}`}>{durum}</span></td>
+              <td>
+                {f.evrakId ? (
+                  <div style={{ display: "flex", gap: 4 }}>
+                    <a className="crm-ikon-btn" href={`/api/crm/evrak/${f.evrakId}`} target="_blank" rel="noreferrer" aria-label={`${f.no ?? "Fatura"} PDF görüntüle`} title="Görüntüle"><Eye size={16} strokeWidth={1.75} /></a>
+                    <a className="crm-ikon-btn" href={`/api/crm/evrak/${f.evrakId}?indir=1`} aria-label={`${f.no ?? "Fatura"} PDF indir`} title="İndir"><Download size={16} strokeWidth={1.75} /></a>
+                  </div>
+                ) : (
+                  <small>{f.eBelge ? "Henüz alınmadı" : "Resmileşmemiş"}</small>
+                )}
+              </td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
   );
 }
 

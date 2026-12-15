@@ -38,11 +38,12 @@ export function gozetimListesi(kosul?: SQL) {
     .orderBy(asc(crmGozetimler.planlananTarih));
 }
 
+/** Cari kartın evrakları. Satış faturaları ayrı sekmededir; tedarikçiye giden ek seçiminde de çıkmamalıdır. */
 export function evrakListesi(cariId: number) {
   return db
     .select()
     .from(crmEvraklar)
-    .where(and(eq(crmEvraklar.cariId, cariId), eq(crmEvraklar.tamam, true)))
+    .where(and(eq(crmEvraklar.cariId, cariId), eq(crmEvraklar.tamam, true), ne(crmEvraklar.tur, "fatura")))
     .orderBy(desc(crmEvraklar.id));
 }
 
@@ -55,6 +56,7 @@ export async function evrakIcerigi(id: number): Promise<Buffer> {
 /**
  * Bir işin ya da gözetimin satış/alış kayıtlarını cariye işler. Kaynak anahtarı
  * benzersizdir: tekrar çağrılırsa mevcut kayıt güncellenir, tutar 0 ise silinir.
+ * Paraşüt'e bağlı müşteride satış yazılmaz; borç, kesilen faturadan gelir.
  */
 export async function cariyeIsle(p: {
   kaynak: string;
@@ -68,8 +70,9 @@ export async function cariyeIsle(p: {
   alisFaturali: boolean;
   kdvOrani: number;
 }) {
+  const satisYazilir = !(await parasutaBagli(p.musteriId));
   const kayitlar = [
-    { tur: "satis", cariId: p.musteriId as number | null, t: kdvHesapla(p.satis, p.kdvOrani) },
+    { tur: "satis", cariId: satisYazilir ? p.musteriId : null, t: kdvHesapla(p.satis, p.kdvOrani) },
     { tur: "alis", cariId: p.tedarikciId, t: kdvHesapla(p.alis, p.alisFaturali ? p.kdvOrani : 0) },
   ];
   await db.transaction(async (tx) => {
@@ -92,6 +95,10 @@ export async function cariyeIsle(p: {
       await tx.insert(h).values({ ...deger, kaynak }).onConflictDoUpdate({ target: h.kaynak, set: deger });
     }
   });
+}
+
+export async function parasutaBagli(cariId: number): Promise<boolean> {
+  return Boolean((await db.select({ p: crmCariler.parasutId }).from(crmCariler).where(eq(crmCariler.id, cariId)))[0]?.p);
 }
 
 // ---------- Ekran listeleri ----------
