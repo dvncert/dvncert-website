@@ -64,6 +64,9 @@ export default function BelgeFormu({
           ? "Tarihleri değiştirirseniz henüz müşteriye bildirilmemiş gözetimler yeniden planlanır."
           : "Kaydettiğinizde satış ve alış cariye işlenir, gözetim takvimi oluşur ve muhasebeye fatura bildirimi gider. Önce fiyatları kontrol edin."}
       </p>
+      <p className="crm-not">
+        Her yıl yeniden basılan belgelerde belge tarihi olarak ilk kayıt tarihini girin; takvim üç yıllık döngüye göre kurulur. Gözetimden sonra yalnızca geçerlilik bitişini güncelleyin.
+      </p>
       <button type="submit" className="crm-btn crm-btn-ana">{belgeli ? "Belgeyi güncelle" : "Belgeyi kaydet"}</button>
     </form>
   );

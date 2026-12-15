@@ -92,10 +92,15 @@ export function tarihYaz(t: string | null | undefined): string {
 }
 
 /**
- * Belge takvimi: geçerlilik bitene kadar her yıl bir gözetim, bitişte yenileme.
- * 3 yıllık belge → 2 gözetim + yenileme; 1 yıllık belge → yalnızca yenileme.
+ * Belge takvimi: döngü en az üç yıldır. Her yıl bir gözetim, döngü sonunda yenileme.
+ * Yıllık basılan belge (geçerliliği üç yıldan kısa) → gözetimler geçerlilik gününe denk gelir,
+ * yenileme üçüncü yılda olur. Geçerlilik her gözetimden sonra bir yıl ilerletilse de takvim kaymaz.
  */
 export function gozetimTakvimi(belgeTarihi: string, gecerlilik: string): { tur: "gozetim" | "yenileme"; sira: number; tarih: string }[] {
+  const yil = Math.max(1, Math.round(gunFarki(belgeTarihi, gecerlilik) / 365.25));
+  if (yil < 3) {
+    return ([1, 2, 3] as const).map((n) => ({ tur: n === 3 ? "yenileme" : "gozetim", sira: n, tarih: yilEkle(gecerlilik, n - yil) }));
+  }
   const liste: { tur: "gozetim" | "yenileme"; sira: number; tarih: string }[] = [];
   let n = 1;
   // Geçerlilik çoğu belgede "yıl dönümünden bir gün önce" biter; 45 günden yakın gözetim yenilemeyle aynıdır.
