@@ -1,0 +1,1 @@
+ALTER TABLE "crm_isler" ADD COLUMN "kapsam_en" text;

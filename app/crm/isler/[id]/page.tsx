@@ -240,7 +240,8 @@ export default async function IsSayfasi({ params, searchParams }: { params: Prom
                   ["Tedarikçi", tedarikci?.unvan, Handshake],
                   ["Standart", is.standart, Award],
                   ["Akreditasyon", is.akreditasyon, Landmark],
-                  ["Kapsam", is.kapsam, Target],
+                  ["Kapsam (Türkçe)", is.kapsam, Target],
+                  ["Kapsam (İngilizce)", is.kapsamEn, Target],
                   ["Notlar", is.notlar, NotebookText],
                 ]}
               />
@@ -258,7 +259,8 @@ export default async function IsSayfasi({ params, searchParams }: { params: Prom
                     ["Düzenleyen kuruluş", is.belgeKurulusu, Landmark],
                     ["Belge tarihi", tarihYaz(is.belgeTarihi), CalendarCheck],
                     ["Geçerlilik bitişi", tarihYaz(is.gecerlilikTarihi), CalendarClock],
-                    ["Belge kapsamı", is.kapsam, Target],
+                    ["Belge kapsamı (Türkçe)", is.kapsam, Target],
+                    ["Belge kapsamı (İngilizce)", is.kapsamEn, Target],
                   ]}
                 />
                 <div className="crm-evraklar" style={{ marginTop: 16 }}>

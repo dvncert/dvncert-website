@@ -449,6 +449,8 @@ export const crmIsler = pgTable("crm_isler", {
   standart: text("standart").notNull(),
   akreditasyon: varchar("akreditasyon", { length: 80 }).notNull().default(""),
   kapsam: text("kapsam"),
+  /** Sertifikaya basılacak İngilizce kapsam. */
+  kapsamEn: text("kapsam_en"),
   /** acik | belgelendi | iptal */
   durum: varchar("durum", { length: 12 }).notNull().default("acik"),
   /** KDV hariç. */

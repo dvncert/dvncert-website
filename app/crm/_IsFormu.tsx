@@ -113,10 +113,16 @@ export default function IsFormu({
           </select>
         </label>
         {!is && (
-          <label className="crm-tam">
-            Kapsam
-            <textarea name="kapsam" rows={2} className="crm-girdi" />
-          </label>
+          <>
+            <label className="crm-tam">
+              Kapsam (Türkçe)
+              <textarea name="kapsam" rows={2} className="crm-girdi" />
+            </label>
+            <label className="crm-tam">
+              Kapsam (İngilizce)
+              <textarea name="kapsamEn" lang="en" rows={2} className="crm-girdi" />
+            </label>
+          </>
         )}
         <label className="crm-tam">
           Notlar

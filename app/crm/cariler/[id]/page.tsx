@@ -12,7 +12,7 @@ import { evrakListesi, isSatirlari } from "@/lib/crm/veri";
 import { oturumGerekli } from "@/lib/crm/yetki";
 import { cariSil, hareketEkle, hareketSil, urunKaydet, urunSil } from "../../actions";
 import CariFormu from "../../_CariFormu";
-import Evraklar from "../../_Evraklar";
+import Evraklar, { MusteriEvraklari } from "../../_Evraklar";
 import HareketIkonu from "../../_HareketIkonu";
 import { IsSatirlari } from "../../_Listeler";
 import { Avatar, Bakiye, Bilgiler, Bos, Halka, Ikon, Sekmeler, StdIkon } from "../../_parcalar";
@@ -36,7 +36,7 @@ function UrunFormu({ tedarikciId, urun }: { tedarikciId: number; urun?: Urun }) 
   );
 }
 
-export default async function CariSayfasi({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ sekme?: string }> }) {
+export default async function CariSayfasi({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ sekme?: string; alt?: string }> }) {
   await oturumGerekli();
   const id = Number((await params).id);
   const cari = Number.isInteger(id) ? (await db.select().from(crmCariler).where(eq(crmCariler.id, id)))[0] : null;
@@ -68,7 +68,7 @@ export default async function CariSayfasi({ params, searchParams }: { params: Pr
     { kod: "cari", ad: "Cari hesap", ikon: WalletCards },
     { kod: "evraklar", ad: "Evraklar", ikon: FileText, rozet: eksik ? `${eksik} eksik` : undefined },
   ];
-  const istenen = (await searchParams).sekme;
+  const { sekme: istenen, alt } = await searchParams;
   const sekme = sekmeler.some((s) => s.kod === istenen) ? istenen! : "genel";
 
   return (
@@ -218,7 +218,7 @@ export default async function CariSayfasi({ params, searchParams }: { params: Pr
             </div>
           ))}
 
-        {sekme === "evraklar" && <div className="crm-kart-ic"><Evraklar cariId={id} evraklar={evraklar} zorunlu={musteri} /></div>}
+        {sekme === "evraklar" && <div className="crm-kart-ic">{musteri ? <MusteriEvraklari cariId={id} evraklar={evraklar} isler={isler} alt={alt} /> : <Evraklar cariId={id} evraklar={evraklar} zorunlu={false} />}</div>}
       </section>
     </>
   );

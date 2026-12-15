@@ -87,7 +87,10 @@ export default async function TalepSayfasi({ searchParams }: { searchParams: Pro
                   <span className="crm-talep-ad"><b>{i.standart}</b><small>{isKodu(i.id)}{i.durum === "belgelendi" ? " · belgesi çıkmış" : ""}</small></span>
                   <span className={`crm-etiket ${i.akreditasyon ? "crm-etiket-iyi" : ""}`}>{i.akreditasyon || "Akreditesiz"}</span>
                 </label>
-                <textarea name={`kapsam-${i.id}`} rows={2} aria-label={`${i.standart} kapsamı`} placeholder="Belge kapsamı" defaultValue={i.kapsam ?? ""} className="crm-girdi" />
+                <div className="crm-izgara" style={{ margin: 0 }}>
+                  <label>Kapsam (Türkçe)<textarea name={`kapsam-${i.id}`} rows={3} defaultValue={i.kapsam ?? ""} className="crm-girdi" /></label>
+                  <label>Kapsam (İngilizce)<textarea name={`kapsamEn-${i.id}`} lang="en" rows={3} defaultValue={i.kapsamEn ?? ""} className="crm-girdi" /></label>
+                </div>
               </div>
             ))}
           </section>

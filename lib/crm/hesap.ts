@@ -140,6 +140,9 @@ export const ZORUNLU_EVRAKLAR = [
 ] as const;
 export const EVRAK_ADLARI: Record<string, string> = { ...Object.fromEntries(ZORUNLU_EVRAKLAR), belge: "Belge (sertifika)", ek: "Ek doküman" };
 
+/** "ISO 9001:2015" → "ISO 9001" */
+export const standartNo = (standart: string) => standart.replace(/\s*:\s*\d{4}.*$/, "").trim();
+
 // ---------- Dosya ----------
 export const EVRAK_MAKS_BAYT = 20 * 1024 * 1024;
 export const PARCA_BAYT = 3 * 1024 * 1024;

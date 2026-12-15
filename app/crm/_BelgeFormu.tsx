@@ -9,7 +9,7 @@ export default function BelgeFormu({
   is,
   kurulusOnerisi,
 }: {
-  is: { id: number; belgeNo: string | null; belgeTarihi: string | null; gecerlilikTarihi: string | null; belgeKurulusu: string | null; kapsam: string | null; durum: string };
+  is: { id: number; belgeNo: string | null; belgeTarihi: string | null; gecerlilikTarihi: string | null; belgeKurulusu: string | null; kapsam: string | null; kapsamEn: string | null; durum: string };
   kurulusOnerisi: string;
 }) {
   const [gecerlilik, setGecerlilik] = useState(is.gecerlilikTarihi ?? "");
@@ -55,8 +55,12 @@ export default function BelgeFormu({
           />
         </label>
         <label className="crm-tam">
-          Belge kapsamı
+          Belge kapsamı (Türkçe)
           <textarea name="kapsam" rows={2} defaultValue={is.kapsam ?? ""} className="crm-girdi" />
+        </label>
+        <label className="crm-tam">
+          Belge kapsamı (İngilizce)
+          <textarea name="kapsamEn" lang="en" rows={2} defaultValue={is.kapsamEn ?? ""} className="crm-girdi" />
         </label>
       </div>
       <p className="crm-not">

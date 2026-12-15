@@ -99,7 +99,7 @@ export async function basimTalebiBildir(p: { musteri: Cari; tedarikci: Cari; isl
     satirlar: [
       ["Ticari ünvan", p.musteri.unvan],
       ...p.adresler.map((a, i): [string, string] => [p.adresler.length > 1 ? `Adres ${i + 1}` : "Adres", a]),
-      ...p.isler.map((i): [string, string] => [i.standart, `Akreditasyon: ${i.akreditasyon || "Akreditesiz"}\nKapsam: ${i.kapsam ?? ""}`]),
+      ...p.isler.map((i): [string, string] => [i.standart, `Akreditasyon: ${i.akreditasyon || "Akreditesiz"}\nKapsam: ${i.kapsam ?? ""}${i.kapsamEn ? `\nScope: ${i.kapsamEn}` : ""}`]),
       ["Ekler", p.evraklar.map((e) => e.ad).join("\n")],
     ],
     ekler: p.evraklar.map((e) => ({ ad: e.dosyaAdi, veri: e.veri })),

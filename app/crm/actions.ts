@@ -192,7 +192,7 @@ export async function isKaydet(fd: FormData) {
   }
   const [y] = await db
     .insert(crmIsler)
-    .values({ ...temel, musteriId, kapsam: bos(s(fd, "kapsam")), kdvOrani: KDV_ORANI })
+    .values({ ...temel, musteriId, kapsam: bos(s(fd, "kapsam")), kapsamEn: bos(s(fd, "kapsamEn")), kdvOrani: KDV_ORANI })
     .returning({ id: crmIsler.id });
   don(`/crm/isler/${y.id}`, "kaydedildi");
 }
@@ -229,6 +229,7 @@ export async function belgeKaydet(fd: FormData) {
       belgeNo: bos(s(fd, "belgeNo").slice(0, 80)),
       belgeKurulusu: bos(s(fd, "belgeKurulusu")),
       kapsam: bos(s(fd, "kapsam")),
+      kapsamEn: bos(s(fd, "kapsamEn")),
       belgeTarihi,
       gecerlilikTarihi,
       guncellenme: new Date(),
@@ -339,6 +340,7 @@ export async function gozetimTamamla(fd: FormData) {
           standart: is.standart,
           akreditasyon: is.akreditasyon,
           kapsam: is.kapsam,
+          kapsamEn: is.kapsamEn,
           belgeKurulusu: is.belgeKurulusu,
           satisFiyati: is.satisFiyati,
           alisFiyati: is.alisFiyati,
@@ -405,7 +407,7 @@ export async function basimTalebiGonder(fd: FormData) {
   // Yalnızca bu müşterinin bu tedarikçideki işleri ve kendi evrakları kullanılabilir.
   const isler = isIdleri.length
     ? (await db.select().from(crmIsler).where(and(inArray(crmIsler.id, isIdleri), eq(crmIsler.musteriId, musteriId), eq(crmIsler.tedarikciId, tedarikciId), ne(crmIsler.durum, "iptal"))).orderBy(crmIsler.id))
-        .map((i) => ({ ...i, kapsam: bos(s(fd, `kapsam-${i.id}`)) }))
+        .map((i) => ({ ...i, kapsam: bos(s(fd, `kapsam-${i.id}`)), kapsamEn: bos(s(fd, `kapsamEn-${i.id}`)) }))
     : [];
   if (!isler.length) don(geri, "talepis");
   if (isler.some((i) => !i.kapsam)) don(geri, "talepkapsam");
@@ -416,7 +418,7 @@ export async function basimTalebiGonder(fd: FormData) {
 
   await db.transaction(async (tx) => {
     await tx.update(crmCariler).set({ belgeAdresleri: adresler.join("\n"), guncellenme: new Date() }).where(eq(crmCariler.id, musteriId));
-    for (const i of isler) await tx.update(crmIsler).set({ kapsam: i.kapsam, guncellenme: new Date() }).where(eq(crmIsler.id, i.id));
+    for (const i of isler) await tx.update(crmIsler).set({ kapsam: i.kapsam, kapsamEn: i.kapsamEn, guncellenme: new Date() }).where(eq(crmIsler.id, i.id));
   });
   const ekler = [];
   for (const e of evraklar) ekler.push({ ad: e.ad, dosyaAdi: e.dosyaAdi, veri: await evrakIcerigi(e.id) });
