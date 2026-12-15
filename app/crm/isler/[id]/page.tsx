@@ -38,7 +38,9 @@ function Adimlar({ adimlar }: { adimlar: { ad: string; alt?: string; ikon: Lucid
 }
 
 /** Belge tarihinden bitişe kadar olan süre; noktalar tarihlerine göre yerleşir. */
-function BelgeOmru({ bas, bit, gozetimler }: { bas: string; bit: string; gozetimler: Gozetim[] }) {
+function BelgeOmru({ bas, bit: gecerlilik, gozetimler }: { bas: string; bit: string; gozetimler: Gozetim[] }) {
+  // Her yıl yeniden basılan belgelerde üç yıllık döngü, belgedeki geçerlilikten sonra da sürer.
+  const bit = [gecerlilik, ...gozetimler.map((g) => g.planlananTarih)].sort().at(-1)!;
   const yer = (t: string) => Math.min(100, Math.max(0, (gunFarki(bas, t) / gunFarki(bas, bit)) * 100));
   const ara = gozetimler.filter((g) => g.tur === "gozetim");
   return (
