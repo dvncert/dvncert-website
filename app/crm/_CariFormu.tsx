@@ -14,7 +14,8 @@ export default function CariFormu({ cari, tip }: { cari?: typeof crmCariler.$inf
         <label>Vergi dairesi<input name="vergiDairesi" defaultValue={cari?.vergiDairesi ?? ""} maxLength={120} className="crm-girdi" /></label>
         <label>Vergi no / T.C. kimlik no<input name="vergiNo" inputMode="numeric" defaultValue={cari?.vergiNo ?? ""} className="crm-girdi" /></label>
         {tip === "tedarikci" && <label>IBAN<input name="iban" defaultValue={cari?.iban ?? ""} maxLength={40} className="crm-girdi" /></label>}
-        <label className="crm-tam">Adres<textarea name="adres" rows={2} defaultValue={cari?.adres ?? ""} className="crm-girdi" /></label>
+        <label className="crm-tam">{tip === "musteri" ? "Fatura adresi (vergi levhasındaki)" : "Adres"}<textarea name="adres" rows={2} defaultValue={cari?.adres ?? ""} className="crm-girdi" /></label>
+        {tip === "musteri" && <label className="crm-tam">Sertifikada yazacak adresler (her satıra bir adres)<textarea name="belgeAdresleri" rows={2} defaultValue={cari?.belgeAdresleri ?? ""} className="crm-girdi" /></label>}
         <label className="crm-tam">Notlar<textarea name="notlar" rows={2} defaultValue={cari?.notlar ?? ""} className="crm-girdi" /></label>
         {cari && <label className="crm-tam crm-onay"><input type="checkbox" name="aktif" defaultChecked={cari.aktif} className="crm-anahtar" /> Aktif</label>}
       </div>

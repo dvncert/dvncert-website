@@ -419,7 +419,10 @@ export const crmCariler = pgTable("crm_cariler", {
   yetkili: varchar("yetkili", { length: 160 }),
   telefon: varchar("telefon", { length: 40 }),
   email: varchar("email", { length: 255 }),
+  /** Müşteride fatura adresi (vergi levhasındaki). */
   adres: text("adres"),
+  /** Sertifikada yazacak adresler; her satır bir adres. */
+  belgeAdresleri: text("belge_adresleri"),
   iban: varchar("iban", { length: 40 }),
   notlar: text("notlar"),
   aktif: boolean("aktif").default(true).notNull(),
@@ -541,7 +544,7 @@ export const crmEvrakParcalari = pgTable("crm_evrak_parcalari", {
 export const crmBildirimler = pgTable("crm_bildirimler", {
   id: serial("id").primaryKey(),
   isId: integer("is_id").references(() => crmIsler.id, { onDelete: "set null" }),
-  /** gozetim | fatura | yanit | ozet */
+  /** gozetim | fatura | yanit | ozet | basim */
   tur: varchar("tur", { length: 12 }).notNull(),
   alici: text("alici").notNull(),
   konu: text("konu").notNull(),

@@ -69,7 +69,7 @@ export async function faturaBildir(p: { is: Is; musteri: Cari; konu: string; tar
     satirlar: [
       ["Müşteri", p.musteri.unvan],
       ["Vergi dairesi / no", [p.musteri.vergiDairesi, p.musteri.vergiNo].filter(Boolean).join(" / ") || "Girilmemiş"],
-      ["Adres", p.musteri.adres || "Girilmemiş"],
+      ["Fatura adresi", p.musteri.adres || "Girilmemiş"],
       ["E-posta", p.musteri.email ?? ""],
       ["Hizmet", p.konu],
       ["Belge no", p.is.belgeNo ?? ""],
@@ -80,6 +80,32 @@ export async function faturaBildir(p: { is: Is; musteri: Cari; konu: string; tar
     ],
     buton: { ad: "İşi CRM'de aç", url: `${siteConfig.url}/crm/isler/${p.is.id}` },
   });
+}
+
+/** Tedarikçiye belge basım talebi; gönderim, seçilen her işin e-posta geçmişine yazılır. */
+export async function basimTalebiBildir(p: { musteri: Cari; tedarikci: Cari; isler: Is[]; adresler: string[]; evraklar: { ad: string; dosyaAdi: string; veri: Buffer }[]; not: string }): Promise<boolean> {
+  if (!p.tedarikci.email) return false;
+  const alici = p.tedarikci.email;
+  const konu = `Belge basım talebi: ${p.musteri.unvan}`;
+  const basarili = await epostaGonder({
+    alici,
+    konu,
+    baslik: "Belge Basım Talebi",
+    paragraflar: [
+      `Sayın ${p.tedarikci.yetkili || "Yetkili"},`,
+      `Aşağıda bilgileri yer alan kuruluş için belge basımını rica ederiz.${p.evraklar.length ? " Kuruluşun resmi evrakları ektedir." : ""}`,
+      ...(p.not ? [p.not] : []),
+    ],
+    satirlar: [
+      ["Ticari ünvan", p.musteri.unvan],
+      ...p.adresler.map((a, i): [string, string] => [p.adresler.length > 1 ? `Adres ${i + 1}` : "Adres", a]),
+      ...p.isler.map((i): [string, string] => [i.standart, `Akreditasyon: ${i.akreditasyon || "Akreditesiz"}\nKapsam: ${i.kapsam ?? ""}`]),
+      ["Ekler", p.evraklar.map((e) => e.ad).join("\n")],
+    ],
+    ekler: p.evraklar.map((e) => ({ ad: e.dosyaAdi, veri: e.veri })),
+  });
+  await db.insert(crmBildirimler).values(p.isler.map((i) => ({ tur: "basim", isId: i.id, alici, konu, basarili })));
+  return basarili;
 }
 
 /** Müşteri bağlantıdan yanıt verdiğinde ekibe bilgi. */

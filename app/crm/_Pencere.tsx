@@ -29,7 +29,7 @@ function geriYukle(form: HTMLFormElement, alanlar: [string, string][]) {
 /** Hatalı gönderimden sonra formu yazılanlarla geri getirir; gerekiyorsa pencereyi yeniden açar. */
 function useFormKoru<T extends HTMLElement>(anahtar: string, ac?: (el: T) => void) {
   const ref = useRef<T>(null);
-  const { metin, hata } = useSonuc();
+  const { metin, hata, damga } = useSonuc();
   useEffect(() => {
     if (!hata || !ref.current || son?.anahtar !== anahtar) return;
     const { alanlar } = son;
@@ -39,8 +39,8 @@ function useFormKoru<T extends HTMLElement>(anahtar: string, ac?: (el: T) => voi
     if (!form) return;
     ac?.(ref.current);
     geriYukle(form, alanlar);
-  }, [hata, anahtar, ac]);
-  return { ref, hataMetni: hata ? metin : "", gonderildi: (e: React.FormEvent) => sakla(anahtar, e.target as HTMLFormElement) };
+  }, [hata, damga, anahtar, ac]);
+  return { ref, basarili: metin && !hata ? damga : "", hataMetni: hata ? metin : "", gonderildi: (e: React.FormEvent) => sakla(anahtar, e.target as HTMLFormElement) };
 }
 
 export function FormKoru({ anahtar, children }: { anahtar: string; children: React.ReactNode }) {
@@ -48,11 +48,15 @@ export function FormKoru({ anahtar, children }: { anahtar: string; children: Rea
   return <div ref={ref} onSubmit={gonderildi}>{children}</div>;
 }
 
-const ac = (d: HTMLDialogElement) => d.showModal();
+const ac = (d: HTMLDialogElement) => { if (!d.open) d.showModal(); };
 
 /** Düğme + açılır pencere. Kayıt başarılıysa kapanır, hata varsa mesajla açık kalır. */
 export default function Pencere({ dugme, baslik, sinif = "crm-btn", kimlik = "", children }: { dugme: React.ReactNode; baslik: string; sinif?: string; kimlik?: string | number; children: React.ReactNode }) {
-  const { ref, hataMetni, gonderildi } = useFormKoru<HTMLDialogElement>(`${baslik}:${kimlik}`, ac);
+  const { ref, basarili, hataMetni, gonderildi } = useFormKoru<HTMLDialogElement>(`${baslik}:${kimlik}`, ac);
+  // Yönlendirme sayfayı her zaman yeniden kurmaz; başarılı kayıtta pencere açıkça kapatılır.
+  useEffect(() => {
+    if (basarili) ref.current?.close();
+  }, [basarili, ref]);
   return (
     <>
       <button type="button" className={sinif} onClick={() => ref.current?.showModal()}>{dugme}</button>

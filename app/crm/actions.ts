@@ -3,13 +3,13 @@
 import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { and, eq, isNull, ne } from "drizzle-orm";
+import { and, eq, inArray, isNull, ne } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { crmCariHareketleri, crmCariler, crmEvraklar, crmGozetimler, crmIsler, crmTedarikciUrunleri } from "@/lib/db/schema";
 import { crmAyarYaz } from "@/lib/crm/ayarlar";
-import { faturaBildir, gozetimBildir } from "@/lib/crm/bildirim";
+import { basimTalebiBildir, faturaBildir, gozetimBildir } from "@/lib/crm/bildirim";
 import { dbKurus, gozetimAdi, gozetimTakvimi, HAREKETLER, KDV_ORANI, kurusDb, kurusOku, tarihGecerli } from "@/lib/crm/hesap";
-import { cariyeIsle } from "@/lib/crm/veri";
+import { cariyeIsle, evrakIcerigi } from "@/lib/crm/veri";
 import { yetkiKontrol } from "@/lib/crm/yetki";
 
 const EPOSTA = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -53,6 +53,7 @@ export async function cariKaydet(fd: FormData) {
     telefon: bos(s(fd, "telefon").slice(0, 40)),
     email: bos(s(fd, "email").toLowerCase()),
     adres: bos(s(fd, "adres")),
+    ...(tip === "musteri" ? { belgeAdresleri: bos(s(fd, "belgeAdresleri")) } : {}),
     iban: bos(s(fd, "iban").replace(/\s/g, "").slice(0, 40)),
     notlar: bos(s(fd, "notlar")),
     guncellenme: new Date(),
@@ -380,6 +381,47 @@ export async function gozetimTamamla(fd: FormData) {
   const ok = await faturaBildir({ is, musteri, konu, tarih, satis });
   if (ok) await db.update(crmGozetimler).set({ faturaBildirimi: new Date() }).where(eq(crmGozetimler.id, g.id));
   don(geri, ok ? "belge" : "muhasebe");
+}
+
+// ============ BELGE BASIM TALEBİ ============
+const EK_SINIRI = 25 * 1024 * 1024;
+
+/** Sertifika bilgilerini ve seçilen evrakları tedarikçiye gönderir; adres ve kapsam düzeltmeleri kaydedilir. */
+export async function basimTalebiGonder(fd: FormData) {
+  await yetkiKontrol();
+  const musteriId = no(fd, "musteriId");
+  const tedarikciId = no(fd, "tedarikciId");
+  if (!musteriId || !tedarikciId) return;
+  const [musteri, tedarikci] = await Promise.all([cariGetir(musteriId), cariGetir(tedarikciId)]);
+  if (musteri?.tip !== "musteri" || tedarikci?.tip !== "tedarikci") return;
+  const geri = `/crm/talep?musteri=${musteriId}&tedarikci=${tedarikciId}`;
+  const secilen = (onek: string) => [...fd.keys()].filter((k) => k.startsWith(onek)).map((k) => Number(k.slice(onek.length))).filter((n) => Number.isInteger(n) && n > 0);
+  const isIdleri = secilen("is-");
+  const evrakIdleri = secilen("evrak-");
+  if (!tedarikci.email) don(geri, "talepeposta");
+  const adresler = s(fd, "belgeAdresleri").split(/\r?\n/).map((a) => a.trim()).filter(Boolean);
+  if (!adresler.length) don(geri, "talepadres");
+
+  // Yalnızca bu müşterinin bu tedarikçideki işleri ve kendi evrakları kullanılabilir.
+  const isler = isIdleri.length
+    ? (await db.select().from(crmIsler).where(and(inArray(crmIsler.id, isIdleri), eq(crmIsler.musteriId, musteriId), eq(crmIsler.tedarikciId, tedarikciId), ne(crmIsler.durum, "iptal"))).orderBy(crmIsler.id))
+        .map((i) => ({ ...i, kapsam: bos(s(fd, `kapsam-${i.id}`)) }))
+    : [];
+  if (!isler.length) don(geri, "talepis");
+  if (isler.some((i) => !i.kapsam)) don(geri, "talepkapsam");
+  const evraklar = evrakIdleri.length
+    ? await db.select().from(crmEvraklar).where(and(inArray(crmEvraklar.id, evrakIdleri), eq(crmEvraklar.cariId, musteriId), eq(crmEvraklar.tamam, true))).orderBy(crmEvraklar.id)
+    : [];
+  if (evraklar.reduce((t, e) => t + e.boyut, 0) > EK_SINIRI) don(geri, "talepboyut");
+
+  await db.transaction(async (tx) => {
+    await tx.update(crmCariler).set({ belgeAdresleri: adresler.join("\n"), guncellenme: new Date() }).where(eq(crmCariler.id, musteriId));
+    for (const i of isler) await tx.update(crmIsler).set({ kapsam: i.kapsam, guncellenme: new Date() }).where(eq(crmIsler.id, i.id));
+  });
+  const ekler = [];
+  for (const e of evraklar) ekler.push({ ad: e.ad, dosyaAdi: e.dosyaAdi, veri: await evrakIcerigi(e.id) });
+  const ok = await basimTalebiBildir({ musteri, tedarikci, isler, adresler, evraklar: ekler, not: s(fd, "not") });
+  don(ok ? `/crm/isler/${isler[0].id}?sekme=epostalar` : geri, ok ? "talep" : "gonderilemedi");
 }
 
 // ============ EVRAK / AYARLAR ============

@@ -396,3 +396,20 @@ textarea.crm-girdi { resize: vertical; }
 @media (prefers-reduced-motion: reduce) {
   .crm-kap *, .crm-pencere { transition: none !important; animation: none !important; }
 }
+
+/* ---------- Belge basım talebi ---------- */
+.crm-talep { padding: 18px 20px; margin-bottom: 14px; }
+.crm-talep > header { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.crm-talep h2 { font-size: 15.5px; font-weight: 600; margin: 0; }
+.crm-talep small { display: block; font-size: 12.5px; font-weight: 400; color: var(--soluk); overflow-wrap: anywhere; }
+.crm-talep-alici { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.crm-talep-std { border: 1px solid var(--cizgi); border-radius: 14px; padding: 12px 14px; margin-top: 10px; }
+.crm-talep-std > label { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; cursor: pointer; }
+.crm-talep-std .crm-talep-ad, .crm-talep-dosya > span { flex: 1; min-width: 0; }
+.crm-talep-std:not(:has(input:checked)) { opacity: 0.6; }
+.crm-talep-dosya { display: flex; align-items: center; gap: 12px; padding: 10px 2px; border-top: 1px solid var(--cizgi); cursor: pointer; }
+.crm-talep-uyari { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #8a5a00; background: #fff6e0; border-radius: 10px; padding: 9px 12px; margin: 0 0 10px; }
+.crm-alt-baslik { display: flex; align-items: center; gap: 8px; font-size: 14.5px; font-weight: 600; margin: 22px 0 10px; }
+.crm-alt-baslik:first-child { margin-top: 0; }
+.crm-don { animation: crm-don 0.9s linear infinite; }
+@keyframes crm-don { to { transform: rotate(360deg); } }

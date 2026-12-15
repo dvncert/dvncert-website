@@ -8,6 +8,7 @@ const IYI: Record<string, string> = {
   kaydedildi: "Kaydedildi.",
   silindi: "Silindi.",
   gonderildi: "E-posta gönderildi.",
+  talep: "Belge basım talebi tedarikçiye gönderildi.",
   belge: "Kaydedildi, cariye işlendi ve muhasebeye fatura bildirimi gönderildi.",
   yenileme: "Yenileme için yeni iş açıldı. Yeni belge çıkınca bilgilerini buraya girin.",
 };
@@ -24,6 +25,11 @@ const HATA: Record<string, string> = {
   tedarikci: "Alış fiyatı girildiğinde tedarikçi seçilmelidir.",
   belgetarih: "Belge tarihi ile ondan sonraki bir geçerlilik tarihi girin.",
   epostayok: "Müşteri kartında e-posta adresi yok. Önce adresi ekleyin.",
+  talepis: "En az bir standart seçin.",
+  talepkapsam: "Seçtiğiniz her standart için kapsam yazın.",
+  talepadres: "Sertifikada yazacak adresi girin.",
+  talepeposta: "Tedarikçi kartında e-posta adresi yok. Önce adresi ekleyin.",
+  talepboyut: "Seçilen ekler 25 MB sınırını aşıyor. Bazı dosyaların seçimini kaldırın.",
   gonderilemedi: "E-posta gönderilemedi. Lütfen tekrar deneyin.",
   muhasebe: "Kaydedildi ve cariye işlendi, ancak muhasebeye e-posta gönderilemedi.",
 };

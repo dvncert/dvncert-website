@@ -223,6 +223,7 @@ export async function epostaGonder(p: {
   satirlar?: [string, string][];
   buton?: { ad: string; url: string };
   altParagraflar?: string[];
+  ekler?: { ad: string; veri: Buffer }[];
 }): Promise<boolean> {
   const resend = resendClient();
   const from = process.env.RESEND_FROM;
@@ -263,7 +264,9 @@ export async function epostaGonder(p: {
     `${siteConfig.telefonGorunen} · ${siteConfig.email}`,
   ].join("\n");
   try {
-    const { error } = await resend.emails.send({ from, to: p.alici, subject: p.konu, html, text, replyTo: siteConfig.email });
+    const { error } = await resend.emails.send({ from, to: p.alici, subject: p.konu, html, text, replyTo: siteConfig.email,
+      ...(p.ekler?.length ? { attachments: p.ekler.map((e) => ({ filename: e.ad, content: e.veri.toString("base64") })) } : {}),
+    });
     if (error) {
       console.error("epostaGonder Resend hatası:", error);
       return false;

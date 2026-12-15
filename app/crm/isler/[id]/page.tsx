@@ -163,6 +163,7 @@ export default async function IsSayfasi({ params, searchParams }: { params: Prom
   const belgeDosyalari = evraklar.filter((e) => e.isId === id && e.tur === "belge");
   const satis = kdvHesapla(dbKurus(is.satisFiyati), is.kdvOrani);
   const alis = kdvHesapla(dbKurus(is.alisFiyati), is.alisFaturali ? is.kdvOrani : 0);
+  const talep = bildirimler.find((b) => b.tur === "basim" && b.basarili);
   const belgeli = is.durum === "belgelendi";
   const siradaki = gozetimler.find((g) => g.durum !== "tamamlandi");
 
@@ -197,6 +198,7 @@ export default async function IsSayfasi({ params, searchParams }: { params: Prom
             <Pencere baslik="İş bilgilerini düzenle" dugme={<><Pencil size={15} /> Düzenle</>}>
               <IsFormu key={is.guncellenme.getTime()} is={is} tedarikciler={tedarikciler} urunler={urunler} kdvOrani={is.kdvOrani ?? KDV_ORANI} />
             </Pencere>
+            {is.durum !== "iptal" && tedarikci && <Link href={`/crm/talep?musteri=${is.musteriId}&is=${id}`} className="crm-btn"><Send size={15} /> {talep ? "Talebi tekrar gönder" : "Tedarikçiye gönder"}</Link>}
             {is.durum !== "iptal" && (
               <Pencere baslik="Belge bilgileri" sinif={`crm-btn ${belgeli ? "" : "crm-btn-ana"}`} dugme={<><FileBadge size={15} /> {belgeli ? "Belgeyi düzenle" : "Belge bilgisi gir"}</>}>
                 <BelgeFormu key={is.guncellenme.getTime()} is={is} kurulusOnerisi={tedarikci?.unvan ?? ""} />
@@ -208,7 +210,7 @@ export default async function IsSayfasi({ params, searchParams }: { params: Prom
           <Adimlar
             adimlar={[
               { ad: "İş açıldı", alt: zaman.format(is.olusturulma).slice(0, 10), ikon: FilePlus2, bitti: true },
-              { ad: "Tedarikçi seçildi", alt: tedarikci ? undefined : "Bekliyor", ikon: Handshake, bitti: Boolean(tedarikci) },
+              { ad: "Tedarikçi seçildi", alt: !tedarikci ? "Bekliyor" : talep ? `Talep gönderildi: ${zaman.format(talep.olusturulma).slice(0, 10)}` : undefined, ikon: Handshake, bitti: Boolean(tedarikci) },
               { ad: "Belge çıktı", alt: is.belgeTarihi ? tarihYaz(is.belgeTarihi) : "Bekliyor", ikon: Award, bitti: belgeli },
               { ad: "Muhasebeye bildirildi", alt: is.faturaBildirimi ? zaman.format(is.faturaBildirimi).slice(0, 10) : "Bekliyor", ikon: ReceiptText, bitti: Boolean(is.faturaBildirimi) },
               { ad: siradaki ? gozetimAdi(siradaki) : "Gözetim", alt: siradaki ? tarihYaz(siradaki.planlananTarih) : belgeli ? "Tamamlandı" : "Belgeden sonra", ikon: BellRing, bitti: belgeli && !siradaki },

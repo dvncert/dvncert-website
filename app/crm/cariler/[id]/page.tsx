@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { asc, eq } from "drizzle-orm";
 import {
   Award, Banknote, Building2, ChevronLeft, CircleArrowDown, CircleArrowUp, FileText, Hash, Landmark, Mail, MapPin, NotebookText, Pencil, Phone, Plus,
-  Scale, Tags, UserRound, WalletCards,
+  ReceiptText, Scale, Send, Tags, UserRound, WalletCards,
 } from "lucide-react";
 import { db } from "@/lib/db";
 import { crmCariHareketleri, crmCariler, crmIsler, crmTedarikciUrunleri } from "@/lib/db/schema";
@@ -111,6 +111,7 @@ export default async function CariSayfasi({ params, searchParams }: { params: Pr
                 <button type="submit" className="crm-btn crm-btn-ana">Hareketi kaydet</button>
               </form>
             </Pencere>
+            {musteri && isler.length > 0 && <Link href={`/crm/talep?musteri=${id}`} className="crm-btn"><Send size={15} /> Basım talebi</Link>}
             {musteri && <Link href={`/crm/isler/yeni?musteri=${id}`} className="crm-btn crm-btn-ana"><Plus size={15} /> Yeni iş</Link>}
           </div>
         </div>
@@ -130,15 +131,28 @@ export default async function CariSayfasi({ params, searchParams }: { params: Pr
       <section className="crm-kart crm-sekme-ic">
         {sekme === "genel" && (
           <div className="crm-kart-ic">
+            <h2 className="crm-alt-baslik"><ReceiptText size={17} /> Fatura bilgileri</h2>
+            <Bilgiler
+              satirlar={[
+                ["Ticari ünvan", cari.unvan, Building2],
+                ["Vergi dairesi", cari.vergiDairesi, Landmark],
+                ["Vergi no / T.C. kimlik no", cari.vergiNo, Hash],
+                ...(musteri ? [] : ([["IBAN", cari.iban, Banknote]] as [string, string | null, typeof Banknote][])),
+                [musteri ? "Fatura adresi" : "Adres", cari.adres, MapPin],
+              ]}
+            />
+            {musteri && (
+              <>
+                <h2 className="crm-alt-baslik"><Award size={17} /> Sertifika bilgileri</h2>
+                <Bilgiler satirlar={(cari.belgeAdresleri ?? "").split("\n").map((a, i, t): [string, string, typeof MapPin] => [t.length > 1 ? `Sertifika adresi ${i + 1}` : "Sertifika adresi", a, MapPin])} />
+              </>
+            )}
+            <h2 className="crm-alt-baslik"><UserRound size={17} /> İletişim ve notlar</h2>
             <Bilgiler
               satirlar={[
                 ["Yetkili", cari.yetkili, UserRound],
                 ["Telefon", cari.telefon, Phone],
                 ["E-posta", cari.email, Mail],
-                ["Vergi dairesi", cari.vergiDairesi, Landmark],
-                ["Vergi no / T.C. kimlik no", cari.vergiNo, Hash],
-                ...(musteri ? [] : ([["IBAN", cari.iban, Banknote]] as [string, string | null, typeof Banknote][])),
-                ["Adres", cari.adres, MapPin],
                 ["Notlar", cari.notlar, NotebookText],
               ]}
             />

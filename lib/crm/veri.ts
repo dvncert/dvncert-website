@@ -2,7 +2,8 @@ import "server-only";
 import { and, asc, desc, eq, gte, inArray, lte, ne, sql, type SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { db } from "@/lib/db";
-import { crmCariHareketleri as h, crmCariler, crmEvraklar, crmGozetimler, crmIsler, crmTedarikciUrunleri } from "@/lib/db/schema";
+import { crmCariHareketleri as h, crmCariler, crmEvrakParcalari, crmEvraklar, crmGozetimler, crmIsler, crmTedarikciUrunleri } from "@/lib/db/schema";
+import { coz } from "@/lib/kripto";
 import { ayEkle, BORC_TURLERI, bugun, dbKurus, isKodu, kartKodu, kdvHesapla, kurusDb, ZORUNLU_EVRAKLAR } from "./hesap";
 
 const bakiyeSql = sql<string>`coalesce(sum(case when ${inArray(h.tur, BORC_TURLERI)} then ${h.toplam} else -${h.toplam} end), 0)`;
@@ -43,6 +44,12 @@ export function evrakListesi(cariId: number) {
     .from(crmEvraklar)
     .where(and(eq(crmEvraklar.cariId, cariId), eq(crmEvraklar.tamam, true)))
     .orderBy(desc(crmEvraklar.id));
+}
+
+/** Evrakın çözülmüş içeriği (e-posta eki için). */
+export async function evrakIcerigi(id: number): Promise<Buffer> {
+  const p = await db.select({ veri: crmEvrakParcalari.veri }).from(crmEvrakParcalari).where(eq(crmEvrakParcalari.evrakId, id)).orderBy(asc(crmEvrakParcalari.sira));
+  return Buffer.concat(p.map((x) => coz(x.veri)));
 }
 
 /**
