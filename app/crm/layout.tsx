@@ -1,14 +1,12 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Inter } from "next/font/google";
 import { signOut } from "@/auth";
 import { menuSayilari } from "@/lib/crm/veri";
 import { oturumGerekli } from "@/lib/crm/yetki";
 import Bildirim from "./_Bildirim";
 import Kabuk from "./_Kabuk";
+import { inter } from "./_yazi";
 import "./crm.css";
-
-const inter = Inter({ subsets: ["latin", "latin-ext"], display: "swap" });
 
 export const metadata: Metadata = {
   title: "CRM",

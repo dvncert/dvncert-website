@@ -1,9 +1,10 @@
 import Link from "next/link";
 import {
-  Award, BadgeCheck, BellRing, CalendarClock, CircleCheck, CircleX, Cpu, HardHat, Hourglass, Leaf, LockKeyhole, ThumbsDown, ThumbsUp,
+  Award, BadgeCheck, BellRing, CalendarClock, CalendarX, CircleCheck, CircleX, Cpu, GraduationCap, HardHat, Hourglass, Leaf, LockKeyhole, PackageCheck, PencilLine, Route, ThumbsDown, ThumbsUp,
   Utensils, Zap, type LucideIcon,
 } from "lucide-react";
 import { bakiyeAciklama, bugun, GOZETIM_DURUMLARI, gunFarki, IS_DURUMLARI, paraYaz } from "@/lib/crm/hesap";
+import { TEKLIF_DURUMLARI, type TeklifTuru } from "@/lib/crm/teklif";
 
 const DURUM: Record<string, [string, LucideIcon]> = {
   acik: ["uyari", Hourglass],
@@ -14,6 +15,10 @@ const DURUM: Record<string, [string, LucideIcon]> = {
   onaylandi: ["iyi", ThumbsUp],
   reddedildi: ["kotu", ThumbsDown],
   tamamlandi: ["iyi", CircleCheck],
+  taslak: ["", PencilLine],
+  gonderildi: ["bilgi", Hourglass],
+  suredoldu: ["uyari", CalendarX],
+  islendi: ["iyi", CircleCheck],
 };
 
 export function Durum({ kod }: { kod: string }) {
@@ -21,7 +26,7 @@ export function Durum({ kod }: { kod: string }) {
   return (
     <span className={`crm-etiket ${renk && `crm-etiket-${renk}`}`}>
       <I size={13} strokeWidth={2} aria-hidden />
-      {IS_DURUMLARI[kod] ?? GOZETIM_DURUMLARI[kod] ?? kod}
+      {IS_DURUMLARI[kod] ?? GOZETIM_DURUMLARI[kod] ?? TEKLIF_DURUMLARI[kod] ?? kod}
     </span>
   );
 }
@@ -53,6 +58,12 @@ export function StdIkon({ ad, buyuk }: { ad: string; buyuk?: boolean }) {
 
 export function Ikon({ ikon: I, renk = "teal" }: { ikon: LucideIcon; renk?: string }) {
   return <span className={`crm-ikon crm-t-${renk}`} aria-hidden><I size={20} strokeWidth={1.75} /></span>;
+}
+
+const TEKLIF_IKONLARI: Record<TeklifTuru, [LucideIcon, string]> = { sistem: [Award, "teal"], urun: [PackageCheck, "mavi"], egitim: [GraduationCap, "mor"], danismanlik: [Route, "turuncu"] };
+export function TeklifIkon({ tur, buyuk }: { tur: TeklifTuru; buyuk?: boolean }) {
+  const [I, renk] = TEKLIF_IKONLARI[tur];
+  return <span className={`crm-ikon crm-t-${renk} ${buyuk ? "buyuk" : ""}`} aria-hidden><I size={buyuk ? 30 : 20} strokeWidth={1.75} /></span>;
 }
 
 const AVATAR = ["teal", "turuncu", "mor", "mavi", "yesil", "sari"];

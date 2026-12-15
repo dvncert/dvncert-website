@@ -9,6 +9,7 @@ import { cerezGozetimi } from "@/lib/crm/musteri-baglantisi";
 import { siteConfig } from "@/lib/site-config";
 import EvrakYukle from "../crm/_EvrakYukle";
 import { Bilgiler, Bos, Ikon, StdIkon } from "../crm/_parcalar";
+import { inter } from "../crm/_yazi";
 import { yanitla } from "./actions";
 import "../crm/crm.css";
 
@@ -25,7 +26,7 @@ export default async function MusteriOnay() {
   const k = await cerezGozetimi();
   if (!k) {
     return (
-      <div className="crm-kap"><main className="crm-dis">
+      <div className={`crm-kap ${inter.className}`}><main className="crm-dis">
         <Logo />
         <section className="crm-kart">
           <Bos ikon={TriangleAlert}>
@@ -45,7 +46,7 @@ export default async function MusteriOnay() {
     .where(and(eq(crmEvraklar.gozetimId, g.id), eq(crmEvraklar.tamam, true)))
     .orderBy(desc(crmEvraklar.id));
   return (
-    <div className="crm-kap"><main className="crm-dis">
+    <div className={`crm-kap ${inter.className}`}><main className="crm-dis">
       <Logo />
       <section className="crm-kart">
         <div className="crm-kayit">

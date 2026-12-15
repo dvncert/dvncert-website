@@ -1,19 +1,21 @@
 import "server-only";
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { crmBildirimler, crmCariler, crmGozetimler, crmIsler } from "@/lib/db/schema";
+import { crmBildirimler, crmCariler, crmGozetimler, crmIsler, crmTeklifler } from "@/lib/db/schema";
 import { epostaGonder } from "@/lib/email";
 import { siteConfig } from "@/lib/site-config";
 import { crmAyarlari } from "./ayarlar";
+import { TEKLIF_TURLERI, teklifHesapla, type TeklifTuru } from "./teklif";
 import { dbKurus, gozetimAdi, kdvHesapla, paraYaz, tarihYaz } from "./hesap";
 
 type Is = typeof crmIsler.$inferSelect;
 type Cari = typeof crmCariler.$inferSelect;
 type Gozetim = typeof crmGozetimler.$inferSelect;
+type Teklif = typeof crmTeklifler.$inferSelect;
 
-async function gonderVeKaydet(tur: string, isId: number | null, p: Parameters<typeof epostaGonder>[0]): Promise<boolean> {
+async function gonderVeKaydet(tur: string, isId: number | null, p: Parameters<typeof epostaGonder>[0], teklifId: number | null = null): Promise<boolean> {
   const basarili = await epostaGonder(p);
-  await db.insert(crmBildirimler).values({ tur, isId, alici: p.alici, konu: p.konu, basarili });
+  await db.insert(crmBildirimler).values({ tur, isId, teklifId, alici: p.alici, konu: p.konu, basarili });
   return basarili;
 }
 
@@ -140,4 +142,74 @@ export async function ozetBildir(satirlar: { musteri: string; standart: string; 
     ]),
     buton: { ad: "Gözetim listesini aç", url: `${siteConfig.url}/crm/gozetimler` },
   });
+}
+
+// ---------- Teklif ----------
+export function teklifUrl(token: string): string {
+  return `${siteConfig.url}/teklif-onay/${token}`;
+}
+const teklifAdi = (t: Teklif) => `${TEKLIF_TURLERI[t.tur as TeklifTuru].ad} teklifi`;
+
+/** Müşteriye teklif bağlantısı. */
+export async function teklifBildir(t: Teklif, musteri: Cari, not: string): Promise<boolean> {
+  if (!musteri.email) return false;
+  const h = teklifHesapla(t);
+  return gonderVeKaydet("teklif", null, {
+    alici: musteri.email,
+    konu: `${teklifAdi(t)} - ${t.no}${t.revizyon ? ` Rev.${t.revizyon}` : ""}`,
+    baslik: teklifAdi(t),
+    paragraflar: [`Sayın ${musteri.yetkili || "Yetkili"},`, "Talebiniz doğrultusunda hazırladığımız teklifi bilgilerinize sunarız. Teklifin tamamını aşağıdaki bağlantıdan inceleyebilir, PDF olarak kaydedebilir ve yanıtlayabilirsiniz.", ...(not ? [not] : [])],
+    satirlar: [
+      ["Teklif no", t.no],
+      ["Firma", musteri.unvan],
+      ["Konu", t.kalemler.map((k) => k.ad).join("\n")],
+      ["Toplam", `${paraYaz(h.matrah)} + KDV`],
+      ["Geçerlilik", tarihYaz(t.gecerlilik)],
+    ],
+    buton: { ad: "Teklifi incele ve yanıtla", url: teklifUrl(t.token) },
+    altParagraflar: ["Bağlantı firmanıza özeldir, lütfen yetkili olmayan kişilerle paylaşmayınız."],
+  }, t.id);
+}
+
+export async function teklifYanitBildir(t: Teklif, musteri: Cari): Promise<boolean> {
+  const { ekipEposta } = await crmAyarlari();
+  const onay = t.durum === "onaylandi";
+  return gonderVeKaydet("teklif", null, {
+    alici: ekipEposta,
+    konu: `${musteri.unvan}: teklif ${onay ? "onaylandı" : "onaylanmadı"} (${t.no})`,
+    baslik: onay ? "Teklif Onaylandı" : "Teklif Onaylanmadı",
+    paragraflar: [`${musteri.unvan}, ${t.no} numaralı teklifi yanıtladı.`],
+    satirlar: [
+      ["Yanıtlayan", [t.yanitlayan, t.yanitGorev].filter(Boolean).join(", ")],
+      ["Teklif", teklifAdi(t)],
+      ["Tutar", `${paraYaz(teklifHesapla(t).matrah)} + KDV`],
+      ["Müşteri notu", t.yanitNotu ?? ""],
+    ],
+    buton: { ad: "Teklifi CRM'de aç", url: `${siteConfig.url}/crm/teklifler/${t.id}` },
+  }, t.id);
+}
+
+/** Eğitim ve danışmanlık bedeli için muhasebeye fatura bildirimi. */
+export async function teklifFaturaBildir(t: Teklif, musteri: Cari, tarih: string): Promise<boolean> {
+  const { muhasebeEposta } = await crmAyarlari();
+  const h = teklifHesapla(t);
+  return gonderVeKaydet("fatura", null, {
+    alici: muhasebeEposta,
+    konu: `Fatura kesilecek: ${musteri.unvan} - ${TEKLIF_TURLERI[t.tur as TeklifTuru].ad}`,
+    baslik: "Fatura Kesim Bildirimi",
+    paragraflar: ["Aşağıdaki hizmet tamamlanmıştır. Satış faturasının kesilmesi gerekmektedir."],
+    satirlar: [
+      ["Müşteri", musteri.unvan],
+      ["Vergi dairesi / no", [musteri.vergiDairesi, musteri.vergiNo].filter(Boolean).join(" / ") || "Girilmemiş"],
+      ["Fatura adresi", musteri.adres || "Girilmemiş"],
+      ["E-posta", musteri.email ?? ""],
+      ["Hizmet", t.kalemler.map((k) => k.ad).join("\n")],
+      ["Teklif no", t.no],
+      ["Tarih", tarihYaz(tarih)],
+      ["Tutar (KDV hariç)", paraYaz(h.matrah)],
+      [`KDV (%${t.kdvOrani})`, paraYaz(h.kdv)],
+      ["Genel toplam", paraYaz(h.toplam)],
+    ],
+    buton: { ad: "Teklifi CRM'de aç", url: `${siteConfig.url}/crm/teklifler/${t.id}` },
+  }, t.id);
 }

@@ -5,13 +5,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Award, Building2, CalendarClock, ChevronsLeft, ChevronsRight, ExternalLink, Handshake, LayoutDashboard,
+  Award, Building2, CalendarClock, ChevronsLeft, ChevronsRight, ExternalLink, FileSignature, Handshake, LayoutDashboard,
   LogOut, Menu as MenuIkon, Search, Settings2, Tags, Wallet, type LucideIcon,
 } from "lucide-react";
 
-type Oge = { href: string; ad: string; ikon: LucideIcon; sayi?: "gozetim" | "acik" };
+type Oge = { href: string; ad: string; ikon: LucideIcon; sayi?: "gozetim" | "acik" | "teklif" };
 const MENU: { baslik?: string; ogeler: Oge[] }[] = [
   { ogeler: [{ href: "/crm", ad: "Ana Sayfa", ikon: LayoutDashboard }] },
+  { baslik: "Satış", ogeler: [{ href: "/crm/teklifler", ad: "Teklifler", ikon: FileSignature, sayi: "teklif" }] },
   {
     baslik: "Kayıtlar",
     ogeler: [
@@ -73,7 +74,7 @@ function Arama() {
   return (
     <div className="crm-ara" onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setSonuc(null)} onKeyDown={(e) => e.key === "Escape" && kapat()}>
       <Search size={16} strokeWidth={1.75} />
-      <input ref={girdi} type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Müşteri, tedarikçi, belge no ara..." aria-label="CRM'de ara" />
+      <input ref={girdi} type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Müşteri, teklif, belge no ara..." aria-label="CRM'de ara" />
       <kbd>Ctrl K</kbd>
       {sonuc && q.trim().length >= 2 && (
         <div className="crm-ara-sonuc">
@@ -103,7 +104,7 @@ export default function Kabuk({
   email: string;
   selam: string;
   tarih: string;
-  sayilar: { gozetim: number; acik: number };
+  sayilar: { gozetim: number; acik: number; teklif: number };
   cikis: () => Promise<void>;
   children: React.ReactNode;
 }) {

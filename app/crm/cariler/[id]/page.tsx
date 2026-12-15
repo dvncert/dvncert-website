@@ -2,19 +2,20 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { asc, eq } from "drizzle-orm";
 import {
-  Award, Banknote, Building2, ChevronLeft, CircleArrowDown, CircleArrowUp, FileText, Hash, Landmark, Mail, MapPin, NotebookText, Pencil, Phone, Plus,
+  Award, Banknote, Building2, ChevronLeft, CircleArrowDown, CircleArrowUp, FileSignature, FileText, Hash, Landmark, Mail, MapPin, NotebookText, Pencil, Phone, Plus,
   ReceiptText, Scale, Send, Tags, UserRound, WalletCards,
 } from "lucide-react";
 import { db } from "@/lib/db";
-import { crmCariHareketleri, crmCariler, crmIsler, crmTedarikciUrunleri } from "@/lib/db/schema";
+import { crmCariHareketleri, crmCariler, crmIsler, crmTedarikciUrunleri, crmTeklifler } from "@/lib/db/schema";
 import { BORC_TURLERI, bugun, dbKurus, HAREKETLER, type HareketTuru, kartKodu, KDV_ORANI, kdvHesapla, paraGirdi, paraYaz, tarihYaz, ZORUNLU_EVRAKLAR } from "@/lib/crm/hesap";
 import { evrakListesi, isSatirlari } from "@/lib/crm/veri";
+import { teklifSatirlari } from "@/lib/crm/teklif-veri";
 import { oturumGerekli } from "@/lib/crm/yetki";
 import { cariSil, hareketEkle, hareketSil, urunKaydet, urunSil } from "../../actions";
 import CariFormu from "../../_CariFormu";
 import Evraklar from "../../_Evraklar";
 import HareketIkonu from "../../_HareketIkonu";
-import { IsSatirlari, SertifikaTablosu } from "../../_Listeler";
+import { IsSatirlari, SertifikaTablosu, TeklifSatirlari } from "../../_Listeler";
 import { Avatar, Bakiye, Bilgiler, Bos, Halka, Ikon, Sekmeler, StdIkon } from "../../_parcalar";
 import Pencere from "../../_Pencere";
 import Sil from "../../_Sil";
@@ -42,11 +43,12 @@ export default async function CariSayfasi({ params, searchParams }: { params: Pr
   const cari = Number.isInteger(id) ? (await db.select().from(crmCariler).where(eq(crmCariler.id, id)))[0] : null;
   if (!cari) notFound();
   const musteri = cari.tip === "musteri";
-  const [hareketler, isler, evraklar, urunler] = await Promise.all([
+  const [hareketler, isler, evraklar, urunler, teklifler] = await Promise.all([
     db.select().from(crmCariHareketleri).where(eq(crmCariHareketleri.cariId, id)).orderBy(asc(crmCariHareketleri.tarih), asc(crmCariHareketleri.id)),
     isSatirlari(eq(musteri ? crmIsler.musteriId : crmIsler.tedarikciId, id)),
     evrakListesi(id),
     musteri ? [] : db.select().from(crmTedarikciUrunleri).where(eq(crmTedarikciUrunleri.tedarikciId, id)).orderBy(asc(crmTedarikciUrunleri.ad), asc(crmTedarikciUrunleri.akreditasyon)),
+    musteri ? teklifSatirlari(eq(crmTeklifler.musteriId, id)) : [],
   ]);
 
   // Yürüyen bakiye eskiden yeniye hesaplanır, liste yeniden eskiye gösterilir.
@@ -65,6 +67,7 @@ export default async function CariSayfasi({ params, searchParams }: { params: Pr
     { kod: "genel", ad: "Genel bilgiler", ikon: Building2 },
     ...(musteri ? [] : [{ kod: "urunler", ad: "Ürünler", ikon: Tags }]),
     { kod: "isler", ad: musteri ? "Sertifikalar" : "İşler ve belgeler", ikon: Award },
+    ...(musteri ? [{ kod: "teklifler", ad: "Teklifler", ikon: FileSignature }] : []),
     { kod: "cari", ad: "Cari hesap", ikon: WalletCards },
     { kod: "evraklar", ad: "Evraklar", ikon: FileText, rozet: eksik ? `${eksik} eksik` : undefined },
   ];
@@ -112,6 +115,7 @@ export default async function CariSayfasi({ params, searchParams }: { params: Pr
               </form>
             </Pencere>
             {musteri && isler.length > 0 && <Link href={`/crm/talep?musteri=${id}`} className="crm-btn"><Send size={15} /> Basım talebi</Link>}
+            {musteri && <Link href={`/crm/teklifler/yeni?musteri=${id}`} className="crm-btn"><FileSignature size={15} /> Yeni teklif</Link>}
             {musteri && <Link href={`/crm/isler/yeni?musteri=${id}`} className="crm-btn crm-btn-ana"><Plus size={15} /> Yeni iş</Link>}
           </div>
         </div>
@@ -188,6 +192,8 @@ export default async function CariSayfasi({ params, searchParams }: { params: Pr
         )}
 
         {sekme === "isler" && (isler.length ? <div className="crm-tablo-kap">{musteri ? <SertifikaTablosu cariId={id} satirlar={isler} dosyalar={evraklar.filter((e) => e.tur === "belge").map(({ id: eid, isId, dosyaAdi }) => ({ id: eid, isId, dosyaAdi }))} /> : <IsSatirlari satirlar={isler} />}</div> : <Bos ikon={Award}>{musteri ? "Henüz sertifika yok. Yeni iş açtığınızda burada görünür." : "Bu cariye ait iş yok."}</Bos>)}
+
+        {sekme === "teklifler" && (teklifler.length ? <div className="crm-tablo-kap"><TeklifSatirlari satirlar={teklifler} /></div> : <Bos ikon={FileSignature}>Bu müşteriye henüz teklif hazırlanmadı.</Bos>)}
 
         {sekme === "cari" &&
           (ekstre.length === 0 ? (

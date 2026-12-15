@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { useSearchParams } from "next/navigation";
 import { CircleAlert, CircleCheck, X } from "lucide-react";
 
@@ -10,13 +10,16 @@ const IYI: Record<string, string> = {
   gonderildi: "E-posta gönderildi.",
   talep: "Belge basım talebi tedarikçiye gönderildi.",
   belge: "Kaydedildi, cariye işlendi ve muhasebeye fatura bildirimi gönderildi.",
+  kopya: "Teklif kopyalandı. Bilgileri düzenleyip kaydedin.",
+  baglanti: "Müşteri bağlantısı açıldı. Aşağıdan kopyalayıp paylaşabilirsiniz.",
+  teklifis: "Teklifteki her kalem için iş açıldı.",
   yenileme: "Yenileme için yeni iş açıldı. Yeni belge çıkınca bilgilerini buraya girin.",
 };
 const HATA: Record<string, string> = {
   unvan: "Ünvan zorunludur.",
   eposta: "Geçerli bir e-posta adresi girin.",
   vergino: "Vergi numarası 10, T.C. kimlik numarası 11 haneli olmalıdır.",
-  kullanimda: "Bu kartın işi veya cari hareketi olduğu için silinemez. Pasife alabilirsiniz.",
+  kullanimda: "Bu kartın işi, teklifi veya cari hareketi olduğu için silinemez. Pasife alabilirsiniz.",
   urun: "Ürün adı ve geçerli bir fiyat girin (örn. 15.000).",
   hareket: "İşlem türü, geçerli bir tarih ve tutar girin.",
   is: "Müşteri ve standart zorunludur.",
@@ -30,23 +33,39 @@ const HATA: Record<string, string> = {
   talepadres: "Sertifikada yazacak adresi girin.",
   talepeposta: "Tedarikçi kartında e-posta adresi yok. Önce adresi ekleyin.",
   talepboyut: "Seçilen ekler 25 MB sınırını aşıyor. Bazı dosyaların seçimini kaldırın.",
+  teklifsure: "Teklifin geçerlilik tarihi geçmiş. Önce tarihi güncelleyin.",
+  teklifislendi: "İşleme alınmış teklif silinemez.",
   gonderilemedi: "E-posta gönderilemedi. Lütfen tekrar deneyin.",
   muhasebe: "Kaydedildi ve cariye işlendi, ancak muhasebeye e-posta gönderilemedi.",
+};
+
+let kapanan = "";
+const dinleyenler = new Set<() => void>();
+const abone = (f: () => void) => {
+  dinleyenler.add(f);
+  return () => void dinleyenler.delete(f);
 };
 
 /** İşlem sonucu (?m=kod&t=damga). t her işlemde değişir, aynı mesaj yeniden gösterilebilir. */
 export function useSonuc() {
   const p = useSearchParams();
-  const m = p.get("m") ?? "";
-  return { metin: IYI[m] ?? HATA[m] ?? "", hata: m in HATA, damga: p.get("t") ?? "" };
+  const damga = p.get("t") ?? "";
+  const kapali = useSyncExternalStore(abone, () => kapanan, () => "") === damga && damga !== "";
+  const m = kapali ? "" : (p.get("m") ?? "");
+  return { metin: IYI[m] ?? HATA[m] ?? "", hata: m in HATA, damga };
 }
 
-/** Mesajı adresten siler; useSearchParams güncellenir ve bildirim kaybolur. */
+/**
+ * Mesajı kapatır ve adresten siler. Next'in sardığı replaceState o sırada süren sayfa
+ * geçişini iptal ettiği için tarayıcının kendi yöntemi kullanılır.
+ */
 function temizle() {
   const u = new URL(window.location.href);
+  kapanan = u.searchParams.get("t") ?? "";
   u.searchParams.delete("m");
   u.searchParams.delete("t");
-  window.history.replaceState(null, "", u);
+  History.prototype.replaceState.call(window.history, window.history.state, "", u);
+  dinleyenler.forEach((f) => f());
 }
 
 export default function Bildirim() {

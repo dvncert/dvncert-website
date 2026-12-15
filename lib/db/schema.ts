@@ -6,6 +6,7 @@
  */
 
 import { pgTable, serial, text, integer, boolean, timestamp, jsonb, varchar, customType, primaryKey, numeric, index } from "drizzle-orm/pg-core";
+import type { TeklifDetayi, TeklifKalemi } from "../crm/teklif";
 
 /** Postgres bytea (ikili veri) — yüklenen logo görselleri webp olarak burada saklanır. */
 const bytea = customType<{ data: Buffer }>({
@@ -542,11 +543,48 @@ export const crmEvrakParcalari = pgTable("crm_evrak_parcalari", {
   veri: bytea("veri").notNull(),
 }, (t) => [primaryKey({ columns: [t.evrakId, t.sira] })]);
 
+/**
+ * Teklif. Kalemlerin ve detayların biçimi türe göre değişir (bkz. lib/crm/teklif.ts).
+ * Müşteri, token'lı bağlantıdan (/teklif-onay) görür ve yanıtlar.
+ */
+export const crmTeklifler = pgTable("crm_teklifler", {
+  id: serial("id").primaryKey(),
+  no: varchar("no", { length: 30 }).notNull().unique(),
+  revizyon: integer("revizyon").notNull().default(0),
+  musteriId: integer("musteri_id").notNull().references(() => crmCariler.id),
+  /** sistem | urun | egitim | danismanlik */
+  tur: varchar("tur", { length: 12 }).notNull(),
+  /** taslak | gonderildi | onaylandi | reddedildi */
+  durum: varchar("durum", { length: 12 }).notNull().default("taslak"),
+  tarih: varchar("tarih", { length: 10 }).notNull(),
+  gecerlilik: varchar("gecerlilik", { length: 10 }).notNull(),
+  kalemler: jsonb("kalemler").$type<TeklifKalemi[]>().notNull(),
+  detay: jsonb("detay").$type<TeklifDetayi>().notNull(),
+  /** Yüzde. */
+  iskonto: numeric("iskonto", { precision: 5, scale: 2 }).notNull().default("0"),
+  kdvOrani: integer("kdv_orani").notNull().default(20),
+  odeme: text("odeme"),
+  /** Her satır bir madde. */
+  sartlar: text("sartlar"),
+  hazirlayan: varchar("hazirlayan", { length: 160 }),
+  token: varchar("token", { length: 64 }).notNull().unique(),
+  gonderimTarihi: timestamp("gonderim_tarihi", { withTimezone: true }),
+  yanitTarihi: timestamp("yanit_tarihi", { withTimezone: true }),
+  yanitlayan: varchar("yanitlayan", { length: 160 }),
+  yanitGorev: varchar("yanit_gorev", { length: 160 }),
+  yanitNotu: text("yanit_notu"),
+  /** Onaydan sonra işlerin açıldığı ya da tutarın cariye işlendiği an. */
+  islenme: timestamp("islenme", { withTimezone: true }),
+  olusturulma: timestamp("olusturulma", { withTimezone: true }).defaultNow().notNull(),
+  guncellenme: timestamp("guncellenme", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [index("crm_teklifler_musteri_idx").on(t.musteriId)]);
+
 /** Giden CRM e-postalarının kaydı. */
 export const crmBildirimler = pgTable("crm_bildirimler", {
   id: serial("id").primaryKey(),
   isId: integer("is_id").references(() => crmIsler.id, { onDelete: "set null" }),
-  /** gozetim | fatura | yanit | ozet | basim */
+  teklifId: integer("teklif_id").references(() => crmTeklifler.id, { onDelete: "set null" }),
+  /** gozetim | fatura | yanit | ozet | basim | teklif */
   tur: varchar("tur", { length: 12 }).notNull(),
   alici: text("alici").notNull(),
   konu: text("konu").notNull(),

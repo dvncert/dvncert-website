@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { and, eq, gt, isNull, ne } from "drizzle-orm";
 import {
-  Award, BellRing, Building2, ChevronRight, CircleCheckBig, FilePlus2, FileWarning, HandCoins, Handshake, Hourglass, Plus, ReceiptText,
+  Award, BellRing, Building2, ChevronRight, CircleCheckBig, FilePlus2, FileSignature, FileWarning, HandCoins, Handshake, Hourglass, Plus, ReceiptText,
   ShieldCheck, ThumbsDown, ThumbsUp, TrendingUp, UserRoundSearch, Wallet, type LucideIcon,
 } from "lucide-react";
 import { db } from "@/lib/db";
 import { crmGozetimler, crmIsler } from "@/lib/db/schema";
 import { bugun, gozetimAdi, gunFarki, paraTam } from "@/lib/crm/hesap";
+import { TEKLIF_TURLERI } from "@/lib/crm/teklif";
+import { teklifSatirlari } from "@/lib/crm/teklif-veri";
 import { aylikOzet, cariSatirlari, gozetimListesi, isSatirlari } from "@/lib/crm/veri";
 import { oturumGerekli } from "@/lib/crm/yetki";
 import { AylikGrafik, Dagilim, Takvim } from "./_Grafikler";
@@ -16,13 +18,14 @@ type Gorev = { href: string; ad: string; alt: string; ikon: LucideIcon; renk: st
 
 export default async function CrmPanel() {
   await oturumGerekli();
-  const [musteriler, tedarikciler, isler, gozetimler, aylar, faturasiz] = await Promise.all([
+  const [musteriler, tedarikciler, isler, gozetimler, aylar, faturasiz, teklifler] = await Promise.all([
     cariSatirlari("musteri"),
     cariSatirlari("tedarikci"),
     isSatirlari(),
     gozetimListesi(ne(crmGozetimler.durum, "tamamlandi")),
     aylikOzet(),
     db.select({ id: crmIsler.id }).from(crmIsler).where(and(eq(crmIsler.durum, "belgelendi"), isNull(crmIsler.faturaBildirimi), gt(crmIsler.satisFiyati, "0"))),
+    teklifSatirlari(),
   ]);
   const gun = bugun();
   const alacak = [...musteriler, ...tedarikciler].reduce((t, c) => t + Math.max(0, c.bakiye), 0);
@@ -45,7 +48,9 @@ export default async function CrmPanel() {
     const sure = kalan < 0 ? `tarihi ${-kalan} gün geçti` : kalan === 0 ? "tarihi bugün" : `için ${kalan} gün kaldı`;
     return { ...temel, ad: `${ad} ${sure}, ${g.durum === "bildirildi" ? "yanıt bekleniyor" : "müşteriye bildirin"}`, ikon: BellRing, renk: kalan <= 30 ? "kirmizi" : "turuncu" };
   };
+  const bekleyen = teklifler.filter((t) => t.durum === "gonderildi");
   const gorevler: Gorev[] = [
+    ...teklifler.filter((t) => t.durum === "onaylandi").map((t) => ({ href: `/crm/teklifler/${t.id}`, ad: "Teklif onaylandı, işleme alın", alt: `${t.musteri} · ${TEKLIF_TURLERI[t.tur].ad}`, ikon: FileSignature, renk: "yesil" })),
     ...gozetimler.map(gozetimGorevi).filter((x) => x !== null),
     ...isler.filter((i) => faturasiz.some((f) => f.id === i.id)).map((i) => ({ href: `/crm/isler/${i.id}?sekme=belge`, ad: "Muhasebeye fatura bildirimi gönderin", alt: `${i.musteri} · ${i.standart}`, ikon: ReceiptText, renk: "mor" })),
     ...acik.map((i) => ({ href: `/crm/isler/${i.id}`, ad: i.tedarikci ? "Belge bekleniyor" : "Tedarikçi seçin", alt: `${i.musteri} · ${i.standart}`, ikon: i.tedarikci ? Hourglass : UserRoundSearch, renk: i.tedarikci ? "sari" : "mavi" })),
@@ -60,8 +65,8 @@ export default async function CrmPanel() {
           <span>Son 12 ay brüt kâr (KDV hariç)</span>
           <strong>{paraTam(satis - alis)}</strong>
           <div className="crm-dugmeler">
-            <Link href="/crm/isler/yeni" className="crm-btn crm-btn-turuncu"><Plus size={16} /> Yeni iş</Link>
-            <Link href="/crm/musteriler" className="crm-btn"><Building2 size={16} /> Müşteriler</Link>
+            <Link href="/crm/teklifler/yeni" className="crm-btn crm-btn-turuncu"><Plus size={16} /> Yeni teklif</Link>
+            <Link href="/crm/isler/yeni" className="crm-btn"><Award size={16} /> Yeni iş</Link>
           </div>
         </div>
         <div className="yan">
@@ -72,6 +77,7 @@ export default async function CrmPanel() {
       </section>
 
       <div className="crm-kpi">
+        <Kpi ad="Yanıt bekleyen teklif" deger={bekleyen.length} alt={paraTam(bekleyen.reduce((t, x) => t + x.matrah, 0))} ikon={FileSignature} renk="teal" href="/crm/teklifler?durum=gonderildi" />
         <Kpi ad="Müşteri" deger={musteriler.filter((m) => m.aktif).length} alt={`${tedarikciler.filter((m) => m.aktif).length} tedarikçi`} ikon={Building2} renk="mavi" href="/crm/musteriler" />
         <Kpi ad="Geçerli belge" deger={belgeli.filter((i) => i.gecerlilikTarihi && i.gecerlilikTarihi >= gun).length} alt={`${belgeli.length} belgelenen iş`} ikon={Award} renk="yesil" href="/crm/isler?durum=belgelendi" />
         <Kpi ad="Belge bekleyen iş" deger={acik.length} alt={`${acik.filter((i) => !i.tedarikci).length} işte tedarikçi yok`} ikon={Hourglass} renk="sari" href="/crm/isler?durum=acik" />

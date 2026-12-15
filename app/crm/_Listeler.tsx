@@ -5,9 +5,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Award, Building2, CalendarClock, Download, Eye, FileCheck2, FileWarning, Handshake, Hourglass, LayoutGrid, List, SearchX, UserRoundSearch, type LucideIcon } from "lucide-react";
 import { ayEkle, AYLAR, bugun, dbKurus, gunFarki, KDV_ORANI, kdvHesapla, paraTam, paraYaz, standartNo, tarihYaz } from "@/lib/crm/hesap";
+import { TEKLIF_DURUMLARI, TEKLIF_TURLERI } from "@/lib/crm/teklif";
+import type { teklifSatirlari } from "@/lib/crm/teklif-veri";
 import type { cariSatirlari, isSatirlari } from "@/lib/crm/veri";
 import EvrakYukle from "./_EvrakYukle";
-import { Avatar, Bakiye, Bos, Durum, Kalan, Std, StdIkon } from "./_parcalar";
+import { Avatar, Bakiye, Bos, Durum, Kalan, Std, StdIkon, TeklifIkon } from "./_parcalar";
 
 const kucuk = (x: string | null | undefined) => (x ?? "").toLocaleLowerCase("tr-TR");
 
@@ -383,5 +385,45 @@ export function CariCubuklari({ baslik, satirlar, renk, bos }: { baslik: string;
         </div>
       )}
     </section>
+  );
+}
+
+type TeklifSatiri = Awaited<ReturnType<typeof teklifSatirlari>>[number];
+
+export function TeklifSatirlari({ satirlar }: { satirlar: TeklifSatiri[] }) {
+  return (
+    <table className="crm-tablo">
+      <thead><tr><th>Müşteri</th><th>Teklif</th><th>Konu</th><th>Tarih</th><th className="sayi">Tutar (KDV hariç)</th><th>Durum</th></tr></thead>
+      <tbody>
+        {satirlar.map((s) => (
+          <Satir key={s.id} href={`/crm/teklifler/${s.id}`}>
+            <Firma id={s.musteriId} ad={s.musteri} href={`/crm/teklifler/${s.id}`} alt={s.no} />
+            <td><div className="crm-firma-ad"><TeklifIkon tur={s.tur} /><div>{TEKLIF_TURLERI[s.tur].ad}</div></div></td>
+            <td>{s.konular.slice(0, 2).join(", ")}{s.konular.length > 2 && <small>ve {s.konular.length - 2} kalem daha</small>}</td>
+            <td>{tarihYaz(s.tarih)}<small>Geçerlilik {tarihYaz(s.gecerlilik)}</small></td>
+            <td className="sayi">{paraYaz(s.matrah)}</td>
+            <td><Durum kod={s.durum} /></td>
+          </Satir>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+export function TeklifTablosu({ satirlar, ilkDurum }: { satirlar: TeklifSatiri[]; ilkDurum?: string }) {
+  return (
+    <Liste
+      baslik="Teklifler"
+      satirlar={satirlar}
+      yerTutucu="Müşteri, teklif no veya konu ara..."
+      bos="Henüz teklif yok. Yeni teklif düğmesiyle başlayın."
+      metin={(s) => [s.musteri, s.no, ...s.konular]}
+      secimler={[
+        { ad: "Durum", ilk: ilkDurum, secenekler: Object.entries(TEKLIF_DURUMLARI), uygun: (s, v) => s.durum === v },
+        { ad: "Tür", secenekler: Object.entries(TEKLIF_TURLERI).map(([k, v]): [string, string] => [k, v.ad]), uygun: (s, v) => s.tur === v },
+      ]}
+    >
+      {(liste) => <TeklifSatirlari satirlar={liste} />}
+    </Liste>
   );
 }

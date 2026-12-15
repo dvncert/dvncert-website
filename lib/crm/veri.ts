@@ -1,8 +1,8 @@
 import "server-only";
-import { and, asc, desc, eq, gte, inArray, lte, ne, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, isNull, lte, ne, sql, type SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { db } from "@/lib/db";
-import { crmCariHareketleri as h, crmCariler, crmEvrakParcalari, crmEvraklar, crmGozetimler, crmIsler, crmTedarikciUrunleri } from "@/lib/db/schema";
+import { crmCariHareketleri as h, crmCariler, crmEvrakParcalari, crmEvraklar, crmGozetimler, crmIsler, crmTedarikciUrunleri, crmTeklifler } from "@/lib/db/schema";
 import { coz } from "@/lib/kripto";
 import { ayEkle, BORC_TURLERI, bugun, dbKurus, isKodu, kartKodu, kdvHesapla, kurusDb, ZORUNLU_EVRAKLAR } from "./hesap";
 
@@ -101,17 +101,18 @@ export function gunEkle(t: string, gun: number): string {
 
 const acikGozetim = and(eq(crmIsler.durum, "belgelendi"), ne(crmGozetimler.durum, "tamamlandi"));
 
-/** Menüdeki sayaçlar: belgesi beklenen iş ve 90 gün içinde tarihi gelen gözetim. */
+/** Menüdeki sayaçlar: onaylanıp işleme alınmamış teklif, belgesi beklenen iş ve 90 gün içinde tarihi gelen gözetim. */
 export async function menuSayilari() {
-  const [acik, gozetim] = await Promise.all([
+  const [acik, teklif, gozetim] = await Promise.all([
     db.$count(crmIsler, eq(crmIsler.durum, "acik")),
+    db.$count(crmTeklifler, and(eq(crmTeklifler.durum, "onaylandi"), isNull(crmTeklifler.islenme))),
     db
       .select({ n: sql<number>`count(*)::int` })
       .from(crmGozetimler)
       .innerJoin(crmIsler, eq(crmGozetimler.isId, crmIsler.id))
       .where(and(acikGozetim, lte(crmGozetimler.planlananTarih, gunEkle(bugun(), 90)))),
   ]);
-  return { acik, gozetim: gozetim[0].n };
+  return { acik, teklif, gozetim: gozetim[0].n };
 }
 
 /** İş id → tamamlanmamış en yakın gözetim tarihi. */
