@@ -54,10 +54,9 @@ export default function IsFormu({
   }
 
   return (
-    <form action={isKaydet} className="crm-kart">
+    <form action={isKaydet}>
       {is && <input type="hidden" name="id" value={is.id} />}
       {is && <input type="hidden" name="musteriId" value={is.musteriId} />}
-      <h2 className="crm-alt">İş bilgileri</h2>
       <div className="crm-izgara">
         {!is && (
           <label>
@@ -137,7 +136,7 @@ export default function IsFormu({
         </div>
         <div>
           <dt>Brüt kâr (KDV hariç)</dt>
-          <dd style={{ color: s.matrah < a.matrah ? "#b91c1c" : undefined }}>{paraYaz(s.matrah - a.matrah)}</dd>
+          <dd style={{ color: s.matrah < a.matrah ? "var(--kotu)" : undefined }}>{paraYaz(s.matrah - a.matrah)}</dd>
         </div>
       </dl>
       <button type="submit" className="crm-btn crm-btn-ana">{is ? "Kaydet" : "İşi oluştur"}</button>

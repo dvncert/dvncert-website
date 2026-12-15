@@ -1,6 +1,8 @@
 "use client";
 
+import { useEffect } from "react";
 import { useSearchParams } from "next/navigation";
+import { CircleAlert, CircleCheck, X } from "lucide-react";
 
 const IYI: Record<string, string> = {
   kaydedildi: "Kaydedildi.",
@@ -26,14 +28,34 @@ const HATA: Record<string, string> = {
   muhasebe: "Kaydedildi ve cariye işlendi, ancak muhasebeye e-posta gönderilemedi.",
 };
 
+/** İşlem sonucu (?m=kod&t=damga). t her işlemde değişir, aynı mesaj yeniden gösterilebilir. */
+export function useSonuc() {
+  const p = useSearchParams();
+  const m = p.get("m") ?? "";
+  return { metin: IYI[m] ?? HATA[m] ?? "", hata: m in HATA, damga: p.get("t") ?? "" };
+}
+
+/** Mesajı adresten siler; useSearchParams güncellenir ve bildirim kaybolur. */
+function temizle() {
+  const u = new URL(window.location.href);
+  u.searchParams.delete("m");
+  u.searchParams.delete("t");
+  window.history.replaceState(null, "", u);
+}
+
 export default function Bildirim() {
-  const m = useSearchParams().get("m") ?? "";
-  const metin = IYI[m] ?? HATA[m];
+  const { metin, hata, damga } = useSonuc();
+  useEffect(() => {
+    if (!metin) return;
+    const t = setTimeout(temizle, hata ? 9000 : 5000);
+    return () => clearTimeout(t);
+  }, [metin, hata, damga]);
   if (!metin) return null;
-  const hata = m in HATA;
   return (
-    <div role={hata ? "alert" : "status"} className={`crm-mesaj ${hata ? "crm-mesaj-hata" : ""}`}>
-      {metin}
+    <div role={hata ? "alert" : "status"} className={`crm-mesaj crm-toast ${hata ? "crm-mesaj-hata" : ""}`}>
+      {hata ? <CircleAlert size={18} /> : <CircleCheck size={18} />}
+      <span>{metin}</span>
+      <button type="button" aria-label="Mesajı kapat" onClick={temizle}><X size={15} /></button>
     </div>
   );
 }

@@ -1,5 +1,5 @@
-import { CariListesi } from "../_cari";
+import CariSayfasi from "../_CariSayfasi";
 
-export default async function Musteriler({ searchParams }: { searchParams: Promise<{ ara?: string }> }) {
-  return <CariListesi tip="musteri" ara={(await searchParams).ara} />;
+export default function Musteriler() {
+  return <CariSayfasi tip="musteri" />;
 }

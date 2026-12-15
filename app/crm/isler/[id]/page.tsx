@@ -1,9 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { and, asc, desc, eq, or } from "drizzle-orm";
+import {
+  Award, Ban, BellRing, Building2, CalendarCheck, CalendarClock, CalendarDays, Check, ChevronLeft, CircleArrowDown, ClipboardList, FileBadge, FilePlus2,
+  Handshake, Hash, Landmark, Mail, MailCheck, MailX, NotebookText, Pencil, ReceiptText, RotateCcw, Send, Target, ThumbsDown, ThumbsUp, TrendingUp, type LucideIcon,
+} from "lucide-react";
 import { db } from "@/lib/db";
 import { crmBildirimler, crmCariler, crmGozetimler, crmIsler, crmTedarikciUrunleri } from "@/lib/db/schema";
-import { bugun, dbKurus, gozetimAdi, KDV_ORANI, paraGirdi, paraYaz, tarihYaz } from "@/lib/crm/hesap";
+import { bugun, dbKurus, gozetimAdi, gunFarki, isKodu, KDV_ORANI, kdvHesapla, paraGirdi, paraYaz, tarihYaz } from "@/lib/crm/hesap";
 import { onayUrl } from "@/lib/crm/bildirim";
 import { evrakListesi } from "@/lib/crm/veri";
 import { oturumGerekli } from "@/lib/crm/yetki";
@@ -12,11 +16,130 @@ import BelgeFormu from "../../_BelgeFormu";
 import EvrakYukle from "../../_EvrakYukle";
 import { EvrakSatiri } from "../../_Evraklar";
 import IsFormu from "../../_IsFormu";
-import { Durum, Kalan } from "../../_tablolar";
+import { Bilgiler, Bos, Durum, Ikon, Kalan, Sekmeler, StdIkon } from "../../_parcalar";
+import Pencere from "../../_Pencere";
 
 const zaman = new Intl.DateTimeFormat("tr-TR", { dateStyle: "short", timeStyle: "short", timeZone: "Europe/Istanbul" });
+type Gozetim = typeof crmGozetimler.$inferSelect;
 
-export default async function IsSayfasi({ params }: { params: Promise<{ id: string }> }) {
+function Adimlar({ adimlar }: { adimlar: { ad: string; alt?: string; ikon: LucideIcon; bitti: boolean }[] }) {
+  const sira = adimlar.findIndex((a) => !a.bitti);
+  return (
+    <ol className="crm-adimlar">
+      {adimlar.map(({ ad, alt, ikon: I, bitti }, i) => (
+        <li key={ad} className={bitti ? "bitti" : i === sira ? "sira" : ""} aria-current={i === sira ? "step" : undefined}>
+          <i>{bitti ? <Check size={19} strokeWidth={2.5} /> : <I size={18} strokeWidth={1.75} />}</i>
+          {ad}
+          {alt && <small>{alt}</small>}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** Belge tarihinden bitişe kadar olan süre; noktalar tarihlerine göre yerleşir. */
+function BelgeOmru({ bas, bit, gozetimler }: { bas: string; bit: string; gozetimler: Gozetim[] }) {
+  const yer = (t: string) => Math.min(100, Math.max(0, (gunFarki(bas, t) / gunFarki(bas, bit)) * 100));
+  const ara = gozetimler.filter((g) => g.tur === "gozetim");
+  return (
+    <div className="crm-omur">
+      <i /><i style={{ width: `${yer(bugun())}%` }} />
+      <div className="bitti" style={{ left: 0 }}><span><Award size={16} /></span>Belge<small>{tarihYaz(bas)}</small></div>
+      {ara.map((g) => {
+        const kalan = gunFarki(bugun(), g.planlananTarih);
+        return (
+          <div key={g.id} className={g.durum === "tamamlandi" ? "bitti" : kalan <= 90 ? "yakin" : ""} style={{ left: `${yer(g.planlananTarih)}%` }}>
+            <span>{g.durum === "tamamlandi" ? <Check size={16} strokeWidth={2.5} /> : <CalendarCheck size={16} />}</span>{gozetimAdi(g)}<small>{tarihYaz(g.planlananTarih)}</small>
+          </div>
+        );
+      })}
+      <div className={gunFarki(bugun(), bit) <= 90 ? "yakin" : ""} style={{ left: "100%" }}><span><RotateCcw size={16} /></span>Yenileme<small>{tarihYaz(bit)}</small></div>
+    </div>
+  );
+}
+
+function GozetimKarti({ g, kdvOrani, eposta }: { g: Gozetim; kdvOrani: number; eposta: boolean }) {
+  const ad = gozetimAdi(g);
+  const bitti = g.durum === "tamamlandi";
+  const yenileme = g.tur === "yenileme";
+  const bitir = yenileme ? "Yenilemeyi başlat" : "Gözetimi tamamla";
+  return (
+    <article className="crm-gozetim">
+      <div className="crm-gozetim-ust">
+        <Ikon ikon={yenileme ? RotateCcw : CalendarCheck} renk={bitti ? "yesil" : yenileme ? "turuncu" : "teal"} />
+        <div><b>{ad}</b><small>{bitti ? `${tarihYaz(g.tamamlanmaTarihi)} tarihinde tamamlandı` : `Planlanan: ${tarihYaz(g.planlananTarih)}`}</small></div>
+        {!bitti && <Kalan tarih={g.planlananTarih} />}
+        <Durum kod={g.durum} />
+      </div>
+      {bitti ? (
+        g.tur === "gozetim" && (
+          <p className="crm-not">
+            Satış {paraYaz(dbKurus(g.satisFiyati))}, alış {paraYaz(dbKurus(g.alisFiyati))} (KDV hariç).
+            {dbKurus(g.satisFiyati) > 0 && !g.faturaBildirimi && " Muhasebeye e-posta gönderilemedi, lütfen elle bildirin."}
+          </p>
+        )
+      ) : (
+        <>
+          {(g.bildirimTarihi || g.yanitTarihi) && (
+            <p className="crm-not">
+              {g.bildirimTarihi && `Müşteriye bildirildi: ${zaman.format(g.bildirimTarihi)}. `}
+              {g.yanitTarihi && `Yanıt: ${zaman.format(g.yanitTarihi)}${g.yanitNotu ? ` — ${g.yanitNotu}` : ""}`}
+            </p>
+          )}
+          <div className="crm-dugmeler">
+            <form action={gozetimBildirimiGonder}>
+              <input type="hidden" name="id" value={g.id} />
+              <button className={`crm-btn ${g.durum === "bekliyor" && gunFarki(bugun(), g.planlananTarih) <= 90 ? "crm-btn-ana" : ""}`} disabled={!eposta}><Send size={15} /> {g.bildirimTarihi ? "Müşteriye tekrar gönder" : "Müşteriye e-posta gönder"}</button>
+            </form>
+            {(["onaylandi", "reddedildi"] as const).filter((d) => d !== g.durum).map((d) => (
+              <form key={d} action={gozetimYanitiIsle}>
+                <input type="hidden" name="id" value={g.id} />
+                <input type="hidden" name="durum" value={d} />
+                <button className="crm-btn">{d === "onaylandi" ? <><ThumbsUp size={15} /> Onayladı</> : <><ThumbsDown size={15} /> Onaylamadı</>}</button>
+              </form>
+            ))}
+            <Pencere baslik={`${ad}: ${bitir.toLocaleLowerCase("tr-TR")}`} sinif={`crm-btn ${g.durum === "onaylandi" ? "crm-btn-ana" : ""}`} dugme={<><Check size={15} /> {bitir}</>}>
+              <form action={gozetimTamamla}>
+                <input type="hidden" name="id" value={g.id} />
+                <p className="crm-not">{yenileme ? "Aynı bilgilerle yeni bir iş açılır; tutarlar yeni işten yürür." : "Tutarlar cariye işlenir ve muhasebeye fatura bildirimi gider."}</p>
+                <div className="crm-izgara">
+                  <label>Tarih<input type="date" name="tamamlanmaTarihi" required defaultValue={bugun()} className="crm-girdi" /></label>
+                  {!yenileme && (
+                    <>
+                      <label>Satış (KDV hariç)<input name="satisFiyati" inputMode="decimal" defaultValue={paraGirdi(g.satisFiyati)} className="crm-girdi" /></label>
+                      <label>Alış (KDV hariç)<input name="alisFiyati" inputMode="decimal" defaultValue={paraGirdi(g.alisFiyati)} className="crm-girdi" /></label>
+                      <label>
+                        Tedarikçi faturası
+                        <select name="alisFaturali" defaultValue={g.alisFaturali ? "1" : "0"} className="crm-girdi">
+                          <option value="1">Faturalı (+%{kdvOrani} KDV)</option>
+                          <option value="0">Faturasız</option>
+                        </select>
+                      </label>
+                    </>
+                  )}
+                </div>
+                <button className="crm-btn crm-btn-ana">{yenileme ? "Yeni iş aç" : "Tamamla ve muhasebeye bildir"}</button>
+              </form>
+            </Pencere>
+            <Pencere baslik={`${ad}: tarih ve müşteri bağlantısı`} dugme={<><CalendarDays size={15} /> Tarih ve bağlantı</>}>
+              <form action={gozetimTarihiDegistir}>
+                <input type="hidden" name="id" value={g.id} />
+                <div className="crm-izgara">
+                  <label>Planlanan tarih<input type="date" name="planlananTarih" required defaultValue={g.planlananTarih} className="crm-girdi" /></label>
+                  <label className="crm-tam">Müşteriye özel bağlantı<input readOnly value={onayUrl(g.token)} className="crm-girdi" /></label>
+                </div>
+                <button className="crm-btn crm-btn-ana">Tarihi kaydet</button>
+              </form>
+            </Pencere>
+            {!eposta && <span className="crm-borclu">Müşteri kartında e-posta yok.</span>}
+          </div>
+        </>
+      )}
+    </article>
+  );
+}
+
+export default async function IsSayfasi({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ sekme?: string }> }) {
   await oturumGerekli();
   const id = Number((await params).id);
   const is = Number.isInteger(id) ? (await db.select().from(crmIsler).where(eq(crmIsler.id, id)))[0] : null;
@@ -34,158 +157,155 @@ export default async function IsSayfasi({ params }: { params: Promise<{ id: stri
   ]);
   const musteri = cariler.find((c) => c.id === is.musteriId)!;
   const tedarikciler = cariler.filter((c) => c.tip === "tedarikci");
+  const tedarikci = tedarikciler.find((t) => t.id === is.tedarikciId);
   const belgeDosyalari = evraklar.filter((e) => e.isId === id && e.tur === "belge");
+  const satis = kdvHesapla(dbKurus(is.satisFiyati), is.kdvOrani);
+  const alis = kdvHesapla(dbKurus(is.alisFiyati), is.alisFaturali ? is.kdvOrani : 0);
+  const belgeli = is.durum === "belgelendi";
+  const siradaki = gozetimler.find((g) => g.durum !== "tamamlandi");
+
+  const sekmeler = [
+    { kod: "genel", ad: "Genel", ikon: ClipboardList },
+    { kod: "belge", ad: "Belge ve fatura", ikon: FileBadge },
+    { kod: "gozetim", ad: "Gözetim takvimi", ikon: CalendarClock },
+    { kod: "epostalar", ad: "E-postalar", ikon: Mail },
+  ];
+  const istenen = (await searchParams).sekme;
+  const sekme = sekmeler.some((s) => s.kod === istenen) ? istenen! : "genel";
 
   return (
     <>
-      <div className="crm-baslik">
-        <div>
-          <h1>{[is.standart, is.akreditasyon].filter(Boolean).join(" · ")}</h1>
-          <p>
-            İş no {is.id} · <Link href={`/crm/cariler/${musteri.id}`} style={{ color: "var(--dvn-lacivert-acik)" }}>{musteri.unvan}</Link>
-          </p>
-        </div>
-        <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
-          <Durum kod={is.durum} />
-          <form action={isIptalDegistir}>
-            <input type="hidden" name="id" value={id} />
-            <button className="crm-btn">{is.durum === "iptal" ? "İptali geri al" : "İşi iptal et"}</button>
-          </form>
-        </div>
-      </div>
-
-      <IsFormu key={`is-${id}`} is={is} tedarikciler={tedarikciler} urunler={urunler} kdvOrani={is.kdvOrani ?? KDV_ORANI} />
-
-      {is.durum !== "iptal" && (
-        <BelgeFormu key={`belge-${id}`} is={is} kurulusOnerisi={tedarikciler.find((t) => t.id === is.tedarikciId)?.unvan ?? ""} />
-      )}
-      {is.durum === "iptal" && is.belgeTarihi && (
-        <p className="crm-not">İş iptal edildiği için gözetim hatırlatmaları durduruldu. Cariye işlenmiş tutarlar değişmedi; gerekiyorsa cari karttan düzeltme kaydı girin.</p>
-      )}
-
-      {is.durum === "belgelendi" && (
-        <>
-          <section className="crm-kart">
-            <h2 className="crm-alt">Belge dosyası ve fatura</h2>
-            {belgeDosyalari.map((e) => <EvrakSatiri key={e.id} e={e} />)}
-            <div style={{ display: "flex", gap: 14, flexWrap: "wrap", alignItems: "center", marginTop: 10 }}>
-              <EvrakYukle tur="belge" cariId={is.musteriId} isId={id} etiket="Belge dosyası yükle" />
-              <form action={faturaBildirimiGonder}>
-                <input type="hidden" name="id" value={id} />
-                <button className="crm-btn">{is.faturaBildirimi ? "Muhasebeye tekrar bildir" : "Muhasebeye bildir"}</button>
-              </form>
-              <span style={{ fontSize: 13, color: "var(--dvn-gri-500)" }}>
-                {is.faturaBildirimi ? `Fatura bildirimi: ${zaman.format(is.faturaBildirimi)}` : "Muhasebeye henüz bildirilmedi."}
-              </span>
-            </div>
-          </section>
-
-          <section className="crm-kart">
-            <h2 className="crm-alt">Gözetim ve yenileme takvimi</h2>
-            {gozetimler.map((g) => (
-              <div key={g.id} className="crm-gozetim">
-                <div className="crm-gozetim-ust">
-                  <strong>{gozetimAdi(g)}</strong>
-                  <span>{tarihYaz(g.planlananTarih)}</span>
-                  {g.durum !== "tamamlandi" && <Kalan tarih={g.planlananTarih} />}
-                  <Durum kod={g.durum} />
-                </div>
-                {g.durum === "tamamlandi" ? (
-                  <p className="crm-not" style={{ margin: 0 }}>
-                    {tarihYaz(g.tamamlanmaTarihi)} tarihinde tamamlandı.
-                    {g.tur === "gozetim" && ` Satış ${paraYaz(dbKurus(g.satisFiyati))}, alış ${paraYaz(dbKurus(g.alisFiyati))} (KDV hariç).`}
-                    {g.tur === "gozetim" && dbKurus(g.satisFiyati) > 0 && !g.faturaBildirimi && " Muhasebeye e-posta gönderilemedi, lütfen elle bildirin."}
-                  </p>
-                ) : (
-                  <>
-                    {(g.bildirimTarihi || g.yanitTarihi) && (
-                      <p className="crm-not">
-                        {g.bildirimTarihi && `Müşteriye bildirildi: ${zaman.format(g.bildirimTarihi)}. `}
-                        {g.yanitTarihi && `Yanıt: ${zaman.format(g.yanitTarihi)}${g.yanitNotu ? ` — ${g.yanitNotu}` : ""}`}
-                      </p>
-                    )}
-                    <div className="crm-satirici" style={{ marginBottom: 10 }}>
-                      <form action={gozetimBildirimiGonder}>
-                        <input type="hidden" name="id" value={g.id} />
-                        <button className="crm-btn" disabled={!musteri.email}>{g.bildirimTarihi ? "Müşteriye tekrar gönder" : "Müşteriye e-posta gönder"}</button>
-                      </form>
-                      {g.durum !== "onaylandi" && (
-                        <form action={gozetimYanitiIsle}>
-                          <input type="hidden" name="id" value={g.id} />
-                          <input type="hidden" name="durum" value="onaylandi" />
-                          <button className="crm-btn">Onaylandı olarak işaretle</button>
-                        </form>
-                      )}
-                      {g.durum !== "reddedildi" && (
-                        <form action={gozetimYanitiIsle}>
-                          <input type="hidden" name="id" value={g.id} />
-                          <input type="hidden" name="durum" value="reddedildi" />
-                          <button className="crm-btn">Onaylanmadı olarak işaretle</button>
-                        </form>
-                      )}
-                      {!musteri.email && <span style={{ fontSize: 12.5, color: "#b91c1c" }}>Müşteri kartında e-posta yok.</span>}
-                    </div>
-                    <details>
-                      <summary>{g.tur === "yenileme" ? "Yenilemeyi başlat" : "Gözetimi tamamla"}</summary>
-                      <form action={gozetimTamamla} className="crm-satirici">
-                        <input type="hidden" name="id" value={g.id} />
-                        <label>Tarih<input type="date" name="tamamlanmaTarihi" required defaultValue={bugun()} className="crm-girdi" /></label>
-                        {g.tur === "gozetim" && (
-                          <>
-                            <label>Satış (KDV hariç)<input name="satisFiyati" inputMode="decimal" defaultValue={paraGirdi(g.satisFiyati)} className="crm-girdi" /></label>
-                            <label>Alış (KDV hariç)<input name="alisFiyati" inputMode="decimal" defaultValue={paraGirdi(g.alisFiyati)} className="crm-girdi" /></label>
-                            <label>
-                              Tedarikçi faturası
-                              <select name="alisFaturali" defaultValue={g.alisFaturali ? "1" : "0"} className="crm-girdi">
-                                <option value="1">Faturalı (+%{is.kdvOrani} KDV)</option>
-                                <option value="0">Faturasız</option>
-                              </select>
-                            </label>
-                          </>
-                        )}
-                        <button className="crm-btn crm-btn-ana">{g.tur === "yenileme" ? "Yeni iş aç" : "Tamamla ve muhasebeye bildir"}</button>
-                      </form>
-                    </details>
-                    <details>
-                      <summary>Tarihi değiştir veya müşteri bağlantısını al</summary>
-                      <form action={gozetimTarihiDegistir} className="crm-satirici" style={{ marginBottom: 12 }}>
-                        <input type="hidden" name="id" value={g.id} />
-                        <label>Planlanan tarih<input type="date" name="planlananTarih" required defaultValue={g.planlananTarih} className="crm-girdi" /></label>
-                        <button className="crm-btn">Tarihi kaydet</button>
-                      </form>
-                      <label style={{ fontSize: 12.5, fontWeight: 600 }}>
-                        Müşteriye özel bağlantı
-                        <input readOnly value={onayUrl(g.token)} className="crm-girdi" />
-                      </label>
-                    </details>
-                  </>
-                )}
-              </div>
-            ))}
-          </section>
-        </>
-      )}
-
-      {bildirimler.length > 0 && (
-        <section className="crm-kart">
-          <h2 className="crm-alt">Gönderilen e-postalar</h2>
-          <div className="crm-tablo-kap">
-            <table className="crm-tablo">
-              <thead><tr><th>Zaman</th><th>Alıcı</th><th>Konu</th><th>Sonuç</th></tr></thead>
-              <tbody>
-                {bildirimler.map((b) => (
-                  <tr key={b.id}>
-                    <td style={{ whiteSpace: "nowrap" }}>{zaman.format(b.olusturulma)}</td>
-                    <td>{b.alici}</td>
-                    <td>{b.konu}</td>
-                    <td><span className={`crm-etiket ${b.basarili ? "crm-etiket-iyi" : "crm-etiket-kotu"}`}>{b.basarili ? "Gönderildi" : "Gönderilemedi"}</span></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+      <Link href="/crm/isler" className="crm-geri"><ChevronLeft size={15} /> İşler ve belgeler</Link>
+      <section className="crm-kart">
+        <div className="crm-kayit">
+          <StdIkon ad={is.standart} buyuk />
+          <div>
+            <div className="crm-kayit-ust"><span className="crm-kod">{isKodu(id)}</span><Durum kod={is.durum} /></div>
+            <h1>{[is.standart, is.akreditasyon].filter(Boolean).join(" · ")}</h1>
+            <p>
+              <Link href={`/crm/cariler/${musteri.id}`} className="crm-bag"><Building2 size={14} /> {musteri.unvan}</Link>
+              {tedarikci && <Link href={`/crm/cariler/${tedarikci.id}`} className="crm-bag"><Handshake size={14} /> {tedarikci.unvan}</Link>}
+            </p>
           </div>
-        </section>
-      )}
+          <div className="crm-dugmeler">
+            <form action={isIptalDegistir}>
+              <input type="hidden" name="id" value={id} />
+              <button className="crm-btn">{is.durum === "iptal" ? <><RotateCcw size={15} /> İptali geri al</> : <><Ban size={15} /> İşi iptal et</>}</button>
+            </form>
+            <Pencere baslik="İş bilgilerini düzenle" dugme={<><Pencil size={15} /> Düzenle</>}>
+              <IsFormu key={is.guncellenme.getTime()} is={is} tedarikciler={tedarikciler} urunler={urunler} kdvOrani={is.kdvOrani ?? KDV_ORANI} />
+            </Pencere>
+            {is.durum !== "iptal" && (
+              <Pencere baslik="Belge bilgileri" sinif={`crm-btn ${belgeli ? "" : "crm-btn-ana"}`} dugme={<><FileBadge size={15} /> {belgeli ? "Belgeyi düzenle" : "Belge bilgisi gir"}</>}>
+                <BelgeFormu key={is.guncellenme.getTime()} is={is} kurulusOnerisi={tedarikci?.unvan ?? ""} />
+              </Pencere>
+            )}
+          </div>
+        </div>
+        {is.durum !== "iptal" && (
+          <Adimlar
+            adimlar={[
+              { ad: "İş açıldı", alt: zaman.format(is.olusturulma).slice(0, 10), ikon: FilePlus2, bitti: true },
+              { ad: "Tedarikçi seçildi", alt: tedarikci ? undefined : "Bekliyor", ikon: Handshake, bitti: Boolean(tedarikci) },
+              { ad: "Belge çıktı", alt: is.belgeTarihi ? tarihYaz(is.belgeTarihi) : "Bekliyor", ikon: Award, bitti: belgeli },
+              { ad: "Muhasebeye bildirildi", alt: is.faturaBildirimi ? zaman.format(is.faturaBildirimi).slice(0, 10) : "Bekliyor", ikon: ReceiptText, bitti: Boolean(is.faturaBildirimi) },
+              { ad: siradaki ? gozetimAdi(siradaki) : "Gözetim", alt: siradaki ? tarihYaz(siradaki.planlananTarih) : belgeli ? "Tamamlandı" : "Belgeden sonra", ikon: BellRing, bitti: belgeli && !siradaki },
+            ]}
+          />
+        )}
+        <div className="crm-kayit-ozet">
+          <div><Ikon ikon={ReceiptText} renk="teal" /><div><span>Satış</span><strong>{paraYaz(satis.matrah)}</strong><small>KDV dahil {paraYaz(satis.toplam)}</small></div></div>
+          <div><Ikon ikon={CircleArrowDown} renk="turuncu" /><div><span>Alış {is.alisFaturali ? "(faturalı)" : "(faturasız)"}</span><strong>{paraYaz(alis.matrah)}</strong><small>Ödenecek {paraYaz(alis.toplam)}</small></div></div>
+          <div><Ikon ikon={TrendingUp} renk={satis.matrah < alis.matrah ? "kirmizi" : "yesil"} /><div><span>Brüt kâr</span><strong>{paraYaz(satis.matrah - alis.matrah)}</strong><small>{satis.matrah ? `Kâr oranı %${Math.round(((satis.matrah - alis.matrah) / satis.matrah) * 100)}` : "Satış fiyatı girilmedi"}</small></div></div>
+        </div>
+      </section>
+
+      <Sekmeler yol={`/crm/isler/${id}`} secili={sekme} sekmeler={sekmeler} />
+      <section className="crm-kart crm-sekme-ic">
+        <div className="crm-kart-ic">
+          {is.durum === "iptal" && is.belgeTarihi && (
+            <p className="crm-not">İş iptal edildiği için gözetim hatırlatmaları durduruldu. Cariye işlenmiş tutarlar değişmedi; gerekiyorsa cari karttan düzeltme kaydı girin.</p>
+          )}
+
+          {sekme === "genel" && (
+            <>
+              {belgeli && is.belgeTarihi && is.gecerlilikTarihi && <BelgeOmru bas={is.belgeTarihi} bit={is.gecerlilikTarihi} gozetimler={gozetimler} />}
+              <Bilgiler
+                satirlar={[
+                  ["Müşteri", musteri.unvan, Building2],
+                  ["Tedarikçi", tedarikci?.unvan, Handshake],
+                  ["Standart", is.standart, Award],
+                  ["Akreditasyon", is.akreditasyon, Landmark],
+                  ["Kapsam", is.kapsam, Target],
+                  ["Notlar", is.notlar, NotebookText],
+                ]}
+              />
+            </>
+          )}
+
+          {sekme === "belge" &&
+            (!is.belgeTarihi ? (
+              <Bos ikon={FileBadge}>Belge henüz çıkmadı. Belge çıkınca yukarıdaki Belge bilgisi gir düğmesini kullanın.</Bos>
+            ) : (
+              <>
+                <Bilgiler
+                  satirlar={[
+                    ["Belge no", is.belgeNo, Hash],
+                    ["Düzenleyen kuruluş", is.belgeKurulusu, Landmark],
+                    ["Belge tarihi", tarihYaz(is.belgeTarihi), CalendarCheck],
+                    ["Geçerlilik bitişi", tarihYaz(is.gecerlilikTarihi), CalendarClock],
+                    ["Belge kapsamı", is.kapsam, Target],
+                  ]}
+                />
+                <div className="crm-evraklar" style={{ marginTop: 16 }}>
+                  <article className={`crm-evrak ${belgeDosyalari.length ? "" : "eksik"}`}>
+                    <header>
+                      <Ikon ikon={FileBadge} renk={belgeDosyalari.length ? "yesil" : "sari"} />
+                      <h3>Belge dosyası<small>{belgeDosyalari.length ? "Yüklendi" : "Henüz yüklenmedi"}</small></h3>
+                      <EvrakYukle tur="belge" cariId={is.musteriId} isId={id} etiket="Yükle" />
+                    </header>
+                    {belgeDosyalari.map((e) => <EvrakSatiri key={e.id} e={e} />)}
+                  </article>
+                  <article className="crm-evrak">
+                    <header>
+                      <Ikon ikon={ReceiptText} renk={is.faturaBildirimi ? "yesil" : "mor"} />
+                      <h3>Fatura bildirimi<small>{is.faturaBildirimi ? `Gönderildi: ${zaman.format(is.faturaBildirimi)}` : "Muhasebeye henüz bildirilmedi"}</small></h3>
+                      {belgeli && (
+                        <form action={faturaBildirimiGonder}>
+                          <input type="hidden" name="id" value={id} />
+                          <button className="crm-btn crm-btn-kucuk"><Send size={14} /> {is.faturaBildirimi ? "Tekrar bildir" : "Muhasebeye bildir"}</button>
+                        </form>
+                      )}
+                    </header>
+                  </article>
+                </div>
+              </>
+            ))}
+
+          {sekme === "gozetim" &&
+            (belgeli && is.belgeTarihi && is.gecerlilikTarihi ? (
+              <>
+                <BelgeOmru bas={is.belgeTarihi} bit={is.gecerlilikTarihi} gozetimler={gozetimler} />
+                {gozetimler.map((g) => <GozetimKarti key={g.id} g={g} kdvOrani={is.kdvOrani} eposta={Boolean(musteri.email)} />)}
+              </>
+            ) : (
+              <Bos ikon={CalendarClock}>Gözetim takvimi, belge bilgileri girildiğinde otomatik oluşur.</Bos>
+            ))}
+
+          {sekme === "epostalar" &&
+            (bildirimler.length === 0 ? (
+              <Bos ikon={Mail}>Bu iş için henüz e-posta gönderilmedi.</Bos>
+            ) : (
+              bildirimler.map((b) => (
+                <div key={b.id} className="crm-olay">
+                  <Ikon ikon={b.basarili ? MailCheck : MailX} renk={b.basarili ? "yesil" : "kirmizi"} />
+                  <div><b>{b.konu}</b><small>{b.alici}</small></div>
+                  <div style={{ flex: "none", textAlign: "right" }}><b>{b.basarili ? "Gönderildi" : "Gönderilemedi"}</b><small>{zaman.format(b.olusturulma)}</small></div>
+                </div>
+              ))
+            ))}
+        </div>
+      </section>
     </>
   );
 }

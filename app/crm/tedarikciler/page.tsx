@@ -1,5 +1,5 @@
-import { CariListesi } from "../_cari";
+import CariSayfasi from "../_CariSayfasi";
 
-export default async function Tedarikciler({ searchParams }: { searchParams: Promise<{ ara?: string }> }) {
-  return <CariListesi tip="tedarikci" ara={(await searchParams).ara} />;
+export default function Tedarikciler() {
+  return <CariSayfasi tip="tedarikci" />;
 }

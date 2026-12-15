@@ -1,9 +1,9 @@
 import "server-only";
-import { and, asc, desc, eq, inArray, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, lte, ne, sql, type SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { db } from "@/lib/db";
-import { crmCariHareketleri as h, crmCariler, crmEvraklar, crmGozetimler, crmIsler } from "@/lib/db/schema";
-import { BORC_TURLERI, dbKurus, kdvHesapla, kurusDb } from "./hesap";
+import { crmCariHareketleri as h, crmCariler, crmEvraklar, crmGozetimler, crmIsler, crmTedarikciUrunleri } from "@/lib/db/schema";
+import { ayEkle, BORC_TURLERI, bugun, dbKurus, isKodu, kartKodu, kdvHesapla, kurusDb, ZORUNLU_EVRAKLAR } from "./hesap";
 
 const bakiyeSql = sql<string>`coalesce(sum(case when ${inArray(h.tur, BORC_TURLERI)} then ${h.toplam} else -${h.toplam} end), 0)`;
 
@@ -85,4 +85,126 @@ export async function cariyeIsle(p: {
       await tx.insert(h).values({ ...deger, kaynak }).onConflictDoUpdate({ target: h.kaynak, set: deger });
     }
   });
+}
+
+// ---------- Ekran listeleri ----------
+export function gunEkle(t: string, gun: number): string {
+  return new Date(Date.parse(`${t}T00:00:00Z`) + gun * 86_400_000).toISOString().slice(0, 10);
+}
+
+const acikGozetim = and(eq(crmIsler.durum, "belgelendi"), ne(crmGozetimler.durum, "tamamlandi"));
+
+/** Menüdeki sayaçlar: belgesi beklenen iş ve 90 gün içinde tarihi gelen gözetim. */
+export async function menuSayilari() {
+  const [acik, gozetim] = await Promise.all([
+    db.$count(crmIsler, eq(crmIsler.durum, "acik")),
+    db
+      .select({ n: sql<number>`count(*)::int` })
+      .from(crmGozetimler)
+      .innerJoin(crmIsler, eq(crmGozetimler.isId, crmIsler.id))
+      .where(and(acikGozetim, lte(crmGozetimler.planlananTarih, gunEkle(bugun(), 90)))),
+  ]);
+  return { acik, gozetim: gozetim[0].n };
+}
+
+/** İş id → tamamlanmamış en yakın gözetim tarihi. */
+async function siradakiGozetimler(): Promise<Map<number, string>> {
+  const r = await db
+    .select({ isId: crmGozetimler.isId, t: sql<string>`min(${crmGozetimler.planlananTarih})` })
+    .from(crmGozetimler)
+    .innerJoin(crmIsler, eq(crmGozetimler.isId, crmIsler.id))
+    .where(acikGozetim)
+    .groupBy(crmGozetimler.isId);
+  return new Map(r.map((x) => [x.isId, x.t]));
+}
+
+/** Cari id → yüklenmemiş zorunlu evrak sayısı (kaydı olmayan cari: tümü eksik). */
+export async function eksikEvraklar(): Promise<(cariId: number) => number> {
+  const r = await db
+    .select({ id: crmEvraklar.cariId, n: sql<number>`count(distinct ${crmEvraklar.tur})::int` })
+    .from(crmEvraklar)
+    .where(and(eq(crmEvraklar.tamam, true), inArray(crmEvraklar.tur, ZORUNLU_EVRAKLAR.map(([t]) => t))))
+    .groupBy(crmEvraklar.cariId);
+  const m = new Map(r.map((x) => [x.id, x.n]));
+  return (id) => ZORUNLU_EVRAKLAR.length - (m.get(id) ?? 0);
+}
+
+export async function cariSatirlari(tip: "musteri" | "tedarikci") {
+  const [cariler, bakiye, isler, siradaki, eksik, urunler] = await Promise.all([
+    db.select().from(crmCariler).where(eq(crmCariler.tip, tip)).orderBy(asc(crmCariler.unvan)),
+    bakiyeler(),
+    db.select({ id: crmIsler.id, musteriId: crmIsler.musteriId, tedarikciId: crmIsler.tedarikciId, standart: crmIsler.standart }).from(crmIsler).where(ne(crmIsler.durum, "iptal")),
+    siradakiGozetimler(),
+    eksikEvraklar(),
+    db.select({ tedarikciId: crmTedarikciUrunleri.tedarikciId, ad: crmTedarikciUrunleri.ad }).from(crmTedarikciUrunleri),
+  ]);
+  return cariler.map((c) => {
+    const kendi = isler.filter((i) => (tip === "musteri" ? i.musteriId : i.tedarikciId) === c.id);
+    const urun = urunler.filter((u) => u.tedarikciId === c.id);
+    return {
+      id: c.id,
+      kod: kartKodu(tip, c.id),
+      unvan: c.unvan,
+      vergiNo: c.vergiNo,
+      yetkili: c.yetkili,
+      telefon: c.telefon,
+      email: c.email,
+      aktif: c.aktif,
+      bakiye: bakiye.get(c.id) ?? 0,
+      standartlar: [...new Set([...kendi, ...urun.map((u) => ({ standart: u.ad }))].map((x) => x.standart))].sort(),
+      sonrakiGozetim: kendi.map((i) => siradaki.get(i.id)).filter((t) => t !== undefined).sort()[0] ?? null,
+      eksikEvrak: eksik(c.id),
+      isSayisi: kendi.length,
+      urunSayisi: urun.length,
+    };
+  });
+}
+
+export async function isSatirlari(kosul?: SQL) {
+  const [liste, siradaki] = await Promise.all([isListesi(kosul), siradakiGozetimler()]);
+  return liste.map(({ is, musteri: ad, tedarikci: ted }) => ({
+    id: is.id,
+    kod: isKodu(is.id),
+    musteriId: is.musteriId,
+    musteri: ad,
+    tedarikci: ted,
+    standart: is.standart,
+    akreditasyon: is.akreditasyon,
+    belgeNo: is.belgeNo,
+    belgeTarihi: is.belgeTarihi,
+    gecerlilikTarihi: is.gecerlilikTarihi,
+    sonrakiGozetim: siradaki.get(is.id) ?? null,
+    satis: dbKurus(is.satisFiyati),
+    alis: dbKurus(is.alisFiyati),
+    durum: is.durum,
+  }));
+}
+
+/** Son 12 ayın hareket toplamları (kuruş). Satış ve alış KDV hariçtir. */
+export async function aylikOzet() {
+  const buAy = bugun().slice(0, 7);
+  const aylar = Array.from({ length: 12 }, (_, i) => ayEkle(buAy, i - 11));
+  const ay = sql<string>`substr(${h.tarih}, 1, 7)`;
+  const r = await db
+    .select({ ay, tur: h.tur, matrah: sql<string>`sum(${h.matrah})`, toplam: sql<string>`sum(${h.toplam})` })
+    .from(h)
+    .where(and(gte(h.tarih, `${aylar[0]}-01`), lte(h.tarih, `${buAy}-31`)))
+    .groupBy(sql`1`, h.tur);
+  const bul = (a: string, tur: string, alan: "matrah" | "toplam") => dbKurus(r.find((x) => x.ay === a && x.tur === tur)?.[alan]);
+  return aylar.map((a) => ({
+    ay: a,
+    satis: bul(a, "satis", "matrah"),
+    alis: bul(a, "alis", "matrah"),
+    tahsilat: bul(a, "tahsilat", "toplam"),
+    odeme: bul(a, "odeme", "toplam"),
+  }));
+}
+
+export function sonHareketler(adet: number) {
+  return db
+    .select({ h, cari: crmCariler.unvan })
+    .from(h)
+    .innerJoin(crmCariler, eq(h.cariId, crmCariler.id))
+    .orderBy(desc(h.tarih), desc(h.id))
+    .limit(adet);
 }

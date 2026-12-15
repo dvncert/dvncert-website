@@ -1,32 +1,22 @@
 import Link from "next/link";
-import { eq } from "drizzle-orm";
-import { crmIsler } from "@/lib/db/schema";
+import { Award, Plus } from "lucide-react";
 import { IS_DURUMLARI } from "@/lib/crm/hesap";
-import { isListesi } from "@/lib/crm/veri";
+import { isSatirlari } from "@/lib/crm/veri";
 import { oturumGerekli } from "@/lib/crm/yetki";
-import { IsTablosu } from "../_tablolar";
+import { IsTablosu } from "../_Listeler";
+import { Ikon } from "../_parcalar";
 
 export default async function Isler({ searchParams }: { searchParams: Promise<{ durum?: string }> }) {
   await oturumGerekli();
   const { durum } = await searchParams;
-  const secili = durum && durum in IS_DURUMLARI ? durum : "";
-  const satirlar = await isListesi(secili ? eq(crmIsler.durum, secili) : undefined);
+  const ilkDurum = durum && durum in IS_DURUMLARI ? durum : undefined;
   return (
     <>
       <div className="crm-baslik">
-        <h1>İşler ve belgeler</h1>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          {[["", "Tümü"], ...Object.entries(IS_DURUMLARI)].map(([k, ad]) => (
-            <Link key={k} href={k ? `/crm/isler?durum=${k}` : "/crm/isler"} className="crm-btn" aria-current={k === secili ? "true" : undefined} style={k === secili ? { borderColor: "var(--dvn-lacivert)", fontWeight: 600 } : undefined}>
-              {ad}
-            </Link>
-          ))}
-          <Link href="/crm/isler/yeni" className="crm-btn crm-btn-ana">Yeni iş</Link>
-        </div>
+        <div><Ikon ikon={Award} /><div><h1>İşler ve belgeler</h1><p>Tedarikçi seçiminden gözetime kadar her standardın takibi</p></div></div>
+        <Link href="/crm/isler/yeni" className="crm-btn crm-btn-ana"><Plus size={16} /> Yeni iş</Link>
       </div>
-      <section className="crm-kart">
-        <IsTablosu satirlar={satirlar} bos="Bu listede iş yok." />
-      </section>
+      <IsTablosu key={ilkDurum} satirlar={await isSatirlari()} ilkDurum={ilkDurum} />
     </>
   );
 }

@@ -153,3 +153,28 @@ export function uzanti(dosyaAdi: string): string {
 export function boyutYaz(b: number): string {
   return b >= 1024 * 1024 ? `${(b / 1024 / 1024).toLocaleString("tr-TR", { maximumFractionDigits: 1 })} MB` : `${Math.max(1, Math.round(b / 1024))} KB`;
 }
+
+// ---------- Kodlar ve kısa biçimler ----------
+export function kartKodu(tip: string, id: number): string {
+  return `${tip === "musteri" ? "M" : "T"}-${String(id).padStart(4, "0")}`;
+}
+export function isKodu(id: number): string {
+  return `İŞ-${String(id).padStart(4, "0")}`;
+}
+
+/** Gösterge kartları için kuruşsuz yazım: "125.400 TL". */
+export function paraTam(k: number): string {
+  return `${Math.round(k / 100).toLocaleString("tr-TR")} TL`;
+}
+
+export const AYLAR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+
+/** "2026-12" biçiminden başlayarak n ay ileri/geri. */
+export function ayEkle(ay: string, n: number): string {
+  const [y, m] = ay.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1 + n, 1)).toISOString().slice(0, 7);
+}
+export function ayYaz(ay: string): string {
+  const [y, m] = ay.split("-").map(Number);
+  return `${AYLAR[m - 1]} ${y}`;
+}

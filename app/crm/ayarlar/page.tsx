@@ -1,19 +1,21 @@
+import { Settings2 } from "lucide-react";
 import { crmAyarlari } from "@/lib/crm/ayarlar";
 import { oturumGerekli } from "@/lib/crm/yetki";
 import { ayarlariKaydet } from "../actions";
+import { Ikon } from "../_parcalar";
 
 export default async function Ayarlar() {
   await oturumGerekli();
   const a = await crmAyarlari();
   return (
     <>
-      <div className="crm-baslik"><h1>Ayarlar</h1></div>
-      <form action={ayarlariKaydet} className="crm-kart" style={{ maxWidth: 640 }}>
+      <div className="crm-baslik"><div><Ikon ikon={Settings2} /><div><h1>Ayarlar</h1><p>Bildirim adresleri ve otomatik gönderim</p></div></div></div>
+      <form action={ayarlariKaydet} className="crm-kart crm-kart-ic" style={{ maxWidth: 680 }}>
         <div className="crm-izgara">
           <label className="crm-tam">Gözetim uyarılarının gideceği e-posta<input type="email" name="ekipEposta" required defaultValue={a.ekipEposta} className="crm-girdi" /></label>
           <label className="crm-tam">Muhasebe e-postası (fatura bildirimi)<input type="email" name="muhasebeEposta" required defaultValue={a.muhasebeEposta} className="crm-girdi" /></label>
-          <label className="crm-tam" style={{ display: "flex", gap: 8, alignItems: "center" }}>
-            <input type="checkbox" name="otomatikGonderim" defaultChecked={a.otomatikGonderim} /> Gözetim bildirimini müşteriye otomatik gönder
+          <label className="crm-tam crm-onay">
+            <input type="checkbox" className="crm-anahtar" name="otomatikGonderim" defaultChecked={a.otomatikGonderim} /> Gözetim bildirimini müşteriye otomatik gönder
           </label>
         </div>
         <p className="crm-not">

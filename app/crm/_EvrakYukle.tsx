@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { Upload } from "lucide-react";
 import { DOSYA_TURLERI, EVRAK_MAKS_BAYT, PARCA_BAYT, uzanti } from "@/lib/crm/hesap";
 
 const KABUL = Object.keys(DOSYA_TURLERI).map((u) => `.${u}`).join(",");
@@ -59,7 +60,7 @@ export default function EvrakYukle({
   }
 
   return (
-    <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+    <div className="crm-yukle">
       {adSor && (
         <input
           value={ad}
@@ -68,14 +69,16 @@ export default function EvrakYukle({
           aria-label="Doküman adı"
           maxLength={200}
           className="crm-girdi"
-          style={{ flex: "1 1 220px", width: "auto" }}
+          style={{ flex: "1 1 180px", width: "auto" }}
         />
       )}
       <input ref={dosyaRef} type="file" accept={KABUL} hidden aria-label={`${etiket}: ${tur}`} onChange={(e) => e.target.files?.[0] && yukle(e.target.files[0])} />
-      <button type="button" className="crm-btn" disabled={yuzde !== null || (adSor && !ad.trim())} onClick={() => dosyaRef.current?.click()}>
+      <button type="button" className="crm-btn crm-btn-kucuk" disabled={yuzde !== null || (adSor && !ad.trim())} onClick={() => dosyaRef.current?.click()}>
+        <Upload size={14} strokeWidth={2} />
         {yuzde !== null ? `Yükleniyor %${yuzde}` : etiket}
       </button>
-      {hata && <span role="alert" style={{ color: "#b91c1c", fontSize: 12.5 }}>{hata}</span>}
+      {yuzde !== null && <progress max={100} value={yuzde} aria-label="Yükleme durumu" />}
+      {hata && <span role="alert" style={{ color: "var(--kotu)", fontSize: 12.5, flexBasis: "100%" }}>{hata}</span>}
     </div>
   );
 }

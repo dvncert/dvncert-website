@@ -16,9 +16,8 @@ export default function BelgeFormu({
   const [elle, setElle] = useState(Boolean(is.gecerlilikTarihi));
   const belgeli = is.durum === "belgelendi";
   return (
-    <form action={belgeKaydet} className="crm-kart">
+    <form action={belgeKaydet}>
       <input type="hidden" name="id" value={is.id} />
-      <h2 className="crm-alt">Belge bilgileri</h2>
       <div className="crm-izgara">
         <label>
           Belge no

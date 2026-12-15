@@ -29,7 +29,7 @@ const tutar = (fd: FormData, k: string) => (s(fd, k) ? kurusOku(s(fd, k)) : 0);
 /** Sonuç mesajı ekranda _Bildirim bileşeninin kod listesinden gösterilir. */
 function don(yol: string, kod: string): never {
   revalidatePath("/crm", "layout");
-  redirect(`${yol}?m=${kod}`);
+  redirect(`${yol}${yol.includes("?") ? "&" : "?"}m=${kod}&t=${Date.now()}`);
 }
 
 async function cariGetir(id: number) {
@@ -90,7 +90,7 @@ export async function urunKaydet(fd: FormData) {
   const id = no(fd, "id");
   const tedarikciId = no(fd, "tedarikciId");
   if (!tedarikciId || (await cariGetir(tedarikciId))?.tip !== "tedarikci") return;
-  const geri = `/crm/cariler/${tedarikciId}`;
+  const geri = `/crm/cariler/${tedarikciId}?sekme=urunler`;
   const fiyat = kurusOku(s(fd, "fiyat"));
   const ad = s(fd, "ad").replace(/\s+/g, " ");
   if (!ad || fiyat === null) don(geri, "urun");
@@ -118,7 +118,7 @@ export async function hareketEkle(fd: FormData) {
   await yetkiKontrol();
   const cariId = no(fd, "cariId");
   if (!cariId) return;
-  const geri = `/crm/cariler/${cariId}`;
+  const geri = `/crm/cariler/${cariId}?sekme=cari`;
   const tur = s(fd, "tur");
   const tutarK = kurusOku(s(fd, "tutar"));
   const tarih = s(fd, "tarih");
@@ -217,7 +217,7 @@ export async function belgeKaydet(fd: FormData) {
   const id = no(fd, "id");
   const is = id ? await isGetir(id) : null;
   if (!id || !is) return;
-  const geri = `/crm/isler/${id}`;
+  const geri = `/crm/isler/${id}?sekme=belge`;
   const belgeTarihi = s(fd, "belgeTarihi");
   const gecerlilikTarihi = s(fd, "gecerlilikTarihi");
   if (!tarihGecerli(belgeTarihi) || !tarihGecerli(gecerlilikTarihi) || gecerlilikTarihi <= belgeTarihi) don(geri, "belgetarih");
@@ -257,7 +257,7 @@ export async function belgeKaydet(fd: FormData) {
 export async function faturaBildirimiGonder(fd: FormData) {
   await yetkiKontrol();
   const id = no(fd, "id");
-  if (id) don(`/crm/isler/${id}`, (await isFaturasiBildir(id)) ? "gonderildi" : "gonderilemedi");
+  if (id) don(`/crm/isler/${id}?sekme=belge`, (await isFaturasiBildir(id)) ? "gonderildi" : "gonderilemedi");
 }
 
 export async function isIptalDegistir(fd: FormData) {
@@ -285,7 +285,7 @@ export async function gozetimBildirimiGonder(fd: FormData) {
   await yetkiKontrol();
   const k = await gozetimGetir(fd);
   if (!k || k.is.durum !== "belgelendi" || k.g.durum === "tamamlandi") return;
-  const geri = `/crm/isler/${k.is.id}`;
+  const geri = `/crm/isler/${k.is.id}?sekme=gozetim`;
   if (!k.musteri.email) don(geri, "epostayok");
   don(geri, (await gozetimBildir(k.g, k.is, k.musteri)) ? "gonderildi" : "gonderilemedi");
 }
@@ -295,7 +295,7 @@ export async function gozetimTarihiDegistir(fd: FormData) {
   const k = await gozetimGetir(fd);
   const tarih = s(fd, "planlananTarih");
   if (!k || k.g.durum === "tamamlandi") return;
-  const geri = `/crm/isler/${k.is.id}`;
+  const geri = `/crm/isler/${k.is.id}?sekme=gozetim`;
   if (!tarihGecerli(tarih)) don(geri, "tarih");
   await db.update(crmGozetimler).set({ planlananTarih: tarih, ekipEsik: null, musteriEsik: null }).where(eq(crmGozetimler.id, k.g.id));
   don(geri, "kaydedildi");
@@ -308,7 +308,7 @@ export async function gozetimYanitiIsle(fd: FormData) {
   const durum = s(fd, "durum");
   if (!k || k.g.durum === "tamamlandi" || !["onaylandi", "reddedildi"].includes(durum)) return;
   await db.update(crmGozetimler).set({ durum, yanitTarihi: new Date(), yanitNotu: "Ekip tarafından işlendi" }).where(eq(crmGozetimler.id, k.g.id));
-  don(`/crm/isler/${k.is.id}`, "kaydedildi");
+  don(`/crm/isler/${k.is.id}?sekme=gozetim`, "kaydedildi");
 }
 
 /**
@@ -320,7 +320,7 @@ export async function gozetimTamamla(fd: FormData) {
   const k = await gozetimGetir(fd);
   if (!k || k.g.durum === "tamamlandi") return;
   const { g, is, musteri } = k;
-  const geri = `/crm/isler/${is.id}`;
+  const geri = `/crm/isler/${is.id}?sekme=gozetim`;
   const tarih = s(fd, "tamamlanmaTarihi");
   if (!tarihGecerli(tarih)) don(geri, "tarih");
   // Çift tıklamada ikinci istek hiçbir satır güncellemez ve durur.

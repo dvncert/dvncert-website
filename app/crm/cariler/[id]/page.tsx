@@ -1,33 +1,42 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { asc, eq } from "drizzle-orm";
+import {
+  Award, Banknote, Building2, ChevronLeft, CircleArrowDown, CircleArrowUp, FileText, Hash, Landmark, Mail, MapPin, NotebookText, Pencil, Phone, Plus,
+  Scale, Tags, UserRound, WalletCards,
+} from "lucide-react";
 import { db } from "@/lib/db";
 import { crmCariHareketleri, crmCariler, crmIsler, crmTedarikciUrunleri } from "@/lib/db/schema";
-import { BORC_TURLERI, bugun, dbKurus, HAREKETLER, type HareketTuru, KDV_ORANI, kdvHesapla, paraGirdi, paraYaz, tarihYaz } from "@/lib/crm/hesap";
-import { evrakListesi, isListesi } from "@/lib/crm/veri";
+import { BORC_TURLERI, bugun, dbKurus, HAREKETLER, type HareketTuru, kartKodu, KDV_ORANI, kdvHesapla, paraGirdi, paraYaz, tarihYaz, ZORUNLU_EVRAKLAR } from "@/lib/crm/hesap";
+import { evrakListesi, isSatirlari } from "@/lib/crm/veri";
 import { oturumGerekli } from "@/lib/crm/yetki";
-import SilButonu from "@/app/admin/(panel)/_SilButonu";
 import { cariSil, hareketEkle, hareketSil, urunKaydet, urunSil } from "../../actions";
-import { CariFormu } from "../../_cari";
-import { Bakiye, IsTablosu } from "../../_tablolar";
+import CariFormu from "../../_CariFormu";
 import Evraklar from "../../_Evraklar";
+import HareketIkonu from "../../_HareketIkonu";
+import { IsSatirlari } from "../../_Listeler";
+import { Avatar, Bakiye, Bilgiler, Bos, Halka, Ikon, Sekmeler, StdIkon } from "../../_parcalar";
+import Pencere from "../../_Pencere";
+import Sil from "../../_Sil";
 
 type Urun = typeof crmTedarikciUrunleri.$inferSelect;
 
 function UrunFormu({ tedarikciId, urun }: { tedarikciId: number; urun?: Urun }) {
   return (
-    <form action={urunKaydet} className="crm-satirici">
+    <form action={urunKaydet}>
       <input type="hidden" name="tedarikciId" value={tedarikciId} />
       {urun && <input type="hidden" name="id" value={urun.id} />}
-      <label>Ürün / standart<input name="ad" required defaultValue={urun?.ad ?? ""} placeholder="ISO 9001:2015" className="crm-girdi" /></label>
-      <label>Akreditasyon<input name="akreditasyon" defaultValue={urun?.akreditasyon ?? ""} placeholder="UAF" maxLength={80} className="crm-girdi" /></label>
-      <label>Fiyat (KDV hariç)<input name="fiyat" required inputMode="decimal" defaultValue={paraGirdi(urun?.fiyat)} placeholder="15.000" className="crm-girdi" /></label>
-      <button type="submit" className="crm-btn">{urun ? "Güncelle" : "Ürün ekle"}</button>
+      <div className="crm-izgara">
+        <label>Ürün / standart<input name="ad" required defaultValue={urun?.ad ?? ""} placeholder="ISO 9001:2015" className="crm-girdi" /></label>
+        <label>Akreditasyon<input name="akreditasyon" defaultValue={urun?.akreditasyon ?? ""} placeholder="UAF" maxLength={80} className="crm-girdi" /></label>
+        <label>Fiyat (KDV hariç)<input name="fiyat" required inputMode="decimal" defaultValue={paraGirdi(urun?.fiyat)} placeholder="15.000" className="crm-girdi" /></label>
+      </div>
+      <button type="submit" className="crm-btn crm-btn-ana">{urun ? "Güncelle" : "Ürünü kaydet"}</button>
     </form>
   );
 }
 
-export default async function CariSayfasi({ params }: { params: Promise<{ id: string }> }) {
+export default async function CariSayfasi({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ sekme?: string }> }) {
   await oturumGerekli();
   const id = Number((await params).id);
   const cari = Number.isInteger(id) ? (await db.select().from(crmCariler).where(eq(crmCariler.id, id)))[0] : null;
@@ -35,7 +44,7 @@ export default async function CariSayfasi({ params }: { params: Promise<{ id: st
   const musteri = cari.tip === "musteri";
   const [hareketler, isler, evraklar, urunler] = await Promise.all([
     db.select().from(crmCariHareketleri).where(eq(crmCariHareketleri.cariId, id)).orderBy(asc(crmCariHareketleri.tarih), asc(crmCariHareketleri.id)),
-    isListesi(eq(musteri ? crmIsler.musteriId : crmIsler.tedarikciId, id)),
+    isSatirlari(eq(musteri ? crmIsler.musteriId : crmIsler.tedarikciId, id)),
     evrakListesi(id),
     musteri ? [] : db.select().from(crmTedarikciUrunleri).where(eq(crmTedarikciUrunleri.tedarikciId, id)).orderBy(asc(crmTedarikciUrunleri.ad), asc(crmTedarikciUrunleri.akreditasyon)),
   ]);
@@ -49,107 +58,153 @@ export default async function CariSayfasi({ params }: { params: Promise<{ id: st
   }
   const bakiye = ekstre.at(-1)?.bakiye ?? 0;
   const toplam = (borc: boolean) => ekstre.filter((e) => e.borc === borc).reduce((t, e) => t + e.tutar, 0);
+  const evrakTam = ZORUNLU_EVRAKLAR.filter(([t]) => evraklar.some((e) => e.tur === t)).length;
+  const eksik = musteri ? ZORUNLU_EVRAKLAR.length - evrakTam : 0;
+
+  const sekmeler = [
+    { kod: "genel", ad: "Genel bilgiler", ikon: Building2 },
+    ...(musteri ? [] : [{ kod: "urunler", ad: "Ürünler", ikon: Tags }]),
+    { kod: "isler", ad: "İşler ve belgeler", ikon: Award },
+    { kod: "cari", ad: "Cari hesap", ikon: WalletCards },
+    { kod: "evraklar", ad: "Evraklar", ikon: FileText, rozet: eksik ? `${eksik} eksik` : undefined },
+  ];
+  const istenen = (await searchParams).sekme;
+  const sekme = sekmeler.some((s) => s.kod === istenen) ? istenen! : "genel";
 
   return (
     <>
-      <div className="crm-baslik">
-        <div>
-          <h1>{cari.unvan}</h1>
-          <p>{[musteri ? "Müşteri" : "Tedarikçi", cari.yetkili, cari.telefon, cari.email].filter(Boolean).join(" · ")}</p>
+      <Link href={musteri ? "/crm/musteriler" : "/crm/tedarikciler"} className="crm-geri"><ChevronLeft size={15} /> {musteri ? "Müşteriler" : "Tedarikçiler"}</Link>
+      <section className="crm-kart">
+        <div className="crm-kayit">
+          <Avatar ad={cari.unvan} id={id} buyuk />
+          <div>
+            <div className="crm-kayit-ust">
+              <span className="crm-kod">{kartKodu(cari.tip, id)}</span>
+              <span className={`crm-etiket ${cari.aktif ? "crm-etiket-iyi" : ""}`}>{cari.aktif ? "Aktif" : "Pasif"}</span>
+            </div>
+            <h1>{cari.unvan}</h1>
+            <p>
+              {cari.yetkili && <span><UserRound size={14} /> {cari.yetkili}</span>}
+              {cari.telefon && <a href={`tel:${cari.telefon.replace(/[^\d+]/g, "")}`}><Phone size={14} /> {cari.telefon}</a>}
+              {cari.email && <a href={`mailto:${cari.email}`}><Mail size={14} /> {cari.email}</a>}
+            </p>
+          </div>
+          <div className="crm-dugmeler">
+            <Pencere baslik="Kart bilgilerini düzenle" dugme={<><Pencil size={15} /> Düzenle</>}>
+              <CariFormu key={cari.guncellenme.getTime()} cari={cari} tip={cari.tip} />
+              <div style={{ borderTop: "1px solid var(--cizgi)", marginTop: 18, paddingTop: 16 }}><Sil id={id} action={cariSil} etiket="Kartı sil" /></div>
+            </Pencere>
+            <Pencere baslik="Cari hareket ekle" dugme={<><Banknote size={15} /> {musteri ? "Tahsilat gir" : "Ödeme gir"}</>}>
+              <form action={hareketEkle}>
+                <input type="hidden" name="cariId" value={id} />
+                <div className="crm-izgara">
+                  <label>
+                    İşlem
+                    <select name="tur" defaultValue={musteri ? "tahsilat" : "odeme"} className="crm-girdi">
+                      {(["tahsilat", "odeme", "borc", "alacak"] as const).map((t) => <option key={t} value={t}>{HAREKETLER[t].ad}</option>)}
+                    </select>
+                  </label>
+                  <label>Tarih<input type="date" name="tarih" required defaultValue={bugun()} className="crm-girdi" /></label>
+                  <label>Tutar (TL)<input name="tutar" required inputMode="decimal" placeholder="10.000" className="crm-girdi" /></label>
+                  <label className="crm-tam">Açıklama<input name="aciklama" placeholder="Havale, dekont no" className="crm-girdi" /></label>
+                </div>
+                <button type="submit" className="crm-btn crm-btn-ana">Hareketi kaydet</button>
+              </form>
+            </Pencere>
+            {musteri && <Link href={`/crm/isler/yeni?musteri=${id}`} className="crm-btn crm-btn-ana"><Plus size={15} /> Yeni iş</Link>}
+          </div>
         </div>
-        {musteri && <Link href={`/crm/isler/yeni?musteri=${id}`} className="crm-btn crm-btn-ana">Yeni iş</Link>}
-      </div>
+        <div className="crm-kayit-ozet">
+          <div><Ikon ikon={Scale} renk={bakiye < 0 ? "turuncu" : "yesil"} /><div><span>Bakiye</span><strong><Bakiye kurus={bakiye} /></strong></div></div>
+          <div><Ikon ikon={CircleArrowUp} renk="teal" /><div><span>Toplam borç</span><strong>{paraYaz(toplam(true))}</strong></div></div>
+          <div><Ikon ikon={CircleArrowDown} renk="mavi" /><div><span>Toplam alacak</span><strong>{paraYaz(toplam(false))}</strong></div></div>
+          {musteri ? (
+            <div><Halka dolu={evrakTam} toplam={ZORUNLU_EVRAKLAR.length} boy={44} /><div><span>Yasal evrak</span><strong>{eksik ? `${eksik} eksik` : "Tamam"}</strong></div></div>
+          ) : (
+            <div><Ikon ikon={Tags} renk="mor" /><div><span>Tanımlı ürün</span><strong>{urunler.length}</strong></div></div>
+          )}
+        </div>
+      </section>
 
-      <div className="crm-rakamlar">
-        <div className="crm-rakam"><span>Bakiye</span><strong><Bakiye kurus={bakiye} /></strong></div>
-        <div className="crm-rakam"><span>Toplam borç</span><strong>{paraYaz(toplam(true))}</strong></div>
-        <div className="crm-rakam"><span>Toplam alacak</span><strong>{paraYaz(toplam(false))}</strong></div>
-      </div>
+      <Sekmeler yol={`/crm/cariler/${id}`} secili={sekme} sekmeler={sekmeler} />
+      <section className="crm-kart crm-sekme-ic">
+        {sekme === "genel" && (
+          <div className="crm-kart-ic">
+            <Bilgiler
+              satirlar={[
+                ["Yetkili", cari.yetkili, UserRound],
+                ["Telefon", cari.telefon, Phone],
+                ["E-posta", cari.email, Mail],
+                ["Vergi dairesi", cari.vergiDairesi, Landmark],
+                ["Vergi no / T.C. kimlik no", cari.vergiNo, Hash],
+                ...(musteri ? [] : ([["IBAN", cari.iban, Banknote]] as [string, string | null, typeof Banknote][])),
+                ["Adres", cari.adres, MapPin],
+                ["Notlar", cari.notlar, NotebookText],
+              ]}
+            />
+          </div>
+        )}
 
-      {!musteri && (
-        <section className="crm-kart">
-          <h2 className="crm-alt">Ürünler ve alış fiyatları</h2>
-          {urunler.length > 0 && (
-            <div className="crm-tablo-kap" style={{ marginBottom: 16 }}>
+        {sekme === "urunler" && (
+          <div className="crm-kart-ic">
+            <div className="crm-baslik">
+              <h2 style={{ fontSize: 15.5, fontWeight: 600, margin: 0 }}>Ürünler ve alış fiyatları</h2>
+              <Pencere baslik="Yeni ürün" sinif="crm-btn crm-btn-ana" dugme={<><Plus size={15} /> Ürün ekle</>}><UrunFormu tedarikciId={id} /></Pencere>
+            </div>
+            {urunler.length === 0 ? (
+              <Bos ikon={Tags}>Bu tedarikçinin henüz ürünü yok.</Bos>
+            ) : (
+              <div className="crm-urunler">
+                {urunler.map((u) => (
+                  <article key={u.id} className="crm-urun">
+                    <header><StdIkon ad={u.ad} /><h3>{u.ad}<small>{u.akreditasyon || "Akreditasyon girilmedi"}</small></h3></header>
+                    <dl>
+                      <div><dt>Faturasız</dt><dd>{paraYaz(dbKurus(u.fiyat))}</dd></div>
+                      <div><dt>Faturalı (+%{KDV_ORANI})</dt><dd>{paraYaz(kdvHesapla(dbKurus(u.fiyat), KDV_ORANI).toplam)}</dd></div>
+                    </dl>
+                    <footer>
+                      <Pencere baslik="Ürünü düzenle" kimlik={u.id} sinif="crm-btn crm-btn-kucuk" dugme={<><Pencil size={14} /> Düzenle</>}><UrunFormu key={u.guncellenme.getTime()} tedarikciId={id} urun={u} /></Pencere>
+                      <Sil id={u.id} action={urunSil} />
+                    </footer>
+                  </article>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {sekme === "isler" && (isler.length ? <div className="crm-tablo-kap"><IsSatirlari satirlar={isler} /></div> : <Bos ikon={Award}>Bu cariye ait iş yok.</Bos>)}
+
+        {sekme === "cari" &&
+          (ekstre.length === 0 ? (
+            <Bos ikon={WalletCards}>Henüz hareket yok. Satış ve alış kayıtları, belge bilgisi girildiğinde otomatik oluşur.</Bos>
+          ) : (
+            <div className="crm-tablo-kap">
               <table className="crm-tablo">
-                <thead><tr><th>Ürün</th><th>Akreditasyon</th><th className="sayi">Faturasız</th><th className="sayi">Faturalı (+%{KDV_ORANI} KDV)</th><th>İşlem</th></tr></thead>
+                <thead><tr><th>İşlem</th><th>Tarih</th><th className="sayi">KDV</th><th className="sayi">Borç</th><th className="sayi">Alacak</th><th className="sayi">Bakiye</th><th /></tr></thead>
                 <tbody>
-                  {urunler.map((u) => (
-                    <tr key={u.id}>
-                      <td>{u.ad}</td>
-                      <td>{u.akreditasyon || "—"}</td>
-                      <td className="sayi">{paraYaz(dbKurus(u.fiyat))}</td>
-                      <td className="sayi">{paraYaz(kdvHesapla(dbKurus(u.fiyat), KDV_ORANI).toplam)}</td>
+                  {ekstre.toReversed().map(({ h, borc, tutar, bakiye: b }) => (
+                    <tr key={h.id}>
                       <td>
-                        <details>
-                          <summary>Düzenle</summary>
-                          <UrunFormu tedarikciId={id} urun={u} />
-                          <div style={{ marginTop: 10 }}><SilButonu id={u.id} action={urunSil} etiket="Ürünü sil" /></div>
-                        </details>
+                        <div className="crm-firma-ad">
+                          <HareketIkonu tur={h.tur} />
+                          <div>{HAREKETLER[h.tur as HareketTuru]?.ad ?? h.tur}<small>{h.isId ? <Link href={`/crm/isler/${h.isId}`} className="crm-bag">{h.aciklama}</Link> : h.aciklama !== HAREKETLER[h.tur as HareketTuru]?.ad && h.aciklama}</small></div>
+                        </div>
                       </td>
+                      <td>{tarihYaz(h.tarih)}</td>
+                      <td className="sayi">{dbKurus(h.kdv) ? paraYaz(dbKurus(h.kdv)) : "—"}</td>
+                      <td className="sayi">{borc ? paraYaz(tutar) : ""}</td>
+                      <td className="sayi">{borc ? "" : paraYaz(tutar)}</td>
+                      <td className="sayi"><Bakiye kurus={b} /></td>
+                      <td>{!h.kaynak && <Sil id={h.id} action={hareketSil} />}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-          )}
-          <UrunFormu tedarikciId={id} />
-        </section>
-      )}
+          ))}
 
-      <section className="crm-kart">
-        <h2 className="crm-alt">Cari hareketler</h2>
-        <form action={hareketEkle} className="crm-satirici" style={{ marginBottom: 18 }}>
-          <input type="hidden" name="cariId" value={id} />
-          <label>
-            İşlem
-            <select name="tur" defaultValue={musteri ? "tahsilat" : "odeme"} className="crm-girdi">
-              {(["tahsilat", "odeme", "borc", "alacak"] as const).map((t) => <option key={t} value={t}>{HAREKETLER[t].ad}</option>)}
-            </select>
-          </label>
-          <label>Tarih<input type="date" name="tarih" required defaultValue={bugun()} className="crm-girdi" /></label>
-          <label>Tutar (TL)<input name="tutar" required inputMode="decimal" placeholder="10.000" className="crm-girdi" /></label>
-          <label style={{ flexBasis: 220 }}>Açıklama<input name="aciklama" placeholder="Havale, dekont no" className="crm-girdi" /></label>
-          <button type="submit" className="crm-btn">Ekle</button>
-        </form>
-        {ekstre.length === 0 ? (
-          <p className="crm-bos">Henüz hareket yok. Satış ve alış kayıtları, belge bilgisi girildiğinde otomatik oluşur.</p>
-        ) : (
-          <div className="crm-tablo-kap">
-            <table className="crm-tablo">
-              <thead><tr><th>Tarih</th><th>İşlem</th><th>Açıklama</th><th className="sayi">KDV</th><th className="sayi">Borç</th><th className="sayi">Alacak</th><th className="sayi">Bakiye</th><th /></tr></thead>
-              <tbody>
-                {ekstre.toReversed().map(({ h, borc, tutar, bakiye: b }) => (
-                  <tr key={h.id}>
-                    <td>{tarihYaz(h.tarih)}</td>
-                    <td>{HAREKETLER[h.tur as HareketTuru]?.ad ?? h.tur}</td>
-                    <td>{h.isId ? <Link href={`/crm/isler/${h.isId}`}>{h.aciklama}</Link> : h.aciklama}</td>
-                    <td className="sayi">{dbKurus(h.kdv) ? paraYaz(dbKurus(h.kdv)) : "—"}</td>
-                    <td className="sayi">{borc ? paraYaz(tutar) : ""}</td>
-                    <td className="sayi">{borc ? "" : paraYaz(tutar)}</td>
-                    <td className="sayi"><Bakiye kurus={b} /></td>
-                    <td>{!h.kaynak && <SilButonu id={h.id} action={hareketSil} />}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
-
-      <Evraklar cariId={id} evraklar={evraklar} zorunlu={musteri} />
-
-      <section className="crm-kart">
-        <h2 className="crm-alt">İşler ve belgeler</h2>
-        <IsTablosu satirlar={isler} bos="Bu cariye ait iş yok." />
-      </section>
-
-      <section className="crm-kart">
-        <details>
-          <summary>Kart bilgilerini düzenle</summary>
-          <CariFormu cari={cari} tip={cari.tip} />
-          <div style={{ marginTop: 16 }}><SilButonu id={id} action={cariSil} etiket="Kartı sil" /></div>
-        </details>
+        {sekme === "evraklar" && <div className="crm-kart-ic"><Evraklar cariId={id} evraklar={evraklar} zorunlu={musteri} /></div>}
       </section>
     </>
   );

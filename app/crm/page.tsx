@@ -1,51 +1,124 @@
 import Link from "next/link";
-import { and, eq, inArray, lte, ne } from "drizzle-orm";
+import { and, eq, gt, isNull, ne } from "drizzle-orm";
+import {
+  Award, BellRing, Building2, ChevronRight, CircleCheckBig, FilePlus2, FileWarning, HandCoins, Handshake, Hourglass, Plus, ReceiptText,
+  ShieldCheck, ThumbsDown, ThumbsUp, TrendingUp, UserRoundSearch, Wallet, type LucideIcon,
+} from "lucide-react";
 import { db } from "@/lib/db";
-import { crmCariler, crmGozetimler, crmIsler } from "@/lib/db/schema";
-import { bugun, paraYaz } from "@/lib/crm/hesap";
-import { bakiyeler, gozetimListesi, isListesi } from "@/lib/crm/veri";
+import { crmGozetimler, crmIsler } from "@/lib/db/schema";
+import { bugun, gozetimAdi, gunFarki, paraTam } from "@/lib/crm/hesap";
+import { aylikOzet, cariSatirlari, gozetimListesi, isSatirlari } from "@/lib/crm/veri";
 import { oturumGerekli } from "@/lib/crm/yetki";
-import { GozetimTablosu, IsTablosu } from "./_tablolar";
+import { AylikGrafik, Dagilim, Takvim } from "./_Grafikler";
+import { Bos, Ikon, Kpi } from "./_parcalar";
+
+type Gorev = { href: string; ad: string; alt: string; ikon: LucideIcon; renk: string };
 
 export default async function CrmPanel() {
   await oturumGerekli();
-  const sinir = new Date(Date.parse(`${bugun()}T00:00:00Z`) + 90 * 86_400_000).toISOString().slice(0, 10);
-  const [bakiye, cariler, yaklasan, yanitlanan, acik] = await Promise.all([
-    bakiyeler(),
-    db.select({ id: crmCariler.id, tip: crmCariler.tip }).from(crmCariler),
-    gozetimListesi(and(inArray(crmGozetimler.durum, ["bekliyor", "bildirildi"]), lte(crmGozetimler.planlananTarih, sinir))),
-    gozetimListesi(and(inArray(crmGozetimler.durum, ["onaylandi", "reddedildi"]), ne(crmGozetimler.durum, "tamamlandi"))),
-    isListesi(eq(crmIsler.durum, "acik")),
+  const [musteriler, tedarikciler, isler, gozetimler, aylar, faturasiz] = await Promise.all([
+    cariSatirlari("musteri"),
+    cariSatirlari("tedarikci"),
+    isSatirlari(),
+    gozetimListesi(ne(crmGozetimler.durum, "tamamlandi")),
+    aylikOzet(),
+    db.select({ id: crmIsler.id }).from(crmIsler).where(and(eq(crmIsler.durum, "belgelendi"), isNull(crmIsler.faturaBildirimi), gt(crmIsler.satisFiyati, "0"))),
   ]);
-  const topla = (tip: string, yon: 1 | -1) =>
-    cariler.filter((c) => c.tip === tip).reduce((t, c) => t + Math.max(0, yon * (bakiye.get(c.id) ?? 0)), 0);
+  const gun = bugun();
+  const alacak = [...musteriler, ...tedarikciler].reduce((t, c) => t + Math.max(0, c.bakiye), 0);
+  const borc = [...musteriler, ...tedarikciler].reduce((t, c) => t + Math.max(0, -c.bakiye), 0);
+  const buAy = aylar[11];
+  const satis = aylar.reduce((t, a) => t + a.satis, 0);
+  const alis = aylar.reduce((t, a) => t + a.alis, 0);
+  const acik = isler.filter((i) => i.durum === "acik");
+  const belgeli = isler.filter((i) => i.durum === "belgelendi");
+  const yakin = gozetimler.filter((x) => gunFarki(gun, x.g.planlananTarih) <= 90);
+  const evraksiz = musteriler.filter((m) => m.aktif && m.isSayisi > 0 && m.eksikEvrak > 0);
+
+  const gozetimGorevi = ({ g, is, musteri }: (typeof gozetimler)[number]): Gorev | null => {
+    const temel = { href: `/crm/isler/${is.id}?sekme=gozetim`, alt: `${musteri.unvan} · ${is.standart}` };
+    const ad = gozetimAdi(g);
+    const kalan = gunFarki(gun, g.planlananTarih);
+    if (g.durum === "reddedildi") return { ...temel, ad: `Müşteri ${ad.toLocaleLowerCase("tr-TR")} için onay vermedi`, ikon: ThumbsDown, renk: "kirmizi" };
+    if (g.durum === "onaylandi") return { ...temel, ad: `${ad} onaylandı, planlayın`, ikon: ThumbsUp, renk: "yesil" };
+    if (kalan > 90) return null;
+    const sure = kalan < 0 ? `tarihi ${-kalan} gün geçti` : kalan === 0 ? "tarihi bugün" : `için ${kalan} gün kaldı`;
+    return { ...temel, ad: `${ad} ${sure}, ${g.durum === "bildirildi" ? "yanıt bekleniyor" : "müşteriye bildirin"}`, ikon: BellRing, renk: kalan <= 30 ? "kirmizi" : "turuncu" };
+  };
+  const gorevler: Gorev[] = [
+    ...gozetimler.map(gozetimGorevi).filter((x) => x !== null),
+    ...isler.filter((i) => faturasiz.some((f) => f.id === i.id)).map((i) => ({ href: `/crm/isler/${i.id}?sekme=belge`, ad: "Muhasebeye fatura bildirimi gönderin", alt: `${i.musteri} · ${i.standart}`, ikon: ReceiptText, renk: "mor" })),
+    ...acik.map((i) => ({ href: `/crm/isler/${i.id}`, ad: i.tedarikci ? "Belge bekleniyor" : "Tedarikçi seçin", alt: `${i.musteri} · ${i.standart}`, ikon: i.tedarikci ? Hourglass : UserRoundSearch, renk: i.tedarikci ? "sari" : "mavi" })),
+    ...evraksiz.map((m) => ({ href: `/crm/cariler/${m.id}?sekme=evraklar`, ad: `${m.eksikEvrak} yasal evrak eksik`, alt: m.unvan, ikon: FileWarning, renk: "sari" })),
+  ];
 
   return (
     <>
-      <div className="crm-baslik">
-        <h1>Panel</h1>
-        <Link href="/crm/isler/yeni" className="crm-btn crm-btn-ana">Yeni iş</Link>
+      <section className="crm-vitrin">
+        <ShieldCheck size={290} strokeWidth={1} aria-hidden />
+        <div className="ana">
+          <span>Son 12 ay brüt kâr (KDV hariç)</span>
+          <strong>{paraTam(satis - alis)}</strong>
+          <div className="crm-dugmeler">
+            <Link href="/crm/isler/yeni" className="crm-btn crm-btn-turuncu"><Plus size={16} /> Yeni iş</Link>
+            <Link href="/crm/musteriler" className="crm-btn"><Building2 size={16} /> Müşteriler</Link>
+          </div>
+        </div>
+        <div className="yan">
+          <Link href="/crm/cari"><HandCoins size={22} strokeWidth={1.75} /><span>Alacağımız</span><strong>{paraTam(alacak)}</strong></Link>
+          <Link href="/crm/cari"><Wallet size={22} strokeWidth={1.75} /><span>Borcumuz</span><strong>{paraTam(borc)}</strong></Link>
+          <Link href="/crm/cari"><TrendingUp size={22} strokeWidth={1.75} /><span>Bu ay satış</span><strong>{paraTam(buAy.satis)}</strong></Link>
+        </div>
+      </section>
+
+      <div className="crm-kpi">
+        <Kpi ad="Müşteri" deger={musteriler.filter((m) => m.aktif).length} alt={`${tedarikciler.filter((m) => m.aktif).length} tedarikçi`} ikon={Building2} renk="mavi" href="/crm/musteriler" />
+        <Kpi ad="Geçerli belge" deger={belgeli.filter((i) => i.gecerlilikTarihi && i.gecerlilikTarihi >= gun).length} alt={`${belgeli.length} belgelenen iş`} ikon={Award} renk="yesil" href="/crm/isler?durum=belgelendi" />
+        <Kpi ad="Belge bekleyen iş" deger={acik.length} alt={`${acik.filter((i) => !i.tedarikci).length} işte tedarikçi yok`} ikon={Hourglass} renk="sari" href="/crm/isler?durum=acik" />
+        <Kpi ad="90 gün içinde gözetim" deger={yakin.length} alt={`${yakin.filter((x) => x.g.durum === "bekliyor").length} bildirilmedi`} ikon={BellRing} renk="turuncu" href="/crm/gozetimler" />
+        <Kpi ad="Evrakı eksik müşteri" deger={evraksiz.length} alt="Yasal evraklar" ikon={FileWarning} renk="mor" href="/crm/musteriler" />
       </div>
-      <div className="crm-rakamlar">
-        <Link href="/crm/musteriler" className="crm-rakam"><span>Müşterilerden alacak</span><strong>{paraYaz(topla("musteri", 1))}</strong></Link>
-        <Link href="/crm/tedarikciler" className="crm-rakam"><span>Tedarikçilere borç</span><strong>{paraYaz(topla("tedarikci", -1))}</strong></Link>
-        <Link href="/crm/isler" className="crm-rakam"><span>Belgesi beklenen iş</span><strong>{acik.length}</strong></Link>
-        <Link href="/crm/gozetimler" className="crm-rakam"><span>90 gün içinde gözetim</span><strong>{yaklasan.length}</strong></Link>
+
+      <div className="crm-sutun crm-esit">
+        <AylikGrafik baslik="Aylık satış ve alış (KDV hariç)" seriler={["Satış", "Alış"]} fark="Kâr" veri={aylar.map((a) => ({ ay: a.ay, a: a.satis, b: a.alis }))} />
+        <Dagilim
+          baslik="İşlerin durumu"
+          birim="iş"
+          dilimler={[
+            { ad: "Belgelendi", n: belgeli.length, renk: "#00879e", href: "/crm/isler?durum=belgelendi" },
+            { ad: "Belge bekleniyor", n: acik.length, renk: "#e85d26", href: "/crm/isler?durum=acik" },
+            { ad: "İptal", n: isler.length - belgeli.length - acik.length, renk: "#6d5bd0", href: "/crm/isler?durum=iptal" },
+          ]}
+        />
       </div>
-      {yanitlanan.length > 0 && (
+
+      <div className="crm-sutun">
         <section className="crm-kart">
-          <h2 className="crm-alt">Müşterinin yanıtladığı gözetimler</h2>
-          <GozetimTablosu satirlar={yanitlanan} />
+          <div className="crm-kart-ust"><h2>Yapılacaklar<small>{gorevler.length}</small></h2></div>
+          {gorevler.length === 0 ? (
+            <Bos ikon={CircleCheckBig}>Bekleyen iş yok.</Bos>
+          ) : (
+            <div className="crm-liste">
+              {gorevler.slice(0, 9).map((g, i) => (
+                <Link key={i} href={g.href}><Ikon ikon={g.ikon} renk={g.renk} /><div><b>{g.ad}</b><small>{g.alt}</small></div><ChevronRight size={17} /></Link>
+              ))}
+            </div>
+          )}
         </section>
-      )}
-      <section className="crm-kart">
-        <h2 className="crm-alt">Yaklaşan gözetim ve yenilemeler</h2>
-        <GozetimTablosu satirlar={yaklasan} bos="Önümüzdeki 90 gün içinde gözetim veya yenileme yok." />
-      </section>
-      <section className="crm-kart">
-        <h2 className="crm-alt">Belgesi beklenen işler</h2>
-        <IsTablosu satirlar={acik} bos="Belgesi beklenen iş yok." />
-      </section>
+        <div>
+          <Takvim
+            bugun={gun}
+            etkinlikler={gozetimler.map(({ g, is, musteri }) => ({ tarih: g.planlananTarih, ad: musteri.unvan, alt: `${is.standart} · ${gozetimAdi(g)}`, href: `/crm/isler/${is.id}?sekme=gozetim`, yenileme: g.tur === "yenileme" }))}
+          />
+          {isler.length === 0 && (
+            <section className="crm-kart crm-liste">
+              <Link href="/crm/tedarikciler"><Ikon ikon={Handshake} renk="mor" /><div><b>1. Tedarikçi ve fiyatlarını ekleyin</b><small>{tedarikciler.length} tedarikçi</small></div><ChevronRight size={17} /></Link>
+              <Link href="/crm/musteriler"><Ikon ikon={Building2} renk="mavi" /><div><b>2. Müşteri kartını açın</b><small>{musteriler.length} müşteri</small></div><ChevronRight size={17} /></Link>
+              <Link href="/crm/isler/yeni"><Ikon ikon={FilePlus2} renk="turuncu" /><div><b>3. İlk işi oluşturun</b><small>Belge tarihini sonra girersiniz</small></div><ChevronRight size={17} /></Link>
+            </section>
+          )}
+        </div>
+      </div>
     </>
   );
 }
