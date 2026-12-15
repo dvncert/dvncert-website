@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "app/api/gorev/crm-hatirlatma/route.ts": {
+      "experimentalTriggers": [{ "type": "schedule/v1beta" }]
+    }
+  },
+  "schedules": {
+    "crm-hatirlatma": {
+      "schedule": "0 9 * * *",
+      "timezone": "Europe/Istanbul",
+      "function": "api/gorev/crm-hatirlatma"
+    }
+  }
+}

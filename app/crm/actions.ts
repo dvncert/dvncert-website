@@ -1,0 +1,400 @@
+"use server";
+
+import { randomBytes } from "node:crypto";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { and, eq, isNull, ne } from "drizzle-orm";
+import { db } from "@/lib/db";
+import { crmCariHareketleri, crmCariler, crmEvraklar, crmGozetimler, crmIsler, crmTedarikciUrunleri } from "@/lib/db/schema";
+import { crmAyarYaz } from "@/lib/crm/ayarlar";
+import { faturaBildir, gozetimBildir } from "@/lib/crm/bildirim";
+import { dbKurus, gozetimAdi, gozetimTakvimi, HAREKETLER, KDV_ORANI, kurusDb, kurusOku, tarihGecerli } from "@/lib/crm/hesap";
+import { cariyeIsle } from "@/lib/crm/veri";
+import { yetkiKontrol } from "@/lib/crm/yetki";
+
+const EPOSTA = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function s(fd: FormData, k: string): string {
+  const v = fd.get(k);
+  return typeof v === "string" ? v.trim() : "";
+}
+const bos = (v: string) => v || null;
+const no = (fd: FormData, k: string) => {
+  const n = Number(s(fd, k));
+  return Number.isInteger(n) && n > 0 ? n : null;
+};
+/** Boş alan 0 kabul edilir; okunamayan tutar null döner. */
+const tutar = (fd: FormData, k: string) => (s(fd, k) ? kurusOku(s(fd, k)) : 0);
+
+/** Sonuç mesajı ekranda _Bildirim bileşeninin kod listesinden gösterilir. */
+function don(yol: string, kod: string): never {
+  revalidatePath("/crm", "layout");
+  redirect(`${yol}?m=${kod}`);
+}
+
+async function cariGetir(id: number) {
+  return (await db.select().from(crmCariler).where(eq(crmCariler.id, id)))[0];
+}
+async function isGetir(id: number) {
+  return (await db.select().from(crmIsler).where(eq(crmIsler.id, id)))[0];
+}
+
+// ============ CARİ KARTLAR ============
+export async function cariKaydet(fd: FormData) {
+  await yetkiKontrol();
+  const id = no(fd, "id");
+  const tip = s(fd, "tip") === "tedarikci" ? "tedarikci" : "musteri";
+  const geri = id ? `/crm/cariler/${id}` : tip === "musteri" ? "/crm/musteriler" : "/crm/tedarikciler";
+  const temel = {
+    unvan: s(fd, "unvan").replace(/\s+/g, " "),
+    vergiDairesi: bos(s(fd, "vergiDairesi").slice(0, 120)),
+    vergiNo: bos(s(fd, "vergiNo").replace(/\s/g, "")),
+    yetkili: bos(s(fd, "yetkili").slice(0, 160)),
+    telefon: bos(s(fd, "telefon").slice(0, 40)),
+    email: bos(s(fd, "email").toLowerCase()),
+    adres: bos(s(fd, "adres")),
+    iban: bos(s(fd, "iban").replace(/\s/g, "").slice(0, 40)),
+    notlar: bos(s(fd, "notlar")),
+    guncellenme: new Date(),
+  };
+  if (!temel.unvan) don(geri, "unvan");
+  if (temel.email && !EPOSTA.test(temel.email)) don(geri, "eposta");
+  if (temel.vergiNo && !/^\d{10,11}$/.test(temel.vergiNo)) don(geri, "vergino");
+  if (id) {
+    await db.update(crmCariler).set({ ...temel, aktif: fd.get("aktif") === "on" }).where(eq(crmCariler.id, id));
+    don(geri, "kaydedildi");
+  }
+  const [y] = await db.insert(crmCariler).values({ ...temel, tip }).returning({ id: crmCariler.id });
+  don(`/crm/cariler/${y.id}`, "kaydedildi");
+}
+
+/** Yalnızca işi ve cari hareketi olmayan kart silinebilir (veritabanı kısıtı engeller). */
+export async function cariSil(fd: FormData) {
+  await yetkiKontrol();
+  const id = no(fd, "id");
+  const cari = id ? await cariGetir(id) : null;
+  if (!id || !cari) return;
+  let silindi = true;
+  try {
+    await db.delete(crmCariler).where(eq(crmCariler.id, id));
+  } catch {
+    silindi = false;
+  }
+  if (!silindi) don(`/crm/cariler/${id}`, "kullanimda");
+  don(cari.tip === "musteri" ? "/crm/musteriler" : "/crm/tedarikciler", "silindi");
+}
+
+// ============ TEDARİKÇİ ÜRÜNLERİ ============
+export async function urunKaydet(fd: FormData) {
+  await yetkiKontrol();
+  const id = no(fd, "id");
+  const tedarikciId = no(fd, "tedarikciId");
+  if (!tedarikciId || (await cariGetir(tedarikciId))?.tip !== "tedarikci") return;
+  const geri = `/crm/cariler/${tedarikciId}`;
+  const fiyat = kurusOku(s(fd, "fiyat"));
+  const ad = s(fd, "ad").replace(/\s+/g, " ");
+  if (!ad || fiyat === null) don(geri, "urun");
+  const temel = { ad, akreditasyon: s(fd, "akreditasyon").slice(0, 80), fiyat: kurusDb(fiyat), guncellenme: new Date() };
+  if (id) {
+    await db.update(crmTedarikciUrunleri).set(temel).where(and(eq(crmTedarikciUrunleri.id, id), eq(crmTedarikciUrunleri.tedarikciId, tedarikciId)));
+  } else {
+    await db.insert(crmTedarikciUrunleri).values({ ...temel, tedarikciId });
+  }
+  don(geri, "kaydedildi");
+}
+
+export async function urunSil(fd: FormData) {
+  await yetkiKontrol();
+  const id = no(fd, "id");
+  if (id) await db.delete(crmTedarikciUrunleri).where(eq(crmTedarikciUrunleri.id, id));
+  revalidatePath("/crm", "layout");
+}
+
+// ============ CARİ HAREKETLER ============
+/** Satış ve alış kayıtları yalnızca işlerden otomatik oluşur; elle girilenler bunlardır. */
+const ELLE_GIRILEN = ["tahsilat", "odeme", "borc", "alacak"];
+
+export async function hareketEkle(fd: FormData) {
+  await yetkiKontrol();
+  const cariId = no(fd, "cariId");
+  if (!cariId) return;
+  const geri = `/crm/cariler/${cariId}`;
+  const tur = s(fd, "tur");
+  const tutarK = kurusOku(s(fd, "tutar"));
+  const tarih = s(fd, "tarih");
+  if (!ELLE_GIRILEN.includes(tur) || !tutarK || !tarihGecerli(tarih)) don(geri, "hareket");
+  await db.insert(crmCariHareketleri).values({
+    cariId,
+    tur,
+    tarih,
+    aciklama: s(fd, "aciklama") || HAREKETLER[tur as keyof typeof HAREKETLER].ad,
+    matrah: kurusDb(tutarK),
+    toplam: kurusDb(tutarK),
+  });
+  don(geri, "kaydedildi");
+}
+
+export async function hareketSil(fd: FormData) {
+  await yetkiKontrol();
+  const id = no(fd, "id");
+  if (id) await db.delete(crmCariHareketleri).where(and(eq(crmCariHareketleri.id, id), isNull(crmCariHareketleri.kaynak)));
+  revalidatePath("/crm", "layout");
+}
+
+// ============ İŞLER ============
+/** Belgelendirilmiş işin satış/alış tutarlarını cariye yazar. */
+async function isiCariyeIsle(id: number) {
+  const is = await isGetir(id);
+  if (!is || is.durum !== "belgelendi" || !is.belgeTarihi) return;
+  await cariyeIsle({
+    kaynak: `is:${is.id}`,
+    isId: is.id,
+    musteriId: is.musteriId,
+    tedarikciId: is.tedarikciId,
+    tarih: is.belgeTarihi,
+    aciklama: [is.standart, is.akreditasyon, "belgelendirme"].filter(Boolean).join(" "),
+    satis: dbKurus(is.satisFiyati),
+    alis: dbKurus(is.alisFiyati),
+    alisFaturali: is.alisFaturali,
+    kdvOrani: is.kdvOrani,
+  });
+}
+
+export async function isKaydet(fd: FormData) {
+  await yetkiKontrol();
+  const id = no(fd, "id");
+  const musteriId = no(fd, "musteriId");
+  const geri = id ? `/crm/isler/${id}` : "/crm/isler/yeni";
+  const satis = tutar(fd, "satisFiyati");
+  const alis = tutar(fd, "alisFiyati");
+  const standart = s(fd, "standart").replace(/\s+/g, " ");
+  const tedarikciId = no(fd, "tedarikciId");
+  if (!musteriId || !standart) don(geri, "is");
+  if (satis === null || alis === null) don(geri, "tutar");
+  if (alis > 0 && !tedarikciId) don(geri, "tedarikci");
+  if ((await cariGetir(musteriId))?.tip !== "musteri") don(geri, "is");
+  if (tedarikciId && (await cariGetir(tedarikciId))?.tip !== "tedarikci") don(geri, "is");
+  const temel = {
+    tedarikciId,
+    standart,
+    akreditasyon: s(fd, "akreditasyon").slice(0, 80),
+    satisFiyati: kurusDb(satis),
+    alisFiyati: kurusDb(alis),
+    alisFaturali: s(fd, "alisFaturali") === "1",
+    notlar: bos(s(fd, "notlar")),
+    guncellenme: new Date(),
+  };
+  if (id) {
+    await db.update(crmIsler).set(temel).where(eq(crmIsler.id, id));
+    await isiCariyeIsle(id);
+    don(geri, "kaydedildi");
+  }
+  const [y] = await db
+    .insert(crmIsler)
+    .values({ ...temel, musteriId, kapsam: bos(s(fd, "kapsam")), kdvOrani: KDV_ORANI })
+    .returning({ id: crmIsler.id });
+  don(`/crm/isler/${y.id}`, "kaydedildi");
+}
+
+async function isFaturasiBildir(id: number): Promise<boolean> {
+  const is = await isGetir(id);
+  const musteri = is && (await cariGetir(is.musteriId));
+  if (!is?.belgeTarihi || !musteri) return false;
+  const ok = await faturaBildir({
+    is,
+    musteri,
+    konu: [is.standart, is.akreditasyon, "belgelendirme"].filter(Boolean).join(" "),
+    tarih: is.belgeTarihi,
+    satis: dbKurus(is.satisFiyati),
+  });
+  if (ok) await db.update(crmIsler).set({ faturaBildirimi: new Date() }).where(eq(crmIsler.id, id));
+  return ok;
+}
+
+/** Belge bilgisi girişi: cariye işler, gözetim takvimini kurar, muhasebeye ilk girişte bildirir. */
+export async function belgeKaydet(fd: FormData) {
+  await yetkiKontrol();
+  const id = no(fd, "id");
+  const is = id ? await isGetir(id) : null;
+  if (!id || !is) return;
+  const geri = `/crm/isler/${id}`;
+  const belgeTarihi = s(fd, "belgeTarihi");
+  const gecerlilikTarihi = s(fd, "gecerlilikTarihi");
+  if (!tarihGecerli(belgeTarihi) || !tarihGecerli(gecerlilikTarihi) || gecerlilikTarihi <= belgeTarihi) don(geri, "belgetarih");
+  await db
+    .update(crmIsler)
+    .set({
+      durum: "belgelendi",
+      belgeNo: bos(s(fd, "belgeNo").slice(0, 80)),
+      belgeKurulusu: bos(s(fd, "belgeKurulusu")),
+      kapsam: bos(s(fd, "kapsam")),
+      belgeTarihi,
+      gecerlilikTarihi,
+      guncellenme: new Date(),
+    })
+    .where(eq(crmIsler.id, id));
+  await isiCariyeIsle(id);
+
+  // Tarihler değiştiyse henüz bildirilmemiş gözetimleri yeniden planla.
+  if (is.belgeTarihi !== belgeTarihi || is.gecerlilikTarihi !== gecerlilikTarihi) {
+    await db.transaction(async (tx) => {
+      await tx.delete(crmGozetimler).where(and(eq(crmGozetimler.isId, id), eq(crmGozetimler.durum, "bekliyor")));
+      const kalan = await tx.select({ tur: crmGozetimler.tur, sira: crmGozetimler.sira }).from(crmGozetimler).where(eq(crmGozetimler.isId, id));
+      const yeni = gozetimTakvimi(belgeTarihi, gecerlilikTarihi).filter(
+        (t) => !kalan.some((k) => k.tur === t.tur && (t.tur === "yenileme" || k.sira === t.sira)),
+      );
+      if (yeni.length) {
+        await tx.insert(crmGozetimler).values(
+          yeni.map((t) => ({ isId: id, tur: t.tur, sira: t.sira, planlananTarih: t.tarih, token: randomBytes(24).toString("hex"), alisFaturali: is.alisFaturali })),
+        );
+      }
+    });
+  }
+  if (is.faturaBildirimi || dbKurus(is.satisFiyati) === 0) don(geri, "kaydedildi");
+  don(geri, (await isFaturasiBildir(id)) ? "belge" : "muhasebe");
+}
+
+export async function faturaBildirimiGonder(fd: FormData) {
+  await yetkiKontrol();
+  const id = no(fd, "id");
+  if (id) don(`/crm/isler/${id}`, (await isFaturasiBildir(id)) ? "gonderildi" : "gonderilemedi");
+}
+
+export async function isIptalDegistir(fd: FormData) {
+  await yetkiKontrol();
+  const id = no(fd, "id");
+  const is = id ? await isGetir(id) : null;
+  if (!id || !is) return;
+  await db
+    .update(crmIsler)
+    .set({ durum: is.durum !== "iptal" ? "iptal" : is.belgeTarihi ? "belgelendi" : "acik", guncellenme: new Date() })
+    .where(eq(crmIsler.id, id));
+  don(`/crm/isler/${id}`, "kaydedildi");
+}
+
+// ============ GÖZETİMLER ============
+async function gozetimGetir(fd: FormData) {
+  const id = no(fd, "id");
+  const g = id ? (await db.select().from(crmGozetimler).where(eq(crmGozetimler.id, id)))[0] : null;
+  const is = g && (await isGetir(g.isId));
+  const musteri = is && (await cariGetir(is.musteriId));
+  return g && is && musteri ? { g, is, musteri } : null;
+}
+
+export async function gozetimBildirimiGonder(fd: FormData) {
+  await yetkiKontrol();
+  const k = await gozetimGetir(fd);
+  if (!k || k.is.durum !== "belgelendi" || k.g.durum === "tamamlandi") return;
+  const geri = `/crm/isler/${k.is.id}`;
+  if (!k.musteri.email) don(geri, "epostayok");
+  don(geri, (await gozetimBildir(k.g, k.is, k.musteri)) ? "gonderildi" : "gonderilemedi");
+}
+
+export async function gozetimTarihiDegistir(fd: FormData) {
+  await yetkiKontrol();
+  const k = await gozetimGetir(fd);
+  const tarih = s(fd, "planlananTarih");
+  if (!k || k.g.durum === "tamamlandi") return;
+  const geri = `/crm/isler/${k.is.id}`;
+  if (!tarihGecerli(tarih)) don(geri, "tarih");
+  await db.update(crmGozetimler).set({ planlananTarih: tarih, ekipEsik: null, musteriEsik: null }).where(eq(crmGozetimler.id, k.g.id));
+  don(geri, "kaydedildi");
+}
+
+/** Telefonla alınan yanıtın ekip tarafından işlenmesi. */
+export async function gozetimYanitiIsle(fd: FormData) {
+  await yetkiKontrol();
+  const k = await gozetimGetir(fd);
+  const durum = s(fd, "durum");
+  if (!k || k.g.durum === "tamamlandi" || !["onaylandi", "reddedildi"].includes(durum)) return;
+  await db.update(crmGozetimler).set({ durum, yanitTarihi: new Date(), yanitNotu: "Ekip tarafından işlendi" }).where(eq(crmGozetimler.id, k.g.id));
+  don(`/crm/isler/${k.is.id}`, "kaydedildi");
+}
+
+/**
+ * Gözetim: tutarlar cariye işlenir, muhasebeye bildirilir.
+ * Yenileme: aynı bilgilerle yeni bir iş açılır; tutarlar o işten yürür.
+ */
+export async function gozetimTamamla(fd: FormData) {
+  await yetkiKontrol();
+  const k = await gozetimGetir(fd);
+  if (!k || k.g.durum === "tamamlandi") return;
+  const { g, is, musteri } = k;
+  const geri = `/crm/isler/${is.id}`;
+  const tarih = s(fd, "tamamlanmaTarihi");
+  if (!tarihGecerli(tarih)) don(geri, "tarih");
+  // Çift tıklamada ikinci istek hiçbir satır güncellemez ve durur.
+  const bitir = and(eq(crmGozetimler.id, g.id), ne(crmGozetimler.durum, "tamamlandi"));
+
+  if (g.tur === "yenileme") {
+    const yeniId = await db.transaction(async (tx) => {
+      const [t] = await tx.update(crmGozetimler).set({ durum: "tamamlandi", tamamlanmaTarihi: tarih }).where(bitir).returning({ id: crmGozetimler.id });
+      if (!t) return null;
+      const [y] = await tx
+        .insert(crmIsler)
+        .values({
+          musteriId: is.musteriId,
+          tedarikciId: is.tedarikciId,
+          standart: is.standart,
+          akreditasyon: is.akreditasyon,
+          kapsam: is.kapsam,
+          belgeKurulusu: is.belgeKurulusu,
+          satisFiyati: is.satisFiyati,
+          alisFiyati: is.alisFiyati,
+          alisFaturali: is.alisFaturali,
+          kdvOrani: is.kdvOrani,
+          notlar: `Yenileme (önceki iş no: ${is.id})`,
+        })
+        .returning({ id: crmIsler.id });
+      return y.id;
+    });
+    if (!yeniId) return;
+    don(`/crm/isler/${yeniId}`, "yenileme");
+  }
+
+  const satis = tutar(fd, "satisFiyati");
+  const alis = tutar(fd, "alisFiyati");
+  if (satis === null || alis === null) don(geri, "tutar");
+  if (alis > 0 && !is.tedarikciId) don(geri, "tedarikci");
+  const alisFaturali = s(fd, "alisFaturali") === "1";
+  const konu = `${is.standart} ${gozetimAdi(g)}`;
+  const [bitti] = await db
+    .update(crmGozetimler)
+    .set({ durum: "tamamlandi", tamamlanmaTarihi: tarih, satisFiyati: kurusDb(satis), alisFiyati: kurusDb(alis), alisFaturali })
+    .where(bitir)
+    .returning({ id: crmGozetimler.id });
+  if (!bitti) return;
+  await cariyeIsle({
+    kaynak: `gozetim:${g.id}`,
+    isId: is.id,
+    musteriId: is.musteriId,
+    tedarikciId: is.tedarikciId,
+    tarih,
+    aciklama: konu,
+    satis,
+    alis,
+    alisFaturali,
+    kdvOrani: is.kdvOrani,
+  });
+  if (satis === 0) don(geri, "kaydedildi");
+  const ok = await faturaBildir({ is, musteri, konu, tarih, satis });
+  if (ok) await db.update(crmGozetimler).set({ faturaBildirimi: new Date() }).where(eq(crmGozetimler.id, g.id));
+  don(geri, ok ? "belge" : "muhasebe");
+}
+
+// ============ EVRAK / AYARLAR ============
+export async function evrakSil(fd: FormData) {
+  await yetkiKontrol();
+  const id = no(fd, "id");
+  if (id) await db.delete(crmEvraklar).where(eq(crmEvraklar.id, id));
+  revalidatePath("/crm", "layout");
+}
+
+export async function ayarlariKaydet(fd: FormData) {
+  await yetkiKontrol();
+  const ekipEposta = s(fd, "ekipEposta").toLowerCase();
+  const muhasebeEposta = s(fd, "muhasebeEposta").toLowerCase();
+  if (!EPOSTA.test(ekipEposta) || !EPOSTA.test(muhasebeEposta)) don("/crm/ayarlar", "eposta");
+  await crmAyarYaz({ ekipEposta, muhasebeEposta, otomatikGonderim: fd.get("otomatikGonderim") === "on" });
+  don("/crm/ayarlar", "kaydedildi");
+}

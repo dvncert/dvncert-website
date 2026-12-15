@@ -12,9 +12,11 @@ export const metadata: Metadata = {
 export default async function AdminGirisSayfasi({
   searchParams,
 }: {
-  searchParams: Promise<{ hata?: string }>;
+  searchParams: Promise<{ hata?: string; hedef?: string }>;
 }) {
-  const { hata } = await searchParams;
+  const { hata, hedef: istenen } = await searchParams;
+  // Yalnızca site içi CRM yolları kabul edilir (açık yönlendirme olmasın).
+  const hedef = istenen && /^\/crm(\/[\w/-]*)?$/.test(istenen) ? istenen : "/admin";
 
   async function girisYap(formData: FormData) {
     "use server";
@@ -22,11 +24,11 @@ export default async function AdminGirisSayfasi({
       await signIn("credentials", {
         email: formData.get("email"),
         password: formData.get("password"),
-        redirectTo: "/admin",
+        redirectTo: hedef,
       });
     } catch (error) {
       if (error instanceof AuthError) {
-        redirect("/admin/giris?hata=1");
+        redirect(`/admin/giris?hata=1&hedef=${encodeURIComponent(hedef)}`);
       }
       throw error; // başarı yönlendirmesi (NEXT_REDIRECT) dahil diğer hatalar
     }

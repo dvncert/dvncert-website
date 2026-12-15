@@ -68,6 +68,12 @@ type Kart = { ad: string; aciklama: string; href: string; ikon: string };
 
 const gruplar: { baslik: string; kartlar: Kart[] }[] = [
   {
+    baslik: "CRM",
+    kartlar: [
+      { ad: "CRM", aciklama: "Müşteri, tedarikçi, belge, gözetim ve cari", href: "/crm", ikon: "ekip" },
+    ],
+  },
+  {
     baslik: "SERTİFİKA",
     kartlar: [
       { ad: "Eğitim Sertifikaları", aciklama: "Toplu sertifika, QR ve doğrulama", href: "/admin/sertifikalar", ikon: "sertifika" },

@@ -5,7 +5,7 @@
  * içeriğiyle alan adları uyumludur; seed scripti bu içeriği DB'ye taşır.
  */
 
-import { pgTable, serial, text, integer, boolean, timestamp, jsonb, varchar, customType, primaryKey } from "drizzle-orm/pg-core";
+import { pgTable, serial, text, integer, boolean, timestamp, jsonb, varchar, customType, primaryKey, numeric, index } from "drizzle-orm/pg-core";
 
 /** Postgres bytea (ikili veri) — yüklenen logo görselleri webp olarak burada saklanır. */
 const bytea = customType<{ data: Buffer }>({
@@ -400,5 +400,151 @@ export const egitimTanimlari = pgTable("egitim_tanimlari", {
   ad: text("ad").notNull().unique(),
   aktif: boolean("aktif").default(true).notNull(),
   sira: integer("sira").default(0).notNull(),
+  olusturulma: timestamp("olusturulma", { withTimezone: true }).defaultNow().notNull(),
+});
+
+/* ================================================================
+ * CRM (/crm) — müşteri, tedarikçi, iş/belge, gözetim, cari, evrak
+ * Tarihler YYYY-MM-DD metin; tutarlar TL, numeric(14,2).
+ * ================================================================ */
+
+/** Cari kart: müşteri ve tedarikçi aynı yapıdadır, "tip" ile ayrılır. */
+export const crmCariler = pgTable("crm_cariler", {
+  id: serial("id").primaryKey(),
+  /** musteri | tedarikci */
+  tip: varchar("tip", { length: 12 }).notNull(),
+  unvan: text("unvan").notNull(),
+  vergiDairesi: varchar("vergi_dairesi", { length: 120 }),
+  vergiNo: varchar("vergi_no", { length: 11 }),
+  yetkili: varchar("yetkili", { length: 160 }),
+  telefon: varchar("telefon", { length: 40 }),
+  email: varchar("email", { length: 255 }),
+  adres: text("adres"),
+  iban: varchar("iban", { length: 40 }),
+  notlar: text("notlar"),
+  aktif: boolean("aktif").default(true).notNull(),
+  olusturulma: timestamp("olusturulma", { withTimezone: true }).defaultNow().notNull(),
+  guncellenme: timestamp("guncellenme", { withTimezone: true }).defaultNow().notNull(),
+});
+
+/** Tedarikçiden alınan ürünler: standart + akreditasyon + KDV hariç alış fiyatı. */
+export const crmTedarikciUrunleri = pgTable("crm_tedarikci_urunleri", {
+  id: serial("id").primaryKey(),
+  tedarikciId: integer("tedarikci_id").notNull().references(() => crmCariler.id, { onDelete: "cascade" }),
+  ad: text("ad").notNull(),
+  akreditasyon: varchar("akreditasyon", { length: 80 }).notNull().default(""),
+  fiyat: numeric("fiyat", { precision: 14, scale: 2 }).notNull(),
+  aktif: boolean("aktif").default(true).notNull(),
+  guncellenme: timestamp("guncellenme", { withTimezone: true }).defaultNow().notNull(),
+});
+
+/** İş: bir müşteri için bir standardın belgelendirilmesi. Belge çıkınca belge alanları dolar. */
+export const crmIsler = pgTable("crm_isler", {
+  id: serial("id").primaryKey(),
+  musteriId: integer("musteri_id").notNull().references(() => crmCariler.id),
+  tedarikciId: integer("tedarikci_id").references(() => crmCariler.id),
+  standart: text("standart").notNull(),
+  akreditasyon: varchar("akreditasyon", { length: 80 }).notNull().default(""),
+  kapsam: text("kapsam"),
+  /** acik | belgelendi | iptal */
+  durum: varchar("durum", { length: 12 }).notNull().default("acik"),
+  /** KDV hariç. */
+  satisFiyati: numeric("satis_fiyati", { precision: 14, scale: 2 }).notNull().default("0"),
+  alisFiyati: numeric("alis_fiyati", { precision: 14, scale: 2 }).notNull().default("0"),
+  /** Tedarikçi faturalı mı — faturalıysa alışa KDV eklenir. */
+  alisFaturali: boolean("alis_faturali").default(true).notNull(),
+  kdvOrani: integer("kdv_orani").notNull().default(20),
+  /** Belgeyi düzenleyen kuruluşun adı (müşteriye giden e-postada yazar). */
+  belgeKurulusu: text("belge_kurulusu"),
+  belgeNo: varchar("belge_no", { length: 80 }),
+  belgeTarihi: varchar("belge_tarihi", { length: 10 }),
+  gecerlilikTarihi: varchar("gecerlilik_tarihi", { length: 10 }),
+  notlar: text("notlar"),
+  /** Muhasebeye fatura bildirimi gönderildiği an. */
+  faturaBildirimi: timestamp("fatura_bildirimi", { withTimezone: true }),
+  olusturulma: timestamp("olusturulma", { withTimezone: true }).defaultNow().notNull(),
+  guncellenme: timestamp("guncellenme", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [index("crm_isler_musteri_idx").on(t.musteriId), index("crm_isler_tedarikci_idx").on(t.tedarikciId)]);
+
+/** Planlı gözetimler ve yenileme. Müşteri, token'lı bağlantıdan yanıtlar. */
+export const crmGozetimler = pgTable("crm_gozetimler", {
+  id: serial("id").primaryKey(),
+  isId: integer("is_id").notNull().references(() => crmIsler.id, { onDelete: "cascade" }),
+  /** gozetim | yenileme */
+  tur: varchar("tur", { length: 12 }).notNull(),
+  sira: integer("sira").notNull(),
+  planlananTarih: varchar("planlanan_tarih", { length: 10 }).notNull(),
+  /** bekliyor | bildirildi | onaylandi | reddedildi | tamamlandi */
+  durum: varchar("durum", { length: 12 }).notNull().default("bekliyor"),
+  token: varchar("token", { length: 64 }).notNull().unique(),
+  /** Ekibe uyarısı gönderilmiş son eşik (90/60/30/0 gün). */
+  ekipEsik: integer("ekip_esik"),
+  /** Müşteriye otomatik gönderimde kullanılmış son eşik. */
+  musteriEsik: integer("musteri_esik"),
+  bildirimTarihi: timestamp("bildirim_tarihi", { withTimezone: true }),
+  yanitTarihi: timestamp("yanit_tarihi", { withTimezone: true }),
+  yanitNotu: text("yanit_notu"),
+  tamamlanmaTarihi: varchar("tamamlanma_tarihi", { length: 10 }),
+  satisFiyati: numeric("satis_fiyati", { precision: 14, scale: 2 }).notNull().default("0"),
+  alisFiyati: numeric("alis_fiyati", { precision: 14, scale: 2 }).notNull().default("0"),
+  alisFaturali: boolean("alis_faturali").default(true).notNull(),
+  faturaBildirimi: timestamp("fatura_bildirimi", { withTimezone: true }),
+  olusturulma: timestamp("olusturulma", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [index("crm_gozetimler_is_idx").on(t.isId), index("crm_gozetimler_tarih_idx").on(t.planlananTarih)]);
+
+/**
+ * Cari hareketleri. Bakiye = borç yönlü − alacak yönlü (bkz. lib/crm/hesap.ts).
+ * Artı bakiye: cari bize borçlu. Eksi bakiye: biz cariye borçluyuz.
+ */
+export const crmCariHareketleri = pgTable("crm_cari_hareketleri", {
+  id: serial("id").primaryKey(),
+  cariId: integer("cari_id").notNull().references(() => crmCariler.id),
+  isId: integer("is_id").references(() => crmIsler.id),
+  /** satis | odeme | borc (borç yönlü) · alis | tahsilat | alacak (alacak yönlü) */
+  tur: varchar("tur", { length: 12 }).notNull(),
+  tarih: varchar("tarih", { length: 10 }).notNull(),
+  aciklama: text("aciklama").notNull().default(""),
+  matrah: numeric("matrah", { precision: 14, scale: 2 }).notNull(),
+  kdv: numeric("kdv", { precision: 14, scale: 2 }).notNull().default("0"),
+  toplam: numeric("toplam", { precision: 14, scale: 2 }).notNull(),
+  /** Otomatik kayıtların anahtarı ("is:12:satis"); elle girilenlerde boş. */
+  kaynak: varchar("kaynak", { length: 60 }).unique(),
+  olusturulma: timestamp("olusturulma", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [index("crm_cari_hareketleri_cari_idx").on(t.cariId)]);
+
+/** Evrak künyesi; içerik crmEvrakParcalari'nda (Vercel'in 4,5 MB istek sınırı nedeniyle parçalı). */
+export const crmEvraklar = pgTable("crm_evraklar", {
+  id: serial("id").primaryKey(),
+  cariId: integer("cari_id").notNull().references(() => crmCariler.id, { onDelete: "cascade" }),
+  isId: integer("is_id").references(() => crmIsler.id, { onDelete: "set null" }),
+  gozetimId: integer("gozetim_id").references(() => crmGozetimler.id, { onDelete: "set null" }),
+  /** vergi_levhasi | faaliyet_belgesi | imza_sirkusu | ticaret_sicil | belge | ek */
+  tur: varchar("tur", { length: 20 }).notNull(),
+  ad: text("ad").notNull(),
+  dosyaAdi: varchar("dosya_adi", { length: 255 }).notNull(),
+  mime: varchar("mime", { length: 120 }).notNull(),
+  boyut: integer("boyut").notNull(),
+  /** Tüm parçalar yüklenip doğrulandıysa true. */
+  tamam: boolean("tamam").default(false).notNull(),
+  /** ekip | musteri */
+  yukleyen: varchar("yukleyen", { length: 10 }).notNull(),
+  olusturulma: timestamp("olusturulma", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [index("crm_evraklar_cari_idx").on(t.cariId)]);
+
+export const crmEvrakParcalari = pgTable("crm_evrak_parcalari", {
+  evrakId: integer("evrak_id").notNull().references(() => crmEvraklar.id, { onDelete: "cascade" }),
+  sira: integer("sira").notNull(),
+  veri: bytea("veri").notNull(),
+}, (t) => [primaryKey({ columns: [t.evrakId, t.sira] })]);
+
+/** Giden CRM e-postalarının kaydı. */
+export const crmBildirimler = pgTable("crm_bildirimler", {
+  id: serial("id").primaryKey(),
+  isId: integer("is_id").references(() => crmIsler.id, { onDelete: "set null" }),
+  /** gozetim | fatura | yanit | ozet */
+  tur: varchar("tur", { length: 12 }).notNull(),
+  alici: text("alici").notNull(),
+  konu: text("konu").notNull(),
+  basarili: boolean("basarili").notNull(),
   olusturulma: timestamp("olusturulma", { withTimezone: true }).defaultNow().notNull(),
 });

@@ -3,11 +3,11 @@
 import { usePathname } from "next/navigation";
 
 /**
- * Genel site "kabuğunu" (header/footer/yüzen butonlar) /admin altında gizler.
+ * Genel site "kabuğunu" (header/footer/yüzen butonlar) /admin, /crm ve müşteri onay sayfasında gizler.
  * Server bileşenleri (ör. Footer) children olarak geçilip koşullu render edilir.
  */
 export default function ChromeGate({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  if (pathname?.startsWith("/admin")) return null;
+  if (pathname?.startsWith("/admin") || pathname === "/crm" || pathname?.startsWith("/crm/") || pathname === "/musteri-onay") return null;
   return <>{children}</>;
 }

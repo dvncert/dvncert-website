@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@next/third-parties": "^16.2.6",
+    "@vercel/schedules": "^0.0.4",
     "bcryptjs": "^3.0.3",
     "drizzle-orm": "^0.45.2",
     "next": "16.2.6",

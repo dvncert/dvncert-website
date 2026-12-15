@@ -1,0 +1,155 @@
+/**
+ * CRM - tutar, tarih ve etiket yardımcıları (saf fonksiyonlar; istemcide de kullanılır).
+ * Para hesabı kuruş (tam sayı) üzerinden yapılır; kayan nokta hatası olmaz.
+ */
+
+export const KDV_ORANI = 20;
+
+/** "15.000,50", "15000,5", "15000.50", "15.000" → kuruş. Geçersizse null. */
+export function kurusOku(girdi: string | null | undefined): number | null {
+  let s = (girdi ?? "").replace(/[\s₺]|TL/gi, "");
+  if (!s) return null;
+  if (s.includes(",")) s = s.replace(/\./g, "").replace(",", ".");
+  else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, "");
+  if (!/^\d{1,11}(\.\d{1,2})?$/.test(s)) return null;
+  const [tam, ondalik = ""] = s.split(".");
+  return Number(tam) * 100 + Number(ondalik.padEnd(2, "0"));
+}
+
+/** Veritabanı numeric değeri ("-1500.00") → kuruş. */
+export function dbKurus(v: string | null | undefined): number {
+  return Math.round(Number(v ?? 0) * 100);
+}
+
+/** Kuruş → veritabanı numeric metni. */
+export function kurusDb(k: number): string {
+  return (k / 100).toFixed(2);
+}
+
+/** Kuruş → "15.000,00 TL" */
+export function paraYaz(k: number): string {
+  return `${(k / 100).toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} TL`;
+}
+
+/** Form alanı için "15000,50" biçimi. */
+export function paraGirdi(v: string | null | undefined): string {
+  const k = dbKurus(v);
+  return k ? (k / 100).toFixed(2).replace(".", ",") : "";
+}
+
+export function kdvHesapla(matrah: number, oran: number): { matrah: number; kdv: number; toplam: number } {
+  const kdv = Math.round((matrah * oran) / 100);
+  return { matrah, kdv, toplam: matrah + kdv };
+}
+
+// ---------- Cari ----------
+export type HareketTuru = "satis" | "odeme" | "borc" | "alis" | "tahsilat" | "alacak";
+
+export const HAREKETLER: Record<HareketTuru, { ad: string; yon: 1 | -1 }> = {
+  satis: { ad: "Satış", yon: 1 },
+  odeme: { ad: "Ödeme (biz ödedik)", yon: 1 },
+  borc: { ad: "Borç kaydı / açılış", yon: 1 },
+  alis: { ad: "Alış", yon: -1 },
+  tahsilat: { ad: "Tahsilat (bize ödendi)", yon: -1 },
+  alacak: { ad: "Alacak kaydı / açılış", yon: -1 },
+};
+export const BORC_TURLERI: HareketTuru[] = ["satis", "odeme", "borc"];
+
+/** Artı: cari bize borçlu; eksi: biz cariye borçluyuz. */
+export function bakiyeAciklama(k: number): string {
+  return k > 0 ? "bize borçlu" : k < 0 ? "biz borçluyuz" : "kapalı";
+}
+
+// ---------- Tarih ----------
+export const TARIH = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Biçimi ve takvimde varlığı (30 Şubat değil) denetler. */
+export function tarihGecerli(t: string): boolean {
+  if (!TARIH.test(t)) return false;
+  const d = new Date(`${t}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === t;
+}
+
+export function bugun(): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" }).format(new Date());
+}
+
+export function yilEkle(t: string, yil: number): string {
+  const [y, m, d] = t.split("-").map(Number);
+  const ayinSonGunu = new Date(Date.UTC(y + yil, m, 0)).getUTCDate();
+  return `${y + yil}-${String(m).padStart(2, "0")}-${String(Math.min(d, ayinSonGunu)).padStart(2, "0")}`;
+}
+
+/** a'dan b'ye gün sayısı. */
+export function gunFarki(a: string, b: string): number {
+  return Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
+}
+
+export function tarihYaz(t: string | null | undefined): string {
+  if (!t) return "—";
+  const [y, m, d] = t.split("-");
+  return `${d}.${m}.${y}`;
+}
+
+/**
+ * Belge takvimi: geçerlilik bitene kadar her yıl bir gözetim, bitişte yenileme.
+ * 3 yıllık belge → 2 gözetim + yenileme; 1 yıllık belge → yalnızca yenileme.
+ */
+export function gozetimTakvimi(belgeTarihi: string, gecerlilik: string): { tur: "gozetim" | "yenileme"; sira: number; tarih: string }[] {
+  const liste: { tur: "gozetim" | "yenileme"; sira: number; tarih: string }[] = [];
+  let n = 1;
+  // Geçerlilik çoğu belgede "yıl dönümünden bir gün önce" biter; 45 günden yakın gözetim yenilemeyle aynıdır.
+  for (; n < 10 && gunFarki(yilEkle(belgeTarihi, n), gecerlilik) > 45; n++) liste.push({ tur: "gozetim", sira: n, tarih: yilEkle(belgeTarihi, n) });
+  liste.push({ tur: "yenileme", sira: n, tarih: gecerlilik });
+  return liste;
+}
+
+export const ESIKLER = [90, 60, 30, 0] as const;
+
+/** Kalan güne göre geçilmiş en küçük eşik (90/60/30/0); 90 günden uzaksa null. */
+export function esikBul(kalanGun: number): number | null {
+  if (kalanGun <= 0) return 0;
+  if (kalanGun <= 30) return 30;
+  if (kalanGun <= 60) return 60;
+  return kalanGun <= 90 ? 90 : null;
+}
+
+// ---------- Etiketler ----------
+export const IS_DURUMLARI: Record<string, string> = { acik: "Belge bekleniyor", belgelendi: "Belgelendi", iptal: "İptal" };
+export const GOZETIM_DURUMLARI: Record<string, string> = {
+  bekliyor: "Planlandı",
+  bildirildi: "Müşteriye bildirildi",
+  onaylandi: "Müşteri onayladı",
+  reddedildi: "Müşteri onaylamadı",
+  tamamlandi: "Tamamlandı",
+};
+export function gozetimAdi(g: { tur: string; sira: number }): string {
+  return g.tur === "yenileme" ? "Belge yenileme" : `${g.sira}. gözetim`;
+}
+
+export const ZORUNLU_EVRAKLAR = [
+  ["vergi_levhasi", "Vergi Levhası"],
+  ["faaliyet_belgesi", "Faaliyet Belgesi"],
+  ["imza_sirkusu", "İmza Sirküsü"],
+  ["ticaret_sicil", "Ticaret Sicil Kaydı"],
+] as const;
+export const EVRAK_ADLARI: Record<string, string> = { ...Object.fromEntries(ZORUNLU_EVRAKLAR), belge: "Belge (sertifika)", ek: "Ek doküman" };
+
+// ---------- Dosya ----------
+export const EVRAK_MAKS_BAYT = 20 * 1024 * 1024;
+export const PARCA_BAYT = 3 * 1024 * 1024;
+export const DOSYA_TURLERI: Record<string, string> = {
+  pdf: "application/pdf",
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  png: "image/png",
+  webp: "image/webp",
+  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+};
+export function uzanti(dosyaAdi: string): string {
+  return dosyaAdi.split(".").pop()?.toLowerCase() ?? "";
+}
+export function boyutYaz(b: number): string {
+  return b >= 1024 * 1024 ? `${(b / 1024 / 1024).toLocaleString("tr-TR", { maximumFractionDigits: 1 })} MB` : `${Math.max(1, Math.round(b / 1024))} KB`;
+}

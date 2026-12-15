@@ -1,0 +1,146 @@
+"use client";
+
+import { useState } from "react";
+import { dbKurus, kdvHesapla, kurusOku, paraGirdi, paraYaz } from "@/lib/crm/hesap";
+import { isKaydet } from "./actions";
+
+type Secenek = { id: number; unvan: string };
+type Urun = { id: number; tedarikciId: number; ad: string; akreditasyon: string; fiyat: string };
+type Is = {
+  id: number;
+  musteriId: number;
+  tedarikciId: number | null;
+  standart: string;
+  akreditasyon: string;
+  satisFiyati: string;
+  alisFiyati: string;
+  alisFaturali: boolean;
+  notlar: string | null;
+};
+
+export default function IsFormu({
+  is,
+  musteriler = [],
+  tedarikciler,
+  urunler,
+  musteriId,
+  kdvOrani,
+}: {
+  is?: Is;
+  musteriler?: Secenek[];
+  tedarikciler: Secenek[];
+  urunler: Urun[];
+  musteriId?: number;
+  kdvOrani: number;
+}) {
+  const [tedarikciId, setTedarikciId] = useState(String(is?.tedarikciId ?? ""));
+  const [standart, setStandart] = useState(is?.standart ?? "");
+  const [akreditasyon, setAkreditasyon] = useState(is?.akreditasyon ?? "");
+  const [satis, setSatis] = useState(paraGirdi(is?.satisFiyati));
+  const [alis, setAlis] = useState(paraGirdi(is?.alisFiyati));
+  const [faturali, setFaturali] = useState(is?.alisFaturali ?? true);
+
+  const s = kdvHesapla(kurusOku(satis) ?? 0, kdvOrani);
+  const a = kdvHesapla(kurusOku(alis) ?? 0, faturali ? kdvOrani : 0);
+  const uygun = urunler.filter((u) => !tedarikciId || String(u.tedarikciId) === tedarikciId);
+
+  function urunSec(id: string) {
+    const u = urunler.find((x) => String(x.id) === id);
+    if (!u) return;
+    setTedarikciId(String(u.tedarikciId));
+    setStandart(u.ad);
+    setAkreditasyon(u.akreditasyon);
+    setAlis(paraGirdi(u.fiyat));
+  }
+
+  return (
+    <form action={isKaydet} className="crm-kart">
+      {is && <input type="hidden" name="id" value={is.id} />}
+      {is && <input type="hidden" name="musteriId" value={is.musteriId} />}
+      <h2 className="crm-alt">İş bilgileri</h2>
+      <div className="crm-izgara">
+        {!is && (
+          <label>
+            Müşteri
+            <select name="musteriId" required defaultValue={musteriId ?? ""} className="crm-girdi">
+              <option value="">Seçin</option>
+              {musteriler.map((m) => (
+                <option key={m.id} value={m.id}>{m.unvan}</option>
+              ))}
+            </select>
+          </label>
+        )}
+        <label>
+          Tedarikçi
+          <select name="tedarikciId" value={tedarikciId} onChange={(e) => setTedarikciId(e.target.value)} className="crm-girdi">
+            <option value="">Henüz seçilmedi</option>
+            {tedarikciler.map((t) => (
+              <option key={t.id} value={t.id}>{t.unvan}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Tedarikçi ürününden doldur
+          <select value="" onChange={(e) => urunSec(e.target.value)} className="crm-girdi" disabled={!uygun.length}>
+            <option value="">{uygun.length ? "Ürün seçin" : "Tanımlı ürün yok"}</option>
+            {uygun.map((u) => (
+              <option key={u.id} value={u.id}>
+                {[u.ad, u.akreditasyon, tedarikciId ? "" : tedarikciler.find((t) => t.id === u.tedarikciId)?.unvan, paraYaz(dbKurus(u.fiyat))].filter(Boolean).join(" · ")}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Standart
+          <input name="standart" required value={standart} onChange={(e) => setStandart(e.target.value)} placeholder="ISO 9001:2026" className="crm-girdi" />
+        </label>
+        <label>
+          Akreditasyon
+          <input name="akreditasyon" value={akreditasyon} onChange={(e) => setAkreditasyon(e.target.value)} placeholder="TÜRKAK, UAF" maxLength={80} className="crm-girdi" />
+        </label>
+        <label>
+          Satış fiyatı (KDV hariç)
+          <input name="satisFiyati" inputMode="decimal" value={satis} onChange={(e) => setSatis(e.target.value)} placeholder="25.000" className="crm-girdi" />
+        </label>
+        <label>
+          Alış fiyatı (KDV hariç)
+          <input name="alisFiyati" inputMode="decimal" value={alis} onChange={(e) => setAlis(e.target.value)} placeholder="15.000" className="crm-girdi" />
+        </label>
+        <label>
+          Tedarikçi faturası
+          <select name="alisFaturali" value={faturali ? "1" : "0"} onChange={(e) => setFaturali(e.target.value === "1")} className="crm-girdi">
+            <option value="1">Faturalı (+%{kdvOrani} KDV)</option>
+            <option value="0">Faturasız</option>
+          </select>
+        </label>
+        {!is && (
+          <label className="crm-tam">
+            Kapsam
+            <textarea name="kapsam" rows={2} className="crm-girdi" />
+          </label>
+        )}
+        <label className="crm-tam">
+          Notlar
+          <textarea name="notlar" rows={2} defaultValue={is?.notlar ?? ""} className="crm-girdi" />
+        </label>
+      </div>
+      <dl className="crm-ozet">
+        <div>
+          <dt>Müşteriye yazılacak</dt>
+          <dd>{paraYaz(s.toplam)}</dd>
+          <small>{paraYaz(s.matrah)} + {paraYaz(s.kdv)} KDV</small>
+        </div>
+        <div>
+          <dt>Tedarikçiye yazılacak</dt>
+          <dd>{paraYaz(a.toplam)}</dd>
+          <small>{paraYaz(a.matrah)} + {paraYaz(a.kdv)} KDV</small>
+        </div>
+        <div>
+          <dt>Brüt kâr (KDV hariç)</dt>
+          <dd style={{ color: s.matrah < a.matrah ? "#b91c1c" : undefined }}>{paraYaz(s.matrah - a.matrah)}</dd>
+        </div>
+      </dl>
+      <button type="submit" className="crm-btn crm-btn-ana">{is ? "Kaydet" : "İşi oluştur"}</button>
+    </form>
+  );
+}
