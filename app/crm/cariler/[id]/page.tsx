@@ -12,9 +12,9 @@ import { evrakListesi, isSatirlari } from "@/lib/crm/veri";
 import { oturumGerekli } from "@/lib/crm/yetki";
 import { cariSil, hareketEkle, hareketSil, urunKaydet, urunSil } from "../../actions";
 import CariFormu from "../../_CariFormu";
-import Evraklar, { MusteriEvraklari } from "../../_Evraklar";
+import Evraklar from "../../_Evraklar";
 import HareketIkonu from "../../_HareketIkonu";
-import { IsSatirlari } from "../../_Listeler";
+import { IsSatirlari, SertifikaTablosu } from "../../_Listeler";
 import { Avatar, Bakiye, Bilgiler, Bos, Halka, Ikon, Sekmeler, StdIkon } from "../../_parcalar";
 import Pencere from "../../_Pencere";
 import Sil from "../../_Sil";
@@ -36,7 +36,7 @@ function UrunFormu({ tedarikciId, urun }: { tedarikciId: number; urun?: Urun }) 
   );
 }
 
-export default async function CariSayfasi({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ sekme?: string; alt?: string }> }) {
+export default async function CariSayfasi({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ sekme?: string }> }) {
   await oturumGerekli();
   const id = Number((await params).id);
   const cari = Number.isInteger(id) ? (await db.select().from(crmCariler).where(eq(crmCariler.id, id)))[0] : null;
@@ -64,11 +64,11 @@ export default async function CariSayfasi({ params, searchParams }: { params: Pr
   const sekmeler = [
     { kod: "genel", ad: "Genel bilgiler", ikon: Building2 },
     ...(musteri ? [] : [{ kod: "urunler", ad: "Ürünler", ikon: Tags }]),
-    { kod: "isler", ad: "İşler ve belgeler", ikon: Award },
+    { kod: "isler", ad: musteri ? "Sertifikalar" : "İşler ve belgeler", ikon: Award },
     { kod: "cari", ad: "Cari hesap", ikon: WalletCards },
     { kod: "evraklar", ad: "Evraklar", ikon: FileText, rozet: eksik ? `${eksik} eksik` : undefined },
   ];
-  const { sekme: istenen, alt } = await searchParams;
+  const { sekme: istenen } = await searchParams;
   const sekme = sekmeler.some((s) => s.kod === istenen) ? istenen! : "genel";
 
   return (
@@ -187,7 +187,7 @@ export default async function CariSayfasi({ params, searchParams }: { params: Pr
           </div>
         )}
 
-        {sekme === "isler" && (isler.length ? <div className="crm-tablo-kap"><IsSatirlari satirlar={isler} /></div> : <Bos ikon={Award}>Bu cariye ait iş yok.</Bos>)}
+        {sekme === "isler" && (isler.length ? <div className="crm-tablo-kap">{musteri ? <SertifikaTablosu cariId={id} satirlar={isler} dosyalar={evraklar.filter((e) => e.tur === "belge").map(({ id: eid, isId, dosyaAdi }) => ({ id: eid, isId, dosyaAdi }))} /> : <IsSatirlari satirlar={isler} />}</div> : <Bos ikon={Award}>{musteri ? "Henüz sertifika yok. Yeni iş açtığınızda burada görünür." : "Bu cariye ait iş yok."}</Bos>)}
 
         {sekme === "cari" &&
           (ekstre.length === 0 ? (
@@ -218,7 +218,7 @@ export default async function CariSayfasi({ params, searchParams }: { params: Pr
             </div>
           ))}
 
-        {sekme === "evraklar" && <div className="crm-kart-ic">{musteri ? <MusteriEvraklari cariId={id} evraklar={evraklar} isler={isler} alt={alt} /> : <Evraklar cariId={id} evraklar={evraklar} zorunlu={false} />}</div>}
+        {sekme === "evraklar" && <div className="crm-kart-ic"><Evraklar cariId={id} evraklar={evraklar.filter((e) => e.tur !== "belge" || !e.isId)} zorunlu={musteri} /></div>}
       </section>
     </>
   );

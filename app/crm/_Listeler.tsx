@@ -3,9 +3,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Award, Building2, CalendarClock, FileCheck2, FileWarning, Handshake, Hourglass, LayoutGrid, List, SearchX, UserRoundSearch, type LucideIcon } from "lucide-react";
-import { ayEkle, AYLAR, bugun, dbKurus, gunFarki, KDV_ORANI, kdvHesapla, paraTam, paraYaz, tarihYaz } from "@/lib/crm/hesap";
+import { Award, Building2, CalendarClock, Download, Eye, FileCheck2, FileWarning, Handshake, Hourglass, LayoutGrid, List, SearchX, UserRoundSearch, type LucideIcon } from "lucide-react";
+import { ayEkle, AYLAR, bugun, dbKurus, gunFarki, KDV_ORANI, kdvHesapla, paraTam, paraYaz, standartNo, tarihYaz } from "@/lib/crm/hesap";
 import type { cariSatirlari, isSatirlari } from "@/lib/crm/veri";
+import EvrakYukle from "./_EvrakYukle";
 import { Avatar, Bakiye, Bos, Durum, Kalan, Std, StdIkon } from "./_parcalar";
 
 const kucuk = (x: string | null | undefined) => (x ?? "").toLocaleLowerCase("tr-TR");
@@ -73,7 +74,7 @@ const tekil = (x: string[]): [string, string][] => [...new Set(x.filter(Boolean)
 function Satir({ href, children }: { href: string; children: React.ReactNode }) {
   const router = useRouter();
   return (
-    <tr className="tikla" onClick={(e) => !(e.target as HTMLElement).closest("a,button") && router.push(href)}>
+    <tr className="tikla" onClick={(e) => !(e.target as HTMLElement).closest("a,button,input") && router.push(href)}>
       {children}
     </tr>
   );
@@ -217,6 +218,45 @@ export function IsSatirlari({ satirlar }: { satirlar: IsSatiri[] }) {
             <td><Durum kod={s.durum} /></td>
           </Satir>
         ))}
+      </tbody>
+    </table>
+  );
+}
+
+/** Müşteri kartındaki sertifikalar: her iş standart numarası ve sertifika dosyasıyla. */
+export function SertifikaTablosu({ cariId, satirlar, dosyalar }: { cariId: number; satirlar: IsSatiri[]; dosyalar: { id: number; isId: number | null; dosyaAdi: string }[] }) {
+  return (
+    <table className="crm-tablo crm-sertifikalar">
+      <thead>
+        <tr><th>Standart</th><th>Sertifika</th><th>Belge</th><th>Tedarikçi</th><th>Sıradaki gözetim</th><th className="sayi">Satış ve kâr</th><th>Durum</th></tr>
+      </thead>
+      <tbody>
+        {satirlar.map((s) => {
+          // Liste yeniden eskiye sıralıdır; eski dosyalar iş sayfasında durur.
+          const d = dosyalar.find((e) => e.isId === s.id);
+          return (
+            <Satir key={s.id} href={`/crm/isler/${s.id}`}>
+              <td><div className="crm-firma-ad"><StdIkon ad={s.standart} /><div><Link href={`/crm/isler/${s.id}`}>{standartNo(s.standart)}</Link><small>{s.akreditasyon || "Akreditesiz"} · {s.kod}</small></div></div></td>
+              <td>
+                {d ? (
+                  <div className="crm-pdf">
+                    <a className="crm-btn crm-btn-kucuk" href={`/api/crm/evrak/${d.id}`} target="_blank" rel="noreferrer" title={d.dosyaAdi}><Eye size={14} /> Görüntüle</a>
+                    <a className="crm-ikon-btn" href={`/api/crm/evrak/${d.id}?indir=1`} aria-label={`İndir: ${d.dosyaAdi}`} title="İndir"><Download size={16} strokeWidth={1.75} /></a>
+                  </div>
+                ) : s.belgeTarihi ? (
+                  <div className="crm-pdf"><EvrakYukle tur="belge" cariId={cariId} isId={s.id} etiket="Yükle" /></div>
+                ) : (
+                  <span className="crm-soluk">Belge bekleniyor</span>
+                )}
+              </td>
+              <td className="crm-tek">{s.belgeTarihi ? <>{s.belgeNo ?? "Belge no yok"}<small>{tarihYaz(s.belgeTarihi)} – {tarihYaz(s.gecerlilikTarihi)}</small></> : <span className="crm-soluk">—</span>}</td>
+              <td>{s.tedarikci ?? <span className="crm-etiket crm-etiket-uyari"><UserRoundSearch size={13} /> Seçilmedi</span>}</td>
+              <td>{s.sonrakiGozetim ? <Kalan tarih={s.sonrakiGozetim} /> : <span className="crm-soluk">—</span>}</td>
+              <td className="sayi">{paraTam(s.satis)}<small className={s.satis < s.alis ? "crm-borclu" : "crm-alacakli"}>{s.satis < s.alis ? "Zarar" : "Kâr"} {paraTam(Math.abs(s.satis - s.alis))}</small></td>
+              <td><Durum kod={s.durum} /></td>
+            </Satir>
+          );
+        })}
       </tbody>
     </table>
   );

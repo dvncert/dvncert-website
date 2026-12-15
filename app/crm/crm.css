@@ -414,11 +414,9 @@ textarea.crm-girdi { resize: vertical; }
 .crm-don { animation: crm-don 0.9s linear infinite; }
 @keyframes crm-don { to { transform: rotate(360deg); } }
 
-/* ---------- Evrak alt sekmeleri ---------- */
-.crm-alt-sekmeler { display: inline-flex; gap: 4px; padding: 4px; margin-bottom: 18px; background: #e7eef1; border-radius: 12px; max-width: 100%; overflow-x: auto; }
-.crm-alt-sekmeler a { display: flex; align-items: center; gap: 8px; padding: 8px 16px; font-size: 13.5px; font-weight: 500; color: var(--orta); border-radius: 9px; white-space: nowrap; }
-.crm-alt-sekmeler a[aria-current] { background: #fff; color: var(--p600); font-weight: 600; box-shadow: 0 1px 4px rgba(8, 40, 48, 0.14); }
-.crm-sertifika h3 { font-size: 17px; }
-.crm-sertifika h3 a:hover { color: var(--p600); text-decoration: underline; }
-.crm-sertifika > p { margin: 12px 0 0; font-size: 13px; color: var(--soluk); }
-.crm-sertifika > .crm-yukle { margin-top: 12px; }
+/* ---------- Müşteri kartı: sertifikalar ---------- */
+.crm-pdf { display: flex; align-items: center; gap: 2px; white-space: nowrap; }
+.crm-pdf .crm-yukle { flex-wrap: nowrap; }
+.crm-sertifikalar .crm-firma-ad { min-width: 0; white-space: nowrap; }
+.crm-sertifikalar .crm-tek { white-space: nowrap; }
+.crm-sertifikalar th, .crm-sertifikalar td { padding-left: 11px; padding-right: 11px; }

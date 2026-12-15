@@ -1,14 +1,12 @@
-import Link from "next/link";
-import { Award, Download, Eye, FileCheck2, FileClock, FileImage, FilePlus2, FileSpreadsheet, FileText, Landmark, Upload } from "lucide-react";
-import { boyutYaz, standartNo, tarihYaz, uzanti, ZORUNLU_EVRAKLAR } from "@/lib/crm/hesap";
-import type { evrakListesi, isSatirlari } from "@/lib/crm/veri";
+import { Download, Eye, FileCheck2, FileClock, FileImage, FilePlus2, FileSpreadsheet, FileText, Upload } from "lucide-react";
+import { boyutYaz, tarihYaz, uzanti, ZORUNLU_EVRAKLAR } from "@/lib/crm/hesap";
+import type { evrakListesi } from "@/lib/crm/veri";
 import { evrakSil } from "./actions";
 import EvrakYukle from "./_EvrakYukle";
-import { Bos, Halka, Ikon, StdIkon } from "./_parcalar";
+import { Halka, Ikon } from "./_parcalar";
 import Sil from "./_Sil";
 
 type Evrak = Awaited<ReturnType<typeof evrakListesi>>[number];
-type Is = Awaited<ReturnType<typeof isSatirlari>>[number];
 
 export function EvrakSatiri({ e }: { e: Evrak }) {
   const goruntulenir = e.mime.startsWith("image/") || e.mime === "application/pdf";
@@ -26,53 +24,6 @@ export function EvrakSatiri({ e }: { e: Evrak }) {
       <a className="crm-ikon-btn" href={`/api/crm/evrak/${e.id}?indir=1`} aria-label="İndir" title="İndir"><Download size={16} strokeWidth={1.75} /></a>
       <Sil id={e.id} action={evrakSil} />
     </div>
-  );
-}
-
-/** Her sertifika kendi standart numarasıyla; dosyası olmayan belgeler de eksik olarak görünür. */
-function Sertifikalar({ cariId, isler, dosyalar }: { cariId: number; isler: Is[]; dosyalar: Evrak[] }) {
-  const belgeler = isler
-    .map((i) => ({ i, d: dosyalar.filter((e) => e.isId === i.id) }))
-    .filter(({ i, d }) => d.length > 0 || i.durum === "belgelendi")
-    .sort((a, b) => a.i.id - b.i.id);
-  const sahipsiz = dosyalar.filter((e) => !isler.some((i) => i.id === e.isId));
-  if (!belgeler.length && !sahipsiz.length) return <Bos ikon={Award}>Henüz sertifika yok. Bir işe belge bilgisi girildiğinde burada görünür.</Bos>;
-  return (
-    <div className="crm-evraklar">
-      {belgeler.map(({ i, d }) => (
-        <article key={i.id} className={`crm-evrak crm-sertifika ${d.length ? "" : "eksik"}`}>
-          <header>
-            <StdIkon ad={i.standart} />
-            <h3><Link href={`/crm/isler/${i.id}?sekme=belge`}>{standartNo(i.standart)}</Link><small>{i.belgeNo || "Belge no girilmedi"}</small></h3>
-            <span className={`crm-etiket ${i.akreditasyon ? "crm-etiket-iyi" : ""}`}>{i.akreditasyon || "Akreditesiz"}</span>
-          </header>
-          <p>{i.gecerlilikTarihi ? `${tarihYaz(i.belgeTarihi)} – ${tarihYaz(i.gecerlilikTarihi)}` : "Tarih girilmedi"}</p>
-          {d.map((e) => <EvrakSatiri key={e.id} e={e} />)}
-          <EvrakYukle tur="belge" cariId={cariId} isId={i.id} etiket={d.length ? "Yenisini yükle" : "Sertifikayı yükle"} />
-        </article>
-      ))}
-      {sahipsiz.map((e) => (
-        <article key={e.id} className="crm-evrak crm-sertifika">
-          <header><Ikon ikon={Award} renk="mavi" /><h3>{e.ad}<small>Bir işe bağlı değil</small></h3></header>
-          <EvrakSatiri e={e} />
-        </article>
-      ))}
-    </div>
-  );
-}
-
-/** Müşteri kartının evrak sekmesi: Resmi Evraklar ve Sertifikalar. */
-export function MusteriEvraklari({ cariId, evraklar, isler, alt }: { cariId: number; evraklar: Evrak[]; isler: Is[]; alt?: string }) {
-  const sertifika = alt === "sertifikalar";
-  const dosyalar = evraklar.filter((e) => e.tur === "belge");
-  return (
-    <>
-      <nav className="crm-alt-sekmeler" aria-label="Evrak türü">
-        <Link href={`/crm/cariler/${cariId}?sekme=evraklar`} scroll={false} aria-current={sertifika ? undefined : "page"}><Landmark size={16} strokeWidth={1.75} aria-hidden /> Resmi Evraklar</Link>
-        <Link href={`/crm/cariler/${cariId}?sekme=evraklar&alt=sertifikalar`} scroll={false} aria-current={sertifika ? "page" : undefined}><Award size={16} strokeWidth={1.75} aria-hidden /> Sertifikalar</Link>
-      </nav>
-      {sertifika ? <Sertifikalar cariId={cariId} isler={isler} dosyalar={dosyalar} /> : <Evraklar cariId={cariId} evraklar={evraklar.filter((e) => e.tur !== "belge")} zorunlu />}
-    </>
   );
 }
 
