@@ -175,7 +175,7 @@ export default async function CariSayfasi({ params, searchParams }: { params: Pr
               <div className="crm-urunler">
                 {urunler.map((u) => (
                   <article key={u.id} className="crm-urun">
-                    <header><StdIkon ad={u.ad} /><h3>{u.ad}<small>{u.akreditasyon || "Akreditasyon girilmedi"}</small></h3></header>
+                    <header><StdIkon ad={u.ad} /><h3>{u.ad}<small>{u.akreditasyon || "Akreditesiz"}</small></h3></header>
                     <dl>
                       <div><dt>Faturasız</dt><dd>{paraYaz(dbKurus(u.fiyat))}</dd></div>
                       <div><dt>Faturalı (+%{KDV_ORANI})</dt><dd>{paraYaz(kdvHesapla(dbKurus(u.fiyat), KDV_ORANI).toplam)}</dd></div>

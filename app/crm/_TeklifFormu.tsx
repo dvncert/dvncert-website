@@ -71,9 +71,10 @@ export default function TeklifFormu({ ilk, musteriler, alislar, egitimler, kdvOr
   const standartlar = [...new Set([...STANDARTLAR, ...alislar.map((a) => a.ad)])];
   const akreditasyonlar = [...new Set([...AKREDITASYONLAR, ...alislar.map((a) => a.akreditasyon).filter(Boolean), AKREDITESIZ])];
   const alisBul = (k: KalemGirdisi) => alislar.find((a) => a.ad === k.ad && a.akreditasyon === (k.akreditasyon === AKREDITESIZ ? "" : k.akreditasyon));
-  /** Standart seçilince, fiyat listesinde tek seçenek varsa akreditasyon da gelir. */
+  /** Standart seçilince, fiyat listesinde tek akreditasyon varsa o gelir; hiç yoksa akreditesiz. */
   const standartSec = (ad: string): Partial<KalemGirdisi> => {
-    const a = [...new Set(alislar.filter((x) => x.ad === ad).map((x) => x.akreditasyon || AKREDITESIZ))];
+    const tum = [...new Set(alislar.filter((x) => x.ad === ad).map((x) => x.akreditasyon))];
+    const a = tum.some(Boolean) ? tum.filter(Boolean) : tum.map(() => AKREDITESIZ);
     return { ad, ...(a.length === 1 ? { akreditasyon: a[0] } : {}) };
   };
   const paketEkle = () => {

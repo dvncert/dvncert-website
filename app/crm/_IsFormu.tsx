@@ -84,7 +84,7 @@ export default function IsFormu({
             <option value="">{uygun.length ? "Ürün seçin" : "Tanımlı ürün yok"}</option>
             {uygun.map((u) => (
               <option key={u.id} value={u.id}>
-                {[u.ad, u.akreditasyon, tedarikciId ? "" : tedarikciler.find((t) => t.id === u.tedarikciId)?.unvan, paraYaz(dbKurus(u.fiyat))].filter(Boolean).join(" · ")}
+                {[u.ad, u.akreditasyon || "Akreditesiz", tedarikciId ? "" : tedarikciler.find((t) => t.id === u.tedarikciId)?.unvan, paraYaz(dbKurus(u.fiyat))].filter(Boolean).join(" · ")}
               </option>
             ))}
           </select>

@@ -352,7 +352,7 @@ export function UrunTablosu({ satirlar }: { satirlar: UrunSatiri[] }) {
           <tbody>
             {liste.map((s) => (
               <Satir key={s.id} href={`/crm/cariler/${s.tedarikciId}?sekme=urunler`}>
-                <td><div className="crm-firma-ad"><StdIkon ad={s.ad} /><div>{s.ad}<small>{s.akreditasyon || "Akreditasyon girilmedi"}</small></div></div></td>
+                <td><div className="crm-firma-ad"><StdIkon ad={s.ad} /><div>{s.ad}<small>{s.akreditasyon || "Akreditesiz"}</small></div></div></td>
                 <Firma id={s.tedarikciId} ad={s.tedarikci} href={`/crm/cariler/${s.tedarikciId}?sekme=urunler`} />
                 <td className="sayi">{paraYaz(dbKurus(s.fiyat))}</td>
                 <td className="sayi">{paraYaz(kdvHesapla(dbKurus(s.fiyat), KDV_ORANI).toplam)}</td>
