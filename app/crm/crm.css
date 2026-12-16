@@ -300,6 +300,8 @@ textarea.crm-girdi { resize: vertical; }
 .crm-liste b, .crm-olay b { display: block; font-weight: 600; font-size: 13.5px; }
 .crm-liste small, .crm-olay small { color: var(--soluk); font-size: 12.5px; display: block; }
 .crm-liste a > svg:last-child { color: #9aabb8; }
+.crm-devam > summary { padding: 12px 18px; border-top: 1px solid #edf2f5; color: #00879e; font-size: 13px; font-weight: 600; cursor: pointer; }
+.crm-devam > .crm-liste { border-top: 1px solid #edf2f5; }
 
 .crm-ozet { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 0 0 16px; }
 .crm-ozet > div { background: var(--p50); border-radius: 12px; padding: 13px 16px; }

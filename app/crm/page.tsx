@@ -17,6 +17,10 @@ import { Bos, Ikon, Kpi } from "./_parcalar";
 
 type Gorev = { href: string; ad: string; alt: string; ikon: LucideIcon; renk: string };
 
+const gorevSatiri = (g: Gorev, i: number) => (
+  <Link key={i} href={g.href}><Ikon ikon={g.ikon} renk={g.renk} /><div><b>{g.ad}</b><small>{g.alt}</small></div><ChevronRight size={17} /></Link>
+);
+
 export default async function CrmPanel() {
   await oturumGerekli();
   const [cariler, isler, gozetimler, aylar, faturasiz, teklifler, sertifika, gidecekFatura, itiraz, hatirlatma] = await Promise.all([
@@ -42,17 +46,36 @@ export default async function CrmPanel() {
   const acik = isler.filter((i) => i.durum === "acik");
   const belgeli = isler.filter((i) => i.durum === "belgelendi");
   const yakin = gozetimler.filter((x) => gunFarki(gun, x.g.planlananTarih) <= 90);
-  const evraksiz = musteriler.filter((m) => m.aktif && m.isSayisi > 0 && m.eksikEvrak > 0);
+  // Yasal evrakı biz FQC gibi tedarikçilere başvururken isteriz; belgesi yalnızca DeviCert'ten olan müşteriden istenmez.
+  const evrakGereken = new Set(isler.filter((i) => i.durum !== "iptal" && i.tedarikci !== "DeviCert").map((i) => i.musteriId));
+  const evraksiz = musteriler.filter((m) => m.aktif && evrakGereken.has(m.id) && m.eksikEvrak > 0);
 
-  const gozetimGorevi = ({ g, is, musteri }: (typeof gozetimler)[number]): Gorev | null => {
-    const temel = { href: `/crm/isler/${is.id}?sekme=gozetim`, alt: `${musteri.unvan} · ${is.standart}` };
-    const ad = gozetimAdi(g);
+  // Yanıtlanmış gözetim tek başına, tarihi yaklaşanlar müşteri başına tek görevdir.
+  const yanitli: Gorev[] = [];
+  const yaklasan = new Map<string, typeof gozetimler>();
+  for (const x of gozetimler) {
+    const { g, is, musteri } = x;
+    if (g.durum === "reddedildi" || g.durum === "onaylandi") {
+      const ret = g.durum === "reddedildi";
+      yanitli.push({
+        href: `/crm/isler/${is.id}?sekme=gozetim`, alt: `${musteri.unvan} · ${is.standart}`,
+        ad: ret ? `Müşteri ${gozetimAdi(g).toLocaleLowerCase("tr-TR")} için onay vermedi` : `${gozetimAdi(g)} onaylandı, planlayın`, ikon: ret ? ThumbsDown : ThumbsUp, renk: ret ? "kirmizi" : "yesil",
+      });
+    } else if (gunFarki(gun, g.planlananTarih) <= 90) {
+      const yapilacak = is.faturaCariId && is.faturaCariId === is.tedarikciId ? "tedarikçiyle takip edin" : g.durum === "bildirildi" ? "yanıt bekleniyor" : "müşteriye bildirin";
+      const k = `${musteri.id}:${yapilacak}`;
+      yaklasan.set(k, [...(yaklasan.get(k) ?? []), x]);
+    }
+  }
+  const gozetimGorevi = ([k, liste]: [string, typeof gozetimler]): Gorev => {
+    const { g, is, musteri } = liste[0]; // liste tarihe göre sıralı gelir
     const kalan = gunFarki(gun, g.planlananTarih);
-    if (g.durum === "reddedildi") return { ...temel, ad: `Müşteri ${ad.toLocaleLowerCase("tr-TR")} için onay vermedi`, ikon: ThumbsDown, renk: "kirmizi" };
-    if (g.durum === "onaylandi") return { ...temel, ad: `${ad} onaylandı, planlayın`, ikon: ThumbsUp, renk: "yesil" };
-    if (kalan > 90) return null;
     const sure = kalan < 0 ? `tarihi ${-kalan} gün geçti` : kalan === 0 ? "tarihi bugün" : `için ${kalan} gün kaldı`;
-    return { ...temel, ad: `${ad} ${sure}, ${is.faturaCariId && is.faturaCariId === is.tedarikciId ? "tedarikçiyle takip edin" : g.durum === "bildirildi" ? "yanıt bekleniyor" : "müşteriye bildirin"}`, ikon: BellRing, renk: kalan <= 30 ? "kirmizi" : "turuncu" };
+    return {
+      href: liste.length === 1 ? `/crm/isler/${is.id}?sekme=gozetim` : `/crm/cariler/${musteri.id}?sekme=isler`,
+      ad: `${liste.length === 1 ? gozetimAdi(g) : `${liste.length} belgenin gözetimi`} ${sure}, ${k.slice(k.indexOf(":") + 1)}`,
+      alt: `${musteri.unvan} · ${liste.map((x) => x.is.standart).join(", ")}`, ikon: BellRing, renk: kalan <= 30 ? "kirmizi" : "turuncu",
+    };
   };
   const bekleyen = teklifler.filter((t) => t.durum === "gonderildi");
   const gorevler: Gorev[] = [
@@ -61,9 +84,10 @@ export default async function CrmPanel() {
     ...sertifika.map((x) => ({ href: `/crm/gonder/sertifika/${x.id}`, ad: "Sertifikaları müşteriye gönderin", alt: `${x.unvan} · ${x.standartlar.join(", ")}${x.kalan ? ` · ${x.kalan} belge daha bekleniyor` : ""}`, ikon: MailCheck, renk: "teal" })),
     ...gidecekFatura.map((x) => ({ href: `/crm/faturalar/${x.id}`, ad: "Faturayı müşteriye gönderin", alt: [x.unvan, x.no].filter(Boolean).join(" · "), ikon: Send, renk: "mor" })),
     ...(hatirlatma ? [{ href: "/crm/odemeler", ad: "Cuma ödeme hatırlatmasını gönderin", alt: `${hatirlatma} firmanın vadesi geçmiş faturası var`, ikon: AlarmClock, renk: "turuncu" }] : []),
-    ...gozetimler.map(gozetimGorevi).filter((x) => x !== null),
+    ...yanitli,
     ...faturasiz.map((f) => ({ href: `/crm/faturalar/yeni?cari=${f.id}`, ad: "Faturayı kesin", alt: `${f.unvan} · ${f.konular.join(", ")}`, ikon: ReceiptText, renk: "mor" })),
     ...acik.map((i) => ({ href: `/crm/isler/${i.id}`, ad: i.tedarikci ? "Belge bekleniyor" : "Tedarikçi seçin", alt: `${i.musteri} · ${i.standart}`, ikon: i.tedarikci ? Hourglass : UserRoundSearch, renk: i.tedarikci ? "sari" : "mavi" })),
+    ...[...yaklasan].map(gozetimGorevi),
     ...evraksiz.map((m) => ({ href: `/crm/cariler/${m.id}?sekme=evraklar`, ad: `${m.eksikEvrak} yasal evrak eksik`, alt: m.unvan, ikon: FileWarning, renk: "sari" })),
   ];
 
@@ -114,11 +138,15 @@ export default async function CrmPanel() {
           {gorevler.length === 0 ? (
             <Bos ikon={CircleCheckBig}>Bekleyen iş yok.</Bos>
           ) : (
-            <div className="crm-liste">
-              {gorevler.slice(0, 12).map((g, i) => (
-                <Link key={i} href={g.href}><Ikon ikon={g.ikon} renk={g.renk} /><div><b>{g.ad}</b><small>{g.alt}</small></div><ChevronRight size={17} /></Link>
-              ))}
-            </div>
+            <>
+              <div className="crm-liste">{gorevler.slice(0, 12).map(gorevSatiri)}</div>
+              {gorevler.length > 12 && (
+                <details className="crm-devam">
+                  <summary>Diğer {gorevler.length - 12} görevi göster</summary>
+                  <div className="crm-liste">{gorevler.slice(12).map(gorevSatiri)}</div>
+                </details>
+              )}
+            </>
           )}
         </section>
         <div>
