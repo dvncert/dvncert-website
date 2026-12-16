@@ -9,7 +9,8 @@ import { db } from "@/lib/db";
 import { crmCariHareketleri, crmCariler, crmIsler, crmTeklifler } from "@/lib/db/schema";
 import { teklifBildir, teklifFaturaBildir } from "@/lib/crm/bildirim";
 import { crmAyarlari } from "@/lib/crm/ayarlar";
-import { bugun, epostaListesi, KDV_ORANI, kurusDb, paraYaz, tarihGecerli } from "@/lib/crm/hesap";
+import { gonderimOku } from "@/lib/crm/gonderim";
+import { bugun, KDV_ORANI, kurusDb, paraYaz, tarihGecerli } from "@/lib/crm/hesap";
 import { parasutHazir } from "@/lib/crm/fatura-kes";
 import { isAcilir, mevcutIsler, otomatikTutar, TEKLIF_TURLERI, teklifHesapla, teklifOku, tutariDagit, type TeklifGirdisi, type TeklifTuru } from "@/lib/crm/teklif";
 import { kalemleriTamamla, teklifGetir } from "@/lib/crm/teklif-veri";
@@ -109,14 +110,10 @@ export async function teklifGonder(fd: FormData) {
   if (k.t.gecerlilik < bugun()) don(geri, "teklifsure");
   const paylas = fd.get("paylas") === "1";
   if (!paylas) {
-    const oku = (ad: string, en: number) => String(fd.get(ad) ?? "").trim().slice(0, en);
-    const deneme = fd.get("deneme") === "1";
-    const alici = epostaListesi(deneme ? (await crmAyarlari()).ekipEposta : oku("alici", 255)), cc = epostaListesi(oku("cc", 1000));
-    if (alici?.length !== 1 || !cc || cc.length > 5) don(geri, "epostalar");
-    const konu = oku("konu", 200).replace(/\s+/g, " "), metin = oku("metin", 4000);
-    if (!konu || !metin) don(geri, "epostametin");
-    if (!(await teklifBildir(k.t, k.musteri, { alici: alici[0], cc: deneme ? [] : cc, konu, metin, deneme }))) don(geri, "gonderilemedi");
-    if (deneme) don(geri, "deneme");
+    const g = gonderimOku(fd, (await crmAyarlari()).ekipEposta);
+    if (typeof g === "string") don(geri, g);
+    if (!(await teklifBildir(k.t, k.musteri, g))) don(geri, "gonderilemedi");
+    if (g.deneme) don(geri, "deneme");
   }
   await db
     .update(crmTeklifler)

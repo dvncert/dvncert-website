@@ -10,7 +10,7 @@ import type { teklifSatirlari } from "@/lib/crm/teklif-veri";
 import type { cariFaturalari } from "@/lib/crm/parasut-esitle";
 import type { cariSatirlari, isSatirlari } from "@/lib/crm/veri";
 import EvrakYukle from "./_EvrakYukle";
-import FaturaGonder from "./_FaturaGonder";
+import FaturaGonder, { type FaturaAlicisi } from "./_FaturaGonder";
 import { Avatar, Bakiye, Bos, Durum, Kalan, Std, StdIkon, TeklifIkon } from "./_parcalar";
 
 const kucuk = (x: string | null | undefined) => (x ?? "").toLocaleLowerCase("tr-TR");
@@ -231,7 +231,7 @@ export function IsSatirlari({ satirlar }: { satirlar: IsSatiri[] }) {
 }
 
 /** Müşteri kartındaki sertifikalar: her iş standart numarası ve sertifika dosyasıyla. */
-export function SertifikaTablosu({ cariId, satirlar, dosyalar }: { cariId: number; satirlar: IsSatiri[]; dosyalar: { id: number; isId: number | null; dosyaAdi: string }[] }) {
+export function SertifikaTablosu({ cariId, satirlar, dosyalar }: { cariId: number; satirlar: IsSatiri[]; dosyalar: { id: number; isId: number | null; dosyaAdi: string; epostaTarihi: Date | null; epostaAlici: string | null }[] }) {
   return (
     <table className="crm-tablo crm-sertifikalar">
       <thead>
@@ -249,6 +249,7 @@ export function SertifikaTablosu({ cariId, satirlar, dosyalar }: { cariId: numbe
                   <div className="crm-pdf">
                     <a className="crm-btn crm-btn-kucuk" href={`/api/crm/evrak/${d.id}`} target="_blank" rel="noreferrer" title={d.dosyaAdi}><Eye size={14} /> Görüntüle</a>
                     <a className="crm-ikon-btn" href={`/api/crm/evrak/${d.id}?indir=1`} aria-label={`İndir: ${d.dosyaAdi}`} title="İndir"><Download size={16} strokeWidth={1.75} /></a>
+                    {!s.komisyon && <small title={d.epostaAlici ?? undefined}>{d.epostaAlici ? `Gönderildi ${d.epostaTarihi?.toLocaleDateString("tr-TR", { timeZone: "Europe/Istanbul", day: "2-digit", month: "2-digit", year: "numeric" })}` : d.epostaTarihi ? "" : "Müşteriye gönderilmedi"}</small>}
                   </div>
                 ) : s.belgeTarihi ? (
                   <div className="crm-pdf"><EvrakYukle tur="belge" cariId={cariId} isId={s.id} etiket="Yükle" /></div>
@@ -396,7 +397,7 @@ export function CariCubuklari({ baslik, satirlar, renk, bos }: { baslik: string;
 type FaturaSatiri = Awaited<ReturnType<typeof cariFaturalari>>[number] & { kart?: { id: number; unvan: string } };
 
 /** kime verilirse PDF'i olan her faturada e-postayla gönderme düğmesi çıkar. */
-export function FaturaSatirlari({ satirlar, kime }: { satirlar: FaturaSatiri[]; kime?: { cariId: number; email: string | null; danisman: string | null } }) {
+export function FaturaSatirlari({ satirlar, kime }: { satirlar: FaturaSatiri[]; kime?: FaturaAlicisi & { cariId: number } }) {
   return (
     <table className="crm-tablo">
       <thead><tr><th>Fatura</th><th>Tarih</th><th className="sayi">Toplam</th><th className="sayi">Ödenen</th><th className="sayi">Kalan</th><th>Durum</th><th>PDF</th></tr></thead>
@@ -417,7 +418,7 @@ export function FaturaSatirlari({ satirlar, kime }: { satirlar: FaturaSatiri[]; 
                   <div style={{ display: "flex", gap: 4 }}>
                     <a className="crm-ikon-btn" href={`/api/crm/evrak/${f.evrakId}`} target="_blank" rel="noreferrer" aria-label={`${f.no ?? "Fatura"} PDF görüntüle`} title="Görüntüle"><Eye size={16} strokeWidth={1.75} /></a>
                     <a className="crm-ikon-btn" href={`/api/crm/evrak/${f.evrakId}?indir=1`} aria-label={`${f.no ?? "Fatura"} PDF indir`} title="İndir"><Download size={16} strokeWidth={1.75} /></a>
-                    {kime && <FaturaGonder parasutId={f.parasutId} no={f.no} alici={kime.email} danisman={kime.danisman} geri={`/crm/cariler/${kime.cariId}?sekme=faturalar`} sinif="crm-btn crm-btn-kucuk" dugme={<><Mail size={14} /> {f.epostaTarihi ? "Yeniden gönder" : "Gönder"}</>} />}
+                    {kime && <FaturaGonder f={f} kime={kime} geri={`/crm/cariler/${kime.cariId}?sekme=faturalar`} sinif="crm-btn crm-btn-kucuk" dugme={<><Mail size={14} /> {f.epostaTarihi ? "Yeniden gönder" : "Gönder"}</>} />}
                   </div>
                 ) : (
                   <small>{f.eBelge ? "Henüz alınmadı" : "Resmileşmemiş"}</small>

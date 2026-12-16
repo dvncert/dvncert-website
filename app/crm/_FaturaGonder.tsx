@@ -1,24 +1,28 @@
 "use client";
 
-import { Mail } from "lucide-react";
+import { faturaDegerleri, faturaOzeti, YAZILAR, type Yazi, yaziDoldur } from "@/lib/crm/yazilar";
+import EpostaFormu from "./_EpostaFormu";
 import { faturaGonder } from "./fatura-actions";
-import Gonder from "./_Gonder";
 import Pencere from "./_Pencere";
 
-/** Fatura PDF'ini e-postayla gönderme penceresi. Alıcı önerilir, gönderimden önce değiştirilebilir. */
-export default function FaturaGonder({ parasutId, no, alici, danisman, geri, dugme, sinif }: { parasutId: string; no: string | null; alici: string | null; danisman: string | null; geri: string; dugme: React.ReactNode; sinif?: string }) {
+export type FaturaAlicisi = { unvan: string; yetkili: string; email: string | null; danisman: string | null; sablon: Yazi; denemeAdresi: string };
+type Fatura = Parameters<typeof faturaOzeti>[0] & { parasutId: string; evrakId: number | null };
+
+/** Fatura PDF'ini e-postayla gönderme penceresi. */
+export default function FaturaGonder({ f, kime, geri, dugme, sinif }: { f: Fatura; kime: FaturaAlicisi; geri: string; dugme: React.ReactNode; sinif?: string }) {
   return (
-    <Pencere baslik={`${no ?? "Fatura"}: e-postayla gönder`} kimlik={parasutId} sinif={sinif} dugme={dugme}>
-      <form action={faturaGonder}>
-        <input type="hidden" name="parasutId" value={parasutId} />
-        <input type="hidden" name="geri" value={geri} />
-        <p className="crm-not">Faturanın PDF&apos;i e-postaya eklenir.{danisman && ` Bu müşterinin yazışmaları danışmana gider: ${danisman}.`}</p>
-        <div className="crm-izgara">
-          <label className="crm-tam">Alıcı<input type="email" name="alici" required defaultValue={alici ?? ""} maxLength={255} className="crm-girdi" /></label>
-          <label className="crm-tam">E-postaya eklenecek not (isteğe bağlı)<textarea name="not" rows={3} maxLength={2000} className="crm-girdi" /></label>
-        </div>
-        <Gonder bekle="Gönderiliyor"><Mail size={15} /> Faturayı gönder</Gonder>
-      </form>
+    <Pencere baslik={`${f.no ?? "Fatura"}: e-postayla gönder`} kimlik={f.parasutId} sinif={sinif} dugme={dugme}>
+      <EpostaFormu
+        action={faturaGonder}
+        gizli={{ parasutId: f.parasutId, geri }}
+        alici={kime.email}
+        danisman={kime.danisman}
+        yazi={yaziDoldur(kime.sablon, faturaDegerleri(f, kime.unvan, kime.yetkili), Boolean(kime.danisman))}
+        baslik={YAZILAR.fatura.baslik}
+        ozet={faturaOzeti(f, kime.unvan)}
+        denemeAdresi={kime.denemeAdresi}
+        pdf={{ ad: `${f.no ?? "Fatura"}.pdf`, href: `/api/crm/evrak/${f.evrakId}` }}
+      />
     </Pencere>
   );
 }

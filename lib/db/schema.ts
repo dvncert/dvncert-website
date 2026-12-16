@@ -7,6 +7,7 @@
 
 import { pgTable, serial, text, integer, boolean, timestamp, jsonb, varchar, customType, primaryKey, numeric, index, type AnyPgColumn } from "drizzle-orm/pg-core";
 import type { TeklifDetayi, TeklifKalemi } from "../crm/teklif";
+import type { Ekstre } from "../crm/ekstre";
 
 /** Postgres bytea (ikili veri) — yüklenen logo görselleri webp olarak burada saklanır. */
 const bytea = customType<{ data: Buffer }>({
@@ -553,6 +554,9 @@ export const crmEvraklar = pgTable("crm_evraklar", {
   tamam: boolean("tamam").default(false).notNull(),
   /** ekip | musteri */
   yukleyen: varchar("yukleyen", { length: 10 }).notNull(),
+  /** Sertifikanın müşteriye gönderildiği an; alıcı boşsa e-posta çıkmamış, yapılacaklardan elle kaldırılmıştır. */
+  epostaTarihi: timestamp("eposta_tarihi", { withTimezone: true }),
+  epostaAlici: text("eposta_alici"),
   olusturulma: timestamp("olusturulma", { withTimezone: true }).defaultNow().notNull(),
 }, (t) => [index("crm_evraklar_cari_idx").on(t.cariId)]);
 
@@ -677,12 +681,36 @@ export const crmFaturaKesimleri = pgTable("crm_fatura_kesimleri", {
   olusturulma: timestamp("olusturulma", { withTimezone: true }).defaultNow().notNull(),
 }, (t) => [index("crm_fatura_kesimleri_cari_idx").on(t.cariId)]);
 
+/**
+ * Gönderilen cari ekstreler ve mutabakat yanıtları. Satırlar gönderim anındaki haliyle saklanır; cari sonradan
+ * değişse de karşı tarafın neye yanıt verdiği bellidir. Yanıt, token'lı bağlantıdan (/mutabakat) verilir.
+ */
+export const crmMutabakatlar = pgTable("crm_mutabakatlar", {
+  id: serial("id").primaryKey(),
+  cariId: integer("cari_id").notNull().references(() => crmCariler.id),
+  token: varchar("token", { length: 64 }).notNull().unique(),
+  /** deneme | gonderildi | mutabik | degil */
+  durum: varchar("durum", { length: 12 }).notNull(),
+  ekstre: jsonb("ekstre").$type<Ekstre>().notNull(),
+  alici: text("alici").notNull(),
+  gonderen: varchar("gonderen", { length: 160 }),
+  goruntulenme: timestamp("goruntulenme", { withTimezone: true }),
+  yanitTarihi: timestamp("yanit_tarihi", { withTimezone: true }),
+  yanitlayan: varchar("yanitlayan", { length: 160 }),
+  yanitGorev: varchar("yanit_gorev", { length: 160 }),
+  yanitNotu: text("yanit_notu"),
+  /** Mutabık olunmayan yanıtın ekipçe ele alındığı an. */
+  incelenme: timestamp("incelenme", { withTimezone: true }),
+  olusturulma: timestamp("olusturulma", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [index("crm_mutabakatlar_cari_idx").on(t.cariId)]);
+
 /** Giden CRM e-postalarının kaydı. */
 export const crmBildirimler = pgTable("crm_bildirimler", {
   id: serial("id").primaryKey(),
   isId: integer("is_id").references(() => crmIsler.id, { onDelete: "set null" }),
   teklifId: integer("teklif_id").references(() => crmTeklifler.id, { onDelete: "set null" }),
-  /** gozetim | fatura (muhasebeye) | efatura (müşteriye) | yanit | ozet | basim | teklif | deneme | ulasmadi */
+  cariId: integer("cari_id").references(() => crmCariler.id, { onDelete: "set null" }),
+  /** gozetim | fatura (muhasebeye) | efatura (müşteriye) | sertifika | mutabakat | odeme | odemeozet | yanit | ozet | basim | teklif | deneme | ulasmadi */
   tur: varchar("tur", { length: 12 }).notNull(),
   alici: text("alici").notNull(),
   konu: text("konu").notNull(),

@@ -3,7 +3,8 @@ import { and, eq, gte, inArray, isNull, lt, lte } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { crmCariler, crmEvraklar, crmGozetimler, crmTeklifler } from "@/lib/db/schema";
 import { crmAyarlari } from "./ayarlar";
-import { gozetimBildir, ozetBildir, teklifSuresiBildir } from "./bildirim";
+import { gozetimBildir, odemeOzetBildir, ozetBildir, teklifSuresiBildir } from "./bildirim";
+import { bildirimVar, odemesiGecikenler, sonCuma } from "./gonderim";
 import { bugun, esikBul, gozetimAdi, gunFarki } from "./hesap";
 import { gozetimListesi, gunEkle } from "./veri";
 
@@ -52,5 +53,9 @@ export async function gunlukHatirlatma() {
   if (ozetGitti) {
     for (const o of ozet) await db.update(crmGozetimler).set({ ekipEsik: o.esik }).where(eq(crmGozetimler.id, o.id));
   }
-  return { incelenen: satirlar.length, ozette: ozetGitti ? ozet.length : 0, musteriye, teklif: teklifGitti ? teklifler.length : 0 };
+
+  // Cuma sabahı ekibe haber verilir; firmalara e-posta yalnızca ekip onaylayıp gönderince çıkar.
+  const geciken = sonCuma(bugunku).gecen === 0 && !(await bildirimVar("odemeozet", bugunku)) ? await odemesiGecikenler() : [];
+  const odeme = geciken.length > 0 && (await odemeOzetBildir(geciken)) ? geciken.length : 0;
+  return { odeme, incelenen: satirlar.length, ozette: ozetGitti ? ozet.length : 0, musteriye, teklif: teklifGitti ? teklifler.length : 0 };
 }

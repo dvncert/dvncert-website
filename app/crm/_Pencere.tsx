@@ -26,20 +26,20 @@ function geriYukle(form: HTMLFormElement, alanlar: [string, string][]) {
   }
 }
 
-/** Hatalı gönderimden sonra formu yazılanlarla geri getirir; gerekiyorsa pencereyi yeniden açar. */
+/** Hatalı gönderimden ya da denemeden sonra formu yazılanlarla geri getirir; gerekiyorsa pencereyi yeniden açar. */
 function useFormKoru<T extends HTMLElement>(anahtar: string, ac?: (el: T) => void) {
   const ref = useRef<T>(null);
-  const { metin, hata, damga } = useSonuc();
+  const { metin, hata, deneme, damga } = useSonuc();
   useEffect(() => {
-    if (!hata || !ref.current || son?.anahtar !== anahtar) return;
+    if (!(hata || deneme) || !ref.current || son?.anahtar !== anahtar) return;
     const { alanlar } = son;
     son = null;
     const kimlik = alanlar.find(([ad]) => ad === "id")?.[1];
     const form = [...ref.current.querySelectorAll("form")].find((f) => (f.querySelector<HTMLInputElement>("input[type=hidden][name=id]")?.value ?? undefined) === kimlik);
     if (!form) return;
-    ac?.(ref.current);
+    if (hata) ac?.(ref.current);
     geriYukle(form, alanlar);
-  }, [hata, damga, anahtar, ac]);
+  }, [hata, deneme, damga, anahtar, ac]);
   return { ref, basarili: metin && !hata ? damga : "", hataMetni: hata ? metin : "", gonderildi: (e: React.FormEvent) => sakla(anahtar, e.target as HTMLFormElement) };
 }
 

@@ -2,18 +2,22 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { asc, eq, or } from "drizzle-orm";
 import {
-  Award, Banknote, Building2, ChevronLeft, CircleArrowDown, CircleArrowUp, FileSignature, FileText, Hash, Landmark, Mail, MapPin, NotebookText, Pencil, Phone, Plus,
+  Award, Banknote, Building2, ChevronLeft, CircleArrowDown, CircleArrowUp, Eye, FileSignature, FileText, Hash, Landmark, Mail, MapPin, NotebookText, Pencil, Phone, Plus,
   ReceiptText, Scale, Send, Tags, UserRound, UserRoundCheck, WalletCards,
 } from "lucide-react";
 import { db } from "@/lib/db";
 import { crmCariHareketleri, crmCariler, crmIsler, crmTedarikciUrunleri, crmTeklifler } from "@/lib/db/schema";
-import { BORC_TURLERI, bugun, dbKurus, danismanMi, HAREKETLER, type HareketTuru, KART_TURLERI, kartKodu, kartTuru, KDV_ORANI, kdvHesapla, paraGirdi, paraYaz, tarihYaz, ZORUNLU_EVRAKLAR } from "@/lib/crm/hesap";
+import { bakiyeAciklama, BORC_TURLERI, bugun, dbKurus, danismanMi, HAREKETLER, type HareketTuru, KART_TURLERI, kartKodu, kartTuru, KDV_ORANI, kdvHesapla, paraGirdi, paraYaz, tarihYaz, ZORUNLU_EVRAKLAR } from "@/lib/crm/hesap";
+import { crmAyarlari, yaziSablonu } from "@/lib/crm/ayarlar";
+import { MUTABAKAT_DURUMLARI } from "@/lib/crm/ekstre";
+import { mutabakatlar } from "@/lib/crm/gonderim";
 import { cariFaturalari } from "@/lib/crm/parasut-esitle";
 import { faturalanacaklar } from "@/lib/crm/fatura-kes";
 import { evrakListesi, isSatirlari, musteri as musteriKarti, muhatap } from "@/lib/crm/veri";
 import { teklifSatirlari } from "@/lib/crm/teklif-veri";
 import { oturumGerekli } from "@/lib/crm/yetki";
 import { cariSil, hareketEkle, hareketSil, urunKaydet, urunSil } from "../../actions";
+import { mutabakatIncelendi } from "../../gonderim-actions";
 import CariFormu from "../../_CariFormu";
 import Evraklar from "../../_Evraklar";
 import HareketIkonu from "../../_HareketIkonu";
@@ -21,6 +25,8 @@ import { FaturaSatirlari, IsSatirlari, SertifikaTablosu, TeklifSatirlari } from 
 import { Avatar, Bakiye, Bilgiler, Bos, Halka, Ikon, Sekmeler, StdIkon } from "../../_parcalar";
 import Pencere from "../../_Pencere";
 import Sil from "../../_Sil";
+
+const zaman = (d: Date) => d.toLocaleString("tr-TR", { timeZone: "Europe/Istanbul", dateStyle: "short", timeStyle: "short" });
 
 type Urun = typeof crmTedarikciUrunleri.$inferSelect;
 
@@ -67,7 +73,8 @@ export default async function CariSayfasi({ params, searchParams }: { params: Pr
     ekstre.push({ h, borc, tutar, bakiye: (ekstre.at(-1)?.bakiye ?? 0) + (borc ? tutar : -tutar) });
   }
   const bakiye = ekstre.at(-1)?.bakiye ?? 0;
-  const [kime, faturasiz] = await Promise.all([muhatap(cari), faturalanacaklar(id)]);
+  const [kime, faturasiz, sablon, { ekipEposta }, mutabakat] = await Promise.all([muhatap(cari), faturalanacaklar(id), yaziSablonu("fatura"), crmAyarlari(), mutabakatlar(id)]);
+  const kesilecek = faturasiz.filter((x) => !x.bildirildi);
   const tahsilatElle = !cari.parasutId || hareketler.some((x) => x.tur === "satis" && /^(is|gozetim):/.test(x.kaynak ?? ""));
   const toplam = (borc: boolean) => ekstre.filter((e) => e.borc === borc).reduce((t, e) => t + e.tutar, 0);
   const evrakTam = ZORUNLU_EVRAKLAR.filter(([t]) => evraklar.some((e) => e.tur === t)).length;
@@ -79,7 +86,7 @@ export default async function CariSayfasi({ params, searchParams }: { params: Pr
     ...(danisman ? [{ kod: "musteriler", ad: "Müşterileri", ikon: UserRoundCheck }] : []),
     { kod: "isler", ad: musteri ? "Sertifikalar" : "İşler ve belgeler", ikon: Award },
     ...(musteri ? [{ kod: "teklifler", ad: "Teklifler", ikon: FileSignature }] : []),
-    ...(cari.parasutId ? [{ kod: "faturalar", ad: "Faturalar", ikon: ReceiptText }] : []),
+    ...(musteri || cari.parasutId ? [{ kod: "faturalar", ad: "Faturalar", ikon: ReceiptText, rozet: kesilecek.length ? `${kesilecek.length} kesilecek` : undefined }] : []),
     { kod: "cari", ad: "Cari hesap", ikon: WalletCards },
     { kod: "evraklar", ad: "Evraklar", ikon: FileText, rozet: eksik ? `${eksik} eksik` : undefined },
   ];
@@ -214,12 +221,43 @@ export default async function CariSayfasi({ params, searchParams }: { params: Pr
           </div>
         ) : <Bos ikon={UserRoundCheck}>Bu danışmana bağlı müşteri yok. Müşteri kartındaki Düzenle penceresinden danışmanı seçin.</Bos>)}
 
-        {sekme === "isler" && (isler.length ? <div className="crm-tablo-kap">{musteri ? <SertifikaTablosu cariId={id} satirlar={isler} dosyalar={evraklar.filter((e) => e.tur === "belge").map(({ id: eid, isId, dosyaAdi }) => ({ id: eid, isId, dosyaAdi }))} /> : <IsSatirlari satirlar={isler} />}</div> : <Bos ikon={Award}>{musteri ? "Henüz sertifika yok. Yeni iş açtığınızda burada görünür." : "Bu cariye ait iş yok."}</Bos>)}
+        {sekme === "isler" && musteri && isler.some((i) => !i.komisyon && evraklar.some((e) => e.tur === "belge" && e.isId === i.id)) && (
+          <div className="crm-sekme-ust"><Link href={`/crm/gonder/sertifika/${id}`} className="crm-btn crm-btn-ana"><Mail size={15} /> Sertifikaları gönder</Link></div>
+        )}
+        {sekme === "isler" && (isler.length ? <div className="crm-tablo-kap">{musteri ? <SertifikaTablosu cariId={id} satirlar={isler} dosyalar={evraklar.filter((e) => e.tur === "belge").map(({ id: eid, isId, dosyaAdi, epostaTarihi, epostaAlici }) => ({ id: eid, isId, dosyaAdi, epostaTarihi, epostaAlici }))} /> : <IsSatirlari satirlar={isler} />}</div> : <Bos ikon={Award}>{musteri ? "Henüz sertifika yok. Yeni iş açtığınızda burada görünür." : "Bu cariye ait iş yok."}</Bos>)}
 
         {sekme === "teklifler" && (teklifler.length ? <div className="crm-tablo-kap"><TeklifSatirlari satirlar={teklifler} /></div> : <Bos ikon={FileSignature}>Bu müşteriye henüz teklif hazırlanmadı.</Bos>)}
 
-        {sekme === "faturalar" && (faturalar.length ? <div className="crm-tablo-kap"><FaturaSatirlari satirlar={faturalar} kime={{ cariId: id, email: kime.email, danisman: kime.danisman?.unvan ?? null }} /></div> : <Bos ikon={ReceiptText}>Paraşüt&apos;te bu karta kesilmiş fatura yok.</Bos>)}
+        {sekme === "faturalar" && kesilecek.length > 0 && (
+          <div className="crm-sekme-ust">
+            <p><b>Faturası kesilecek: {paraYaz(kesilecek.reduce((t, x) => t + x.tutar, 0))} + KDV</b><small>{kesilecek.map((x) => x.konu).join(", ")}</small></p>
+            <Link href={`/crm/faturalar/yeni?cari=${id}`} className="crm-btn crm-btn-ana"><ReceiptText size={15} /> Fatura kes</Link>
+          </div>
+        )}
+        {sekme === "faturalar" && (faturalar.length ? <div className="crm-tablo-kap"><FaturaSatirlari satirlar={faturalar} kime={{ cariId: id, unvan: cari.unvan, yetkili: kime.yetkili, email: kime.email, danisman: kime.danisman?.unvan ?? null, sablon, denemeAdresi: ekipEposta }} /></div> : <Bos ikon={ReceiptText}>Bu karta kesilmiş fatura yok.</Bos>)}
 
+        {sekme === "cari" && ekstre.length > 0 && <div className="crm-sekme-ust"><Link href={`/crm/gonder/ekstre/${id}`} className="crm-btn crm-btn-ana"><Mail size={15} /> Ekstre gönder, mutabakat iste</Link></div>}
+        {sekme === "cari" && mutabakat.length > 0 && (
+          <>
+            <h2 className="crm-alt-baslik" style={{ margin: "4px 18px 8px" }}><Scale size={17} /> Mutabakatlar</h2>
+            <div>
+              {mutabakat.map(({ m }) => (
+                <div key={m.id} className="crm-olay">
+                  <div>
+                    <b>{tarihYaz(m.ekstre.bit)} ekstresi: {paraYaz(Math.abs(m.ekstre.bakiye))}{m.ekstre.bakiye !== 0 && ` (${bakiyeAciklama(m.ekstre.bakiye)})`}</b>
+                    <small>{m.alici} · {zaman(m.olusturulma)}{m.durum === "gonderildi" && (m.goruntulenme ? ` · ${zaman(m.goruntulenme)} tarihinde açıldı` : " · henüz açılmadı")}</small>
+                    {m.yanitTarihi && <small>{[m.yanitlayan, m.yanitGorev].filter(Boolean).join(", ")} · {zaman(m.yanitTarihi)}</small>}
+                    {m.yanitNotu && <p className="crm-itiraz">{m.yanitNotu}</p>}
+                  </div>
+                  <span className={`crm-etiket crm-etiket-${MUTABAKAT_DURUMLARI[m.durum][0]}`}>{MUTABAKAT_DURUMLARI[m.durum][1]}</span>
+                  <a className="crm-btn crm-btn-kucuk" href={`/api/crm/mutabakat/${m.id}/pdf`} target="_blank" rel="noreferrer"><Eye size={14} /> PDF</a>
+                  {m.durum === "degil" && !m.incelenme && <form action={mutabakatIncelendi}><input type="hidden" name="id" value={m.id} /><button className="crm-btn crm-btn-kucuk">İncelendi</button></form>}
+                </div>
+              ))}
+            </div>
+            <h2 className="crm-alt-baslik" style={{ margin: "18px 18px 8px" }}><WalletCards size={17} /> Hareketler</h2>
+          </>
+        )}
         {sekme === "cari" && cari.parasutId && <p className="crm-not" style={{ margin: "14px 18px" }}>Satış ve tahsilatlar Paraşüt&apos;teki faturalardan gelir. Belgelendirilen iş, faturası kesilince borca yansır. Faturasız satışlar doğrudan borca yazılır; tahsilatları elle girilir.</p>}
         {sekme === "cari" &&
           (ekstre.length === 0 ? (

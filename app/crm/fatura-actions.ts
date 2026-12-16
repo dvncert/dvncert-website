@@ -6,9 +6,11 @@ import { eq } from "drizzle-orm";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { crmCariler } from "@/lib/db/schema";
+import { crmAyarlari } from "@/lib/crm/ayarlar";
 import { faturaMusteriyeGonder } from "@/lib/crm/bildirim";
 import { SENARYOLAR, type Senaryo } from "@/lib/crm/fatura";
 import { disaridaKesildi, eksikFaturaBilgisi, faturalanacaklar, kesimBaslat, kesimdenVazgec, parasutHazir } from "@/lib/crm/fatura-kes";
+import { gonderimOku } from "@/lib/crm/gonderim";
 import { bugun, kurusDb, tarihGecerli } from "@/lib/crm/hesap";
 import { gunEkle } from "@/lib/crm/veri";
 import { yetkiKontrol } from "@/lib/crm/yetki";
@@ -76,7 +78,8 @@ export async function faturaGonder(fd: FormData) {
   await yetkiKontrol();
   const geri = s(fd, "geri");
   const yol = /^\/crm\/(faturalar|cariler)\/\d+(\?sekme=faturalar)?$/.test(geri) ? geri : "/crm/faturalar";
-  const alici = s(fd, "alici", 255).toLowerCase();
-  if (!/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(alici)) don(yol, "eposta");
-  don(yol, (await faturaMusteriyeGonder(s(fd, "parasutId", 30), alici, String(fd.get("not") ?? "").trim().slice(0, 2000))) ? "gonderildi" : "gonderilemedi");
+  const g = gonderimOku(fd, (await crmAyarlari()).ekipEposta);
+  if (typeof g === "string") don(yol, g);
+  const ok = await faturaMusteriyeGonder(s(fd, "parasutId", 30), g);
+  don(yol, !ok ? "gonderilemedi" : g.deneme ? "denemegitti" : "gonderildi");
 }

@@ -1,8 +1,9 @@
 import "server-only";
-import { inArray } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { siteAyarlari } from "@/lib/db/schema";
 import { siteConfig } from "@/lib/site-config";
+import { type Yazi, YAZILAR, type YaziKodu } from "./yazilar";
 
 const ANAHTARLAR = ["crm.ekipEposta", "crm.muhasebeEposta", "crm.otomatikGonderim"];
 
@@ -31,4 +32,19 @@ export async function crmAyarYaz(a: CrmAyarlari): Promise<void> {
       .values({ anahtar, deger })
       .onConflictDoUpdate({ target: siteAyarlari.anahtar, set: { deger, guncellenme: new Date() } });
   }
+}
+
+/** E-posta yazısı: Ayarlar'da değiştirilmişse o, değilse varsayılan. */
+export async function yaziSablonu(kod: YaziKodu): Promise<Yazi & { degisti: boolean }> {
+  const { konu, metin } = YAZILAR[kod];
+  const [r] = await db.select({ deger: siteAyarlari.deger }).from(siteAyarlari).where(eq(siteAyarlari.anahtar, `crm.yazi.${kod}`));
+  return r?.deger ? { ...(JSON.parse(r.deger) as Yazi), degisti: true } : { konu, metin, degisti: false };
+}
+
+/** null: varsayılan yazıya döner. */
+export async function yaziSablonuYaz(kod: YaziKodu, y: Yazi | null): Promise<void> {
+  const anahtar = `crm.yazi.${kod}`;
+  if (!y) return void (await db.delete(siteAyarlari).where(eq(siteAyarlari.anahtar, anahtar)));
+  const deger = JSON.stringify({ konu: y.konu, metin: y.metin });
+  await db.insert(siteAyarlari).values({ anahtar, deger }).onConflictDoUpdate({ target: siteAyarlari.anahtar, set: { deger, guncellenme: new Date() } });
 }

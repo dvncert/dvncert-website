@@ -9,6 +9,10 @@ const IYI: Record<string, string> = {
   silindi: "Silindi.",
   gonderildi: "E-posta gönderildi.",
   deneme: "Deneme e-postası gönderildi. Teklifin durumu değişmedi.",
+  denemegitti: "Deneme e-postası gönderildi. Kayıtlar değişmedi.",
+  ekstregitti: "Cari ekstre gönderildi. Mutabakat yanıtı geldiğinde burada görünür.",
+  odemegitti: "Ödeme hatırlatmaları gönderildi.",
+  yazivarsayilan: "Varsayılan metne dönüldü.",
   talep: "Belge basım talebi tedarikçiye gönderildi.",
   belge: "Kaydedildi ve muhasebeye fatura bildirimi gönderildi.",
   kopya: "Teklif kopyalandı. Bilgileri düzenleyip kaydedin.",
@@ -54,6 +58,13 @@ const HATA: Record<string, string> = {
   parasutret: "Paraşüt bağlantısı onaylanmadı. Yeniden deneyin.",
   parasuthata: "Paraşüt bağlantısı kurulamadı. Uygulama bilgilerini kontrol edip yeniden deneyin.",
   eslesme: "Bu firma ya da müşteri zaten eşleşmiş. Sayfayı yenileyip tekrar deneyin.",
+  sertifikasec: "En az bir sertifika seçin.",
+  ekstredegisti: "Siz sayfadayken cari hesap değişti; ekstre gönderilmedi. Güncel hali aşağıdadır, inceleyip yeniden gönderin.",
+  yazialan: "Metinde karşılığı olmayan bir {alan} var. Yalnızca formda listelenen alanları kullanın.",
+  odemesec: "En az bir firma seçin.",
+  odemealici: "Seçtiğiniz her firma için geçerli bir e-posta adresi yazın. Hiçbir e-posta gönderilmedi.",
+  odemebugun: "Seçtiğiniz firmalara bugün zaten hatırlatma gönderildi.",
+  odemekismi: "Bazı hatırlatmalar gönderilemedi. Son gönderim tarihi değişmeyen firmaları yeniden deneyin.",
   gonderilemedi: "E-posta gönderilemedi. Lütfen tekrar deneyin.",
   faturadegisti: "Seçilen kayıtlar değişmiş. Yeniden seçin.",
   muhasebe: "Kaydedildi, ancak muhasebeye e-posta gönderilemedi.",
@@ -72,7 +83,7 @@ export function useSonuc() {
   const damga = p.get("t") ?? "";
   const kapali = useSyncExternalStore(abone, () => kapanan, () => "") === damga && damga !== "";
   const m = kapali ? "" : (p.get("m") ?? "");
-  return { metin: IYI[m] ?? HATA[m] ?? "", hata: m in HATA, damga };
+  return { metin: IYI[m] ?? HATA[m] ?? "", hata: m in HATA, deneme: m === "deneme" || m === "denemegitti", damga };
 }
 
 /**

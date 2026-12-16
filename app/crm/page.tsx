@@ -1,14 +1,15 @@
 import Link from "next/link";
 import { ne } from "drizzle-orm";
 import {
-  Award, BellRing, Building2, ChevronRight, CircleCheckBig, FilePlus2, FileSignature, FileWarning, HandCoins, Handshake, Hourglass, Plus, ReceiptText,
-  ShieldCheck, ThumbsDown, ThumbsUp, TrendingUp, UserRoundSearch, Wallet, type LucideIcon,
+  AlarmClock, Award, BellRing, Building2, ChevronRight, CircleCheckBig, FilePlus2, FileSignature, FileWarning, HandCoins, Handshake, Hourglass, MailCheck, Plus, ReceiptText,
+  Scale, Send, ShieldCheck, ThumbsDown, ThumbsUp, TrendingUp, UserRoundSearch, Wallet, type LucideIcon,
 } from "lucide-react";
 import { crmGozetimler } from "@/lib/db/schema";
 import { bugun, gozetimAdi, gunFarki, paraTam } from "@/lib/crm/hesap";
 import { TEKLIF_TURLERI } from "@/lib/crm/teklif";
 import { teklifSatirlari } from "@/lib/crm/teklif-veri";
 import { faturaBekleyenler } from "@/lib/crm/fatura-kes";
+import { bekleyenHatirlatma, gonderilecekFaturalar, itirazlar, sertifikaBekleyenler } from "@/lib/crm/gonderim";
 import { aylikOzet, cariSatirlari, gozetimListesi, isSatirlari } from "@/lib/crm/veri";
 import { oturumGerekli } from "@/lib/crm/yetki";
 import { AylikGrafik, Dagilim, Takvim } from "./_Grafikler";
@@ -18,13 +19,17 @@ type Gorev = { href: string; ad: string; alt: string; ikon: LucideIcon; renk: st
 
 export default async function CrmPanel() {
   await oturumGerekli();
-  const [cariler, isler, gozetimler, aylar, faturasiz, teklifler] = await Promise.all([
+  const [cariler, isler, gozetimler, aylar, faturasiz, teklifler, sertifika, gidecekFatura, itiraz, hatirlatma] = await Promise.all([
     cariSatirlari(),
     isSatirlari(),
     gozetimListesi(ne(crmGozetimler.durum, "tamamlandi")),
     aylikOzet(),
     faturaBekleyenler(),
     teklifSatirlari(),
+    sertifikaBekleyenler(),
+    gonderilecekFaturalar(),
+    itirazlar(),
+    bekleyenHatirlatma(),
   ]);
   const gun = bugun();
   const musteriler = cariler.filter((c) => c.tip === "musteri");
@@ -52,6 +57,10 @@ export default async function CrmPanel() {
   const bekleyen = teklifler.filter((t) => t.durum === "gonderildi");
   const gorevler: Gorev[] = [
     ...teklifler.filter((t) => t.durum === "onaylandi").map((t) => ({ href: `/crm/teklifler/${t.id}`, ad: "Teklif onaylandı, işleme alın", alt: `${t.musteri} · ${TEKLIF_TURLERI[t.tur].ad}`, ikon: FileSignature, renk: "yesil" })),
+    ...itiraz.map(({ m, cari }) => ({ href: `/crm/cariler/${cari.id}?sekme=cari`, ad: "Mutabık olunmadı, inceleyin", alt: `${cari.unvan} · ${m.yanitNotu ?? ""}`, ikon: Scale, renk: "kirmizi" })),
+    ...sertifika.map((x) => ({ href: `/crm/gonder/sertifika/${x.id}`, ad: "Sertifikaları müşteriye gönderin", alt: `${x.unvan} · ${x.standartlar.join(", ")}${x.kalan ? ` · ${x.kalan} belge daha bekleniyor` : ""}`, ikon: MailCheck, renk: "teal" })),
+    ...gidecekFatura.map((x) => ({ href: `/crm/faturalar/${x.id}`, ad: "Faturayı müşteriye gönderin", alt: [x.unvan, x.no].filter(Boolean).join(" · "), ikon: Send, renk: "mor" })),
+    ...(hatirlatma ? [{ href: "/crm/odemeler", ad: "Cuma ödeme hatırlatmasını gönderin", alt: `${hatirlatma} firmanın vadesi geçmiş faturası var`, ikon: AlarmClock, renk: "turuncu" }] : []),
     ...gozetimler.map(gozetimGorevi).filter((x) => x !== null),
     ...faturasiz.map((f) => ({ href: `/crm/faturalar/yeni?cari=${f.id}`, ad: "Faturayı kesin", alt: `${f.unvan} · ${f.konular.join(", ")}`, ikon: ReceiptText, renk: "mor" })),
     ...acik.map((i) => ({ href: `/crm/isler/${i.id}`, ad: i.tedarikci ? "Belge bekleniyor" : "Tedarikçi seçin", alt: `${i.musteri} · ${i.standart}`, ikon: i.tedarikci ? Hourglass : UserRoundSearch, renk: i.tedarikci ? "sari" : "mavi" })),
@@ -106,7 +115,7 @@ export default async function CrmPanel() {
             <Bos ikon={CircleCheckBig}>Bekleyen iş yok.</Bos>
           ) : (
             <div className="crm-liste">
-              {gorevler.slice(0, 9).map((g, i) => (
+              {gorevler.slice(0, 12).map((g, i) => (
                 <Link key={i} href={g.href}><Ikon ikon={g.ikon} renk={g.renk} /><div><b>{g.ad}</b><small>{g.alt}</small></div><ChevronRight size={17} /></Link>
               ))}
             </div>

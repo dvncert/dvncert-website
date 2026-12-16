@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Building2, CalendarClock, ChevronLeft, CircleCheck, Download, Eye, Hash, Mail, MapPin, NotebookText, ReceiptText, Send, UserRound, Wallet } from "lucide-react";
+import { crmAyarlari, yaziSablonu } from "@/lib/crm/ayarlar";
 import { kesimGetir } from "@/lib/crm/fatura-kes";
 import { dbKurus, kdvHesapla, paraYaz, tarihYaz } from "@/lib/crm/hesap";
 import { muhatap } from "@/lib/crm/veri";
@@ -18,7 +19,7 @@ export default async function FaturaSayfasi({ params }: { params: Promise<{ id: 
   const { k, cari, f } = r;
   const kesildi = k.durum === "kesildi";
   const t = kdvHesapla(dbKurus(k.matrah), k.kdvOrani);
-  const kime = await muhatap(cari);
+  const [kime, sablon, { ekipEposta }] = await Promise.all([muhatap(cari), yaziSablonu("fatura"), crmAyarlari()]);
   return (
     <>
       <Link href="/crm/faturalar" className="crm-geri"><ChevronLeft size={15} /> Faturalar</Link>
@@ -34,7 +35,7 @@ export default async function FaturaSayfasi({ params }: { params: Promise<{ id: 
             <div className="crm-dugmeler">
               <a className="crm-btn" href={`/api/crm/evrak/${f.evrakId}`} target="_blank" rel="noreferrer"><Eye size={15} /> PDF&apos;i aç</a>
               <a className="crm-btn" href={`/api/crm/evrak/${f.evrakId}?indir=1`}><Download size={15} /> İndir</a>
-              <FaturaGonder parasutId={f.parasutId} no={f.no} alici={kime.email} danisman={kime.danisman?.unvan ?? null} geri={`/crm/faturalar/${k.id}`} sinif="crm-btn crm-btn-ana" dugme={<><Send size={15} /> {f.epostaTarihi ? "Yeniden gönder" : kime.danisman ? "Danışmana gönder" : "Müşteriye gönder"}</>} />
+              <FaturaGonder f={f} kime={{ unvan: cari.unvan, yetkili: kime.yetkili, email: kime.email, danisman: kime.danisman?.unvan ?? null, sablon, denemeAdresi: ekipEposta }} geri={`/crm/faturalar/${k.id}`} sinif="crm-btn crm-btn-ana" dugme={<><Send size={15} /> {f.epostaTarihi ? "Yeniden gönder" : kime.danisman ? "Danışmana gönder" : "Müşteriye gönder"}</>} />
             </div>
           )}
         </div>

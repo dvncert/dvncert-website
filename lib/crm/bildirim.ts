@@ -1,24 +1,28 @@
 import "server-only";
-import { eq } from "drizzle-orm";
+import { and, eq, inArray, isNull } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { crmBildirimler, crmCariler, crmFaturalar, crmGozetimler, crmIsler, crmTeklifler } from "@/lib/db/schema";
+import { crmBildirimler, crmCariler, crmEvraklar, crmFaturalar, crmGozetimler, crmIsler, crmMutabakatlar, crmTeklifler } from "@/lib/db/schema";
 import { epostaGonder } from "@/lib/email";
 import { paragraflaraBol } from "@/lib/eposta-sablon";
 import { siteConfig } from "@/lib/site-config";
 import { crmAyarlari } from "./ayarlar";
+import { EKSTRE_DUGMESI, EKSTRE_NOTU, ekstreOzeti } from "./ekstre";
+import { ekstrePdf, ekstrePdfAdi } from "./ekstre-pdf";
 import { evrakIcerigi, muhatap } from "./veri";
+import { type AcikFatura, faturaOzeti, odemeOzeti, YAZILAR } from "./yazilar";
 import { TEKLIF_EPOSTA_DUGMESI, TEKLIF_EPOSTA_NOTU, TEKLIF_TURLERI, teklifHesapla, teklifOzeti, type TeklifTuru } from "./teklif";
 import { teklifPdf, teklifPdfAdi } from "./teklif-pdf";
-import { dbKurus, gozetimAdi, kdvHesapla, paraYaz, tarihYaz } from "./hesap";
+import { bakiyeAciklama, dbKurus, gozetimAdi, kdvHesapla, paraYaz, tarihYaz } from "./hesap";
 
 type Is = typeof crmIsler.$inferSelect;
 type Cari = typeof crmCariler.$inferSelect;
 type Gozetim = typeof crmGozetimler.$inferSelect;
 type Teklif = typeof crmTeklifler.$inferSelect;
+type Mutabakat = typeof crmMutabakatlar.$inferSelect;
 
-async function gonderVeKaydet(tur: string, isId: number | null, p: Parameters<typeof epostaGonder>[0], teklifId: number | null = null): Promise<boolean> {
+async function gonderVeKaydet(tur: string, isId: number | null, p: Parameters<typeof epostaGonder>[0], teklifId: number | null = null, cariId: number | null = null): Promise<boolean> {
   const saglayiciId = await epostaGonder(p);
-  await db.insert(crmBildirimler).values({ tur, isId, teklifId, alici: [p.alici, ...(p.cc ?? [])].join(", "), konu: p.konu, basarili: saglayiciId !== null, saglayiciId });
+  await db.insert(crmBildirimler).values({ tur, isId, teklifId, cariId, alici: [p.alici, ...(p.cc ?? [])].join(", "), konu: p.konu, basarili: saglayiciId !== null, saglayiciId });
   return saglayiciId !== null;
 }
 
@@ -93,32 +97,76 @@ export async function faturaBildir(p: { is: Is; musteri: Cari; fatura: Cari; kon
   });
 }
 
+// ---------- Müşteriye giden yazılar (konu ve metin gönderim penceresinden gelir) ----------
+export type Gonderim = { alici: string; cc: string[]; konu: string; metin: string; deneme: boolean };
+type Govde = { baslik: string; satirlar: [string, string][]; buton?: { ad: string; url: string }; altParagraflar?: string[]; ekler?: { ad: string; veri: Buffer }[] };
+
+/** Deneme gönderimi yalnızca ekibe gider ve hiçbir kaydı değiştirmez. Adresi olmayan karta, kullanılan adres yazılır. */
+async function yaziGonder(tur: string, cari: Cari, p: Gonderim, govde: Govde): Promise<boolean> {
+  const ok = await gonderVeKaydet(p.deneme ? "deneme" : tur, null, { alici: p.alici, cc: p.cc, konu: p.deneme ? `[Deneme] ${p.konu}` : p.konu, paragraflar: paragraflaraBol(p.metin), ...govde }, null, cari.id);
+  if (ok && !p.deneme) await db.update(crmCariler).set({ email: p.alici }).where(and(eq(crmCariler.id, cari.danismanId ?? cari.id), isNull(crmCariler.email)));
+  return ok;
+}
+
+export async function sertifikaMusteriyeGonder(cari: Cari, sertifikalar: { evrakId: number; dosyaAdi: string; ozet: [string, string] }[], p: Gonderim): Promise<boolean> {
+  const ekler = [];
+  for (const x of sertifikalar) ekler.push({ ad: x.dosyaAdi, veri: await evrakIcerigi(x.evrakId) });
+  const ok = await yaziGonder("sertifika", cari, p, { baslik: YAZILAR.sertifika.baslik, satirlar: sertifikalar.map((x) => x.ozet), ekler });
+  if (ok && !p.deneme) await db.update(crmEvraklar).set({ epostaTarihi: new Date(), epostaAlici: p.alici }).where(inArray(crmEvraklar.id, sertifikalar.map((x) => x.evrakId)));
+  return ok;
+}
+
 /** Kesilmiş faturanın PDF'ini gönderir. */
-export async function faturaMusteriyeGonder(parasutId: string, alici: string, not: string): Promise<boolean> {
+export async function faturaMusteriyeGonder(parasutId: string, p: Gonderim): Promise<boolean> {
   const [x] = await db.select({ f: crmFaturalar, cari: crmCariler }).from(crmFaturalar).innerJoin(crmCariler, eq(crmCariler.parasutId, crmFaturalar.parasutCariId)).where(eq(crmFaturalar.parasutId, parasutId));
   if (!x?.f.evrakId) return false;
   const { f, cari } = x;
-  const m = await muhatap(cari);
-  const ad = `Fatura ${f.no ?? tarihYaz(f.tarih)}`;
-  const tutarlar: [string, string][] = [["Tutar (KDV hariç)", paraYaz(dbKurus(f.matrah))], ["KDV", paraYaz(dbKurus(f.kdv))], ["Genel toplam", paraYaz(dbKurus(f.toplam))]];
-  const ok = await gonderVeKaydet("efatura", null, {
-    alici,
-    konu: `${ad} - ${cari.unvan}`,
-    baslik: "Fatura",
-    paragraflar: [`Sayın ${m.yetkili},`, ...danismanNotu(m, cari), `${m.danisman ? "Firma" : "Firmanız"} adına düzenlenen fatura ekte bilgilerinize sunulmuştur.`, ...(not ? [not] : [])],
-    satirlar: [
-      ["Firma", cari.unvan],
-      ["Fatura no", f.no ?? ""],
-      ["Fatura tarihi", tarihYaz(f.tarih)],
-      ["Vade", f.vade ? tarihYaz(f.vade) : ""],
-      // Dövizli faturanın tutarı ekteki belgede kendi para birimiyle yazar.
-      ...(f.paraBirimi === "TRL" ? tutarlar : []),
-    ],
-    altParagraflar: ["İyi çalışmalar dileriz."],
-    ekler: [{ ad: `${ad.replace(/[\\/:*?"<>|]/g, "-")}.pdf`, veri: await evrakIcerigi(f.evrakId!) }],
+  const ok = await yaziGonder("efatura", cari, p, {
+    baslik: YAZILAR.fatura.baslik,
+    satirlar: faturaOzeti(f, cari.unvan),
+    ekler: [{ ad: `Fatura ${f.no ?? tarihYaz(f.tarih)}.pdf`.replace(/[\\/:*?"<>|]/g, "-"), veri: await evrakIcerigi(f.evrakId!) }],
   });
-  if (ok) await db.update(crmFaturalar).set({ epostaTarihi: new Date(), epostaAlici: alici }).where(eq(crmFaturalar.parasutId, parasutId));
+  if (ok && !p.deneme) await db.update(crmFaturalar).set({ epostaTarihi: new Date(), epostaAlici: p.alici }).where(eq(crmFaturalar.parasutId, parasutId));
   return ok;
+}
+
+export const mutabakatUrl = (token: string) => `${siteConfig.url}/mutabakat/${token}`;
+export async function ekstreGonder(m: Mutabakat, cari: Cari, p: Gonderim): Promise<boolean> {
+  return yaziGonder("mutabakat", cari, p, {
+    baslik: YAZILAR.ekstre.baslik,
+    satirlar: ekstreOzeti(m.ekstre, cari.unvan),
+    buton: { ad: EKSTRE_DUGMESI, url: mutabakatUrl(m.token) },
+    altParagraflar: [EKSTRE_NOTU],
+    ekler: [{ ad: ekstrePdfAdi(m.ekstre), veri: await ekstrePdf(m.ekstre, cari, m) }],
+  });
+}
+
+export const odemeHatirlat = (cari: Cari, faturalar: AcikFatura[], p: Gonderim) => yaziGonder("odeme", cari, p, { baslik: YAZILAR.odeme.baslik, satirlar: odemeOzeti(faturalar) });
+
+/** Cuma sabahı ekibe: hatırlatmalar hazır, gönderim onay bekliyor. */
+export async function odemeOzetBildir(liste: { cari: Cari; faturalar: AcikFatura[]; toplam: number }[]): Promise<boolean> {
+  const { ekipEposta } = await crmAyarlari();
+  return gonderVeKaydet("odemeozet", null, {
+    alici: ekipEposta,
+    konu: `Ödeme hatırlatması onayınızı bekliyor: ${liste.length} firma`,
+    baslik: "Haftalık Ödeme Hatırlatması",
+    paragraflar: ["Aşağıdaki firmaların vadesi geçmiş faturası var. Firmalara henüz e-posta gönderilmedi; metni inceleyip CRM üzerinden gönderebilirsiniz."],
+    satirlar: liste.map((x) => [x.cari.unvan, `${paraYaz(x.toplam)}\n${x.faturalar.length} fatura`]),
+    buton: { ad: "Hatırlatmaları incele", url: `${siteConfig.url}/crm/odemeler` },
+  });
+}
+
+export async function mutabakatYanitBildir(m: Mutabakat, cari: Cari): Promise<boolean> {
+  const { ekipEposta } = await crmAyarlari();
+  const mutabik = m.durum === "mutabik";
+  return gonderVeKaydet("yanit", null, {
+    alici: ekipEposta,
+    konu: `${cari.unvan}: ${mutabik ? "mutabık" : "mutabık değil"}`,
+    baslik: mutabik ? "Mutabakat Sağlandı" : "Mutabakat Sağlanamadı",
+    paragraflar: [`${cari.unvan}, ${tarihYaz(m.ekstre.bit)} tarihli cari hesap ekstresini yanıtladı.`],
+    satirlar: [["Yanıt", mutabik ? "Mutabıkız" : "Mutabık değiliz"], ["Yanıtlayan", [m.yanitlayan, m.yanitGorev].filter(Boolean).join(", ")], ["Ekstredeki bakiye", `${paraYaz(Math.abs(m.ekstre.bakiye))} (${bakiyeAciklama(m.ekstre.bakiye)})`], ["Açıklama", m.yanitNotu ?? ""]],
+    buton: { ad: "CRM'de aç", url: `${siteConfig.url}/crm/cariler/${cari.id}?sekme=cari` },
+  }, null, cari.id);
 }
 
 /** Tedarikçiye belge basım talebi; gönderim, seçilen her işin e-posta geçmişine yazılır. */
@@ -204,7 +252,7 @@ export function teklifYazisi(t: Teklif, musteri: Cari, m: Awaited<ReturnType<typ
 }
 
 /** Teklif e-postası: özet, müşteri bağlantısı ve PDF eki. Deneme gönderimi teklifin durumunu etkilemez. */
-export async function teklifBildir(t: Teklif, musteri: Cari, p: { alici: string; cc: string[]; konu: string; metin: string; deneme: boolean }): Promise<boolean> {
+export async function teklifBildir(t: Teklif, musteri: Cari, p: Gonderim): Promise<boolean> {
   return gonderVeKaydet(p.deneme ? "deneme" : "teklif", null, {
     alici: p.alici,
     cc: p.cc,
@@ -248,7 +296,7 @@ export async function teklifSuresiBildir(liste: { t: Teklif; musteri: Cari }[]):
 /** Gönderilen e-posta alıcıya ulaşmadığında ekibe bilgi. */
 export async function ulasmadiBildir(b: typeof crmBildirimler.$inferSelect): Promise<boolean> {
   const { ekipEposta } = await crmAyarlari();
-  const yol = b.teklifId ? `/crm/teklifler/${b.teklifId}` : b.isId ? `/crm/isler/${b.isId}` : "/crm";
+  const yol = b.teklifId ? `/crm/teklifler/${b.teklifId}` : b.isId ? `/crm/isler/${b.isId}` : b.cariId ? `/crm/cariler/${b.cariId}` : "/crm";
   return gonderVeKaydet("ulasmadi", b.isId, {
     alici: ekipEposta,
     konu: `E-posta ulaşmadı: ${b.alici}`,

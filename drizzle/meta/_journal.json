@@ -162,6 +162,13 @@
       "when": 1797415626443,
       "tag": "0022_third_rage",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1797419429820,
+      "tag": "0023_small_shotgun",
+      "breakpoints": true
     }
   ]
 }

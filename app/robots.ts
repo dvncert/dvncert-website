@@ -7,7 +7,7 @@ import { siteConfig } from "@/lib/site-config";
  */
 
 // /_next/* kapatılmaz: Google sayfayı işlerken CSS/JS dosyalarına erişebilmeli.
-const KAPALI = ["/admin", "/admin/*", "/crm", "/crm/*", "/api/*", "/teklif-onay", "/teklif-onay/*", "/musteri-onay", "/musteri-onay/*", "/private/*", "*.json"];
+const KAPALI = ["/admin", "/admin/*", "/crm", "/crm/*", "/api/*", "/teklif-onay", "/teklif-onay/*", "/musteri-onay", "/musteri-onay/*", "/mutabakat", "/mutabakat/*", "/private/*", "*.json"];
 
 /**
  * Yapay zekâ arama/yanıt tarayıcıları — içeriğimizin Google AI Overviews,
