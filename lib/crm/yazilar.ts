@@ -47,7 +47,7 @@ const TEKLIF = {
 } satisfies Partial<Tanim>;
 const GOZETIM = {
   kime: "musteri", alanlar: ["yetkili", "firma", "standart", "gozetimTarihi"], dugme: GOZETIM_DUGMESI, dipnot: GOZETIM_NOTU,
-  satirlar: [FIRMA, ["Standart", "ISO 9001:2015"], ["Akreditasyon", "UAF"], ["Belge no", "ORN-001"], ["Kapsam", "Makina imalatı"], ["Tarih", "15.12.2027"]],
+  satirlar: [FIRMA, ["Standart", "ISO 9001:2015"], ["Akreditasyon", "UAF"], ["Kapsam", "Makina imalatı"], ["Tarih", "15.12.2027"]],
 } satisfies Partial<Tanim>;
 
 export const YAZILAR = {

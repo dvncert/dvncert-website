@@ -45,7 +45,6 @@ export const gozetimOzeti = (g: Gozetim, is: Is, musteri: Cari): [string, string
   ["Standart", is.standart],
   ["Akreditasyon", is.akreditasyon],
   ["Belgeyi düzenleyen kuruluş", is.belgeKurulusu ?? ""],
-  ["Belge no", is.belgeNo ?? ""],
   ["Kapsam", is.kapsam ?? ""],
   [g.tur === "yenileme" ? "Geçerlilik bitişi" : "Gözetim tarihi", tarihYaz(g.planlananTarih)],
 ];
