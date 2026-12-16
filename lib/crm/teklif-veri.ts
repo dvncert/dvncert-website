@@ -1,10 +1,10 @@
 import "server-only";
 import { cookies } from "next/headers";
-import { desc, eq, type SQL } from "drizzle-orm";
+import { and, desc, eq, inArray, or, type SQL } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { crmCariler, crmTedarikciUrunleri, crmTeklifler } from "@/lib/db/schema";
+import { crmCariler, crmEvraklar, crmTedarikciUrunleri, crmTeklifler } from "@/lib/db/schema";
 import { egitimler } from "@/lib/egitimler";
-import { dbKurus } from "./hesap";
+import { dbKurus, ZORUNLU_EVRAKLAR } from "./hesap";
 import { type Alis, listeMaliyetleri, teklifDurumu, teklifHesapla, type TeklifKalemi, type TeklifTuru } from "./teklif";
 
 export type Teklif = typeof crmTeklifler.$inferSelect;
@@ -61,6 +61,15 @@ export async function kalemleriTamamla(tur: string, kalemler: TeklifKalemi[]): P
     const m = maliyetler[i];
     return m ? { ...k, alis: m.fiyat, tedarikciId: m.tedarikciId } : { ...k, tedarikciId: null };
   });
+}
+
+/** Müşteri kartındaki zorunlu evraklar ile bu teklif bağlantısından yüklenenler. */
+export async function teklifEvraklari(teklifId: number, cariId: number) {
+  return db
+    .select({ id: crmEvraklar.id, tur: crmEvraklar.tur, ad: crmEvraklar.ad, dosyaAdi: crmEvraklar.dosyaAdi, teklifId: crmEvraklar.teklifId, olusturulma: crmEvraklar.olusturulma })
+    .from(crmEvraklar)
+    .where(and(eq(crmEvraklar.cariId, cariId), eq(crmEvraklar.tamam, true), or(eq(crmEvraklar.teklifId, teklifId), inArray(crmEvraklar.tur, ZORUNLU_EVRAKLAR.map(([tur]) => tur)))))
+    .orderBy(desc(crmEvraklar.id));
 }
 
 /** /teklif-onay/{token} token'ı httpOnly çereze alır; token adreste kalmaz. */

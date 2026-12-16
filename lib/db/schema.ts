@@ -541,6 +541,8 @@ export const crmEvraklar = pgTable("crm_evraklar", {
   cariId: integer("cari_id").notNull().references(() => crmCariler.id, { onDelete: "cascade" }),
   isId: integer("is_id").references(() => crmIsler.id, { onDelete: "set null" }),
   gozetimId: integer("gozetim_id").references(() => crmGozetimler.id, { onDelete: "set null" }),
+  /** Müşterinin teklifi onayladıktan sonra yüklediği evrak. */
+  teklifId: integer("teklif_id").references((): AnyPgColumn => crmTeklifler.id, { onDelete: "set null" }),
   /** vergi_levhasi | faaliyet_belgesi | imza_sirkusu | ticaret_sicil | belge | ek | fatura (Paraşüt'ten) */
   tur: varchar("tur", { length: 20 }).notNull(),
   ad: text("ad").notNull(),
@@ -586,6 +588,12 @@ export const crmTeklifler = pgTable("crm_teklifler", {
   hazirlayan: varchar("hazirlayan", { length: 160 }),
   token: varchar("token", { length: 64 }).notNull().unique(),
   gonderimTarihi: timestamp("gonderim_tarihi", { withTimezone: true }),
+  /** Müşteri bağlantısının ilk açıldığı an (ekip oturumu sayılmaz). */
+  goruntulenme: timestamp("goruntulenme", { withTimezone: true }),
+  /** Yanıtsız teklifin süresi dolmadan ekibe haber verildiği an. */
+  hatirlatma: timestamp("hatirlatma", { withTimezone: true }),
+  /** Müşterinin yüklediği evrakları ekibe ilettiği an. */
+  evrakBildirimi: timestamp("evrak_bildirimi", { withTimezone: true }),
   yanitTarihi: timestamp("yanit_tarihi", { withTimezone: true }),
   yanitlayan: varchar("yanitlayan", { length: 160 }),
   yanitGorev: varchar("yanit_gorev", { length: 160 }),
@@ -674,10 +682,15 @@ export const crmBildirimler = pgTable("crm_bildirimler", {
   id: serial("id").primaryKey(),
   isId: integer("is_id").references(() => crmIsler.id, { onDelete: "set null" }),
   teklifId: integer("teklif_id").references(() => crmTeklifler.id, { onDelete: "set null" }),
-  /** gozetim | fatura (muhasebeye) | efatura (müşteriye) | yanit | ozet | basim | teklif */
+  /** gozetim | fatura (muhasebeye) | efatura (müşteriye) | yanit | ozet | basim | teklif | deneme | ulasmadi */
   tur: varchar("tur", { length: 12 }).notNull(),
   alici: text("alici").notNull(),
   konu: text("konu").notNull(),
   basarili: boolean("basarili").notNull(),
+  /** Resend'in e-posta kimliği; teslim olayları (/api/eposta/olay) bununla eşleşir. */
+  saglayiciId: varchar("saglayici_id", { length: 80 }),
+  /** gecikti | iletildi | acildi | tiklandi | ulasmadi | spam; olay gelmediyse boş. */
+  teslim: varchar("teslim", { length: 12 }),
+  teslimTarihi: timestamp("teslim_tarihi", { withTimezone: true }),
   olusturulma: timestamp("olusturulma", { withTimezone: true }).defaultNow().notNull(),
 });

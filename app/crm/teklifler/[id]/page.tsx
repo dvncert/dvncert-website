@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { desc, eq } from "drizzle-orm";
-import { Briefcase, Building2, CalendarClock, ChevronLeft, CircleCheck, CircleX, Copy, Link2, Mail, Pencil, ReceiptText, Send, ThumbsDown, ThumbsUp, TrendingUp, Wallet } from "lucide-react";
+import { and, desc, eq } from "drizzle-orm";
+import { BellRing, Briefcase, Building2, CalendarClock, ChevronLeft, CircleCheck, CircleX, Copy, Download, FileText, Link2, Mail, Pencil, ReceiptText, Send, ThumbsDown, ThumbsUp, TrendingUp, Wallet } from "lucide-react";
 import { db } from "@/lib/db";
-import { crmBildirimler, crmIsler } from "@/lib/db/schema";
-import { teklifUrl } from "@/lib/crm/bildirim";
-import { bugun, isKodu, paraYaz, tarihYaz } from "@/lib/crm/hesap";
-import { EN_DUSUK_KAR, isAcilir, karOrani, mevcutIsler, TEKLIF_TURLERI, teklifDurumu, teklifHesapla, type TeklifTuru } from "@/lib/crm/teklif";
+import { crmBildirimler, crmEvraklar, crmIsler } from "@/lib/db/schema";
+import { crmAyarlari } from "@/lib/crm/ayarlar";
+import { teklifUrl, teklifYazisi } from "@/lib/crm/bildirim";
+import { bugun, isKodu, paraYaz, tarihYaz, TESLIM_DURUMLARI, type TeslimDurumu } from "@/lib/crm/hesap";
+import { EN_DUSUK_KAR, isAcilir, karOrani, mevcutIsler, TEKLIF_TURLERI, teklifDurumu, teklifHesapla, teklifOzeti, type TeklifTuru } from "@/lib/crm/teklif";
+import { teklifPdfAdi } from "@/lib/crm/teklif-pdf";
 import { teklifGetir } from "@/lib/crm/teklif-veri";
 import { muhatap } from "@/lib/crm/veri";
 import { oturumGerekli } from "@/lib/crm/yetki";
@@ -17,6 +19,7 @@ import { Durum, Ikon, TeklifIkon } from "../../_parcalar";
 import Pencere from "../../_Pencere";
 import Sil from "../../_Sil";
 import TeklifBelgesi from "../../_TeklifBelgesi";
+import TeklifGonder from "../../_TeklifGonder";
 import Yazdir from "../../_Yazdir";
 import { teklifGonder, teklifiCariyeIsle, teklifKopyala, tekliftenIsAc, teklifSil, teklifYanitiIsle } from "../../teklif-actions";
 
@@ -45,6 +48,11 @@ export default async function TeklifSayfasi({ params }: Props) {
   const epostalar = await db.select().from(crmBildirimler).where(eq(crmBildirimler.teklifId, t.id)).orderBy(desc(crmBildirimler.id));
   const mevcut = tur === "sistem" && t.durum === "onaylandi" && !t.islenme ? mevcutIsler(t.kalemler, await db.select().from(crmIsler).where(eq(crmIsler.musteriId, t.musteriId)).orderBy(crmIsler.id)).filter((i) => i !== null) : [];
   const yeniIs = t.kalemler.length - mevcut.length;
+  const yuklenen = t.durum === "onaylandi" ? await db.select({ id: crmEvraklar.id, ad: crmEvraklar.ad, tur: crmEvraklar.tur, dosyaAdi: crmEvraklar.dosyaAdi, olusturulma: crmEvraklar.olusturulma }).from(crmEvraklar).where(and(eq(crmEvraklar.teklifId, t.id), eq(crmEvraklar.tamam, true))).orderBy(desc(crmEvraklar.id)) : [];
+  const { ekipEposta } = await crmAyarlari();
+  const gonderim = (hatirlatma: boolean) => (
+    <TeklifGonder id={t.id} alici={kime.email} danisman={kime.danisman?.unvan ?? null} yazi={teklifYazisi(t, musteri, kime, hatirlatma)} baslik={`${TEKLIF_TURLERI[tur].ad} Teklifi`} ozet={teklifOzeti(t, musteri.unvan)} denemeAdresi={ekipEposta} pdfAdi={teklifPdfAdi(t)} />
+  );
   const kimlik = <input type="hidden" name="id" value={t.id} />;
   return (
     <>
@@ -60,20 +68,12 @@ export default async function TeklifSayfasi({ params }: Props) {
             </div>
             <div className="crm-dugmeler">
               <Yazdir />
+              <a href={`/api/crm/teklif/${t.id}/pdf?indir=1`} className="crm-btn"><Download size={15} /> PDF indir</a>
               {t.durum !== "onaylandi" && <Link href={`/crm/teklifler/${t.id}/duzenle`} className="crm-btn"><Pencil size={15} /> Düzenle</Link>}
               <form action={teklifKopyala}>{kimlik}<button type="submit" className="crm-btn"><Copy size={15} /> Kopyala</button></form>
               {acik && (
                 <Pencere baslik={`Teklifi ${kime.danisman ? "danışmana" : "müşteriye"} gönder`} sinif="crm-btn crm-btn-ana" dugme={<><Send size={15} /> {t.durum === "taslak" ? "Gönder" : "Yeniden gönder"}</>}>
-                  {kime.email ? (
-                    <form action={teklifGonder}>
-                      {kimlik}
-                      <p className="crm-not">Alıcı: <b>{kime.email}</b>{kime.danisman && ` (danışman: ${kime.danisman.unvan})`}. Alıcı bağlantıdan teklifi görür, PDF kaydeder ve yanıtlar.</p>
-                      <div className="crm-izgara"><label className="crm-tam">E-postaya eklenecek not (isteğe bağlı)<textarea name="not" rows={3} maxLength={2000} className="crm-girdi" /></label></div>
-                      <Gonder bekle="Gönderiliyor"><Mail size={15} /> E-postayla gönder</Gonder>
-                    </form>
-                  ) : (
-                    <p className="crm-not">{kime.danisman ? `${kime.danisman.unvan} (danışman)` : "Müşteri"} kartında e-posta adresi yok. <Link href={`/crm/cariler/${kime.danisman?.id ?? musteri.id}`} className="crm-bag">Kartı açıp ekleyin</Link> ya da bağlantıyı kendiniz paylaşın.</p>
-                  )}
+                  {gonderim(false)}
                   <form action={teklifGonder} style={{ borderTop: "1px solid var(--cizgi)", marginTop: 18, paddingTop: 16 }}>
                     {kimlik}<input type="hidden" name="paylas" value="1" />
                     <p className="crm-not">E-posta göndermeden müşteri bağlantısını açabilir, WhatsApp gibi bir kanaldan paylaşabilirsiniz.</p>
@@ -92,8 +92,9 @@ export default async function TeklifSayfasi({ params }: Props) {
 
         {t.durum === "gonderildi" && (
           <section className="crm-kart crm-kart-ic crm-teklif-serit">
-            <div><b>Müşteri bağlantısı</b><code>{teklifUrl(t.token)}</code></div>
+            <div><b>Müşteri bağlantısı</b><code>{teklifUrl(t.token)}</code><small style={{ display: "block", marginTop: 4 }}>{t.goruntulenme ? `Bağlantı ilk kez ${zaman(t.goruntulenme)} tarihinde açıldı` : "Bağlantı henüz açılmadı"}</small></div>
             <Kopyala metin={teklifUrl(t.token)} />
+            {teklifDurumu(t) === "gonderildi" && <Pencere baslik="Müşteriye hatırlat" sinif="crm-btn crm-btn-kucuk" dugme={<><BellRing size={14} /> Hatırlat</>}>{gonderim(true)}</Pencere>}
             <form action={teklifYanitiIsle} className="crm-dugmeler">
               {kimlik}
               <button name="durum" value="onaylandi" className="crm-btn crm-btn-kucuk"><ThumbsUp size={14} /> Onaylandı olarak işle</button>
@@ -132,6 +133,19 @@ export default async function TeklifSayfasi({ params }: Props) {
         )}
       </div>
 
+      {t.durum === "onaylandi" && (
+        <section className="crm-kart crm-yazdirma">
+          <div className="crm-kart-ust"><h2>Müşterinin yüklediği evraklar<small>{yuklenen.length}</small></h2></div>
+          <div className="crm-kart-ic crm-teklif-serit">
+            <div><b>Evrak yükleme bağlantısı</b><code>{teklifUrl(t.token)}</code><small style={{ display: "block", marginTop: 4 }}>Müşteri onaydan sonra aynı bağlantıdan evraklarını yükler.{t.evrakBildirimi && ` Son iletim: ${zaman(t.evrakBildirimi)}`}</small></div>
+            <Kopyala metin={teklifUrl(t.token)} />
+          </div>
+          {yuklenen.map((e) => (
+            <div key={e.id} className="crm-olay"><Ikon ikon={FileText} renk="teal" /><div><a href={`/api/crm/evrak/${e.id}`} target="_blank" className="crm-bag"><b>{e.ad}</b></a><small>{e.dosyaAdi} · {zaman(e.olusturulma)}</small></div></div>
+          ))}
+        </section>
+      )}
+
       <TeklifBelgesi t={t} musteri={musteri} />
 
       <div className="crm-yazdirma">
@@ -139,7 +153,7 @@ export default async function TeklifSayfasi({ params }: Props) {
           <section className="crm-kart" style={{ marginTop: 16 }}>
             <div className="crm-kart-ust"><h2>E-postalar<small>{epostalar.length}</small></h2></div>
             {epostalar.map((e) => (
-              <div key={e.id} className="crm-olay"><Ikon ikon={Mail} renk={e.basarili ? "teal" : "kirmizi"} /><div><b>{e.konu}</b><small>{e.alici} · {zaman(e.olusturulma)}{e.basarili ? "" : " · gönderilemedi"}</small></div></div>
+              <div key={e.id} className="crm-olay"><Ikon ikon={Mail} renk={!e.basarili || e.teslim === "ulasmadi" || e.teslim === "spam" ? "kirmizi" : "teal"} /><div><b>{e.konu}</b><small>{e.alici} · {zaman(e.olusturulma)}{e.basarili ? "" : " · gönderilemedi"}{e.teslim && ` · ${TESLIM_DURUMLARI[e.teslim as TeslimDurumu]} (${zaman(e.teslimTarihi)})`}</small></div></div>
             ))}
           </section>
         )}

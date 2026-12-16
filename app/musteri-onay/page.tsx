@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { and, desc, eq } from "drizzle-orm";
-import { Award, Building2, CalendarClock, CircleCheck, FileCheck2, FileClock, FilePlus2, FileText, Hash, Landmark, Target, ThumbsDown, ThumbsUp, TriangleAlert } from "lucide-react";
+import { Award, Building2, CalendarClock, CircleCheck, Hash, Landmark, Target, ThumbsDown, ThumbsUp, TriangleAlert } from "lucide-react";
 import { db } from "@/lib/db";
 import { crmEvraklar } from "@/lib/db/schema";
-import { tarihYaz, ZORUNLU_EVRAKLAR } from "@/lib/crm/hesap";
+import { tarihYaz } from "@/lib/crm/hesap";
 import { cerezGozetimi } from "@/lib/crm/musteri-baglantisi";
 import { siteConfig } from "@/lib/site-config";
-import EvrakYukle from "../crm/_EvrakYukle";
-import { Bilgiler, Bos, Ikon, StdIkon } from "../crm/_parcalar";
+import MusteriEvraklari from "../crm/_MusteriEvraklari";
+import { Bilgiler, Bos, StdIkon } from "../crm/_parcalar";
 import { inter } from "../crm/_yazi";
 import { yanitla } from "./actions";
 import "../crm/crm.css";
@@ -93,32 +93,7 @@ export default async function MusteriOnay() {
       {g.durum === "onaylandi" && (
         <>
           <p className="crm-mesaj" style={{ margin: "0 0 16px" }}><CircleCheck size={20} /> Onayınız alındı. Şimdi güncel evraklarınızı yükleyebilirsiniz.</p>
-          <div className="crm-evraklar">
-            {ZORUNLU_EVRAKLAR.map(([tur, ad]) => {
-              const d = yuklenen.filter((e) => e.tur === tur);
-              return (
-                <article key={tur} className={`crm-evrak ${d.length ? "" : "eksik"}`}>
-                  <header>
-                    <Ikon ikon={d.length ? FileCheck2 : FileClock} renk={d.length ? "yesil" : "sari"} />
-                    <h3>{ad}<small>{d.length ? "Yüklendi" : "Bekleniyor"}</small></h3>
-                    <EvrakYukle tur={tur} musteriKipi etiket={d.length ? "Yenile" : "Yükle"} />
-                  </header>
-                  {d.map((e) => <div key={e.id} className="crm-dosya"><FileText size={18} strokeWidth={1.5} /><div><span>{e.dosyaAdi}</span></div></div>)}
-                </article>
-              );
-            })}
-            {yuklenen.filter((e) => e.tur === "ek").map((e) => (
-              <article key={e.id} className="crm-evrak">
-                <header><Ikon ikon={FileCheck2} renk="yesil" /><h3>{e.ad}<small>Yüklendi</small></h3></header>
-                <div className="crm-dosya"><FileText size={18} strokeWidth={1.5} /><div><span>{e.dosyaAdi}</span></div></div>
-              </article>
-            ))}
-            <article className="crm-evrak yeni">
-              <header><Ikon ikon={FilePlus2} /><h3>Başka bir doküman<small>Adını siz yazın</small></h3></header>
-              <EvrakYukle tur="ek" musteriKipi adSor etiket="Dosya seç" />
-            </article>
-          </div>
-          <p className="crm-not" style={{ marginTop: 14 }}>PDF, JPG, PNG, WEBP, DOCX veya XLSX; dosya başına en fazla 20 MB.</p>
+          <MusteriEvraklari kip="gozetim" yuklenen={yuklenen} />
         </>
       )}
       <p className="crm-not">{siteConfig.ticariUnvan} · {siteConfig.telefonGorunen} · {siteConfig.email}</p>

@@ -8,11 +8,12 @@ import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { crmCariHareketleri, crmCariler, crmIsler, crmTeklifler } from "@/lib/db/schema";
 import { teklifBildir, teklifFaturaBildir } from "@/lib/crm/bildirim";
-import { bugun, KDV_ORANI, kurusDb, paraYaz, tarihGecerli } from "@/lib/crm/hesap";
+import { crmAyarlari } from "@/lib/crm/ayarlar";
+import { bugun, epostaListesi, KDV_ORANI, kurusDb, paraYaz, tarihGecerli } from "@/lib/crm/hesap";
 import { parasutHazir } from "@/lib/crm/fatura-kes";
 import { isAcilir, mevcutIsler, otomatikTutar, TEKLIF_TURLERI, teklifHesapla, teklifOku, tutariDagit, type TeklifGirdisi, type TeklifTuru } from "@/lib/crm/teklif";
 import { kalemleriTamamla, teklifGetir } from "@/lib/crm/teklif-veri";
-import { gunEkle, isiCariyeIsle, muhatap } from "@/lib/crm/veri";
+import { gunEkle, isiCariyeIsle } from "@/lib/crm/veri";
 import { yetkiKontrol } from "@/lib/crm/yetki";
 
 function don(yol: string, kod: string): never {
@@ -64,7 +65,7 @@ export async function teklifKaydet(g: TeklifGirdisi): Promise<{ hata: string }> 
     const gitmis = eski.t.durum !== "taslak";
     const [ok] = await db
       .update(crmTeklifler)
-      .set({ ...temel, musteriId, ...(gitmis ? { durum: "taslak", revizyon: eski.t.revizyon + 1, gonderimTarihi: null, yanitTarihi: null, yanitlayan: null, yanitGorev: null, yanitNotu: null } : {}) })
+      .set({ ...temel, musteriId, ...(gitmis ? { durum: "taslak", revizyon: eski.t.revizyon + 1, gonderimTarihi: null, goruntulenme: null, hatirlatma: null, yanitTarihi: null, yanitlayan: null, yanitGorev: null, yanitNotu: null } : {}) })
       .where(and(eq(crmTeklifler.id, eski.t.id), eq(crmTeklifler.durum, eski.t.durum), eq(crmTeklifler.revizyon, eski.t.revizyon), ne(crmTeklifler.durum, "onaylandi")))
       .returning({ id: crmTeklifler.id });
     if (!ok) return { hata: "Teklif onaylandığı veya başka bir yerde değiştiği için kaydedilemedi. Sayfayı yenileyin." };
@@ -108,13 +109,18 @@ export async function teklifGonder(fd: FormData) {
   if (k.t.gecerlilik < bugun()) don(geri, "teklifsure");
   const paylas = fd.get("paylas") === "1";
   if (!paylas) {
-    const m = await muhatap(k.musteri);
-    if (!m.email) don(geri, m.danisman ? "danismaneposta" : "epostayok");
-    if (!(await teklifBildir(k.t, k.musteri, String(fd.get("not") ?? "").trim().slice(0, 2000)))) don(geri, "gonderilemedi");
+    const oku = (ad: string, en: number) => String(fd.get(ad) ?? "").trim().slice(0, en);
+    const deneme = fd.get("deneme") === "1";
+    const alici = epostaListesi(deneme ? (await crmAyarlari()).ekipEposta : oku("alici", 255)), cc = epostaListesi(oku("cc", 1000));
+    if (alici?.length !== 1 || !cc || cc.length > 5) don(geri, "epostalar");
+    const konu = oku("konu", 200).replace(/\s+/g, " "), metin = oku("metin", 4000);
+    if (!konu || !metin) don(geri, "epostametin");
+    if (!(await teklifBildir(k.t, k.musteri, { alici: alici[0], cc: deneme ? [] : cc, konu, metin, deneme }))) don(geri, "gonderilemedi");
+    if (deneme) don(geri, "deneme");
   }
   await db
     .update(crmTeklifler)
-    .set({ durum: "gonderildi", gonderimTarihi: new Date() })
+    .set({ durum: "gonderildi", gonderimTarihi: new Date(), hatirlatma: null })
     .where(and(eq(crmTeklifler.id, k.t.id), eq(crmTeklifler.durum, k.t.durum), eq(crmTeklifler.revizyon, k.t.revizyon)));
   don(geri, paylas ? "baglanti" : "gonderildi");
 }

@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { paraYaz, tarihYaz } from "@/lib/crm/hesap";
+import { kaseImza, kaseUrl } from "@/lib/crm/kase";
 import { AKREDITESIZ, BIRIMLER, SUREC, TEKLIF_TURLERI, teklifHesapla, type PlanAsamasi, type TeklifTuru } from "@/lib/crm/teklif";
 import type { Cari, Teklif } from "@/lib/crm/teklif-veri";
 import { gunEkle } from "@/lib/crm/veri";
@@ -27,10 +28,11 @@ function ProjePlani({ plan, baslangic }: { plan: PlanAsamasi[]; baslangic?: stri
 }
 
 /** Teklifin müşteriye giden hali. Alış fiyatı, tedarikçi ve kalem bazında fiyat burada hiçbir zaman yazılmaz; müşteri yalnızca toplamı görür. */
-export default function TeklifBelgesi({ t, musteri }: { t: Teklif; musteri: Cari }) {
+export default async function TeklifBelgesi({ t, musteri }: { t: Teklif; musteri: Cari }) {
   const tur = t.tur as TeklifTuru;
   const h = teklifHesapla(t);
   const d = t.detay;
+  const kase = await kaseImza();
   const sartlar = (t.sartlar ?? "").split("\n").map((x) => x.trim()).filter(Boolean);
   return (
     <article className="crm-teklif">
@@ -123,7 +125,12 @@ export default function TeklifBelgesi({ t, musteri }: { t: Teklif; musteri: Cari
       {sartlar.length > 0 && <section><h2>Şartlar</h2><ol className="sartlar">{sartlar.map((x, i) => <li key={i}>{x}</li>)}</ol></section>}
 
       <div className="imza">
-        <div><span>Teklifi veren</span><b>{siteConfig.ticariUnvan}</b></div>
+        <div>
+          <span>Teklifi veren</span>
+          <b>{siteConfig.ticariUnvan}</b>
+          {/* eslint-disable-next-line @next/next/no-img-element -- veritabanından gelen gömülü görsel */}
+          {kase && <img src={kaseUrl(kase)} alt="DVN Cert kaşe ve imza" />}
+        </div>
         <div>
           <span>Müşteri onayı</span>
           <b>{musteri.unvan}</b>

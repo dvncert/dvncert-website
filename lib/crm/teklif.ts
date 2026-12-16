@@ -2,7 +2,7 @@
  * CRM teklif modülü - türler, seçim listeleri, tutar hesabı ve form doğrulaması
  * (saf fonksiyonlar; istemcide de kullanılır). Tutarlar kuruştur.
  */
-import { bugun, kdvHesapla, kurusOku, tarihGecerli } from "./hesap";
+import { bugun, kdvHesapla, kurusOku, paraYaz, tarihGecerli, tarihYaz } from "./hesap";
 
 export const TEKLIF_TURLERI = {
   sistem: { ad: "Sistem Belgelendirme", alt: "Standart ve akreditasyon seçilir" },
@@ -79,6 +79,20 @@ export function teklifHesapla(t: { kalemler: TeklifKalemi[]; kdvOrani: number })
   const alis = t.kalemler.reduce((s, k) => s + (k.alis ?? 0), 0);
   return { alis, ...kdvHesapla(t.kalemler.reduce((s, k) => s + k.fiyat, 0), t.kdvOrani) };
 }
+
+/** Teklif e-postasındaki özet tablo. Kalem bazında fiyat ve maliyet yazmaz. */
+export function teklifOzeti(t: { no: string; revizyon: number; kalemler: TeklifKalemi[]; kdvOrani: number; gecerlilik: string }, unvan: string): [string, string][] {
+  const h = teklifHesapla(t);
+  return [
+    ["Teklif no", t.no + (t.revizyon ? ` Rev.${t.revizyon}` : "")],
+    ["Firma", unvan],
+    ["Konu", t.kalemler.map((k) => [k.ad, k.akreditasyon].filter(Boolean).join(" · ")).join("\n")],
+    ["Toplam", `${paraYaz(h.matrah)} + KDV`],
+    ["Geçerlilik", tarihYaz(t.gecerlilik)],
+  ];
+}
+export const TEKLIF_EPOSTA_NOTU = "Bağlantı firmanıza özeldir, lütfen yetkili olmayan kişilerle paylaşmayınız. Teklifin PDF hali ektedir.";
+export const TEKLIF_EPOSTA_DUGMESI = "Teklifi incele ve yanıtla";
 
 /** Maliyet üzerinden en düşük kâr (%). Teklif tutarı buna göre önerilir; altına elle inilebilir. */
 export const EN_DUSUK_KAR = 100;

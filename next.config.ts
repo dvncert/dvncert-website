@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Teklif PDF'i: pdfkit kendi veri dosyalarını okur; yazı tipi ve logo çalışma anında diskten alınır.
+  serverExternalPackages: ["pdfkit"],
+  outputFileTracingIncludes: { "/*": ["./lib/crm/yazi/*.ttf", "./public/logo.png"] },
+
   // Görsel optimizasyonu: modern formatlar (AVIF/WebP) öncelikli sun.
   images: {
     formats: ["image/avif", "image/webp"],

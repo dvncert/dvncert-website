@@ -9,6 +9,7 @@ import { crmCariHareketleri, crmCariler, crmEvraklar, crmGozetimler, crmIsler, c
 import { crmAyarYaz } from "@/lib/crm/ayarlar";
 import { basimTalebiBildir, faturaBildir, gozetimBildir } from "@/lib/crm/bildirim";
 import { parasutHazir } from "@/lib/crm/fatura-kes";
+import { kaseImzaYaz, kaseUygun } from "@/lib/crm/kase";
 import { dbKurus, gozetimAdi, gozetimTakvimi, danismanMi, HAREKETLER, KART_TURLERI, kartTuru, KDV_ORANI, kurusDb, kurusOku, tarihGecerli } from "@/lib/crm/hesap";
 import { cariyeIsle, evrakIcerigi, faturasizSatisVar, isiCariyeIsle, muhatap, parasutaBagli } from "@/lib/crm/veri";
 import { yetkiKontrol } from "@/lib/crm/yetki";
@@ -463,5 +464,19 @@ export async function ayarlariKaydet(fd: FormData) {
   const muhasebeEposta = s(fd, "muhasebeEposta").toLowerCase();
   if (!EPOSTA.test(ekipEposta) || !EPOSTA.test(muhasebeEposta)) don("/crm/ayarlar", "eposta");
   await crmAyarYaz({ ekipEposta, muhasebeEposta, otomatikGonderim: fd.get("otomatikGonderim") === "on" });
+  don("/crm/ayarlar", "kaydedildi");
+}
+
+/** Tekliflere basılan kaşe-imza. kaldir=1 görseli siler. */
+export async function kaseKaydet(fd: FormData) {
+  await yetkiKontrol();
+  if (fd.get("kaldir") === "1") {
+    await kaseImzaYaz(null);
+    don("/crm/ayarlar", "silindi");
+  }
+  const dosya = fd.get("kase");
+  const veri = dosya instanceof File ? Buffer.from(await dosya.arrayBuffer()) : null;
+  if (!veri || !kaseUygun(veri)) don("/crm/ayarlar", "kase");
+  await kaseImzaYaz(veri);
   don("/crm/ayarlar", "kaydedildi");
 }

@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
-import { CalendarX, CircleCheck, Clock, ThumbsDown, ThumbsUp, TriangleAlert } from "lucide-react";
+import { CalendarX, CircleCheck, Clock, Download, Send, ThumbsDown, ThumbsUp, TriangleAlert } from "lucide-react";
 import { tarihYaz } from "@/lib/crm/hesap";
 import { teklifDurumu } from "@/lib/crm/teklif";
-import { cerezTeklifi } from "@/lib/crm/teklif-veri";
+import { cerezTeklifi, teklifEvraklari } from "@/lib/crm/teklif-veri";
 import { siteConfig } from "@/lib/site-config";
+import MusteriEvraklari from "../crm/_MusteriEvraklari";
 import { Bos } from "../crm/_parcalar";
 import TeklifBelgesi from "../crm/_TeklifBelgesi";
 import Yazdir from "../crm/_Yazdir";
 import { inter } from "../crm/_yazi";
-import { teklifYanitla } from "./actions";
+import { evraklariIlet, teklifYanitla } from "./actions";
 import "../crm/crm.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -21,7 +22,7 @@ const HATA: Record<string, string> = {
   degisti: "Yanıtınız kaydedilmedi: teklif bu sırada güncellenmiş ya da süresi dolmuş. Lütfen güncel halini inceleyin.",
 };
 
-export default async function TeklifOnay({ searchParams }: { searchParams: Promise<{ hata?: string }> }) {
+export default async function TeklifOnay({ searchParams }: { searchParams: Promise<{ hata?: string; m?: string }> }) {
   const k = await cerezTeklifi();
   const iletisim = `${siteConfig.telefonGorunen} numarasından bize ulaşabilirsiniz.`;
   if (!k || k.t.durum === "taslak") {
@@ -36,12 +37,34 @@ export default async function TeklifOnay({ searchParams }: { searchParams: Promi
   }
   const { t, musteri } = k;
   const durum = teklifDurumu(t);
-  const hata = HATA[(await searchParams).hata ?? ""];
+  const { hata: hataKodu, m } = await searchParams;
+  const hata = HATA[hataKodu ?? ""];
+  // Müşteri yalnızca bu bağlantıdan yüklediği dosyaları görür; kartta bulunan türler "daha önce alındı" yazar.
+  const evraklar = t.durum === "onaylandi" ? await teklifEvraklari(t.id, musteri.id) : [];
+  const yuklenen = evraklar.filter((e) => e.teklifId === t.id);
+  const kayitli = new Set(evraklar.map((e) => e.tur));
+  const iletilecek = yuklenen.some((e) => !t.evrakBildirimi || e.olusturulma > t.evrakBildirimi);
   return (
     <div className={`crm-kap ${inter.className}`}><main className="crm-dis">
-      <div className="crm-yazdirma crm-dugmeler" style={{ justifyContent: "flex-end", marginBottom: 12 }}><Yazdir /></div>
+      <div className="crm-yazdirma crm-dugmeler" style={{ justifyContent: "flex-end", marginBottom: 12 }}><a href="/teklif-onay/pdf" download className="crm-btn"><Download size={15} /> PDF indir</a><Yazdir /></div>
       {hata && <p role="alert" className="crm-mesaj crm-mesaj-hata crm-yazdirma" style={{ margin: "0 0 12px" }}><TriangleAlert size={18} /> {hata}</p>}
-      {t.durum === "onaylandi" && <p className="crm-mesaj crm-yazdirma" style={{ margin: "0 0 12px" }}><CircleCheck size={20} /> Onayınız alındı. En kısa sürede sizinle iletişime geçeceğiz.</p>}
+      {t.durum === "onaylandi" && (
+        <div className="crm-yazdirma">
+          <p className="crm-mesaj" style={{ margin: "0 0 12px" }}><CircleCheck size={20} /> {m === "evrak" ? "Evraklarınız bize ulaştı. İnceleyip sizinle iletişime geçeceğiz." : "Onayınız alındı. Sürecinizi başlatabilmemiz için resmi evraklarınızı yükleyebilirsiniz."}</p>
+          <section className="crm-kart">
+            <div className="crm-kart-ust"><h2 style={{ fontSize: 16 }}>Resmi evraklarınız</h2></div>
+            <div className="crm-kart-ic">
+              <MusteriEvraklari kip="teklif" yuklenen={yuklenen} kayitli={kayitli} />
+              {iletilecek && (
+                <form action={evraklariIlet} className="crm-dugmeler" style={{ marginTop: 14 }}>
+                  <button className="crm-btn crm-btn-ana" style={{ padding: "12px 22px", fontSize: 14 }}><Send size={16} /> Evraklarımı ilet</button>
+                </form>
+              )}
+              <p className="crm-not">Eksik evraklarınızı daha sonra, size gönderilen aynı bağlantıdan yükleyebilirsiniz.</p>
+            </div>
+          </section>
+        </div>
+      )}
       <TeklifBelgesi t={t} musteri={musteri} />
       <div className="crm-yazdirma" style={{ marginTop: 16 }}>
         {durum === "gonderildi" && (

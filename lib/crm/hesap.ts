@@ -143,6 +143,22 @@ export const EVRAK_ADLARI: Record<string, string> = { ...Object.fromEntries(ZORU
 /** "ISO 9001:2015" → "ISO 9001" */
 export const standartNo = (standart: string) => standart.replace(/\s*:\s*\d{4}.*$/, "").trim();
 
+// ---------- E-posta teslimi ----------
+export const TESLIM_DURUMLARI = { gecikti: "Gecikiyor", iletildi: "İletildi", acildi: "Açıldı", tiklandi: "Bağlantı açıldı", ulasmadi: "Ulaşmadı", spam: "Spam olarak bildirildi" } as const;
+export type TeslimDurumu = keyof typeof TESLIM_DURUMLARI;
+/** Olaylar sırasız gelebilir; durum yalnızca ileri gider. */
+export function teslimIlerler(eski: string | null, yeni: TeslimDurumu): boolean {
+  const sira = Object.keys(TESLIM_DURUMLARI);
+  return eski === null || sira.indexOf(yeni) > sira.indexOf(eski);
+}
+
+const EPOSTA = /^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]{2,}$/;
+/** Virgül, noktalı virgül ya da boşlukla ayrılmış adresler; geçersiz varsa null. */
+export function epostaListesi(metin: string): string[] | null {
+  const l = [...new Set(metin.split(/[\s,;]+/).filter(Boolean))];
+  return l.every((x) => x.length <= 255 && EPOSTA.test(x)) ? l : null;
+}
+
 // ---------- Dosya ----------
 export const EVRAK_MAKS_BAYT = 20 * 1024 * 1024;
 export const PARCA_BAYT = 3 * 1024 * 1024;

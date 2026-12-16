@@ -1,5 +1,6 @@
 import "server-only";
 import { Resend } from "resend";
+import { type EpostaIcerigi, epostaHtml, epostaMetni, esc } from "@/lib/eposta-sablon";
 import { siteConfig } from "@/lib/site-config";
 
 /**
@@ -21,15 +22,6 @@ function resendClient(): Resend | null {
   if (!key) return null;
   if (!_resend) _resend = new Resend(key);
   return _resend;
-}
-
-/** E-posta gövdesi için HTML kaçışı. */
-function esc(s: string): string {
-  return s
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
 }
 
 export type IletisimEposta = {
@@ -214,66 +206,36 @@ export async function kariyerEpostaGonder(
   }
 }
 
-/** CRM e-postaları için genel gönderim: düz paragraflar + bilgi tablosu + isteğe bağlı buton. */
-export async function epostaGonder(p: {
-  alici: string;
-  konu: string;
-  baslik: string;
-  paragraflar: string[];
-  satirlar?: [string, string][];
-  buton?: { ad: string; url: string };
-  altParagraflar?: string[];
-  ekler?: { ad: string; veri: Buffer }[];
-}): Promise<boolean> {
+/**
+ * CRM e-postaları için genel gönderim. Başarılıysa Resend'in e-posta kimliği döner (teslim takibi için), değilse null.
+ * gonderenKutu: RESEND_FROM ile aynı alan adında başka bir gönderen kutusu (ör. "teklif").
+ */
+export async function epostaGonder(
+  p: EpostaIcerigi & { alici: string; cc?: string[]; konu: string; gonderenKutu?: string; ekler?: { ad: string; veri: Buffer }[] },
+): Promise<string | null> {
   const resend = resendClient();
-  const from = process.env.RESEND_FROM;
-  if (!resend || !from) return false;
-  const par = (t: string) => `<p style="font-size:14px;line-height:1.6;color:#333;margin:0 0 14px">${esc(t)}</p>`;
-  const satirlar = (p.satirlar ?? []).filter(([, v]) => v.trim());
-  const html = `
-    <div style="font-family:Arial,Helvetica,sans-serif;max-width:600px;margin:0 auto">
-      <h2 style="color:#022398;font-size:18px;border-bottom:2px solid #f58220;padding-bottom:8px">${esc(p.baslik)}</h2>
-      ${p.paragraflar.map(par).join("")}
-      ${
-        satirlar.length
-          ? `<table style="width:100%;border-collapse:collapse;font-size:14px;margin:0 0 18px">${satirlar
-              .map(
-                ([k, v]) =>
-                  `<tr><td style="padding:6px 12px 6px 0;font-weight:600;color:#022398;vertical-align:top;width:190px">${esc(k)}</td><td style="padding:6px 0;color:#333">${esc(v).replace(/\n/g, "<br>")}</td></tr>`,
-              )
-              .join("")}</table>`
-          : ""
-      }
-      ${p.buton ? `<p style="margin:0 0 20px"><a href="${esc(p.buton.url)}" style="background:#022398;color:#fff;text-decoration:none;padding:12px 22px;border-radius:8px;font-size:14px;font-weight:600;display:inline-block">${esc(p.buton.ad)}</a></p>` : ""}
-      ${(p.altParagraflar ?? []).map(par).join("")}
-      <p style="font-size:12px;color:#888;margin-top:24px;border-top:1px solid #e2e8f0;padding-top:12px">
-        ${esc(siteConfig.ticariUnvan)}<br>${esc(siteConfig.telefonGorunen)} · ${esc(siteConfig.email)}
-      </p>
-    </div>`;
-  const text = [
-    p.baslik,
-    "",
-    ...p.paragraflar,
-    "",
-    ...satirlar.map(([k, v]) => `${k}: ${v}`),
-    ...(p.buton ? ["", `${p.buton.ad}: ${p.buton.url}`] : []),
-    "",
-    ...(p.altParagraflar ?? []),
-    "",
-    siteConfig.ticariUnvan,
-    `${siteConfig.telefonGorunen} · ${siteConfig.email}`,
-  ].join("\n");
+  const varsayilan = process.env.RESEND_FROM;
+  if (!resend || !varsayilan) return null;
+  const alanAdi = varsayilan.match(/@([^>\s]+)/)?.[1];
+  const from = p.gonderenKutu && alanAdi ? `DVN CERT <${p.gonderenKutu}@${alanAdi}>` : varsayilan;
   try {
-    const { error } = await resend.emails.send({ from, to: p.alici, subject: p.konu, html, text, replyTo: siteConfig.email,
+    const { data, error } = await resend.emails.send({
+      from,
+      to: p.alici,
+      ...(p.cc?.length ? { cc: p.cc } : {}),
+      subject: p.konu,
+      html: epostaHtml(p),
+      text: epostaMetni(p),
+      replyTo: siteConfig.email,
       ...(p.ekler?.length ? { attachments: p.ekler.map((e) => ({ filename: e.ad, content: e.veri.toString("base64") })) } : {}),
     });
-    if (error) {
+    if (error || !data) {
       console.error("epostaGonder Resend hatası:", error);
-      return false;
+      return null;
     }
-    return true;
+    return data.id;
   } catch (e) {
     console.error("epostaGonder hatası:", e);
-    return false;
+    return null;
   }
 }

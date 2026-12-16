@@ -3,10 +3,12 @@ import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { crmBildirimler, crmCariler, crmFaturalar, crmGozetimler, crmIsler, crmTeklifler } from "@/lib/db/schema";
 import { epostaGonder } from "@/lib/email";
+import { paragraflaraBol } from "@/lib/eposta-sablon";
 import { siteConfig } from "@/lib/site-config";
 import { crmAyarlari } from "./ayarlar";
 import { evrakIcerigi, muhatap } from "./veri";
-import { TEKLIF_TURLERI, teklifHesapla, type TeklifTuru } from "./teklif";
+import { TEKLIF_EPOSTA_DUGMESI, TEKLIF_EPOSTA_NOTU, TEKLIF_TURLERI, teklifHesapla, teklifOzeti, type TeklifTuru } from "./teklif";
+import { teklifPdf, teklifPdfAdi } from "./teklif-pdf";
 import { dbKurus, gozetimAdi, kdvHesapla, paraYaz, tarihYaz } from "./hesap";
 
 type Is = typeof crmIsler.$inferSelect;
@@ -15,9 +17,9 @@ type Gozetim = typeof crmGozetimler.$inferSelect;
 type Teklif = typeof crmTeklifler.$inferSelect;
 
 async function gonderVeKaydet(tur: string, isId: number | null, p: Parameters<typeof epostaGonder>[0], teklifId: number | null = null): Promise<boolean> {
-  const basarili = await epostaGonder(p);
-  await db.insert(crmBildirimler).values({ tur, isId, teklifId, alici: p.alici, konu: p.konu, basarili });
-  return basarili;
+  const saglayiciId = await epostaGonder(p);
+  await db.insert(crmBildirimler).values({ tur, isId, teklifId, alici: [p.alici, ...(p.cc ?? [])].join(", "), konu: p.konu, basarili: saglayiciId !== null, saglayiciId });
+  return saglayiciId !== null;
 }
 
 export function onayUrl(token: string): string {
@@ -124,7 +126,7 @@ export async function basimTalebiBildir(p: { musteri: Cari; tedarikci: Cari; isl
   if (!p.tedarikci.email) return false;
   const alici = p.tedarikci.email;
   const konu = `Belge basım talebi: ${p.musteri.unvan}`;
-  const basarili = await epostaGonder({
+  const saglayiciId = await epostaGonder({
     alici,
     konu,
     baslik: "Belge Basım Talebi",
@@ -141,8 +143,8 @@ export async function basimTalebiBildir(p: { musteri: Cari; tedarikci: Cari; isl
     ],
     ekler: p.evraklar.map((e) => ({ ad: e.dosyaAdi, veri: e.veri })),
   });
-  await db.insert(crmBildirimler).values(p.isler.map((i) => ({ tur: "basim", isId: i.id, alici, konu, basarili })));
-  return basarili;
+  await db.insert(crmBildirimler).values(p.isler.map((i) => ({ tur: "basim", isId: i.id, alici, konu, basarili: saglayiciId !== null, saglayiciId })));
+  return saglayiciId !== null;
 }
 
 /** Müşteri bağlantıdan yanıt verdiğinde ekibe bilgi. */
@@ -185,26 +187,76 @@ export function teklifUrl(token: string): string {
 }
 const teklifAdi = (t: Teklif) => `${TEKLIF_TURLERI[t.tur as TeklifTuru].ad} teklifi`;
 
-/** Müşteriye (danışmanı varsa danışmana) teklif bağlantısı. */
-export async function teklifBildir(t: Teklif, musteri: Cari, not: string): Promise<boolean> {
-  const m = await muhatap(musteri);
-  if (!m.email) return false;
-  const h = teklifHesapla(t);
-  return gonderVeKaydet("teklif", null, {
-    alici: m.email,
-    konu: `${teklifAdi(t)} - ${t.no}${t.revizyon ? ` Rev.${t.revizyon}` : ""}`,
-    baslik: teklifAdi(t),
-    paragraflar: [`Sayın ${m.yetkili},`, ...danismanNotu(m, musteri), "Talebiniz doğrultusunda hazırladığımız teklifi bilgilerinize sunarız. Teklifin tamamını aşağıdaki bağlantıdan inceleyebilir, PDF olarak kaydedebilir ve yanıtlayabilirsiniz.", ...(not ? [not] : [])],
-    satirlar: [
-      ["Teklif no", t.no],
-      ["Firma", musteri.unvan],
-      ["Konu", t.kalemler.map((k) => k.ad).join("\n")],
-      ["Toplam", `${paraYaz(h.matrah)} + KDV`],
-      ["Geçerlilik", tarihYaz(t.gecerlilik)],
-    ],
-    buton: { ad: "Teklifi incele ve yanıtla", url: teklifUrl(t.token) },
-    altParagraflar: ["Bağlantı firmanıza özeldir, lütfen yetkili olmayan kişilerle paylaşmayınız."],
+/** Gönderim penceresinde önerilen konu ve metin; kullanıcı göndermeden önce değiştirebilir. */
+export function teklifYazisi(t: Teklif, musteri: Cari, m: Awaited<ReturnType<typeof muhatap>>, hatirlatma = false): { konu: string; metin: string } {
+  const no = `${t.no}${t.revizyon ? ` Rev.${t.revizyon}` : ""}`;
+  return {
+    konu: `${hatirlatma ? "Hatırlatma: " : ""}${TEKLIF_TURLERI[t.tur as TeklifTuru].ad} Teklifi - ${no}`,
+    metin: [
+      `Sayın ${m.yetkili},`,
+      ...danismanNotu(m, musteri),
+      hatirlatma
+        ? `Tarafınıza ilettiğimiz ${no} numaralı teklifimiz ${tarihYaz(t.gecerlilik)} tarihine kadar geçerlidir. Değerlendirmenizi tamamladığınızda aşağıdaki bağlantıdan yanıtlayabilirsiniz.`
+        : "Talebiniz doğrultusunda hazırladığımız teklifi bilgilerinize sunarız. Teklifi ekteki PDF'ten inceleyebilir, aşağıdaki bağlantıdan çevrim içi onaylayabilirsiniz.",
+      "Sorularınız için bu e-postayı yanıtlayabilir ya da bizi arayabilirsiniz.",
+    ].join("\n\n"),
+  };
+}
+
+/** Teklif e-postası: özet, müşteri bağlantısı ve PDF eki. Deneme gönderimi teklifin durumunu etkilemez. */
+export async function teklifBildir(t: Teklif, musteri: Cari, p: { alici: string; cc: string[]; konu: string; metin: string; deneme: boolean }): Promise<boolean> {
+  return gonderVeKaydet(p.deneme ? "deneme" : "teklif", null, {
+    alici: p.alici,
+    cc: p.cc,
+    konu: p.deneme ? `[Deneme] ${p.konu}` : p.konu,
+    gonderenKutu: "teklif",
+    baslik: `${TEKLIF_TURLERI[t.tur as TeklifTuru].ad} Teklifi`,
+    paragraflar: paragraflaraBol(p.metin),
+    satirlar: teklifOzeti(t, musteri.unvan),
+    buton: { ad: TEKLIF_EPOSTA_DUGMESI, url: teklifUrl(t.token) },
+    altParagraflar: [TEKLIF_EPOSTA_NOTU],
+    ekler: [{ ad: teklifPdfAdi(t), veri: await teklifPdf(t, musteri) }],
   }, t.id);
+}
+
+/** Müşteri, teklif onayından sonra yüklediği evrakları ilettiğinde ekibe bilgi. */
+export async function teklifEvrakBildir(t: Teklif, musteri: Cari, yuklenen: string[], eksik: string[]): Promise<boolean> {
+  const { ekipEposta } = await crmAyarlari();
+  return gonderVeKaydet("teklif", null, {
+    alici: ekipEposta,
+    konu: `${musteri.unvan}: evraklar yüklendi (${t.no})`,
+    baslik: "Müşteri Evrak Yükledi",
+    paragraflar: [`${musteri.unvan}, ${t.no} numaralı teklifin onayından sonra evraklarını yükledi. Dosyalar müşteri kartındadır.`],
+    satirlar: [["Yüklenen", yuklenen.join("\n")], ["Eksik", eksik.join("\n") || "Yok"]],
+    buton: { ad: "Evrakları CRM'de aç", url: `${siteConfig.url}/crm/cariler/${musteri.id}?sekme=evraklar` },
+  }, t.id);
+}
+
+/** Süresi dolmak üzere olan yanıtsız teklifler; müşteriye hatırlatmayı ekip gönderir. */
+export async function teklifSuresiBildir(liste: { t: Teklif; musteri: Cari }[]): Promise<boolean> {
+  const { ekipEposta } = await crmAyarlari();
+  return gonderVeKaydet("ozet", null, {
+    alici: ekipEposta,
+    konu: `Yanıt bekleyen teklif: ${liste.length} teklifin süresi doluyor`,
+    baslik: "Süresi Dolmak Üzere Olan Teklifler",
+    paragraflar: ["Aşağıdaki teklifler yanıtlanmadı. Teklif sayfasındaki \"Hatırlat\" düğmesiyle müşteriye hatırlatma gönderebilirsiniz."],
+    satirlar: liste.map(({ t, musteri }) => [t.no, `${musteri.unvan}\n${paraYaz(teklifHesapla(t).matrah)} + KDV, son gün ${tarihYaz(t.gecerlilik)}`]),
+    buton: { ad: "Teklifleri aç", url: `${siteConfig.url}/crm/teklifler` },
+  });
+}
+
+/** Gönderilen e-posta alıcıya ulaşmadığında ekibe bilgi. */
+export async function ulasmadiBildir(b: typeof crmBildirimler.$inferSelect): Promise<boolean> {
+  const { ekipEposta } = await crmAyarlari();
+  const yol = b.teklifId ? `/crm/teklifler/${b.teklifId}` : b.isId ? `/crm/isler/${b.isId}` : "/crm";
+  return gonderVeKaydet("ulasmadi", b.isId, {
+    alici: ekipEposta,
+    konu: `E-posta ulaşmadı: ${b.alici}`,
+    baslik: "E-posta Alıcıya Ulaşmadı",
+    paragraflar: ["Aşağıdaki e-posta alıcının sunucusu tarafından kabul edilmedi. Adresi kontrol edip yeniden gönderin."],
+    satirlar: [["Alıcı", b.alici], ["Konu", b.konu]],
+    buton: { ad: "CRM'de aç", url: `${siteConfig.url}${yol}` },
+  }, b.teklifId);
 }
 
 export async function teklifYanitBildir(t: Teklif, musteri: Cari): Promise<boolean> {
