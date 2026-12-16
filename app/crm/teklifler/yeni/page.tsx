@@ -33,13 +33,13 @@ export default async function YeniTeklif({ searchParams }: { searchParams: Promi
       <div className="crm-baslik"><div><TeklifIkon tur={tur} /><div><h1>Yeni {TEKLIF_TURLERI[tur].ad.toLocaleLowerCase("tr-TR")} teklifi</h1><p>{TEKLIF_TURLERI[tur].alt}</p></div></div></div>
       <TeklifDuzenleyici
         ilk={{
-          tur, musteriId, yeni: { unvan: "", yetkili: "", email: "", telefon: "" }, tarih: gun, gecerlilik: gunEkle(gun, 30), iskonto: "",
+          tur, musteriId, yeni: { unvan: "", yetkili: "", email: "", telefon: "" }, tarih: gun, gecerlilik: gunEkle(gun, 30), tutar: "",
           odeme: await sonOdeme(tur), sartlar: VARSAYILAN_SARTLAR[tur].join("\n"),
           detay: {
-            adresler: "", calisan: "", kapsam: "", kapsamEn: "", yontem: EGITIM_YONTEMLERI[0], yer: "", egitimTarihi: "", baslangic: "",
+            adresler: "", calisan: "", kapsam: "", kapsamEn: "", yontem: EGITIM_YONTEMLERI[0], yer: "", egitimTarihi: "", baslangic: "", gozetim: "",
             plan: tur === "danismanlik" ? VARSAYILAN_PLAN.map((a) => ({ ...a, bas: String(a.bas), sure: String(a.sure) })) : [],
           },
-          kalemler: [{ ad: tur === "danismanlik" ? "Yönetim Sistemi Danışmanlığı" : "", akreditasyon: "", urun: "", marka: "", tip: "", slug: "", miktar: "1", birim: "kisi", fiyat: "", gozetim: "" }],
+          kalemler: [{ ad: tur === "danismanlik" ? "Yönetim Sistemi Danışmanlığı" : "", akreditasyon: "", urun: "", marka: "", tip: "", slug: "", miktar: "1", birim: "kisi", maliyet: "" }],
         }}
       />
     </>

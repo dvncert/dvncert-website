@@ -305,6 +305,13 @@ textarea.crm-girdi { resize: vertical; }
 .crm-ozet > div { background: var(--p50); border-radius: 12px; padding: 13px 16px; }
 .crm-ozet > div:nth-child(2) { background: #fff1e8; }
 .crm-ozet > div:nth-child(3) { background: #e3f8ec; }
+.crm-ozet > div.iyi { background: #e3f8ec; }
+.crm-ozet > div.kotu { background: var(--kotu-z); }
+.crm-ozet > div.kotu dd { color: var(--kotu); }
+.crm-maliyet { display: flex; align-items: center; gap: 14px; padding: 14px 18px; margin-bottom: 16px; border: 1px solid #f5c1bb; border-left: 5px solid var(--kotu); border-radius: 12px; background: var(--kotu-z); color: var(--kotu); }
+.crm-maliyet div { display: grid; gap: 1px; }
+.crm-maliyet span, .crm-maliyet small { font-size: 12.5px; }
+.crm-maliyet strong { font-size: 24px; line-height: 1.2; letter-spacing: -0.01em; }
 .crm-ozet dt { font-size: 12.5px; color: var(--orta); }
 .crm-ozet dd { margin: 1px 0; font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
 .crm-ozet small { color: var(--orta); font-size: 12px; }

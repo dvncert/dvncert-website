@@ -54,11 +54,9 @@ export type TeklifKalemi = {
   konular?: string[];
   miktar: number;
   birim: string;
-  /** KDV hariç birim satış fiyatı. */
+  /** Şirket içi: teklif tutarının bu kaleme düşen payı (KDV hariç). Müşteri yalnızca toplamı görür. */
   fiyat: number;
-  /** Yıllık gözetim bedeli; toplama girmez, bilgi olarak yazar. */
-  gozetim?: number;
-  /** Şirket içi: müşteriye gösterilmez. */
+  /** Şirket içi: kalemin toplam maliyeti (KDV hariç). Bilinmiyorsa yoktur. */
   alis?: number;
   tedarikciId?: number | null;
 };
@@ -73,24 +71,52 @@ export type TeklifDetayi = {
   egitimTarihi?: string;
   baslangic?: string;
   plan?: PlanAsamasi[];
+  /** Tüm standartların toplam yıllık gözetim bedeli; teklif tutarına girmez, bilgi olarak yazar. */
+  gozetim?: number;
 };
 
-export const kalemTutari = (k: TeklifKalemi) => k.miktar * k.fiyat;
-
-export function teklifHesapla(t: { kalemler: TeklifKalemi[]; iskonto: number | string; kdvOrani: number }) {
-  const ara = t.kalemler.reduce((s, k) => s + kalemTutari(k), 0);
-  const iskonto = Math.round((ara * Number(t.iskonto)) / 100);
-  const alis = t.kalemler.reduce((s, k) => s + k.miktar * (k.alis ?? 0), 0);
-  return { ara, iskonto, alis, ...kdvHesapla(ara - iskonto, t.kdvOrani) };
+export function teklifHesapla(t: { kalemler: TeklifKalemi[]; kdvOrani: number }) {
+  const alis = t.kalemler.reduce((s, k) => s + (k.alis ?? 0), 0);
+  return { alis, ...kdvHesapla(t.kalemler.reduce((s, k) => s + k.fiyat, 0), t.kdvOrani) };
 }
 
-/** İndirim düşülmüş kalem tutarları; toplamı teklif matrahına kuruşu kuruşuna eşittir. */
-export function netTutarlar(t: { kalemler: TeklifKalemi[]; iskonto: number | string; kdvOrani: number }): number[] {
-  const { matrah } = teklifHesapla(t);
-  const net = t.kalemler.map((k) => Math.round((kalemTutari(k) * (100 - Number(t.iskonto))) / 100));
-  const fark = matrah - net.reduce((a, b) => a + b, 0);
-  if (fark) net[net.indexOf(Math.max(...net))] += fark;
-  return net;
+/** Maliyet üzerinden en düşük kâr (%). Teklif tutarı buna göre önerilir; altına elle inilebilir. */
+export const EN_DUSUK_KAR = 100;
+export const otomatikTutar = (alis: number) => Math.round((alis * (100 + EN_DUSUK_KAR)) / 100);
+/** Maliyet üzerinden kâr yüzdesi; maliyet yoksa null. Aşağı yuvarlanır ki %99,9 sınırı geçmiş görünmesin. */
+export const karOrani = (matrah: number, alis: number) => (alis > 0 ? Math.floor(((matrah - alis) * 100) / alis) : null);
+
+export type Alis = { ad: string; akreditasyon: string; fiyat: number; tedarikciId: number; tedarikci: string };
+
+/**
+ * Sistem belgelendirme kalemlerinin liste maliyeti (liste ucuzdan pahalıya sıralıdır). Akreditesiz ISO 10002 yalnızca
+ * aynı tedarikçiden 9001 + 14001 + 45001 alınınca ücretsizdir; tek başına listedeki 0 TL geçerli sayılmaz.
+ */
+export function listeMaliyetleri(kalemler: { ad: string; akreditasyon?: string }[], liste: Alis[]) {
+  const bul = kalemler.map((k) => liste.find((a) => a.ad === k.ad && a.akreditasyon === (k.akreditasyon ?? "")) ?? null);
+  const kimden = (no: string) => bul[kalemler.findIndex((k) => k.ad.startsWith(no))];
+  const uc = ["ISO 9001", "ISO 14001", "ISO 45001"].map(kimden);
+  const paket = uc[0] && uc.every((a) => a?.tedarikciId === uc[0]!.tedarikciId) ? uc[0] : null;
+  return kalemler.map((k, i) => {
+    if (k.ad.startsWith("ISO 10002") && !k.akreditasyon) {
+      if (paket) return { fiyat: 0, tedarikciId: paket.tedarikciId, tedarikci: paket.tedarikci, paket: true };
+      if (!bul[i]?.fiyat) return null;
+    }
+    const a = bul[i];
+    return a && { fiyat: a.fiyat, tedarikciId: a.tedarikciId, tedarikci: a.tedarikci, paket: false };
+  });
+}
+
+/** Teklif tutarını kalemlere maliyetleri oranında böler; payların toplamı tutara kuruşu kuruşuna eşittir. */
+export function tutariDagit(kalemler: TeklifKalemi[], tutar: number): TeklifKalemi[] {
+  const bilinen = kalemler.flatMap((k) => (k.alis === undefined ? [] : [k.alis]));
+  const ortalama = bilinen.reduce((a, b) => a + b, 0) / (bilinen.length || 1) || 1;
+  let agirlik = kalemler.map((k) => k.alis ?? ortalama);
+  if (!agirlik.some(Boolean)) agirlik = agirlik.map(() => 1);
+  const toplam = agirlik.reduce((a, b) => a + b, 0);
+  const pay = agirlik.map((a) => Math.round((tutar * a) / toplam));
+  pay[agirlik.indexOf(Math.max(...agirlik))] += tutar - pay.reduce((a, b) => a + b, 0);
+  return kalemler.map((k, i) => ({ ...k, fiyat: pay[i] }));
 }
 
 /** Listelerde görünen durum: süresi dolan ve işlenen teklifler ayrışır. */
@@ -147,7 +173,7 @@ export const SUREC: Partial<Record<TeklifTuru, string[]>> = {
 };
 
 // ---------- Form ----------
-export type KalemGirdisi = { ad: string; akreditasyon: string; urun: string; marka: string; tip: string; slug: string; miktar: string; birim: string; fiyat: string; gozetim: string };
+export type KalemGirdisi = { ad: string; akreditasyon: string; urun: string; marka: string; tip: string; slug: string; miktar: string; birim: string; /** Listede maliyeti olmayan kalem için elle girilir. */ maliyet: string };
 export type PlanGirdisi = { asama: string; faaliyet: string; bas: string; sure: string };
 export type TeklifGirdisi = {
   id?: number;
@@ -157,24 +183,20 @@ export type TeklifGirdisi = {
   yeni: { unvan: string; yetkili: string; email: string; telefon: string };
   tarih: string;
   gecerlilik: string;
-  iskonto: string;
+  /** KDV hariç teklif tutarı; boşsa maliyetten hesaplanır. */
+  tutar: string;
   odeme: string;
   sartlar: string;
-  detay: Omit<TeklifDetayi, "plan"> & { plan: PlanGirdisi[] };
+  detay: Omit<TeklifDetayi, "plan" | "gozetim"> & { plan: PlanGirdisi[]; gozetim: string };
   kalemler: KalemGirdisi[];
 };
 
 const metin = (x: unknown, en: number) => (typeof x === "string" ? x.replace(/\r\n/g, "\n").trim().slice(0, en) : "");
 const tek = (x: unknown, en: number) => metin(x, en).replace(/\s+/g, " ");
 const tam = (x: unknown, en: number) => (/^\d{1,5}$/.test(String(x ?? "").trim()) && Number(x) >= 1 && Number(x) <= en ? Number(x) : null);
-const oranOku = (x: unknown) => {
-  const s = metin(x, 8).replace("%", "").replace(",", ".").trim();
-  if (!s) return 0;
-  return /^\d{1,3}(\.\d{1,2})?$/.test(s) && Number(s) <= 100 ? Number(s) : null;
-};
 
 type Sonuc = {
-  tarih: string; gecerlilik: string; iskonto: number; odeme: string; sartlar: string; detay: TeklifDetayi; kalemler: TeklifKalemi[];
+  tarih: string; gecerlilik: string; tutar: number | null; odeme: string; sartlar: string; detay: TeklifDetayi; kalemler: TeklifKalemi[];
   yeni: { unvan: string; yetkili: string; email: string; telefon: string };
 };
 
@@ -188,9 +210,9 @@ export function teklifOku(g: TeklifGirdisi): string | Sonuc {
   }
   const tarih = metin(g.tarih, 10), gecerlilik = metin(g.gecerlilik, 10);
   if (!tarihGecerli(tarih) || !tarihGecerli(gecerlilik) || gecerlilik < tarih) return "Teklif tarihi ile ondan sonraki bir geçerlilik tarihi girin.";
-  const iskonto = oranOku(g.iskonto);
-  if (iskonto === null) return "İndirim oranı 0 ile 100 arasında olmalıdır.";
-  if (!g.kalemler.length || g.kalemler.length > 40) return { sistem: "En az bir standart seçin.", urun: "En az bir yönetmelik seçin.", egitim: "En az bir eğitim seçin.", danismanlik: "Danışmanlık bedelini girin." }[g.tur];
+  const tutar = metin(g.tutar, 20) ? kurusOku(g.tutar) : null;
+  if (metin(g.tutar, 20) && !tutar) return "Teklif tutarı okunamadı. Örnek: 25.000";
+  if (!g.kalemler.length || g.kalemler.length > 40) return { sistem: "En az bir standart seçin.", urun: "En az bir yönetmelik seçin.", egitim: "En az bir eğitim seçin.", danismanlik: "Danışmanlık konusunu yazın." }[g.tur];
 
   const kalemler: TeklifKalemi[] = [];
   for (const k of g.kalemler) {
@@ -199,16 +221,15 @@ export function teklifOku(g: TeklifGirdisi): string | Sonuc {
     const akreditasyon = tek(k.akreditasyon, 80);
     if (g.tur === "sistem" && !akreditasyon) return `${ad} için akreditasyon seçin.`;
     if (g.tur === "urun" && !tek(k.urun, 300)) return `${ad} için ürün adını yazın.`;
-    const fiyat = kurusOku(k.fiyat);
-    if (fiyat === null) return `${ad} için fiyat girin. Ücretsiz ise 0 yazın.`;
-    const gozetim = metin(k.gozetim, 20) ? kurusOku(k.gozetim) : 0;
-    if (gozetim === null) return `${ad} için gözetim bedeli okunamadı. Örnek: 15.000`;
+    const alis = metin(k.maliyet, 20) ? kurusOku(k.maliyet) : undefined;
+    if (alis === null) return `${ad} için maliyet okunamadı. Örnek: 1.500`;
     const miktar = g.tur === "egitim" ? tam(k.miktar, 10000) : 1;
     if (!miktar) return `${ad} için miktarı tam sayı olarak girin.`;
     kalemler.push({
-      ad, miktar, fiyat,
+      ad, miktar, fiyat: 0,
+      ...(alis === undefined ? {} : { alis }),
       birim: g.tur === "egitim" && Object.hasOwn(BIRIMLER, k.birim) ? k.birim : "adet",
-      ...(g.tur === "sistem" ? { akreditasyon: akreditasyon === AKREDITESIZ ? "" : akreditasyon, gozetim } : {}),
+      ...(g.tur === "sistem" ? { akreditasyon: akreditasyon === AKREDITESIZ ? "" : akreditasyon } : {}),
       ...(g.tur === "urun" ? { urun: tek(k.urun, 300), marka: tek(k.marka, 200), tip: tek(k.tip, 300) } : {}),
       ...(g.tur === "egitim" ? { slug: tek(k.slug, 200) } : {}),
     });
@@ -222,6 +243,9 @@ export function teklifOku(g: TeklifGirdisi): string | Sonuc {
     detay.calisan = tek(d.calisan, 20);
     detay.kapsam = metin(d.kapsam, 3000);
     detay.kapsamEn = metin(d.kapsamEn, 3000);
+    const gozetim = metin(d.gozetim, 20) ? kurusOku(d.gozetim) : 0;
+    if (gozetim === null) return "Yıllık gözetim bedeli okunamadı. Örnek: 15.000";
+    if (gozetim) detay.gozetim = gozetim;
     if (detay.calisan && !tam(detay.calisan, 99999)) return "Çalışan sayısını tam sayı olarak girin.";
   }
   if (g.tur === "egitim") {
@@ -242,5 +266,5 @@ export function teklifOku(g: TeklifGirdisi): string | Sonuc {
       detay.plan.push({ asama, faaliyet: metin(a.faaliyet, 1000), bas: hafta, sure });
     }
   }
-  return { tarih, gecerlilik, iskonto, odeme: metin(g.odeme, 2000), sartlar: metin(g.sartlar, 6000), detay, kalemler, yeni };
+  return { tarih, gecerlilik, tutar, odeme: metin(g.odeme, 2000), sartlar: metin(g.sartlar, 6000), detay, kalemler, yeni };
 }

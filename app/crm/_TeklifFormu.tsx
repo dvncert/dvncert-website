@@ -1,24 +1,23 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Building2, CircleAlert, FileText, Gift, LoaderCircle, Plus, Route, Save, Trash2, Wallet } from "lucide-react";
-import { kurusOku, paraYaz } from "@/lib/crm/hesap";
-import { AKREDITASYONLAR, AKREDITESIZ, BIRIMLER, EGITIM_YONTEMLERI, STANDARTLAR, teklifHesapla, type KalemGirdisi, type PlanGirdisi, type TeklifGirdisi, YONETMELIKLER } from "@/lib/crm/teklif";
+import { Building2, CircleAlert, FileText, Gift, LoaderCircle, Plus, Route, RotateCcw, Save, Trash2, TriangleAlert, Wallet } from "lucide-react";
+import { kdvHesapla, kurusOku, paraYaz } from "@/lib/crm/hesap";
+import { AKREDITASYONLAR, AKREDITESIZ, type Alis, BIRIMLER, EGITIM_YONTEMLERI, EN_DUSUK_KAR, karOrani, listeMaliyetleri, otomatikTutar, STANDARTLAR, type KalemGirdisi, type PlanGirdisi, type TeklifGirdisi, YONETMELIKLER } from "@/lib/crm/teklif";
 import { Ikon, TeklifIkon } from "./_parcalar";
 import { teklifKaydet } from "./teklif-actions";
 
 type Musteri = { id: number; unvan: string; adresler: string };
-type Alis = { ad: string; akreditasyon: string; fiyat: number; tedarikci: string };
 type Egitim = { slug: string; baslik: string; sure: string; grup: string };
 
-const BOS_KALEM: KalemGirdisi = { ad: "", akreditasyon: "", urun: "", marka: "", tip: "", slug: "", miktar: "1", birim: "kisi", fiyat: "", gozetim: "" };
+const BOS_KALEM: KalemGirdisi = { ad: "", akreditasyon: "", urun: "", marka: "", tip: "", slug: "", miktar: "1", birim: "kisi", maliyet: "" };
 const PAKET = ["ISO 9001:2015", "ISO 14001:2015", "ISO 45001:2018", "ISO 10002:2018"];
 const DIGER = "__diger";
 const BASLIK = {
-  sistem: ["Standartlar", "Her standart için akreditasyon ve fiyat girin", "Standart ekle"],
+  sistem: ["Standartlar", "Standart ve akreditasyon seçin, maliyet fiyat listesinden gelir", "Standart ekle"],
   urun: ["Yönetmelikler ve ürünler", "Her satır bir yönetmelik ve bir üründür", "Yönetmelik ekle"],
   egitim: ["Eğitimler", "Süre ve eğitim programı web sitemizden gelir", "Eğitim ekle"],
-  danismanlik: ["Danışmanlık bedeli", "Projenin tamamı için tek tutar", ""],
+  danismanlik: ["", "", ""],
 } as const;
 
 /** Listeden seçim; listede olmayan değer "Diğer" ile yazılır. */
@@ -70,28 +69,36 @@ export default function TeklifFormu({ ilk, musteriler, alislar, egitimler, kdvOr
 
   const standartlar = [...new Set([...STANDARTLAR, ...alislar.map((a) => a.ad)])];
   const akreditasyonlar = [...new Set([...AKREDITASYONLAR, ...alislar.map((a) => a.akreditasyon).filter(Boolean), AKREDITESIZ])];
-  const alisBul = (k: KalemGirdisi) => alislar.find((a) => a.ad === k.ad && a.akreditasyon === (k.akreditasyon === AKREDITESIZ ? "" : k.akreditasyon));
   /** Standart seçilince, fiyat listesinde tek akreditasyon varsa o gelir; hiç yoksa akreditesiz. */
   const standartSec = (ad: string): Partial<KalemGirdisi> => {
     const tum = [...new Set(alislar.filter((x) => x.ad === ad).map((x) => x.akreditasyon))];
     const a = tum.some(Boolean) ? tum.filter(Boolean) : tum.map(() => AKREDITESIZ);
-    return { ad, ...(a.length === 1 ? { akreditasyon: a[0] } : {}) };
+    return { ad, maliyet: "", ...(a.length === 1 ? { akreditasyon: a[0] } : {}) };
   };
   const paketEkle = () => {
     const kalemler = [
       ...g.kalemler.filter((k) => k.ad && !PAKET.includes(k.ad)),
-      ...PAKET.map((ad) => ({ ...BOS_KALEM, ...standartSec(ad), ...g.kalemler.find((k) => k.ad === ad), ...(ad.startsWith("ISO 10002") ? { akreditasyon: AKREDITESIZ, fiyat: "0" } : {}) })),
+      ...PAKET.map((ad) => ({ ...BOS_KALEM, ...standartSec(ad), ...g.kalemler.find((k) => k.ad === ad), ...(ad.startsWith("ISO 10002") ? { akreditasyon: AKREDITESIZ, maliyet: "" } : {}) })),
     ];
     yaz({ kalemler });
     setAnahtar((a) => ({ ...a, kalem: kalemler.map((_, i) => a.son + i), son: a.son + kalemler.length }));
   };
 
   const sayi = (x: string) => Math.max(0, Math.trunc(Number(x)) || 0);
-  const h = teklifHesapla({
-    kalemler: g.kalemler.map((k) => ({ ad: k.ad, birim: k.birim, miktar: tur === "egitim" ? sayi(k.miktar) : 1, fiyat: kurusOku(k.fiyat) ?? 0, alis: tur === "sistem" ? alisBul(k)?.fiyat : 0 })),
-    iskonto: Math.min(100, Math.max(0, Number(g.iskonto.replace("%", "").replace(",", ".")) || 0)),
-    kdvOrani,
-  });
+  // Akreditasyonu seçilmemiş satır listedeki akreditesiz fiyatla eşleşmesin diye boş değer "?" ile aranır.
+  const liste = tur === "sistem" ? listeMaliyetleri(g.kalemler.map((k) => ({ ad: k.ad, akreditasyon: k.akreditasyon === AKREDITESIZ ? "" : k.akreditasyon || "?" })), alislar) : [];
+  const maliyetler = g.kalemler.map((k, i) => liste[i]?.fiyat ?? kurusOku(k.maliyet));
+  const secilen = g.kalemler.map((k, i) => ({ ad: k.ad, maliyet: maliyetler[i] })).filter((k) => k.ad);
+  const eksik = secilen.filter((k) => k.maliyet === null);
+  const maliyet = secilen.reduce((s, k) => s + (k.maliyet ?? 0), 0);
+  const oneri = eksik.length ? 0 : otomatikTutar(maliyet);
+  const elle = g.tutar.trim() !== "";
+  const h = kdvHesapla(elle ? (kurusOku(g.tutar) ?? 0) : oneri, kdvOrani);
+  const kar = h.matrah ? karOrani(h.matrah, maliyet) : null;
+  const tutarMetni = elle ? g.tutar : oneri ? (oneri / 100).toLocaleString("tr-TR") : "";
+  const maliyetGirdisi = (i: number) => (
+    <label>{tur === "danismanlik" ? "Projenin bize maliyeti (KDV hariç)" : "Maliyetimiz (KDV hariç)"}<input inputMode="decimal" className="crm-girdi" value={g.kalemler[i].maliyet} onChange={(e) => kalem(i, { maliyet: e.target.value })} placeholder="1.500" /></label>
+  );
   const haftalar = Math.max(1, ...g.detay.plan.map((a) => sayi(a.bas) + sayi(a.sure) - 1));
   const gruplar = [...new Set(egitimler.map((e) => e.grup))];
   const [baslik, altBaslik, ekle] = BASLIK[tur];
@@ -154,21 +161,23 @@ export default function TeklifFormu({ ilk, musteriler, alislar, egitimler, kdvOr
         </section>
       )}
 
-      <section className="crm-kart crm-talep">
+      {tur !== "danismanlik" && <section className="crm-kart crm-talep">
         <header>
           <TeklifIkon tur={tur} />
           <h2 style={{ flex: 1 }}>{baslik}<small>{altBaslik}</small></h2>
           {tur === "sistem" && <button type="button" className="crm-btn crm-btn-kucuk" onClick={paketEkle}><Gift size={14} /> 9001 + 14001 + 45001, 10002 ücretsiz</button>}
         </header>
         {g.kalemler.map((k, i) => {
-          const a = tur === "sistem" && k.ad && k.akreditasyon ? alisBul(k) : null;
+          const a = liste[i];
+          const secildi = Boolean(k.ad && k.akreditasyon);
           return (
             <div key={anahtar.kalem[i]} className="crm-talep-std crm-kalem">
               <div className="crm-izgara" style={{ margin: 0 }}>
                 {tur === "sistem" && (
                   <>
                     <Sec etiket="Standart" deger={k.ad} secenekler={standartlar} degis={(ad) => kalem(i, standartSec(ad))} />
-                    <Sec etiket="Akreditasyon" deger={k.akreditasyon} secenekler={akreditasyonlar} degis={(akreditasyon) => kalem(i, { akreditasyon })} />
+                    <Sec etiket="Akreditasyon" deger={k.akreditasyon} secenekler={akreditasyonlar} degis={(akreditasyon) => kalem(i, { akreditasyon, maliyet: "" })} />
+                    {secildi && !a && maliyetGirdisi(i)}
                   </>
                 )}
                 {tur === "urun" && (
@@ -192,20 +201,47 @@ export default function TeklifFormu({ ilk, musteriler, alislar, egitimler, kdvOr
                     <label>Birim<select className="crm-girdi" value={k.birim} onChange={(e) => kalem(i, { birim: e.target.value })}>{["kisi", "gun", "grup"].map((b) => <option key={b} value={b}>{BIRIMLER[b]}</option>)}</select></label>
                   </>
                 )}
-                <label>{tur === "egitim" ? "Birim fiyat (KDV hariç)" : "Fiyat (KDV hariç)"}<input inputMode="decimal" className="crm-girdi" value={k.fiyat} onChange={(e) => kalem(i, { fiyat: e.target.value })} placeholder="25.000" /></label>
-                {tur === "sistem" && <label>Yıllık gözetim (isteğe bağlı)<input inputMode="decimal" className="crm-girdi" value={k.gozetim} onChange={(e) => kalem(i, { gozetim: e.target.value })} placeholder="15.000" /></label>}
+                {tur !== "sistem" && maliyetGirdisi(i)}
               </div>
               <footer>
                 <small>
-                  {tur === "sistem" && k.ad && k.akreditasyon && (a ? `Alış: ${paraYaz(a.fiyat)} · ${a.tedarikci}` : k.ad.startsWith("ISO 10002") ? "Üçlü paketle ücretsiz, alış bedeli yok" : "Fiyat listesinde alış fiyatı yok")}
-                  {tur === "egitim" && kurusOku(k.fiyat) !== null && `Tutar: ${paraYaz(sayi(k.miktar) * (kurusOku(k.fiyat) ?? 0))}`}
+                  {tur === "sistem" && secildi && (!a ? "Fiyat listesinde yok, maliyeti siz girin" : a.paket ? `Üçlü paketle ücretsiz · ${a.tedarikci}` : `Maliyet: ${paraYaz(a.fiyat)} · ${a.tedarikci}`)}
                 </small>
-                {tur !== "danismanlik" && <button type="button" className="crm-ikon-btn crm-btn-tehlike" aria-label={`${k.ad || "Kalem"} satırını sil`} onClick={() => kalemSil(i)}><Trash2 size={16} /></button>}
+                <button type="button" className="crm-ikon-btn crm-btn-tehlike" aria-label={`${k.ad || "Kalem"} satırını sil`} onClick={() => kalemSil(i)}><Trash2 size={16} /></button>
               </footer>
             </div>
           );
         })}
-        {ekle && <button type="button" className="crm-btn" style={{ marginTop: 12 }} onClick={kalemEkle}><Plus size={15} /> {ekle}</button>}
+        <button type="button" className="crm-btn" style={{ marginTop: 12 }} onClick={kalemEkle}><Plus size={15} /> {ekle}</button>
+      </section>}
+
+      <section className="crm-kart crm-talep">
+        <header><Ikon ikon={Wallet} renk="teal" /><h2>Maliyet ve teklif tutarı<small>Maliyet ve kârı yalnızca siz görürsünüz; müşteri yalnızca toplam tutarı görür</small></h2></header>
+        {tur === "danismanlik" && <div className="crm-izgara">{maliyetGirdisi(0)}</div>}
+        <div className="crm-maliyet">
+          <TriangleAlert size={22} />
+          <div>
+            <span>Toplam maliyetimiz (KDV hariç)</span>
+            <strong>{paraYaz(maliyet)}</strong>
+            {eksik.length > 0 && <small>Maliyeti girilmeyenler dahil değil: {eksik.map((k) => k.ad).join(", ")}</small>}
+          </div>
+        </div>
+        <div className="crm-izgara">
+          <label>
+            Teklif tutarı (KDV hariç)
+            <input name="tutar" inputMode="decimal" className="crm-girdi" value={tutarMetni} onChange={(e) => yaz({ tutar: e.target.value })} placeholder="25.000" />
+          </label>
+          {tur === "sistem" && <label>Toplam yıllık gözetim bedeli (isteğe bağlı)<input name="gozetim" inputMode="decimal" className="crm-girdi" value={g.detay.gozetim} onChange={(e) => detay({ gozetim: e.target.value })} placeholder="15.000" /></label>}
+        </div>
+        <p className="crm-not">
+          {elle ? "Tutarı siz belirlediniz. " : `Tutar, maliyetin üzerine %${EN_DUSUK_KAR} kâr eklenerek otomatik hesaplanır; isterseniz değiştirin. `}
+          {elle && oneri > 0 && <button type="button" className="crm-btn crm-btn-kucuk" onClick={() => yaz({ tutar: "" })}><RotateCcw size={14} /> Otomatik tutara dön ({paraYaz(oneri)})</button>}
+        </p>
+        <dl className="crm-ozet">
+          <div><dt>Müşterinin göreceği toplam</dt><dd>{paraYaz(h.toplam)}</dd><small>{paraYaz(h.matrah)} + {paraYaz(h.kdv)} KDV</small></div>
+          {kar !== null && <div className={kar < EN_DUSUK_KAR ? "kotu" : "iyi"}><dt>Brüt kâr</dt><dd>{paraYaz(h.matrah - maliyet)}</dd><small>Maliyet üzerinden %{kar}</small></div>}
+        </dl>
+        {kar !== null && kar < EN_DUSUK_KAR && <div className="crm-mesaj crm-mesaj-hata"><CircleAlert size={18} /> Kâr %{kar}, en düşük %{EN_DUSUK_KAR} hedefinin altında. Hedef için tutar en az {paraYaz(otomatikTutar(maliyet))} olmalı. Teklifi yine de kaydedebilirsiniz.</div>}
       </section>
 
       {(tur === "sistem" || tur === "egitim") && (
@@ -239,13 +275,6 @@ export default function TeklifFormu({ ilk, musteriler, alislar, egitimler, kdvOr
       </section>
 
       <section className="crm-kart crm-talep">
-        <header><Ikon ikon={Wallet} renk="teal" /><h2>Toplam</h2></header>
-        <div className="crm-izgara"><label>İndirim (%)<input name="iskonto" inputMode="decimal" className="crm-girdi" value={g.iskonto} onChange={(e) => yaz({ iskonto: e.target.value })} placeholder="0" /></label></div>
-        <dl className="crm-ozet">
-          <div><dt>Genel toplam</dt><dd>{paraYaz(h.toplam)}</dd><small>{paraYaz(h.matrah)} + {paraYaz(h.kdv)} KDV</small></div>
-          {h.iskonto > 0 && <div><dt>İndirim</dt><dd>{paraYaz(h.iskonto)}</dd><small>İndirimsiz {paraYaz(h.ara)}</small></div>}
-          {tur === "sistem" && <div><dt>Brüt kâr (yalnızca siz görürsünüz)</dt><dd style={{ color: h.matrah < h.alis ? "var(--kotu)" : undefined }}>{paraYaz(h.matrah - h.alis)}</dd><small>Alış {paraYaz(h.alis)}</small></div>}
-        </dl>
         {hata && <div role="alert" className="crm-mesaj crm-mesaj-hata" style={{ marginBottom: 14 }}><CircleAlert size={18} /> {hata}</div>}
         <button type="submit" className="crm-btn crm-btn-ana" disabled={bekliyor}>{bekliyor ? <><LoaderCircle size={15} className="crm-don" /> Kaydediliyor</> : <><Save size={15} /> Teklifi kaydet</>}</button>
       </section>

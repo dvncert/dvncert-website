@@ -23,7 +23,7 @@ export default async function TeklifDuzenleyici({ ilk }: { ilk: TeklifGirdisi })
     <TeklifFormu
       ilk={{ ...ilk, musteriId: secili?.id ?? 0, detay: { ...ilk.detay, adresler: ilk.id ? ilk.detay.adresler : (secili?.adresler ?? "") } }}
       musteriler={liste}
-      alislar={alislar.map(({ ad, akreditasyon, fiyat, tedarikci }) => ({ ad, akreditasyon, fiyat, tedarikci }))}
+      alislar={alislar}
       egitimler={ilk.tur === "egitim" ? egitimGruplari().flatMap((g) => g.egitimler.map((e) => ({ slug: e.slug, baslik: e.baslik, sure: e.sure, grup: g.baslik }))) : []}
       kdvOrani={KDV_ORANI}
     />

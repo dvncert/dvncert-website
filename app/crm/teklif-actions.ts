@@ -9,7 +9,7 @@ import { db } from "@/lib/db";
 import { crmCariHareketleri, crmCariler, crmIsler, crmTeklifler } from "@/lib/db/schema";
 import { teklifBildir, teklifFaturaBildir } from "@/lib/crm/bildirim";
 import { bugun, KDV_ORANI, kurusDb, paraYaz, tarihGecerli } from "@/lib/crm/hesap";
-import { isAcilir, netTutarlar, TEKLIF_TURLERI, teklifHesapla, teklifOku, type TeklifGirdisi, type TeklifTuru } from "@/lib/crm/teklif";
+import { isAcilir, otomatikTutar, TEKLIF_TURLERI, teklifHesapla, teklifOku, tutariDagit, type TeklifGirdisi, type TeklifTuru } from "@/lib/crm/teklif";
 import { kalemleriTamamla, teklifGetir } from "@/lib/crm/teklif-veri";
 import { gunEkle, muhatap } from "@/lib/crm/veri";
 import { yetkiKontrol } from "@/lib/crm/yetki";
@@ -36,11 +36,15 @@ export async function teklifKaydet(g: TeklifGirdisi): Promise<{ hata: string }> 
   await yetkiKontrol();
   const o = teklifOku(g);
   if (typeof o === "string") return { hata: o };
-  const { yeni, ...alanlar } = o;
+  const { yeni, tutar, ...alanlar } = o;
+  const kalemler = await kalemleriTamamla(g.tur, o.kalemler);
+  const maliyetsiz = kalemler.filter((k) => k.alis === undefined);
+  if (tutar === null && maliyetsiz.length) return { hata: g.tur === "danismanlik" ? "Maliyeti ya da teklif tutarını girin." : `Maliyeti bilinmiyor: ${maliyetsiz.map((k) => k.ad).join(", ")}. Maliyeti ya da teklif tutarını girin.` };
+  const teklifTutari = tutar ?? otomatikTutar(teklifHesapla({ kalemler, kdvOrani: KDV_ORANI }).alis);
+  if (!teklifTutari) return { hata: "Maliyet 0 TL olduğu için tutar hesaplanamadı. Teklif tutarını girin." };
   const temel = {
     ...alanlar,
-    kalemler: await kalemleriTamamla(g.tur, o.kalemler),
-    iskonto: o.iskonto.toFixed(2),
+    kalemler: tutariDagit(kalemler, teklifTutari),
     odeme: o.odeme || null,
     sartlar: o.sartlar || null,
     guncellenme: new Date(),
@@ -78,10 +82,10 @@ export async function teklifKopyala(fd: FormData) {
   await yetkiKontrol();
   const k = await getir(fd);
   if (!k) return;
-  const { tur, musteriId, kalemler, detay, iskonto, kdvOrani, odeme, sartlar } = k.t;
+  const { tur, musteriId, kalemler, detay, kdvOrani, odeme, sartlar } = k.t;
   const hazirlayan = (await auth())?.user?.name?.slice(0, 160) ?? null;
   const tamam = await kalemleriTamamla(tur, kalemler);
-  const id = await db.transaction((tx) => teklifEkle(tx, { tur, musteriId, kalemler: tamam, detay, iskonto, kdvOrani, odeme, sartlar, hazirlayan, tarih: bugun(), gecerlilik: gunEkle(bugun(), 30) }));
+  const id = await db.transaction((tx) => teklifEkle(tx, { tur, musteriId, kalemler: tamam, detay, kdvOrani, odeme, sartlar, hazirlayan, tarih: bugun(), gecerlilik: gunEkle(bugun(), 30) }));
   don(`${yolu(id)}/duzenle`, "kopya");
 }
 
@@ -131,27 +135,26 @@ export async function teklifYanitiIsle(fd: FormData) {
 const isleme = (tx: Islem, id: number) =>
   tx.update(crmTeklifler).set({ islenme: new Date() }).where(and(eq(crmTeklifler.id, id), eq(crmTeklifler.durum, "onaylandi"), isNull(crmTeklifler.islenme))).returning({ id: crmTeklifler.id });
 
-/** Onaylanan sistem ve ürün teklifleri: her kalem için indirimli tutarla bir iş açılır. */
+/** Onaylanan sistem ve ürün teklifleri: her kalem için bir iş açılır; teklif tutarı işlere maliyet oranında bölünür. */
 export async function tekliftenIsAc(fd: FormData) {
   await yetkiKontrol();
   const k = await getir(fd);
   if (!k || !isAcilir(k.t.tur)) return;
   const { t, musteri } = k;
-  const net = netTutarlar(t);
   const tamam = await db.transaction(async (tx) => {
     if (!(await isleme(tx, t.id)).length) return false;
     await tx.insert(crmIsler).values(
-      t.kalemler.map((x, i) => ({
+      t.kalemler.map((x) => ({
         musteriId: t.musteriId,
         tedarikciId: x.tedarikciId ?? null,
         standart: x.ad,
         akreditasyon: x.akreditasyon ?? "",
         kapsam: (t.tur === "urun" ? [x.urun, x.marka && `Marka: ${x.marka}`, x.tip && `Model / tip: ${x.tip}`].filter(Boolean).join("\n") : t.detay.kapsam) || null,
         kapsamEn: t.detay.kapsamEn || null,
-        satisFiyati: kurusDb(net[i]),
+        satisFiyati: kurusDb(x.fiyat),
         alisFiyati: kurusDb(x.alis ?? 0),
         kdvOrani: t.kdvOrani,
-        notlar: [`Teklif: ${t.no}`, x.gozetim ? `Yıllık gözetim bedeli: ${paraYaz(x.gozetim)} + KDV` : ""].filter(Boolean).join("\n"),
+        notlar: [`Teklif: ${t.no}`, t.detay.gozetim ? `Teklifteki toplam yıllık gözetim bedeli: ${paraYaz(t.detay.gozetim)} + KDV` : ""].filter(Boolean).join("\n"),
       })),
     );
     if (!musteri.belgeAdresleri && t.detay.adresler) await tx.update(crmCariler).set({ belgeAdresleri: t.detay.adresler }).where(eq(crmCariler.id, musteri.id));

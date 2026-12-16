@@ -7,7 +7,7 @@ import { db } from "@/lib/db";
 import { crmBildirimler } from "@/lib/db/schema";
 import { teklifUrl } from "@/lib/crm/bildirim";
 import { bugun, paraYaz, tarihYaz } from "@/lib/crm/hesap";
-import { isAcilir, TEKLIF_TURLERI, teklifDurumu, teklifHesapla, type TeklifTuru } from "@/lib/crm/teklif";
+import { EN_DUSUK_KAR, isAcilir, karOrani, TEKLIF_TURLERI, teklifDurumu, teklifHesapla, type TeklifTuru } from "@/lib/crm/teklif";
 import { teklifGetir } from "@/lib/crm/teklif-veri";
 import { muhatap } from "@/lib/crm/veri";
 import { oturumGerekli } from "@/lib/crm/yetki";
@@ -38,6 +38,9 @@ export default async function TeklifSayfasi({ params }: Props) {
   const kime = await muhatap(musteri);
   const tur = t.tur as TeklifTuru;
   const h = teklifHesapla(t);
+  const kar = karOrani(h.matrah, h.alis);
+  const eksikMaliyet = t.kalemler.filter((k) => k.alis === undefined).length;
+  const dusuk = kar !== null && kar < EN_DUSUK_KAR;
   const acik = t.durum === "taslak" || t.durum === "gonderildi";
   const epostalar = await db.select().from(crmBildirimler).where(eq(crmBildirimler.teklifId, t.id)).orderBy(desc(crmBildirimler.id));
   const kimlik = <input type="hidden" name="id" value={t.id} />;
@@ -80,7 +83,7 @@ export default async function TeklifSayfasi({ params }: Props) {
           </div>
           <div className="crm-kayit-ozet">
             <div><Ikon ikon={Wallet} renk="teal" /><div><span>Toplam (KDV hariç)</span><strong>{paraYaz(h.matrah)}</strong></div></div>
-            {tur === "sistem" && <div><Ikon ikon={TrendingUp} renk={h.matrah < h.alis ? "kirmizi" : "yesil"} /><div><span>Brüt kâr</span><strong className={h.matrah < h.alis ? "crm-borclu" : ""}>{paraYaz(h.matrah - h.alis)}</strong></div></div>}
+            {kar !== null && <div><Ikon ikon={TrendingUp} renk={dusuk ? "kirmizi" : "yesil"} /><div><span>Brüt kâr (%{kar})</span><strong className={dusuk ? "crm-borclu" : ""}>{paraYaz(h.matrah - h.alis)}</strong><small>Maliyet {paraYaz(h.alis)}{eksikMaliyet > 0 && `, ${eksikMaliyet} kalemin maliyeti bilinmiyor`}</small></div></div>}
             <div><Ikon ikon={CalendarClock} renk="mor" /><div><span>Geçerlilik</span><strong>{tarihYaz(t.gecerlilik)}</strong></div></div>
           </div>
         </section>

@@ -1,11 +1,9 @@
 import Image from "next/image";
 import { paraYaz, tarihYaz } from "@/lib/crm/hesap";
-import { AKREDITESIZ, BIRIMLER, kalemTutari, SUREC, TEKLIF_TURLERI, teklifHesapla, type PlanAsamasi, type TeklifTuru } from "@/lib/crm/teklif";
+import { AKREDITESIZ, BIRIMLER, SUREC, TEKLIF_TURLERI, teklifHesapla, type PlanAsamasi, type TeklifTuru } from "@/lib/crm/teklif";
 import type { Cari, Teklif } from "@/lib/crm/teklif-veri";
 import { gunEkle } from "@/lib/crm/veri";
 import { siteConfig } from "@/lib/site-config";
-
-const bedel = (k: number) => (k ? paraYaz(k) : "Ücretsiz");
 
 function ProjePlani({ plan, baslangic }: { plan: PlanAsamasi[]; baslangic?: string }) {
   const hafta = Math.max(...plan.map((a) => a.bas + a.sure - 1));
@@ -28,12 +26,11 @@ function ProjePlani({ plan, baslangic }: { plan: PlanAsamasi[]; baslangic?: stri
   );
 }
 
-/** Teklifin müşteriye giden hali. Alış fiyatı ve tedarikçi burada hiçbir zaman yazılmaz. */
+/** Teklifin müşteriye giden hali. Alış fiyatı, tedarikçi ve kalem bazında fiyat burada hiçbir zaman yazılmaz; müşteri yalnızca toplamı görür. */
 export default function TeklifBelgesi({ t, musteri }: { t: Teklif; musteri: Cari }) {
   const tur = t.tur as TeklifTuru;
   const h = teklifHesapla(t);
   const d = t.detay;
-  const gozetim = t.kalemler.some((k) => k.gozetim);
   const sartlar = (t.sartlar ?? "").split("\n").map((x) => x.trim()).filter(Boolean);
   return (
     <article className="crm-teklif">
@@ -91,31 +88,28 @@ export default function TeklifBelgesi({ t, musteri }: { t: Teklif; musteri: Cari
         <h2>Hizmet ve bedel</h2>
         <table>
           <thead>
-            {tur === "sistem" && <tr><th>Standart</th><th>Akreditasyon</th>{gozetim && <th className="sayi">Yıllık gözetim</th>}<th className="sayi">Bedel</th></tr>}
-            {tur === "urun" && <tr><th>Yönetmelik</th><th>Ürün</th><th className="sayi">Bedel</th></tr>}
-            {tur === "egitim" && <tr><th>Eğitim</th><th className="sayi">Miktar</th><th className="sayi">Birim fiyat</th><th className="sayi">Bedel</th></tr>}
-            {tur === "danismanlik" && <tr><th>Hizmet</th><th className="sayi">Bedel</th></tr>}
+            {tur === "sistem" && <tr><th>Standart</th><th>Akreditasyon</th></tr>}
+            {tur === "urun" && <tr><th>Yönetmelik</th><th>Ürün</th></tr>}
+            {tur === "egitim" && <tr><th>Eğitim</th><th className="sayi">Miktar</th></tr>}
+            {tur === "danismanlik" && <tr><th>Hizmet</th></tr>}
           </thead>
           <tbody>
             {t.kalemler.map((k, i) => (
               <tr key={i}>
                 <td><b>{k.ad}</b>{k.sure && <small>Süre: {k.sure}</small>}</td>
                 {tur === "sistem" && <td>{k.akreditasyon || AKREDITESIZ}</td>}
-                {tur === "sistem" && gozetim && <td className="sayi">{k.gozetim ? paraYaz(k.gozetim) : "—"}</td>}
                 {tur === "urun" && <td>{k.urun}{(k.marka || k.tip) && <small>{[k.marka && `Marka: ${k.marka}`, k.tip && `Model / tip: ${k.tip}`].filter(Boolean).join(" · ")}</small>}</td>}
-                {tur === "egitim" && <><td className="sayi">{k.miktar} {BIRIMLER[k.birim]}</td><td className="sayi">{bedel(k.fiyat)}</td></>}
-                <td className="sayi">{bedel(kalemTutari(k))}</td>
+                {tur === "egitim" && <td className="sayi">{k.miktar} {BIRIMLER[k.birim]}</td>}
               </tr>
             ))}
           </tbody>
         </table>
         <dl className="toplam">
-          {h.iskonto > 0 && <><div><dt>Ara toplam</dt><dd>{paraYaz(h.ara)}</dd></div><div><dt>İndirim (%{Number(t.iskonto).toLocaleString("tr-TR")})</dt><dd>−{paraYaz(h.iskonto)}</dd></div></>}
           <div><dt>Toplam (KDV hariç)</dt><dd>{paraYaz(h.matrah)}</dd></div>
           <div><dt>KDV (%{t.kdvOrani})</dt><dd>{paraYaz(h.kdv)}</dd></div>
           <div className="genel"><dt>Genel toplam</dt><dd>{paraYaz(h.toplam)}</dd></div>
         </dl>
-        {gozetim && <p>Yıllık gözetim bedelleri toplama dahil değildir, KDV hariçtir ve gözetimin yapıldığı yıl faturalandırılır.</p>}
+        {d.gozetim ? <p>Yıllık gözetim bedeli {paraYaz(d.gozetim)} + KDV&apos;dir. Toplama dahil değildir, gözetimin yapıldığı yıl faturalandırılır.</p> : null}
       </section>
 
       {SUREC[tur] && <section><h2>Süreç</h2><ol className="surec">{SUREC[tur].map((x, i) => <li key={x}><i>{i + 1}</i>{x}</li>)}</ol></section>}

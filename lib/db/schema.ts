@@ -574,7 +574,7 @@ export const crmTeklifler = pgTable("crm_teklifler", {
   gecerlilik: varchar("gecerlilik", { length: 10 }).notNull(),
   kalemler: jsonb("kalemler").$type<TeklifKalemi[]>().notNull(),
   detay: jsonb("detay").$type<TeklifDetayi>().notNull(),
-  /** Yüzde. */
+  /** Kullanılmıyor: indirim, teklif tutarı doğrudan değiştirilerek yapılır. */
   iskonto: numeric("iskonto", { precision: 5, scale: 2 }).notNull().default("0"),
   kdvOrani: integer("kdv_orani").notNull().default(20),
   odeme: text("odeme"),
