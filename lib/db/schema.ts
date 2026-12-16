@@ -575,7 +575,7 @@ export const crmTeklifler = pgTable("crm_teklifler", {
   no: varchar("no", { length: 30 }).notNull().unique(),
   revizyon: integer("revizyon").notNull().default(0),
   musteriId: integer("musteri_id").notNull().references(() => crmCariler.id),
-  /** sistem | urun | egitim | danismanlik */
+  /** sistem | urun | egitim | danismanlik | gozetim */
   tur: varchar("tur", { length: 12 }).notNull(),
   /** taslak | gonderildi | onaylandi | reddedildi */
   durum: varchar("durum", { length: 12 }).notNull().default("taslak"),

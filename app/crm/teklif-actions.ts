@@ -10,10 +10,11 @@ import { crmCariHareketleri, crmCariler, crmIsler, crmTeklifler } from "@/lib/db
 import { teklifBildir, teklifFaturaBildir } from "@/lib/crm/bildirim";
 import { crmAyarlari } from "@/lib/crm/ayarlar";
 import { gonderimOku } from "@/lib/crm/gonderim";
-import { bugun, KDV_ORANI, kurusDb, paraYaz, tarihGecerli } from "@/lib/crm/hesap";
+import { bugun, dbKurus, KDV_ORANI, kurusDb, paraYaz, tarihGecerli } from "@/lib/crm/hesap";
 import { parasutHazir } from "@/lib/crm/fatura-kes";
-import { isAcilir, mevcutIsler, otomatikTutar, TEKLIF_TURLERI, teklifHesapla, teklifOku, tutariDagit, type TeklifGirdisi, type TeklifTuru } from "@/lib/crm/teklif";
+import { cariyeIslenir, isAcilir, mevcutIsler, otomatikTutar, TEKLIF_TURLERI, teklifHesapla, teklifOku, tutariDagit, type TeklifGirdisi, type TeklifTuru } from "@/lib/crm/teklif";
 import { kalemleriTamamla, teklifGetir } from "@/lib/crm/teklif-veri";
+import { gozetimiBitir, gozetimKalemleri, gozetimlereYansit, teklifGozetimleri } from "@/lib/crm/gozetim";
 import { gunEkle, isiCariyeIsle } from "@/lib/crm/veri";
 import { yetkiKontrol } from "@/lib/crm/yetki";
 
@@ -40,7 +41,8 @@ export async function teklifKaydet(g: TeklifGirdisi): Promise<{ hata: string }> 
   const o = teklifOku(g);
   if (typeof o === "string") return { hata: o };
   const { yeni, tutar, ...alanlar } = o;
-  const kalemler = await kalemleriTamamla(g.tur, o.kalemler);
+  const kalemler = g.tur === "gozetim" ? await gozetimKalemleri(o.kalemler, Number(g.musteriId), g.id ? Number(g.id) : undefined) : await kalemleriTamamla(g.tur, o.kalemler);
+  if (typeof kalemler === "string") return { hata: kalemler };
   const maliyetsiz = kalemler.filter((k) => k.alis === undefined);
   if (tutar === null && maliyetsiz.length) return { hata: g.tur === "danismanlik" ? "Maliyeti ya da teklif tutarını girin." : `Maliyeti bilinmiyor: ${maliyetsiz.map((k) => k.ad).join(", ")}. Maliyeti ya da teklif tutarını girin.` };
   const teklifTutari = tutar ?? otomatikTutar(teklifHesapla({ kalemler, kdvOrani: KDV_ORANI }).alis);
@@ -64,11 +66,16 @@ export async function teklifKaydet(g: TeklifGirdisi): Promise<{ hata: string }> 
     if (!musteriId) return { hata: "Müşteri seçin." };
     // Müşteriye gitmiş teklif değişirse yeni revizyon olur ve yeniden gönderilmesi gerekir.
     const gitmis = eski.t.durum !== "taslak";
-    const [ok] = await db
-      .update(crmTeklifler)
-      .set({ ...temel, musteriId, ...(gitmis ? { durum: "taslak", revizyon: eski.t.revizyon + 1, gonderimTarihi: null, goruntulenme: null, hatirlatma: null, yanitTarihi: null, yanitlayan: null, yanitGorev: null, yanitNotu: null } : {}) })
-      .where(and(eq(crmTeklifler.id, eski.t.id), eq(crmTeklifler.durum, eski.t.durum), eq(crmTeklifler.revizyon, eski.t.revizyon), ne(crmTeklifler.durum, "onaylandi")))
-      .returning({ id: crmTeklifler.id });
+    const ok = await db.transaction(async (tx) => {
+      const [y] = await tx
+        .update(crmTeklifler)
+        .set({ ...temel, musteriId, ...(gitmis ? { durum: "taslak", revizyon: eski.t.revizyon + 1, gonderimTarihi: null, goruntulenme: null, hatirlatma: null, yanitTarihi: null, yanitlayan: null, yanitGorev: null, yanitNotu: null } : {}) })
+        .where(and(eq(crmTeklifler.id, eski.t.id), eq(crmTeklifler.durum, eski.t.durum), eq(crmTeklifler.revizyon, eski.t.revizyon), ne(crmTeklifler.durum, "onaylandi")))
+        .returning({ id: crmTeklifler.id });
+      // Yeni revizyon henüz gönderilmedi; çıkarılan belgeler de yeniden bildirim bekler.
+      if (y && gitmis) await gozetimlereYansit(tx, eski.t, "bekliyor");
+      return y;
+    });
     if (!ok) return { hata: "Teklif onaylandığı veya başka bir yerde değiştiği için kaydedilemedi. Sayfayı yenileyin." };
     don(yolu(ok.id), "kaydedildi");
   }
@@ -84,7 +91,7 @@ export async function teklifKaydet(g: TeklifGirdisi): Promise<{ hata: string }> 
 export async function teklifKopyala(fd: FormData) {
   await yetkiKontrol();
   const k = await getir(fd);
-  if (!k) return;
+  if (!k || k.t.tur === "gozetim") return;
   const { tur, musteriId, kalemler, detay, kdvOrani, odeme, sartlar } = k.t;
   const hazirlayan = (await auth())?.user?.name?.slice(0, 160) ?? null;
   const tamam = await kalemleriTamamla(tur, kalemler);
@@ -96,7 +103,11 @@ export async function teklifSil(fd: FormData) {
   await yetkiKontrol();
   const k = await getir(fd);
   if (!k) return;
-  const [s] = await db.delete(crmTeklifler).where(and(eq(crmTeklifler.id, k.t.id), isNull(crmTeklifler.islenme))).returning({ id: crmTeklifler.id });
+  const s = await db.transaction(async (tx) => {
+    const [y] = await tx.delete(crmTeklifler).where(and(eq(crmTeklifler.id, k.t.id), isNull(crmTeklifler.islenme))).returning({ id: crmTeklifler.id });
+    if (y) await gozetimlereYansit(tx, k.t, "bekliyor");
+    return y;
+  });
   if (!s) don(yolu(k.t.id), "teklifislendi");
   don("/crm/teklifler", "silindi");
 }
@@ -115,10 +126,14 @@ export async function teklifGonder(fd: FormData) {
     if (!(await teklifBildir(k.t, k.musteri, g))) don(geri, "gonderilemedi");
     if (g.deneme) don(geri, "deneme");
   }
-  await db
-    .update(crmTeklifler)
-    .set({ durum: "gonderildi", gonderimTarihi: new Date(), hatirlatma: null })
-    .where(and(eq(crmTeklifler.id, k.t.id), eq(crmTeklifler.durum, k.t.durum), eq(crmTeklifler.revizyon, k.t.revizyon)));
+  await db.transaction(async (tx) => {
+    const [y] = await tx
+      .update(crmTeklifler)
+      .set({ durum: "gonderildi", gonderimTarihi: new Date(), hatirlatma: null })
+      .where(and(eq(crmTeklifler.id, k.t.id), eq(crmTeklifler.durum, k.t.durum), eq(crmTeklifler.revizyon, k.t.revizyon)))
+      .returning({ id: crmTeklifler.id });
+    if (y) await gozetimlereYansit(tx, k.t, "bildirildi");
+  });
   don(geri, paylas ? "baglanti" : "gonderildi");
 }
 
@@ -127,11 +142,16 @@ export async function teklifYanitiIsle(fd: FormData) {
   await yetkiKontrol();
   const k = await getir(fd);
   const durum = String(fd.get("durum"));
-  if (!k || !["onaylandi", "reddedildi"].includes(durum)) return;
-  await db
-    .update(crmTeklifler)
-    .set({ durum, yanitTarihi: new Date(), yanitlayan: null, yanitGorev: null, yanitNotu: "Yanıt ekip tarafından işlendi" })
-    .where(and(eq(crmTeklifler.id, k.t.id), eq(crmTeklifler.durum, k.t.durum), eq(crmTeklifler.revizyon, k.t.revizyon), isNull(crmTeklifler.islenme)));
+  if (!k || (durum !== "onaylandi" && durum !== "reddedildi")) return;
+  const yanitNotu = "Yanıt ekip tarafından işlendi";
+  await db.transaction(async (tx) => {
+    const [y] = await tx
+      .update(crmTeklifler)
+      .set({ durum, yanitTarihi: new Date(), yanitlayan: null, yanitGorev: null, yanitNotu })
+      .where(and(eq(crmTeklifler.id, k.t.id), eq(crmTeklifler.durum, k.t.durum), eq(crmTeklifler.revizyon, k.t.revizyon), isNull(crmTeklifler.islenme)))
+      .returning({ id: crmTeklifler.id });
+    if (y) await gozetimlereYansit(tx, k.t, durum, yanitNotu);
+  });
   don(yolu(k.t.id), "kaydedildi");
 }
 
@@ -185,7 +205,7 @@ export async function tekliftenIsAc(fd: FormData) {
 export async function teklifiCariyeIsle(fd: FormData) {
   await yetkiKontrol();
   const k = await getir(fd);
-  if (!k || isAcilir(k.t.tur)) return;
+  if (!k || !cariyeIslenir(k.t.tur)) return;
   const { t, musteri } = k;
   const tarih = String(fd.get("tarih") ?? "");
   if (!tarihGecerli(tarih)) don(yolu(t.id), "tarih");
@@ -206,4 +226,21 @@ export async function teklifiCariyeIsle(fd: FormData) {
   const ok = await teklifFaturaBildir(t, musteri, tarih);
   if (ok) await db.update(crmTeklifler).set({ faturaBildirimi: new Date() }).where(eq(crmTeklifler.id, t.id));
   don(yolu(t.id), ok ? "belge" : "muhasebe");
+}
+
+/** Onaylanan gözetim teklifi: bütün gözetimler anlaşılan fiyatlarla tamamlanır, yenilemeler için yeni iş açılır. */
+export async function teklifGozetimleriniTamamla(fd: FormData) {
+  await yetkiKontrol();
+  const k = await getir(fd);
+  if (!k || k.t.tur !== "gozetim" || k.t.durum !== "onaylandi" || k.t.islenme) return;
+  const tarih = String(fd.get("tarih") ?? "");
+  if (!tarihGecerli(tarih)) don(yolu(k.t.id), "tarih");
+  let mesaj = "kaydedildi";
+  for (const x of await teklifGozetimleri(k.t.kalemler)) {
+    if (x.g.durum === "tamamlandi") continue;
+    const alis = x.is.tedarikciId ? dbKurus(x.g.alisFiyati) : 0;
+    const r = await gozetimiBitir(x, { tarih, satis: dbKurus(x.g.satisFiyati), satisFaturali: x.g.satisFaturali, alis, alisFaturali: x.g.alisFaturali });
+    if (r && "mesaj" in r && r.mesaj !== "kaydedildi") mesaj = r.mesaj;
+  }
+  don(yolu(k.t.id), mesaj);
 }

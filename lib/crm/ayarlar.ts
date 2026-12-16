@@ -6,9 +6,9 @@ import { siteConfig } from "@/lib/site-config";
 import type { Banka } from "./banka";
 import { type Yazi, YAZILAR, type YaziKodu } from "./yazilar";
 
-const ANAHTARLAR = ["crm.ekipEposta", "crm.muhasebeEposta", "crm.denemeEposta", "crm.otomatikGonderim", "crm.unvan", "crm.banka", "crm.iban"];
+const ANAHTARLAR = ["crm.ekipEposta", "crm.muhasebeEposta", "crm.denemeEposta", "crm.unvan", "crm.banka", "crm.iban"];
 
-export type CrmAyarlari = { ekipEposta: string; muhasebeEposta: string; denemeEposta: string; otomatikGonderim: boolean } & Banka;
+export type CrmAyarlari = { ekipEposta: string; muhasebeEposta: string; denemeEposta: string; } & Banka;
 
 export async function crmAyarlari(): Promise<CrmAyarlari> {
   const satirlar = await db.select().from(siteAyarlari).where(inArray(siteAyarlari.anahtar, ANAHTARLAR));
@@ -19,7 +19,6 @@ export async function crmAyarlari(): Promise<CrmAyarlari> {
     ekipEposta,
     denemeEposta: h.get("crm.denemeEposta") || ekipEposta,
     muhasebeEposta: h.get("crm.muhasebeEposta") || varsayilan,
-    otomatikGonderim: h.get("crm.otomatikGonderim") === "1",
     unvan: h.get("crm.unvan") || siteConfig.ticariUnvan,
     banka: h.get("crm.banka") ?? "",
     iban: h.get("crm.iban") ?? "",
@@ -29,7 +28,7 @@ export async function crmAyarlari(): Promise<CrmAyarlari> {
 /** Yalnızca verilen ayarları yazar; Ayarlar'daki her kart kendi alanlarını kaydeder. */
 export async function crmAyarYaz(a: Partial<CrmAyarlari>): Promise<void> {
   for (const [ad, v] of Object.entries(a)) {
-    const anahtar = `crm.${ad}`, deger = typeof v === "boolean" ? (v ? "1" : "0") : v;
+    const anahtar = `crm.${ad}`, deger = v;
     await db
       .insert(siteAyarlari)
       .values({ anahtar, deger })

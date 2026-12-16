@@ -3,7 +3,7 @@ import { crmAyarlari } from "@/lib/crm/ayarlar";
 import { BANKA_BASLIGI, bankaSatirlari } from "@/lib/crm/banka";
 import { paraYaz, tarihYaz } from "@/lib/crm/hesap";
 import { kaseImza, kaseUrl } from "@/lib/crm/kase";
-import { AKREDITESIZ, BIRIMLER, SUREC, TEKLIF_TURLERI, teklifHesapla, type PlanAsamasi, type TeklifTuru } from "@/lib/crm/teklif";
+import { AKREDITESIZ, BIRIMLER, SUREC, teklifBasligi, teklifHesapla, type PlanAsamasi, type TeklifTuru } from "@/lib/crm/teklif";
 import type { Cari, Teklif } from "@/lib/crm/teklif-veri";
 import { gunEkle } from "@/lib/crm/veri";
 import { siteConfig } from "@/lib/site-config";
@@ -42,7 +42,7 @@ export default async function TeklifBelgesi({ t, musteri }: { t: Teklif; musteri
       <header>
         <Image src="/logo.webp" alt="DVN Cert" width={180} height={99} priority style={{ height: 58, width: "auto" }} />
         <div>
-          <h1>{TEKLIF_TURLERI[tur].ad} Teklifi</h1>
+          <h1>{teklifBasligi(tur)}</h1>
           <p>{t.no}{t.revizyon ? ` · Revizyon ${t.revizyon}` : ""}</p>
         </div>
       </header>
@@ -97,13 +97,15 @@ export default async function TeklifBelgesi({ t, musteri }: { t: Teklif; musteri
             {tur === "urun" && <tr><th>Yönetmelik</th><th>Ürün</th></tr>}
             {tur === "egitim" && <tr><th>Eğitim</th><th className="sayi">Miktar</th></tr>}
             {tur === "danismanlik" && <tr><th>Hizmet</th></tr>}
+            {tur === "gozetim" && <tr><th>Belge</th><th>İşlem</th><th className="sayi">Planlanan tarih</th></tr>}
           </thead>
           <tbody>
             {t.kalemler.map((k, i) => (
               <tr key={i}>
-                <td><b>{k.ad}</b>{k.sure && <small>Süre: {k.sure}</small>}</td>
+                <td><b>{k.ad}</b>{k.sure && <small>Süre: {k.sure}</small>}{tur === "gozetim" && k.akreditasyon && <small>{k.akreditasyon}</small>}</td>
                 {tur === "sistem" && <td>{k.akreditasyon || AKREDITESIZ}</td>}
                 {tur === "urun" && <td>{k.urun}{(k.marka || k.tip) && <small>{[k.marka && `Marka: ${k.marka}`, k.tip && `Model / tip: ${k.tip}`].filter(Boolean).join(" · ")}</small>}</td>}
+                {tur === "gozetim" && <><td>{k.islem}</td><td className="sayi">{tarihYaz(k.planlanan)}</td></>}
                 {tur === "egitim" && <td className="sayi">{k.miktar} {BIRIMLER[k.birim]}</td>}
               </tr>
             ))}

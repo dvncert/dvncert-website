@@ -8,8 +8,8 @@ import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { crmBildirimler, crmEvraklar, crmIsler, crmMutabakatlar } from "@/lib/db/schema";
 import { crmAyarlari, yaziSablonuYaz } from "@/lib/crm/ayarlar";
-import { ekstreGonder, type Gonderim, gozetimBildir, odemeHatirlat, sertifikaMusteriyeGonder, yaziTestGonder } from "@/lib/crm/bildirim";
-import { cariEkstresi, cariGetir, gonderimOku, gozetimGetir, gunBasi, odemesiGecikenler, sertifikalar } from "@/lib/crm/gonderim";
+import { ekstreGonder, type Gonderim, odemeHatirlat, sertifikaMusteriyeGonder, yaziTestGonder } from "@/lib/crm/bildirim";
+import { cariEkstresi, cariGetir, gonderimOku, gunBasi, odemesiGecikenler, sertifikalar } from "@/lib/crm/gonderim";
 import { bugun, epostaListesi, tarihGecerli } from "@/lib/crm/hesap";
 import { muhatap } from "@/lib/crm/veri";
 import { bilinmeyenAlanlar, odemeDegerleri, YAZILAR, yaziDoldur, type YaziKodu } from "@/lib/crm/yazilar";
@@ -53,18 +53,6 @@ export async function sertifikaGonderildiSay(fd: FormData) {
   const liste = (await sertifikalar(eq(crmIsler.musteriId, id))).filter((x) => !x.epostaTarihi);
   if (liste.length) await db.update(crmEvraklar).set({ epostaTarihi: new Date() }).where(inArray(crmEvraklar.id, liste.map((x) => x.evrakId)));
   don(`/crm/cariler/${id}?sekme=isler`, "kaydedildi");
-}
-
-// ============ GÖZETİM BİLDİRİMİ ============
-export async function gozetimGonder(fd: FormData) {
-  await yetkiKontrol();
-  const k = await gozetimGetir(Number(fd.get("gozetimId")));
-  if (!k) return;
-  const geri = `/crm/gonder/gozetim/${k.g.id}`;
-  const g = await gonderimiAl(fd, geri);
-  const ok = await gozetimBildir(k.g, k.is, k.musteri, g);
-  if (!ok || g.deneme) don(geri, ok ? "denemegitti" : "gonderilemedi");
-  don(`/crm/isler/${k.is.id}?sekme=gozetim`, "gonderildi");
 }
 
 // ============ CARİ EKSTRE ============

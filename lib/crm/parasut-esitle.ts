@@ -8,7 +8,7 @@ import { sifrele } from "@/lib/kripto";
 import { bugun, dbKurus, EVRAK_MAKS_BAYT, gozetimAdi, kurusDb, PARCA_BAYT, tarihGecerli } from "./hesap";
 import { type Kaynak, metin, ParasutHatasi, parasutOku, type Yanit } from "./parasut";
 import { firmaAnahtari } from "./parasut-esleme";
-import { isAcilir, TEKLIF_TURLERI, teklifHesapla, type TeklifTuru } from "./teklif";
+import { cariyeIslenir, TEKLIF_TURLERI, teklifHesapla, type TeklifTuru } from "./teklif";
 import { cariyeIsle } from "./veri";
 
 const DURUM = "crm.parasutDurum";
@@ -266,7 +266,7 @@ export async function eslesmeyiKaldir(cariId: number) {
   }
   for (const t of await db.select().from(crmTeklifler).where(and(eq(crmTeklifler.musteriId, cariId), isNotNull(crmTeklifler.islenme)))) {
     const x = teklifHesapla(t);
-    if (isAcilir(t.tur) || !x.toplam || !t.islenme) continue;
+    if (!cariyeIslenir(t.tur) || !x.toplam || !t.islenme) continue;
     const tarih = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" }).format(t.islenme);
     await db
       .insert(h)

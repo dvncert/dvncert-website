@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Building2, CircleAlert, FileText, Gift, LoaderCircle, Plus, Route, RotateCcw, Save, Trash2, TriangleAlert, Wallet } from "lucide-react";
-import { kdvHesapla, kurusOku, paraYaz } from "@/lib/crm/hesap";
+import { Building2, CalendarClock, CircleAlert, FileText, Gift, LoaderCircle, Plus, Route, RotateCcw, Save, Trash2, TriangleAlert, Wallet } from "lucide-react";
+import type { UygunGozetim } from "@/lib/crm/gozetim";
+import { gunFarki, bugun, kdvHesapla, kurusOku, paraYaz, tarihYaz } from "@/lib/crm/hesap";
 import { AKREDITASYONLAR, AKREDITESIZ, type Alis, BIRIMLER, EGITIM_YONTEMLERI, EN_DUSUK_KAR, karOrani, listeMaliyetleri, otomatikTutar, STANDARTLAR, type KalemGirdisi, type PlanGirdisi, type TeklifGirdisi, YONETMELIKLER } from "@/lib/crm/teklif";
 import { Ikon, TeklifIkon } from "./_parcalar";
 import { teklifKaydet } from "./teklif-actions";
@@ -18,6 +19,7 @@ const BASLIK = {
   urun: ["Yönetmelikler ve ürünler", "Her satır bir yönetmelik ve bir üründür", "Yönetmelik ekle"],
   egitim: ["Eğitimler", "Süre ve eğitim programı web sitemizden gelir", "Eğitim ekle"],
   danismanlik: ["", "", ""],
+  gozetim: ["", "", ""],
 } as const;
 
 /** Listeden seçim; listede olmayan değer "Diğer" ile yazılır. */
@@ -37,7 +39,7 @@ function Sec({ etiket, deger, secenekler, degis }: { etiket: string; deger: stri
   );
 }
 
-export default function TeklifFormu({ ilk, musteriler, alislar, egitimler, kdvOrani }: { ilk: TeklifGirdisi; musteriler: Musteri[]; alislar: Alis[]; egitimler: Egitim[]; kdvOrani: number }) {
+export default function TeklifFormu({ ilk, musteriler, alislar, egitimler, gozetimler, kdvOrani }: { ilk: TeklifGirdisi; musteriler: Musteri[]; alislar: Alis[]; egitimler: Egitim[]; gozetimler: UygunGozetim[]; kdvOrani: number }) {
   const { tur } = ilk;
   const [g, setG] = useState(ilk);
   // Satır silinince React doğru satırı kaldırsın diye her satırın sabit bir anahtarı var.
@@ -116,7 +118,7 @@ export default function TeklifFormu({ ilk, musteriler, alislar, egitimler, kdvOr
       <section className="crm-kart crm-talep">
         <header><Ikon ikon={Building2} renk="mavi" /><h2>Müşteri ve tarih</h2></header>
         <div className="crm-izgara" style={{ margin: 0 }}>
-          <label className="crm-tam">
+          {tur === "gozetim" ? <p className="crm-tam" style={{ margin: 0 }}><b>{musteriler.find((m) => m.id === g.musteriId)?.unvan}</b></p> : <label className="crm-tam">
             Müşteri
             <select
               name="musteriId" className="crm-girdi" value={g.musteriId}
@@ -129,7 +131,7 @@ export default function TeklifFormu({ ilk, musteriler, alislar, egitimler, kdvOr
               <option value={0}>{g.id ? "Seçin" : "Yeni müşteri (bilgilerini aşağıya yazın)"}</option>
               {musteriler.map((m) => <option key={m.id} value={m.id}>{m.unvan}</option>)}
             </select>
-          </label>
+          </label>}
           {!g.musteriId && !g.id && (["unvan", "yetkili", "email", "telefon"] as const).map((a) => (
             <label key={a} className={a === "unvan" ? "crm-tam" : undefined}>
               {{ unvan: "Ticari ünvan", yetkili: "Yetkili", email: "E-posta", telefon: "Telefon" }[a]}
@@ -161,7 +163,28 @@ export default function TeklifFormu({ ilk, musteriler, alislar, egitimler, kdvOr
         </section>
       )}
 
-      {tur !== "danismanlik" && <section className="crm-kart crm-talep">
+      {tur === "gozetim" && (
+        <section className="crm-kart crm-talep">
+          <header><Ikon ikon={CalendarClock} renk="sari" /><h2>Belgeler<small>Tek bildirimde yer alacak belgeleri seçin; müşteri yalnızca toplam tutarı görür</small></h2></header>
+          {gozetimler.map((x) => {
+            const i = g.kalemler.findIndex((k) => k.gozetimId === x.id), kalan = gunFarki(bugun(), x.tarih);
+            return (
+              <div key={x.id} className="crm-talep-std crm-kalem">
+                <div className="crm-izgara" style={{ margin: 0 }}>
+                  <label className="crm-onay">
+                    <input type="checkbox" checked={i >= 0} onChange={() => yaz({ kalemler: i >= 0 ? g.kalemler.filter((_, j) => j !== i) : [...g.kalemler, { ...BOS_KALEM, ad: x.standart, gozetimId: x.id }] })} />
+                    <span><b>{[x.standart, x.akreditasyon].filter(Boolean).join(" · ")}</b><small>{x.islem}, {tarihYaz(x.tarih)} ({kalan < 0 ? `${-kalan} gün geçti` : kalan === 0 ? "bugün" : `${kalan} gün kaldı`})</small></span>
+                  </label>
+                  {i >= 0 && maliyetGirdisi(i)}
+                </div>
+                {(x.satis > 0 || x.alis > 0 || x.anlasilan) && <footer><small>{[x.satis > 0 && `Belgelendirme satışı ${paraYaz(x.satis)} + KDV`, x.alis > 0 && `belgelendirme maliyeti ${paraYaz(x.alis)}`, x.anlasilan && `İlk teklifteki toplam yıllık gözetim bedeli ${x.anlasilan}`].filter(Boolean).join(" · ")}</small></footer>}
+              </div>
+            );
+          })}
+        </section>
+      )}
+
+      {tur !== "danismanlik" && tur !== "gozetim" && <section className="crm-kart crm-talep">
         <header>
           <TeklifIkon tur={tur} />
           <h2 style={{ flex: 1 }}>{baslik}<small>{altBaslik}</small></h2>

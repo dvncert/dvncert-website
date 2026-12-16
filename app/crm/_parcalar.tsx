@@ -60,7 +60,7 @@ export function Ikon({ ikon: I, renk = "teal" }: { ikon: LucideIcon; renk?: stri
   return <span className={`crm-ikon crm-t-${renk}`} aria-hidden><I size={20} strokeWidth={1.75} /></span>;
 }
 
-const TEKLIF_IKONLARI: Record<TeklifTuru, [LucideIcon, string]> = { sistem: [Award, "teal"], urun: [PackageCheck, "mavi"], egitim: [GraduationCap, "mor"], danismanlik: [Route, "turuncu"] };
+const TEKLIF_IKONLARI: Record<TeklifTuru, [LucideIcon, string]> = { sistem: [Award, "teal"], urun: [PackageCheck, "mavi"], egitim: [GraduationCap, "mor"], danismanlik: [Route, "turuncu"], gozetim: [CalendarClock, "sari"] };
 export function TeklifIkon({ tur, buyuk }: { tur: TeklifTuru; buyuk?: boolean }) {
   const [I, renk] = TEKLIF_IKONLARI[tur];
   return <span className={`crm-ikon crm-t-${renk} ${buyuk ? "buyuk" : ""}`} aria-hidden><I size={buyuk ? 30 : 20} strokeWidth={1.75} /></span>;

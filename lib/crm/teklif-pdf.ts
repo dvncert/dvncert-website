@@ -6,7 +6,7 @@ import { crmAyarlari } from "./ayarlar";
 import { BANKA_BASLIGI, bankaSatirlari } from "./banka";
 import { paraYaz, tarihYaz } from "./hesap";
 import { kaseImza } from "./kase";
-import { AKREDITESIZ, BIRIMLER, SUREC, TEKLIF_TURLERI, teklifHesapla, type TeklifTuru } from "./teklif";
+import { AKREDITESIZ, BIRIMLER, SUREC, teklifBasligi, teklifHesapla, type TeklifTuru } from "./teklif";
 import type { Cari, Teklif } from "./teklif-veri";
 import { gunEkle } from "./veri";
 
@@ -15,7 +15,7 @@ const dosya = (...p: string[]) => path.join(/*turbopackIgnore: true*/ process.cw
 const SOL = 46, GENIS = 595.28 - 2 * SOL, ALT = 841.89 - 62;
 const TEAL = "#155e6b", KOYU = "#14252d", ORTA = "#33414a", SOLUK = "#64757e", CIZGI = "#dfe7ea";
 
-export const teklifPdfAdi = (t: { no: string; revizyon: number }) => `${t.no}${t.revizyon ? `-Rev${t.revizyon}` : ""}-Teklif.pdf`;
+export const teklifPdfAdi = (t: { no: string; revizyon: number; tur: string }) => `${t.no}${t.revizyon ? `-Rev${t.revizyon}` : ""}-${t.tur === "gozetim" ? "Gozetim-Bildirimi" : "Teklif"}.pdf`;
 
 type Kolon = { baslik: string; en: number; sag?: boolean };
 type Hucre = { metin: string; alt?: string };
@@ -27,7 +27,7 @@ type Hucre = { metin: string; alt?: string };
 export async function teklifPdf(t: Teklif, musteri: Cari): Promise<Buffer> {
   const tur = t.tur as TeklifTuru, h = teklifHesapla(t), d = t.detay, [kase, ayar] = await Promise.all([kaseImza(), crmAyarlari()]), banka = bankaSatirlari(ayar);
   const N = dosya("lib/crm/yazi/Inter-Regular.ttf"), K = dosya("lib/crm/yazi/Inter-SemiBold.ttf");
-  const doc = new PDFDocument({ size: "A4", margins: { top: 46, bottom: 0, left: SOL, right: SOL }, bufferPages: true, font: N, info: { Title: `${t.no} ${TEKLIF_TURLERI[tur].ad} Teklifi`, Author: siteConfig.ticariUnvan } });
+  const doc = new PDFDocument({ size: "A4", margins: { top: 46, bottom: 0, left: SOL, right: SOL }, bufferPages: true, font: N, info: { Title: `${t.no} ${teklifBasligi(tur)}`, Author: siteConfig.ticariUnvan } });
   const parcalar: Buffer[] = [];
   const bitti = new Promise<Buffer>((ok, hata) => doc.on("data", (x: Buffer) => parcalar.push(x)).on("end", () => ok(Buffer.concat(parcalar))).on("error", hata));
   let y = 46;
@@ -76,7 +76,7 @@ export async function teklifPdf(t: Teklif, musteri: Cari): Promise<Buffer> {
 
   // ---- Başlık ve taraflar
   doc.image(dosya("public/logo.png"), SOL, y, { height: 48 });
-  yaz(K, 16, TEAL, `${TEKLIF_TURLERI[tur].ad} Teklifi`, SOL + 130, y + 6, GENIS - 130, "right");
+  yaz(K, 16, TEAL, teklifBasligi(tur), SOL + 130, y + 6, GENIS - 130, "right");
   yaz(N, 9.5, SOLUK, `${t.no}${t.revizyon ? ` · Revizyon ${t.revizyon}` : ""}`, SOL + 130, y + 29, GENIS - 130, "right");
   y += 60; cizgi(y, TEAL, 1.6); y += 14;
   const sutun = (x: number, en: number, satirlar: [string, number, string, string][]) => satirlar.reduce((yy, [f, p, r, m]) => yy + yaz(f, p, r, m, x, yy, en) + 2, y);
@@ -115,11 +115,13 @@ export async function teklifPdf(t: Teklif, musteri: Cari): Promise<Buffer> {
     urun: [{ baslik: "Yönetmelik", en: yari }, { baslik: "Ürün", en: yari }],
     egitim: [{ baslik: "Eğitim", en: GENIS - 100 }, { baslik: "Miktar", en: 100, sag: true }],
     danismanlik: [{ baslik: "Hizmet", en: GENIS }],
+    gozetim: [{ baslik: "Belge", en: GENIS * 0.46 }, { baslik: "İşlem", en: GENIS * 0.3 }, { baslik: "Planlanan tarih", en: GENIS * 0.24, sag: true }],
   };
   tablo(kolonlar[tur], t.kalemler.map((k) => {
     const ilk = { metin: k.ad, alt: k.sure && `Süre: ${k.sure}` };
     if (tur === "sistem") return [ilk, { metin: k.akreditasyon || AKREDITESIZ }];
     if (tur === "urun") return [ilk, { metin: k.urun ?? "", alt: [k.marka && `Marka: ${k.marka}`, k.tip && `Model / tip: ${k.tip}`].filter(Boolean).join(" · ") }];
+    if (tur === "gozetim") return [{ metin: k.ad, alt: k.akreditasyon }, { metin: k.islem ?? "" }, { metin: tarihYaz(k.planlanan) }];
     return tur === "egitim" ? [ilk, { metin: `${k.miktar} ${BIRIMLER[k.birim]}` }] : [ilk];
   }));
   yer(80); y += 10;

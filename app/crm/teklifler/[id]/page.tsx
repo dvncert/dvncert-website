@@ -8,8 +8,9 @@ import { crmBildirimler, crmEvraklar, crmIsler } from "@/lib/db/schema";
 import { crmAyarlari } from "@/lib/crm/ayarlar";
 import { bankaSatirlari } from "@/lib/crm/banka";
 import { teklifUrl, teklifYazisi } from "@/lib/crm/bildirim";
-import { bugun, isKodu, paraYaz, tarihYaz, TESLIM_DURUMLARI, type TeslimDurumu } from "@/lib/crm/hesap";
-import { EN_DUSUK_KAR, isAcilir, karOrani, mevcutIsler, TEKLIF_TURLERI, teklifDurumu, teklifHesapla, teklifOzeti, type TeklifTuru } from "@/lib/crm/teklif";
+import { bugun, gozetimAdi, isKodu, paraYaz, tarihYaz, TESLIM_DURUMLARI, type TeslimDurumu } from "@/lib/crm/hesap";
+import { teklifGozetimleri } from "@/lib/crm/gozetim";
+import { EN_DUSUK_KAR, isAcilir, karOrani, mevcutIsler, TEKLIF_TURLERI, teklifBasligi, teklifDurumu, teklifHesapla, teklifOzeti, type TeklifTuru } from "@/lib/crm/teklif";
 import { teklifPdfAdi } from "@/lib/crm/teklif-pdf";
 import { teklifGetir } from "@/lib/crm/teklif-veri";
 import { muhatap } from "@/lib/crm/veri";
@@ -22,7 +23,7 @@ import Sil from "../../_Sil";
 import TeklifBelgesi from "../../_TeklifBelgesi";
 import TeklifGonder from "../../_TeklifGonder";
 import Yazdir from "../../_Yazdir";
-import { teklifGonder, teklifiCariyeIsle, teklifKopyala, tekliftenIsAc, teklifSil, teklifYanitiIsle } from "../../teklif-actions";
+import { teklifGonder, teklifGozetimleriniTamamla, teklifiCariyeIsle, teklifKopyala, tekliftenIsAc, teklifSil, teklifYanitiIsle } from "../../teklif-actions";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -50,9 +51,10 @@ export default async function TeklifSayfasi({ params }: Props) {
   const mevcut = tur === "sistem" && t.durum === "onaylandi" && !t.islenme ? mevcutIsler(t.kalemler, await db.select().from(crmIsler).where(eq(crmIsler.musteriId, t.musteriId)).orderBy(crmIsler.id)).filter((i) => i !== null) : [];
   const yeniIs = t.kalemler.length - mevcut.length;
   const yuklenen = t.durum === "onaylandi" ? await db.select({ id: crmEvraklar.id, ad: crmEvraklar.ad, tur: crmEvraklar.tur, dosyaAdi: crmEvraklar.dosyaAdi, olusturulma: crmEvraklar.olusturulma }).from(crmEvraklar).where(and(eq(crmEvraklar.teklifId, t.id), eq(crmEvraklar.tamam, true))).orderBy(desc(crmEvraklar.id)) : [];
+  const gozetimler = await teklifGozetimleri(t.kalemler);
   const [ayar, yazi, hatirlatmaYazisi] = await Promise.all([crmAyarlari(), teklifYazisi(t, musteri, kime), teklifYazisi(t, musteri, kime, true)]);
   const gonderim = (hatirlatma: boolean) => (
-    <TeklifGonder id={t.id} alici={kime.email} danisman={kime.danisman?.unvan ?? null} yazi={hatirlatma ? hatirlatmaYazisi : yazi} baslik={`${TEKLIF_TURLERI[tur].ad} Teklifi`} ozet={teklifOzeti(t, musteri.unvan)} denemeAdresi={ayar.denemeEposta} banka={bankaSatirlari(ayar)} pdfAdi={teklifPdfAdi(t)} />
+    <TeklifGonder id={t.id} alici={kime.email} danisman={kime.danisman?.unvan ?? null} yazi={hatirlatma ? hatirlatmaYazisi : yazi} baslik={teklifBasligi(tur)} ozet={teklifOzeti(t, musteri.unvan)} denemeAdresi={ayar.denemeEposta} banka={bankaSatirlari(ayar)} pdfAdi={teklifPdfAdi(t)} />
   );
   const kimlik = <input type="hidden" name="id" value={t.id} />;
   return (
@@ -64,14 +66,14 @@ export default async function TeklifSayfasi({ params }: Props) {
             <TeklifIkon tur={tur} buyuk />
             <div>
               <div className="crm-kayit-ust"><span className="crm-kod">{t.no}{t.revizyon ? ` Rev.${t.revizyon}` : ""}</span><Durum kod={teklifDurumu(t)} /></div>
-              <h1>{TEKLIF_TURLERI[tur].ad} teklifi</h1>
+              <h1>{tur === "gozetim" ? teklifBasligi(tur) : `${TEKLIF_TURLERI[tur].ad} teklifi`}</h1>
               <p><Link href={`/crm/cariler/${musteri.id}`} className="crm-bag"><Building2 size={14} /> {musteri.unvan}</Link></p>
             </div>
             <div className="crm-dugmeler">
               <Yazdir />
               <a href={`/api/crm/teklif/${t.id}/pdf?indir=1`} className="crm-btn"><Download size={15} /> PDF indir</a>
               {t.durum !== "onaylandi" && <Link href={`/crm/teklifler/${t.id}/duzenle`} className="crm-btn"><Pencil size={15} /> Düzenle</Link>}
-              <form action={teklifKopyala}>{kimlik}<button type="submit" className="crm-btn"><Copy size={15} /> Kopyala</button></form>
+              {tur !== "gozetim" && <form action={teklifKopyala}>{kimlik}<button type="submit" className="crm-btn"><Copy size={15} /> Kopyala</button></form>}
               {acik && (
                 <Pencere baslik={`Teklifi ${kime.danisman ? "danışmana" : "müşteriye"} gönder`} sinif="crm-btn crm-btn-ana" dugme={<><Send size={15} /> {t.durum === "taslak" ? "Gönder" : "Yeniden gönder"}</>}>
                   {gonderim(false)}
@@ -120,16 +122,16 @@ export default async function TeklifSayfasi({ params }: Props) {
             {t.durum === "onaylandi" && !t.islenme && (isAcilir(tur) ? (
               <form action={tekliftenIsAc}>{kimlik}<Gonder bekle="İşleniyor"><Briefcase size={15} /> {mevcut.length ? "İşlere işle" : `İşleri aç (${t.kalemler.length})`}</Gonder></form>
             ) : (
-              <Pencere baslik="Hizmet tamamlandı" sinif="crm-btn crm-btn-ana" dugme={<><ReceiptText size={15} /> Tamamlandı, faturalandır</>}>
-                <form action={teklifiCariyeIsle}>
+              <Pencere baslik={tur === "gozetim" ? "Gözetimler tamamlandı" : "Hizmet tamamlandı"} sinif="crm-btn crm-btn-ana" dugme={<><ReceiptText size={15} /> Tamamlandı, faturalandır</>}>
+                <form action={tur === "gozetim" ? teklifGozetimleriniTamamla : teklifiCariyeIsle}>
                   {kimlik}
-                  <p className="crm-not">{paraYaz(h.toplam)} (KDV dahil) müşterinin cari hesabına satış olarak yazılır ve fatura bekleyenlere eklenir.</p>
+                  {tur === "gozetim" ? <p className="crm-not">Bildirimdeki bütün belgelerin gözetimi tamamlandı olur, tutarlar anlaşılan fiyatla fatura bekleyenlere eklenir. Yenilemeler için yeni iş açılır. Yalnızca bir belge tamamlandıysa o işin Gözetim takvimi sekmesinden tamamlayın.</p> : <p className="crm-not">{paraYaz(h.toplam)} (KDV dahil) müşterinin cari hesabına satış olarak yazılır ve fatura bekleyenlere eklenir.</p>}
                   <div className="crm-izgara"><label>Tamamlanma tarihi<input type="date" name="tarih" required defaultValue={bugun()} className="crm-girdi" /></label></div>
-                  <Gonder bekle="İşleniyor">Cariye işle</Gonder>
+                  <Gonder bekle="İşleniyor">{tur === "gozetim" ? "Gözetimleri tamamla" : "Cariye işle"}</Gonder>
                 </form>
               </Pencere>
             ))}
-            {t.islenme && <Link href={`/crm/cariler/${musteri.id}?sekme=${isAcilir(tur) ? "isler" : "cari"}`} className="crm-btn">{isAcilir(tur) ? "Açılan işleri gör" : "Cari hesabı gör"}</Link>}
+            {t.islenme && <Link href={`/crm/cariler/${musteri.id}?sekme=${isAcilir(tur) || tur === "gozetim" ? "isler" : "cari"}`} className="crm-btn">{tur === "gozetim" ? "Sertifikaları gör" : isAcilir(tur) ? "Açılan işleri gör" : "Cari hesabı gör"}</Link>}
           </section>
         )}
       </div>
@@ -144,6 +146,17 @@ export default async function TeklifSayfasi({ params }: Props) {
           {yuklenen.map((e) => (
             <div key={e.id} className="crm-olay"><Ikon ikon={FileText} renk="teal" /><div><a href={`/api/crm/evrak/${e.id}`} target="_blank" className="crm-bag"><b>{e.ad}</b></a><small>{e.dosyaAdi} · {zaman(e.olusturulma)}</small></div></div>
           ))}
+        </section>
+      )}
+
+      {gozetimler.length > 0 && (
+        <section className="crm-kart crm-yazdirma">
+          <div className="crm-kart-ust"><h2>Bildirimdeki belgeler<small>{gozetimler.length}</small></h2></div>
+          <div className="crm-liste">
+            {gozetimler.map(({ g, is }) => (
+              <Link key={g.id} href={`/crm/isler/${is.id}?sekme=gozetim`}><Ikon ikon={CalendarClock} renk="sari" /><div><b>{is.standart}</b><small>{gozetimAdi(g)} · {tarihYaz(g.planlananTarih)}</small></div><Durum kod={g.durum} /></Link>
+            ))}
+          </div>
         </section>
       )}
 

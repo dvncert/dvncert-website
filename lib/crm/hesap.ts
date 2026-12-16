@@ -110,6 +110,10 @@ export function gozetimTakvimi(belgeTarihi: string, gecerlilik: string): { tur: 
 }
 
 export const ESIKLER = [90, 60, 30, 0] as const;
+/** Gözetim bu kadar gün kala ana sayfada görünür. */
+export const GOZETIM_GORUNME = 90;
+/** Bu kadar gün kala müşteriye fiyatlı bildirim gönderilmelidir. */
+export const GOZETIM_BILDIRIM = 60;
 
 /** Kalan güne göre geçilmiş en küçük eşik (90/60/30/0); 90 günden uzaksa null. */
 export function esikBul(kalanGun: number): number | null {

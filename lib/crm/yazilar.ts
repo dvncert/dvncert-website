@@ -2,8 +2,6 @@ import { EKSTRE_DUGMESI, EKSTRE_NOTU } from "./ekstre";
 import { dbKurus, paraYaz, tarihYaz } from "./hesap";
 import { TEKLIF_EPOSTA_DUGMESI, TEKLIF_EPOSTA_NOTU } from "./teklif";
 
-export const GOZETIM_DUGMESI = "Yanıtla ve evrak yükle";
-export const GOZETIM_NOTU = "Bağlantı firmanıza özeldir, lütfen üçüncü kişilerle paylaşmayınız. Onayınızın ardından aynı sayfada güncel evraklarınızı yükleyebilirsiniz.";
 
 /** Ayarlar'dan değiştirilebilen e-posta yazıları (saf; istemcide de kullanılır). */
 export type Yazi = { konu: string; metin: string };
@@ -20,9 +18,8 @@ export const ALANLAR = {
   teklifNo: ["Teklif numarası", "TKF-2026-0001"],
   teklifTuru: ["Teklif türü", "Sistem Belgelendirme"],
   gecerlilik: ["Teklifin son günü", "15.01.2027"],
-  standart: ["Standart", "ISO 9001:2015"],
-  gozetimTarihi: ["Gözetim ya da yenileme tarihi", "15.12.2027"],
-  islem: ["Gözetim ya da yenileme adı", "1. gözetim"],
+  standart: ["Standart (birden çoksa virgülle)", "ISO 9001:2015"],
+  gozetimTarihi: ["En yakın gözetim ya da yenileme tarihi", "15.12.2027"],
   hizmet: ["Hizmet", "ISO 9001:2015 UAF belgelendirme"],
   sonuc: ["Yanıtın sonucu", "onaylandı"],
   sayi: ["Listedeki kayıt sayısı", "2"],
@@ -46,8 +43,8 @@ const TEKLIF = {
   satirlar: [["Teklif no", "TKF-2026-0001"], FIRMA, ["Konu", "ISO 9001:2015 · UAF\nISO 14001:2015 · UAF"], ["Toplam", "35.000,00 TL + KDV"], ["Geçerlilik", "15.01.2027"]],
 } satisfies Partial<Tanim>;
 const GOZETIM = {
-  kime: "musteri", alanlar: ["yetkili", "firma", "standart", "gozetimTarihi"], dugme: GOZETIM_DUGMESI, dipnot: GOZETIM_NOTU, banka: true,
-  satirlar: [FIRMA, ["Standart", "ISO 9001:2015"], ["Akreditasyon", "UAF"], ["Kapsam", "Makina imalatı"], ["Tarih", "15.12.2027"]],
+  kime: "musteri", alanlar: ["yetkili", "firma", "standart", "gozetimTarihi", "teklifNo", "gecerlilik"], dugme: TEKLIF_EPOSTA_DUGMESI, dipnot: TEKLIF_EPOSTA_NOTU, ek: "Fiyatlı bildirimin PDF'i", kutu: "teklif", banka: true, baslik: "Gözetim Bildirimi ve Teklifi",
+  satirlar: [["Teklif no", "TKF-2026-0001"], FIRMA, ["Konu", "ISO 9001:2015 · UAF · 1. gözetim 15.12.2027\nISO 14001:2015 · UAF · 1. gözetim 15.12.2027"], ["Toplam", "20.000,00 TL + KDV"], ["Geçerlilik", "15.01.2027"]],
 } satisfies Partial<Tanim>;
 
 export const YAZILAR = {
@@ -115,18 +112,16 @@ export const YAZILAR = {
   gozetim: {
     ...GOZETIM,
     ad: "Gözetim bildirimi",
-    baslik: "Gözetim Bildirimi",
-    zaman: "İşin Gözetim takvimi sekmesinden gönderdiğinizde; otomatik gönderim açıksa 90, 60, 30 gün kala ve tarihinde",
-    konu: "{standart} yıllık gözetim bildirimi - {firma}",
-    metin: "Sayın {yetkili},\n\n{standart} belgenizin yıllık gözetim tarihi {gozetimTarihi} olarak planlanmıştır. Belgenizin geçerliliğini sürdürebilmesi için gözetimin bu tarihe kadar tamamlanması gerekir.",
+    zaman: "Gözetime 60 günden az kalınca hazırladığınız fiyatlı bildirimi gönderdiğinizde",
+    konu: "Yıllık gözetim bildirimi - {firma}",
+    metin: "Sayın {yetkili},\n\n{standart} kapsamındaki belgelendirmenizin yıllık gözetim tarihi {gozetimTarihi} olarak planlanmıştır. Belgenizin geçerliliğini sürdürebilmesi için gözetimin bu tarihe kadar tamamlanması gerekir.\n\nGözetim bedelini içeren teklifimiz ektedir. Teklifi aşağıdaki bağlantıdan inceleyip çevrim içi onaylayabilir, onayınızın ardından güncel evraklarınızı aynı sayfadan yükleyebilirsiniz.",
   },
   yenileme: {
     ...GOZETIM,
     ad: "Belge yenileme bildirimi",
-    baslik: "Belge Yenileme Bildirimi",
-    zaman: "Gözetim bildirimi gibi; üç yıllık döngünün sonunda",
-    konu: "{standart} belge yenileme bildirimi - {firma}",
-    metin: "Sayın {yetkili},\n\n{standart} belgenizin geçerlilik süresi {gozetimTarihi} tarihinde dolmaktadır. Belgenizin kesintisiz devam edebilmesi için yenileme sürecinin bu tarihten önce tamamlanması gerekir.",
+    zaman: "Gözetim bildirimi gibi; seçilen belgelerin tamamı yenilemedeyse",
+    konu: "Belge yenileme bildirimi - {firma}",
+    metin: "Sayın {yetkili},\n\n{standart} kapsamındaki belgelendirmenizin süresi {gozetimTarihi} tarihinde dolmaktadır. Belgenizin kesintisiz devam edebilmesi için yenileme sürecinin bu tarihten önce tamamlanması gerekir.\n\nYenileme bedelini içeren teklifimiz ektedir. Teklifi aşağıdaki bağlantıdan inceleyip çevrim içi onaylayabilir, onayınızın ardından güncel evraklarınızı aynı sayfadan yükleyebilirsiniz.",
   },
   basim: {
     ad: "Belge basım talebi",
@@ -194,21 +189,9 @@ export const YAZILAR = {
     otomatik: true,
     alanlar: ["sayi"],
     konu: "Gözetim hatırlatması: {sayi} belge",
-    metin: "Aşağıdaki belgeler için gözetim veya yenileme tarihi yaklaşıyor. Müşteri bildirimini CRM üzerinden gönderebilirsiniz.",
+    metin: "Aşağıdaki belgeler için gözetim veya yenileme tarihi yaklaşıyor. 60 günden az kalanlar için fiyatlı gözetim bildirimini CRM üzerinden hazırlayıp gönderin.",
     satirlar: [["ÖRNEK SANAYİ A.Ş.", "ISO 9001:2015 - 1. gözetim\n15.12.2027 (30 gün kaldı)"], ["ÖRNEK GIDA LTD. ŞTİ.", "ISO 22000:2018 - Belge yenileme\n20.12.2027 (35 gün kaldı)"]],
     dugme: "Gözetim listesini aç",
-  },
-  gozetimYanit: {
-    ad: "Gözetim bildirimi yanıtlandı",
-    baslik: "Müşteri Onayladı",
-    kime: "ekip",
-    zaman: "Müşteri gözetim ya da yenileme bildirimini yanıtladığında",
-    otomatik: true,
-    alanlar: ["firma", "standart", "islem", "sonuc"],
-    konu: "{firma}: {islem} {sonuc}",
-    metin: "{firma}, {standart} için {islem} bildirimini yanıtladı.",
-    satirlar: [["Yanıt", "Onaylandı"], ["Planlanan tarih", "15.12.2027"], ["Müşteri notu", "Adres değişti"]],
-    dugme: "CRM'de aç",
   },
   mutabakatYanit: {
     ad: "Mutabakat yanıtlandı",

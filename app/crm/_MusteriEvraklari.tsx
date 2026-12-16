@@ -4,7 +4,7 @@ import EvrakYukle from "./_EvrakYukle";
 import { Ikon } from "./_parcalar";
 
 /** Müşterinin onaydan sonra evrak yüklediği alan. Yalnızca bu bağlantıdan yüklenen dosyaların adı görünür. */
-export default function MusteriEvraklari({ kip, yuklenen, kayitli }: { kip: "gozetim" | "teklif"; yuklenen: { id: number; tur: string; ad: string; dosyaAdi: string }[]; kayitli?: Set<string> }) {
+export default function MusteriEvraklari({ yuklenen, kayitli }: { yuklenen: { id: number; tur: string; ad: string; dosyaAdi: string }[]; kayitli?: Set<string> }) {
   return (
     <>
       <div className="crm-evraklar">
@@ -16,7 +16,7 @@ export default function MusteriEvraklari({ kip, yuklenen, kayitli }: { kip: "goz
               <header>
                 <Ikon ikon={var_ ? FileCheck2 : FileClock} renk={var_ ? "yesil" : "sari"} />
                 <h3>{ad}<small>{d.length ? "Yüklendi" : var_ ? "Daha önce alındı" : "Bekleniyor"}</small></h3>
-                <EvrakYukle tur={tur} musteriKipi={kip} etiket={var_ ? "Yenile" : "Yükle"} />
+                <EvrakYukle tur={tur} musteriKipi etiket={var_ ? "Yenile" : "Yükle"} />
               </header>
               {d.map((e) => <div key={e.id} className="crm-dosya"><FileText size={18} strokeWidth={1.5} /><div><span>{e.dosyaAdi}</span></div></div>)}
             </article>
@@ -30,7 +30,7 @@ export default function MusteriEvraklari({ kip, yuklenen, kayitli }: { kip: "goz
         ))}
         <article className="crm-evrak yeni">
           <header><Ikon ikon={FilePlus2} /><h3>Başka bir doküman<small>Adını siz yazın</small></h3></header>
-          <EvrakYukle tur="ek" musteriKipi={kip} adSor etiket="Dosya seç" />
+          <EvrakYukle tur="ek" musteriKipi adSor etiket="Dosya seç" />
         </article>
       </div>
       <p className="crm-not" style={{ marginTop: 14 }}>PDF, JPG, PNG, WEBP, DOCX veya XLSX; dosya başına en fazla 20 MB.</p>

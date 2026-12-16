@@ -13,7 +13,7 @@ export default async function Teklifler({ searchParams }: { searchParams: Promis
   return (
     <>
       <div className="crm-baslik">
-        <div><Ikon ikon={FileSignature} renk="turuncu" /><div><h1>Teklifler</h1><p>Sistem ve ürün belgelendirme, eğitim ve danışmanlık teklifleri</p></div></div>
+        <div><Ikon ikon={FileSignature} renk="turuncu" /><div><h1>Teklifler</h1><p>Sistem ve ürün belgelendirme, eğitim, danışmanlık ve gözetim teklifleri</p></div></div>
         <Link href="/crm/teklifler/yeni" className="crm-btn crm-btn-ana"><Plus size={16} /> Yeni teklif</Link>
       </div>
       <TeklifTablosu key={ilkDurum} satirlar={await teklifSatirlari()} ilkDurum={ilkDurum} />

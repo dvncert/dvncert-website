@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { ne } from "drizzle-orm";
 import {
-  AlarmClock, Award, BellRing, Building2, ChevronRight, CircleCheckBig, FilePlus2, FileSignature, FileWarning, HandCoins, Handshake, Hourglass, MailCheck, Plus, ReceiptText,
+  AlarmClock, Award, BellRing, Building2, CalendarClock, ChevronRight, CircleCheckBig, FilePlus2, FileSignature, FileWarning, HandCoins, Handshake, Hourglass, MailCheck, Plus, ReceiptText,
   Scale, Send, ShieldCheck, ThumbsDown, ThumbsUp, TrendingUp, UserRoundSearch, Wallet, type LucideIcon,
 } from "lucide-react";
 import { crmGozetimler } from "@/lib/db/schema";
-import { bugun, gozetimAdi, gunFarki, paraTam } from "@/lib/crm/hesap";
+import { bugun, GOZETIM_BILDIRIM, GOZETIM_GORUNME, gozetimAdi, gunFarki, paraTam } from "@/lib/crm/hesap";
+import { gozetimTeklifleri } from "@/lib/crm/gozetim";
+import { gozetimGorevleri } from "@/lib/crm/gozetim-gorev";
 import { TEKLIF_TURLERI } from "@/lib/crm/teklif";
 import { teklifSatirlari } from "@/lib/crm/teklif-veri";
 import { faturaBekleyenler } from "@/lib/crm/fatura-kes";
@@ -23,7 +25,7 @@ const gorevSatiri = (g: Gorev, i: number) => (
 
 export default async function CrmPanel() {
   await oturumGerekli();
-  const [cariler, isler, gozetimler, aylar, faturasiz, teklifler, sertifika, gidecekFatura, itiraz, hatirlatma] = await Promise.all([
+  const [cariler, isler, gozetimler, aylar, faturasiz, teklifler, sertifika, gidecekFatura, itiraz, hatirlatma, yaklasan, gozetimTeklifi] = await Promise.all([
     cariSatirlari(),
     isSatirlari(),
     gozetimListesi(ne(crmGozetimler.durum, "tamamlandi")),
@@ -34,6 +36,8 @@ export default async function CrmPanel() {
     gonderilecekFaturalar(),
     itirazlar(),
     bekleyenHatirlatma(),
+    gozetimGorevleri(),
+    gozetimTeklifleri(),
   ]);
   const gun = bugun();
   const musteriler = cariler.filter((c) => c.tip === "musteri");
@@ -45,41 +49,37 @@ export default async function CrmPanel() {
   const alis = aylar.reduce((t, a) => t + a.alis, 0);
   const acik = isler.filter((i) => i.durum === "acik");
   const belgeli = isler.filter((i) => i.durum === "belgelendi");
-  const yakin = gozetimler.filter((x) => gunFarki(gun, x.g.planlananTarih) <= 90);
+  const yakin = gozetimler.filter((x) => gunFarki(gun, x.g.planlananTarih) <= GOZETIM_GORUNME);
   // Yasal evrakı biz FQC gibi tedarikçilere başvururken isteriz; belgesi yalnızca DeviCert'ten olan müşteriden istenmez.
   const evrakGereken = new Set(isler.filter((i) => i.durum !== "iptal" && i.tedarikci !== "DeviCert").map((i) => i.musteriId));
   const evraksiz = musteriler.filter((m) => m.aktif && evrakGereken.has(m.id) && m.eksikEvrak > 0);
 
-  // Yanıtlanmış gözetim tek başına, tarihi yaklaşanlar müşteri başına tek görevdir.
-  const yanitli: Gorev[] = [];
-  const yaklasan = new Map<string, typeof gozetimler>();
-  for (const x of gozetimler) {
-    const { g, is, musteri } = x;
-    if (g.durum === "reddedildi" || g.durum === "onaylandi") {
+  // Telefonla yanıtlanan, bildirim teklifi olmayan gözetimler.
+  const yanitli = gozetimler
+    .filter(({ g }) => (g.durum === "reddedildi" || g.durum === "onaylandi") && !gozetimTeklifi.has(g.id))
+    .map(({ g, is, musteri }): Gorev => {
       const ret = g.durum === "reddedildi";
-      yanitli.push({
+      return {
         href: `/crm/isler/${is.id}?sekme=gozetim`, alt: `${musteri.unvan} · ${is.standart}`,
         ad: ret ? `Müşteri ${gozetimAdi(g).toLocaleLowerCase("tr-TR")} için onay vermedi` : `${gozetimAdi(g)} onaylandı, planlayın`, ikon: ret ? ThumbsDown : ThumbsUp, renk: ret ? "kirmizi" : "yesil",
-      });
-    } else if (gunFarki(gun, g.planlananTarih) <= 90) {
-      const yapilacak = is.faturaCariId && is.faturaCariId === is.tedarikciId ? "tedarikçiyle takip edin" : g.durum === "bildirildi" ? "yanıt bekleniyor" : "müşteriye bildirin";
-      const k = `${musteri.id}:${yapilacak}`;
-      yaklasan.set(k, [...(yaklasan.get(k) ?? []), x]);
-    }
-  }
-  const gozetimGorevi = ([k, liste]: [string, typeof gozetimler]): Gorev => {
-    const { g, is, musteri } = liste[0]; // liste tarihe göre sıralı gelir
-    const kalan = gunFarki(gun, g.planlananTarih);
-    const sure = kalan < 0 ? `tarihi ${-kalan} gün geçti` : kalan === 0 ? "tarihi bugün" : `için ${kalan} gün kaldı`;
+      };
+    });
+  const gozetimGorevi = (x: (typeof yaklasan)[number]): Gorev => {
+    const konu = x.standartlar.length === 1 ? "Gözetim" : `${x.standartlar.length} belgenin gözetimi`;
+    const gonder = x.kalan <= GOZETIM_BILDIRIM;
+    const yapilacak = x.dogrudan ? "tedarikçiyle takip edin"
+      : x.teklif ? { taslak: "hazır bildirimi gönderin", suredoldu: "bildirimin süresi doldu, yenileyin" }[x.teklif.durum] ?? "müşteri yanıtı bekleniyor"
+      : x.bildirildi ? "müşteri yanıtı bekleniyor" : gonder ? "fiyatlı bildirim gönderin" : "";
+    const bekliyor = yapilacak === "müşteri yanıtı bekleniyor";
     return {
-      href: liste.length === 1 ? `/crm/isler/${is.id}?sekme=gozetim` : `/crm/cariler/${musteri.id}?sekme=isler`,
-      ad: `${liste.length === 1 ? gozetimAdi(g) : `${liste.length} belgenin gözetimi`} ${sure}, ${k.slice(k.indexOf(":") + 1)}`,
-      alt: `${musteri.unvan} · ${liste.map((x) => x.is.standart).join(", ")}`, ikon: BellRing, renk: kalan <= 30 ? "kirmizi" : "turuncu",
+      href: x.teklif ? `/crm/teklifler/${x.teklif.id}` : x.dogrudan || x.bildirildi ? `/crm/isler/${x.isId}?sekme=gozetim` : gonder ? `/crm/teklifler/yeni?tur=gozetim&musteri=${x.musteriId}` : `/crm/cariler/${x.musteriId}?sekme=isler`,
+      ad: `${konu}: ${x.sure}${yapilacak && `, ${yapilacak}`}`,
+      alt: `${x.unvan} · ${x.standartlar.join(", ")}`, ikon: bekliyor ? Hourglass : gonder ? BellRing : CalendarClock, renk: bekliyor ? "sari" : !gonder ? "mavi" : x.kalan <= 30 ? "kirmizi" : "turuncu",
     };
   };
   const bekleyen = teklifler.filter((t) => t.durum === "gonderildi");
   const gorevler: Gorev[] = [
-    ...teklifler.filter((t) => t.durum === "onaylandi").map((t) => ({ href: `/crm/teklifler/${t.id}`, ad: "Teklif onaylandı, işleme alın", alt: `${t.musteri} · ${TEKLIF_TURLERI[t.tur].ad}`, ikon: FileSignature, renk: "yesil" })),
+    ...teklifler.filter((t) => t.durum === "onaylandi").map((t) => ({ href: `/crm/teklifler/${t.id}`, ad: t.tur === "gozetim" ? "Gözetim onaylandı, yapılınca faturalandırın" : "Teklif onaylandı, işleme alın", alt: `${t.musteri} · ${TEKLIF_TURLERI[t.tur].ad}`, ikon: FileSignature, renk: "yesil" })),
     ...itiraz.map(({ m, cari }) => ({ href: `/crm/cariler/${cari.id}?sekme=cari`, ad: "Mutabık olunmadı, inceleyin", alt: `${cari.unvan} · ${m.yanitNotu ?? ""}`, ikon: Scale, renk: "kirmizi" })),
     ...sertifika.map((x) => ({ href: `/crm/gonder/sertifika/${x.id}`, ad: "Sertifikaları müşteriye gönderin", alt: `${x.unvan} · ${x.standartlar.join(", ")}${x.kalan ? ` · ${x.kalan} belge daha bekleniyor` : ""}`, ikon: MailCheck, renk: "teal" })),
     ...gidecekFatura.map((x) => ({ href: `/crm/faturalar/${x.id}`, ad: "Faturayı müşteriye gönderin", alt: [x.unvan, x.no].filter(Boolean).join(" · "), ikon: Send, renk: "mor" })),
@@ -87,7 +87,7 @@ export default async function CrmPanel() {
     ...yanitli,
     ...faturasiz.map((f) => ({ href: `/crm/faturalar/yeni?cari=${f.id}`, ad: "Faturayı kesin", alt: `${f.unvan} · ${f.konular.join(", ")}`, ikon: ReceiptText, renk: "mor" })),
     ...acik.map((i) => ({ href: `/crm/isler/${i.id}`, ad: i.tedarikci ? "Belge bekleniyor" : "Tedarikçi seçin", alt: `${i.musteri} · ${i.standart}`, ikon: i.tedarikci ? Hourglass : UserRoundSearch, renk: i.tedarikci ? "sari" : "mavi" })),
-    ...[...yaklasan].map(gozetimGorevi),
+    ...yaklasan.map(gozetimGorevi),
     ...evraksiz.map((m) => ({ href: `/crm/cariler/${m.id}?sekme=evraklar`, ad: `${m.eksikEvrak} yasal evrak eksik`, alt: m.unvan, ikon: FileWarning, renk: "sari" })),
   ];
 
@@ -115,7 +115,7 @@ export default async function CrmPanel() {
         <Kpi ad="Müşteri" deger={musteriler.filter((m) => m.aktif).length} alt={`${tedarikciler.filter((m) => m.aktif).length} tedarikçi`} ikon={Building2} renk="mavi" href="/crm/musteriler" />
         <Kpi ad="Geçerli belge" deger={belgeli.filter((i) => i.gecerlilikTarihi && i.gecerlilikTarihi >= gun).length} alt={`${belgeli.length} belgelenen iş`} ikon={Award} renk="yesil" href="/crm/isler?durum=belgelendi" />
         <Kpi ad="Belge bekleyen iş" deger={acik.length} alt={`${acik.filter((i) => !i.tedarikci).length} işte tedarikçi yok`} ikon={Hourglass} renk="sari" href="/crm/isler?durum=acik" />
-        <Kpi ad="90 gün içinde gözetim" deger={yakin.length} alt={`${yakin.filter((x) => x.g.durum === "bekliyor").length} bildirilmedi`} ikon={BellRing} renk="turuncu" href="/crm/gozetimler" />
+        <Kpi ad="90 gün içinde gözetim" deger={yakin.length} alt={`${yakin.filter((x) => x.g.durum === "bekliyor" && gunFarki(gun, x.g.planlananTarih) <= GOZETIM_BILDIRIM).length} belge bildirim bekliyor (${GOZETIM_BILDIRIM} gün)`} ikon={BellRing} renk="turuncu" href="/crm/gozetimler" />
         <Kpi ad="Evrakı eksik müşteri" deger={evraksiz.length} alt="Yasal evraklar" ikon={FileWarning} renk="mor" href="/crm/musteriler" />
       </div>
 

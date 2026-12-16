@@ -54,7 +54,7 @@ export default async function TeklifOnay({ searchParams }: { searchParams: Promi
           <section className="crm-kart">
             <div className="crm-kart-ust"><h2 style={{ fontSize: 16 }}>Resmi evraklarınız</h2></div>
             <div className="crm-kart-ic">
-              <MusteriEvraklari kip="teklif" yuklenen={yuklenen} kayitli={kayitli} />
+              <MusteriEvraklari yuklenen={yuklenen} kayitli={kayitli} />
               {iletilecek && (
                 <form action={evraklariIlet} className="crm-dugmeler" style={{ marginTop: 14 }}>
                   <button className="crm-btn crm-btn-ana" style={{ padding: "12px 22px", fontSize: 14 }}><Send size={16} /> Evraklarımı ilet</button>
@@ -70,7 +70,7 @@ export default async function TeklifOnay({ searchParams }: { searchParams: Promi
         {durum === "gonderildi" && (
           <form action={teklifYanitla} className="crm-kart">
             <input type="hidden" name="revizyon" value={t.revizyon} />
-            <div className="crm-kart-ust"><h2 style={{ fontSize: 16 }}>Teklifi onaylıyor musunuz?</h2></div>
+            <div className="crm-kart-ust"><h2 style={{ fontSize: 16 }}>{t.tur === "gozetim" ? "Gözetimin bu teklifle yapılmasını onaylıyor musunuz?" : "Teklifi onaylıyor musunuz?"}</h2></div>
             <div className="crm-kart-ic">
               <div className="crm-izgara">
                 <label>Adınız soyadınız<input name="adSoyad" required maxLength={160} autoComplete="name" className="crm-girdi" /></label>

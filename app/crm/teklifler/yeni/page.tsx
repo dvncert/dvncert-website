@@ -1,16 +1,18 @@
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, FilePlus2 } from "lucide-react";
-import { bugun } from "@/lib/crm/hesap";
+import { CalendarCheck, ChevronLeft, ChevronRight, FilePlus2 } from "lucide-react";
+import { bugun, GOZETIM_GORUNME } from "@/lib/crm/hesap";
+import { uygunGozetimler } from "@/lib/crm/gozetim";
+import { gozetimGorevleri } from "@/lib/crm/gozetim-gorev";
 import { EGITIM_YONTEMLERI, TEKLIF_TURLERI, type TeklifTuru, turMu, VARSAYILAN_PLAN, VARSAYILAN_SARTLAR } from "@/lib/crm/teklif";
 import { sonOdeme } from "@/lib/crm/teklif-veri";
 import { gunEkle } from "@/lib/crm/veri";
 import { oturumGerekli } from "@/lib/crm/yetki";
-import { Ikon, TeklifIkon } from "../../_parcalar";
+import { Bos, Ikon, TeklifIkon } from "../../_parcalar";
 import TeklifDuzenleyici from "../../_TeklifDuzenleyici";
 
-export default async function YeniTeklif({ searchParams }: { searchParams: Promise<{ tur?: string; musteri?: string }> }) {
+export default async function YeniTeklif({ searchParams }: { searchParams: Promise<{ tur?: string; musteri?: string; gozetim?: string }> }) {
   await oturumGerekli();
-  const { tur, musteri } = await searchParams;
+  const { tur, musteri, gozetim } = await searchParams;
   const musteriId = Number(musteri) || 0;
   const ek = musteriId ? `&musteri=${musteriId}` : "";
   if (!turMu(tur)) {
@@ -27,10 +29,37 @@ export default async function YeniTeklif({ searchParams }: { searchParams: Promi
     );
   }
   const gun = bugun();
+  if (tur === "gozetim" && !musteriId) {
+    const bekleyen = (await gozetimGorevleri()).filter((x) => !x.teklif && !x.bildirildi);
+    return (
+      <>
+        <Link href="/crm/teklifler/yeni" className="crm-geri"><ChevronLeft size={15} /> Teklif türü</Link>
+        <div className="crm-baslik"><div><TeklifIkon tur={tur} /><div><h1>Yeni gözetim bildirimi</h1><p>Gözetimine {GOZETIM_GORUNME} günden az kalan müşteriler</p></div></div></div>
+        <section className="crm-kart crm-liste">
+          {bekleyen.length === 0 && <Bos ikon={CalendarCheck}>Bildirim bekleyen müşteri yok.</Bos>}
+          {bekleyen.map((x) => (
+            <Link key={x.musteriId} href={`/crm/teklifler/yeni?tur=gozetim&musteri=${x.musteriId}`}><TeklifIkon tur={tur} /><div><b>{x.unvan}</b><small>{x.standartlar.join(", ")} · {x.sure}</small></div><ChevronRight size={17} /></Link>
+          ))}
+        </section>
+      </>
+    );
+  }
+  // Aynı müşterinin yaklaşan bütün belgeleri tek bildirimde gelir.
+  const uygun = tur === "gozetim" ? await uygunGozetimler(musteriId) : [];
+  const gozetimKalemi = uygun.filter((x) => x.id === Number(gozetim) || x.tarih <= gunEkle(gun, GOZETIM_GORUNME));
+  if (tur === "gozetim" && !uygun.length) {
+    return (
+      <>
+        <Link href={`/crm/cariler/${musteriId}?sekme=isler`} className="crm-geri"><ChevronLeft size={15} /> Müşteri kartı</Link>
+        <section className="crm-kart"><Bos ikon={CalendarCheck}>Bu müşterinin bildirim gönderilecek gözetimi yok. Hazırlanmış bildirimi Teklifler sayfasında bulabilirsiniz.</Bos></section>
+      </>
+    );
+  }
+  const bosKalem = { ad: "", akreditasyon: "", urun: "", marka: "", tip: "", slug: "", miktar: "1", birim: "kisi", maliyet: "" };
   return (
     <>
       <Link href={`/crm/teklifler/yeni?${ek.slice(1)}`} className="crm-geri"><ChevronLeft size={15} /> Teklif türü</Link>
-      <div className="crm-baslik"><div><TeklifIkon tur={tur} /><div><h1>Yeni {TEKLIF_TURLERI[tur].ad.toLocaleLowerCase("tr-TR")} teklifi</h1><p>{TEKLIF_TURLERI[tur].alt}</p></div></div></div>
+      <div className="crm-baslik"><div><TeklifIkon tur={tur} /><div><h1>Yeni {TEKLIF_TURLERI[tur].ad.toLocaleLowerCase("tr-TR")} {tur === "gozetim" ? "bildirimi" : "teklifi"}</h1><p>{TEKLIF_TURLERI[tur].alt}</p></div></div></div>
       <TeklifDuzenleyici
         ilk={{
           tur, musteriId, yeni: { unvan: "", yetkili: "", email: "", telefon: "" }, tarih: gun, gecerlilik: gunEkle(gun, 30), tutar: "",
@@ -39,7 +68,9 @@ export default async function YeniTeklif({ searchParams }: { searchParams: Promi
             adresler: "", calisan: "", kapsam: "", kapsamEn: "", yontem: EGITIM_YONTEMLERI[0], yer: "", egitimTarihi: "", baslangic: "", gozetim: "",
             plan: tur === "danismanlik" ? VARSAYILAN_PLAN.map((a) => ({ ...a, bas: String(a.bas), sure: String(a.sure) })) : [],
           },
-          kalemler: [{ ad: tur === "danismanlik" ? "Yönetim Sistemi Danışmanlığı" : "", akreditasyon: "", urun: "", marka: "", tip: "", slug: "", miktar: "1", birim: "kisi", maliyet: "" }],
+          kalemler: tur === "gozetim"
+            ? gozetimKalemi.map((x) => ({ ...bosKalem, ad: x.standart, gozetimId: x.id }))
+            : [{ ...bosKalem, ad: tur === "danismanlik" ? "Yönetim Sistemi Danışmanlığı" : "" }],
         }}
       />
     </>

@@ -4,28 +4,22 @@ import { db } from "@/lib/db";
 import { crmCariler, crmEvraklar, crmEvrakParcalari, crmIsler } from "@/lib/db/schema";
 import { coz, sifrele } from "@/lib/kripto";
 import { DOSYA_TURLERI, EVRAK_ADLARI, EVRAK_MAKS_BAYT, PARCA_BAYT, uzanti } from "@/lib/crm/hesap";
-import { cerezGozetimi } from "@/lib/crm/musteri-baglantisi";
 import { cerezTeklifi } from "@/lib/crm/teklif-veri";
 
 /**
  * Parçalı evrak yükleme: POST (künye) → PUT ?id&sira (ham parça) → PATCH ?id (doğrula ve tamamla).
- * Ekip oturumla, müşteri onay bağlantısının çereziyle yükler; müşteri yalnızca
- * kendi carisine ve onayladığı gözetime ya da teklife dosya ekleyebilir.
+ * Ekip oturumla, müşteri teklif bağlantısının çereziyle yükler; müşteri yalnızca
+ * kendi carisine ve onayladığı teklife dosya ekleyebilir.
  */
 
 const MUSTERI_DOSYA_SINIRI = 30;
 const hata = (mesaj: string, status = 400) => Response.json({ hata: mesaj }, { status });
 
-/** Müşteri kipinde (?musteri=gozetim|teklif) oturum dikkate alınmaz. */
+/** Müşteri kipinde (?musteri=teklif) oturum dikkate alınmaz. */
 async function yukleyen(req: Request) {
-  const kip = new URL(req.url).searchParams.get("musteri");
-  if (kip === "teklif") {
+  if (new URL(req.url).searchParams.has("musteri")) {
     const k = await cerezTeklifi();
-    return k?.t.durum === "onaylandi" ? { tip: "musteri" as const, cariId: k.musteri.id, isId: null, gozetimId: null, teklifId: k.t.id } : null;
-  }
-  if (kip) {
-    const k = await cerezGozetimi();
-    return k?.g.durum === "onaylandi" ? { tip: "musteri" as const, cariId: k.musteri.id, isId: k.is.id, gozetimId: k.g.id, teklifId: null } : null;
+    return k?.t.durum === "onaylandi" ? { tip: "musteri" as const, cariId: k.musteri.id, teklifId: k.t.id } : null;
   }
   const oturum = await auth();
   return oturum?.user ? { tip: "ekip" as const } : null;
@@ -35,7 +29,7 @@ type Yukleyen = NonNullable<Awaited<ReturnType<typeof yukleyen>>>;
 async function bekleyenEvrak(y: Yukleyen, id: number) {
   if (!Number.isInteger(id)) return null;
   const e = (await db.select().from(crmEvraklar).where(and(eq(crmEvraklar.id, id), eq(crmEvraklar.tamam, false))))[0];
-  if (!e || e.yukleyen !== y.tip || (y.tip === "musteri" && (e.gozetimId !== y.gozetimId || e.teklifId !== y.teklifId))) return null;
+  if (!e || e.yukleyen !== y.tip || (y.tip === "musteri" && e.teklifId !== y.teklifId)) return null;
   return e;
 }
 
@@ -54,21 +48,21 @@ export async function POST(req: Request) {
   const ad = tur === "ek" || tur === "belge" ? metin("ad").slice(0, 200) || (tur === "belge" ? EVRAK_ADLARI.belge : "") : EVRAK_ADLARI[tur];
   if (!ad) return hata("Doküman adını yazın.");
 
-  let hedef: { cariId: number; isId: number | null; gozetimId: number | null; teklifId: number | null };
+  let hedef: { cariId: number; isId: number | null; teklifId: number | null };
   if (y.tip === "musteri") {
-    const [{ n }] = await db.select({ n: count() }).from(crmEvraklar).where(y.teklifId ? eq(crmEvraklar.teklifId, y.teklifId) : eq(crmEvraklar.gozetimId, y.gozetimId!));
+    const [{ n }] = await db.select({ n: count() }).from(crmEvraklar).where(eq(crmEvraklar.teklifId, y.teklifId));
     if (n >= MUSTERI_DOSYA_SINIRI) return hata("Dosya sayısı sınırına ulaşıldı. Lütfen bizimle iletişime geçin.");
-    hedef = y;
+    hedef = { cariId: y.cariId, isId: null, teklifId: y.teklifId };
   } else {
     const cariId = Number(b?.cariId);
     const isId = b?.isId ? Number(b.isId) : null;
     if (!Number.isInteger(cariId) || !(await db.select({ id: crmCariler.id }).from(crmCariler).where(eq(crmCariler.id, cariId)))[0]) return hata("Cari bulunamadı.");
     if (isId !== null && !(await db.select({ id: crmIsler.id }).from(crmIsler).where(and(eq(crmIsler.id, isId), eq(crmIsler.musteriId, cariId))))[0]) return hata("İş bulunamadı.");
-    hedef = { cariId, isId, gozetimId: null, teklifId: null };
+    hedef = { cariId, isId, teklifId: null };
   }
   const [e] = await db
     .insert(crmEvraklar)
-    .values({ cariId: hedef.cariId, isId: hedef.isId, gozetimId: hedef.gozetimId, teklifId: hedef.teklifId, tur, ad, dosyaAdi, mime, boyut, yukleyen: y.tip })
+    .values({ ...hedef, tur, ad, dosyaAdi, mime, boyut, yukleyen: y.tip })
     .returning({ id: crmEvraklar.id });
   return Response.json({ id: e.id });
 }

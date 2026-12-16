@@ -36,7 +36,7 @@ export default async function TeklifDuzenle({ params }: { params: Promise<{ id: 
           },
           kalemler: t.kalemler.map((x) => ({
             ad: x.ad, akreditasyon: tur === "sistem" ? x.akreditasyon || AKREDITESIZ : "", urun: x.urun ?? "", marka: x.marka ?? "", tip: x.tip ?? "", slug: x.slug ?? "",
-            miktar: String(x.miktar), birim: x.birim, maliyet: x.alis === undefined ? "" : girdi(x.alis),
+            miktar: String(x.miktar), birim: x.birim, maliyet: x.alis === undefined ? "" : girdi(x.alis), gozetimId: x.gozetimId,
           })),
         }}
       />

@@ -11,9 +11,10 @@ import { ibanGecerli, ibanSade } from "@/lib/crm/banka";
 import { basimTalebiBildir, faturaBildir } from "@/lib/crm/bildirim";
 import { parasutHazir } from "@/lib/crm/fatura-kes";
 import { gonderimOku } from "@/lib/crm/gonderim";
+import { dogrudanTedarikci, gozetimiBitir } from "@/lib/crm/gozetim";
 import { kaseImzaYaz, kaseUygun } from "@/lib/crm/kase";
-import { dbKurus, gozetimAdi, gozetimTakvimi, danismanMi, HAREKETLER, KART_TURLERI, kartTuru, KDV_ORANI, kurusDb, kurusOku, tarihGecerli } from "@/lib/crm/hesap";
-import { cariyeIsle, evrakIcerigi, faturasizSatisVar, isiCariyeIsle, parasutaBagli } from "@/lib/crm/veri";
+import { dbKurus, gozetimTakvimi, danismanMi, HAREKETLER, KART_TURLERI, kartTuru, KDV_ORANI, kurusDb, kurusOku, tarihGecerli } from "@/lib/crm/hesap";
+import { evrakIcerigi, faturasizSatisVar, isiCariyeIsle, parasutaBagli } from "@/lib/crm/veri";
 import { yetkiKontrol } from "@/lib/crm/yetki";
 
 const EPOSTA = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -322,83 +323,23 @@ export async function gozetimYanitiIsle(fd: FormData) {
   don(`/crm/isler/${k.is.id}?sekme=gozetim`, "kaydedildi");
 }
 
-/**
- * Gözetim: tutarlar cariye işlenir; Paraşüt bağlı değilse muhasebeye bildirilir.
- * Yenileme: aynı bilgilerle yeni bir iş açılır; tutarlar o işten yürür.
- */
 export async function gozetimTamamla(fd: FormData) {
   await yetkiKontrol();
   const k = await gozetimGetir(fd);
   if (!k || k.g.durum === "tamamlandi") return;
-  const { g, is, musteri } = k;
+  const { g, is } = k;
   const geri = `/crm/isler/${is.id}?sekme=gozetim`;
   const tarih = s(fd, "tamamlanmaTarihi");
   if (!tarihGecerli(tarih)) don(geri, "tarih");
-  // Çift tıklamada ikinci istek hiçbir satır güncellemez ve durur.
-  const bitir = and(eq(crmGozetimler.id, g.id), ne(crmGozetimler.durum, "tamamlandi"));
-
-  if (g.tur === "yenileme") {
-    const yeniId = await db.transaction(async (tx) => {
-      const [t] = await tx.update(crmGozetimler).set({ durum: "tamamlandi", tamamlanmaTarihi: tarih }).where(bitir).returning({ id: crmGozetimler.id });
-      if (!t) return null;
-      const [y] = await tx
-        .insert(crmIsler)
-        .values({
-          musteriId: is.musteriId,
-          tedarikciId: is.tedarikciId,
-          faturaCariId: is.faturaCariId,
-          standart: is.standart,
-          akreditasyon: is.akreditasyon,
-          kapsam: is.kapsam,
-          kapsamEn: is.kapsamEn,
-          belgeKurulusu: is.belgeKurulusu,
-          satisFiyati: is.satisFiyati,
-          satisFaturali: is.satisFaturali,
-          alisFiyati: is.alisFiyati,
-          alisFaturali: is.alisFaturali,
-          kdvOrani: is.kdvOrani,
-          notlar: `Yenileme (önceki iş no: ${is.id})`,
-        })
-        .returning({ id: crmIsler.id });
-      return y.id;
-    });
-    if (!yeniId) return;
-    don(`/crm/isler/${yeniId}`, "yenileme");
-  }
-
-  const satis = tutar(fd, "satisFiyati");
-  const alis = is.faturaCariId !== null && is.faturaCariId === is.tedarikciId ? 0 : tutar(fd, "alisFiyati");
+  const yenileme = g.tur === "yenileme";
+  const satis = yenileme ? 0 : tutar(fd, "satisFiyati");
+  const alis = yenileme || dogrudanTedarikci(is) ? 0 : tutar(fd, "alisFiyati");
   if (satis === null || alis === null) don(geri, "tutar");
   if (alis > 0 && !is.tedarikciId) don(geri, "tedarikci");
-  const satisFaturali = s(fd, "satisFaturali") !== "0";
-  const alisFaturali = s(fd, "alisFaturali") === "1";
-  const konu = `${is.standart} ${gozetimAdi(g)}`;
-  const [bitti] = await db
-    .update(crmGozetimler)
-    .set({ durum: "tamamlandi", tamamlanmaTarihi: tarih, satisFiyati: kurusDb(satis), satisFaturali, alisFiyati: kurusDb(alis), alisFaturali })
-    .where(bitir)
-    .returning({ id: crmGozetimler.id });
-  if (!bitti) return;
-  await cariyeIsle({
-    kaynak: `gozetim:${g.id}`,
-    isId: is.id,
-    musteriId: is.musteriId,
-    tedarikciId: is.tedarikciId,
-    faturaCariId: is.faturaCariId,
-    tarih,
-    aciklama: konu,
-    satis,
-    satisFaturali,
-    alis,
-    alisFaturali,
-    kdvOrani: is.kdvOrani,
-  });
-  if (satis === 0 || !satisFaturali) don(geri, "kaydedildi");
-  if (await parasutHazir()) don(geri, "faturabekliyor");
-  const fatura = (is.faturaCariId && (await cariGetir(is.faturaCariId))) || musteri;
-  const ok = await faturaBildir({ is, musteri, fatura, konu, tarih, satis });
-  if (ok) await db.update(crmGozetimler).set({ faturaBildirimi: new Date() }).where(eq(crmGozetimler.id, g.id));
-  don(geri, ok ? "belge" : "muhasebe");
+  const r = await gozetimiBitir(k, { tarih, satis, satisFaturali: s(fd, "satisFaturali") !== "0", alis, alisFaturali: s(fd, "alisFaturali") === "1" });
+  if (!r) return;
+  if ("yeniIs" in r) don(`/crm/isler/${r.yeniIs}`, "yenileme");
+  don(geri, r.mesaj);
 }
 
 // ============ BELGE BASIM TALEBİ ============
@@ -466,7 +407,7 @@ export async function ayarlariKaydet(fd: FormData) {
     await crmAyarYaz({ unvan, banka: s(fd, "banka").slice(0, 120), iban });
     don("/crm/ayarlar", "kaydedildi");
   }
-  await crmAyarYaz({ ...Object.fromEntries(adresler), ...(fd.get("kart") === "gozetim" ? { otomatikGonderim: fd.get("otomatikGonderim") === "on" } : {}) });
+  await crmAyarYaz(Object.fromEntries(adresler));
   don("/crm/ayarlar", "kaydedildi");
 }
 

@@ -2,8 +2,7 @@ import "server-only";
 import { and, eq, gte, inArray, isNull, lt, lte } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { crmCariler, crmEvraklar, crmGozetimler, crmTeklifler } from "@/lib/db/schema";
-import { crmAyarlari } from "./ayarlar";
-import { gozetimBildir, odemeOzetBildir, ozetBildir, teklifSuresiBildir } from "./bildirim";
+import { odemeOzetBildir, ozetBildir, teklifSuresiBildir } from "./bildirim";
 import { bildirimVar, odemesiGecikenler, sonCuma } from "./gonderim";
 import { bugun, esikBul, gozetimAdi, gunFarki } from "./hesap";
 import { gozetimListesi, gunEkle } from "./veri";
@@ -30,23 +29,15 @@ export async function gunlukHatirlatma() {
   const satirlar = await gozetimListesi(
     and(inArray(crmGozetimler.durum, ["bekliyor", "bildirildi"]), lte(crmGozetimler.planlananTarih, sinir)),
   );
-  const { otomatikGonderim } = await crmAyarlari();
   const yeni = (onceki: number | null, esik: number) => onceki === null || esik < onceki;
 
-  const ozet: { id: number; esik: number; musteri: string; standart: string; ad: string; tarih: string; kalan: number }[] = [];
-  let musteriye = 0;
+  const ozet: { id: number; esik: number; musteri: string; standart: string; ad: string; tarih: string; kalan: number; bildirildi: boolean }[] = [];
   for (const { g, is, musteri } of satirlar) {
     const kalan = gunFarki(bugunku, g.planlananTarih);
     const esik = esikBul(kalan);
     if (esik === null) continue;
     if (yeni(g.ekipEsik, esik)) {
-      ozet.push({ id: g.id, esik, musteri: musteri.unvan, standart: is.standart, ad: gozetimAdi(g), tarih: g.planlananTarih, kalan });
-    }
-    // Doğrudan tedarikçinin yürüttüğü işte müşteriye biz yazmayız.
-    const dogrudan = is.faturaCariId !== null && is.faturaCariId === is.tedarikciId;
-    if (otomatikGonderim && !dogrudan && yeni(g.musteriEsik, esik) && (await gozetimBildir(g, is, musteri))) {
-      await db.update(crmGozetimler).set({ musteriEsik: esik }).where(eq(crmGozetimler.id, g.id));
-      musteriye++;
+      ozet.push({ id: g.id, esik, musteri: musteri.unvan, standart: is.standart, ad: gozetimAdi(g), tarih: g.planlananTarih, kalan, bildirildi: g.durum === "bildirildi" });
     }
   }
   const ozetGitti = ozet.length > 0 && (await ozetBildir(ozet));
@@ -57,5 +48,5 @@ export async function gunlukHatirlatma() {
   // Cuma sabahı ekibe haber verilir; firmalara e-posta yalnızca ekip onaylayıp gönderince çıkar.
   const geciken = sonCuma(bugunku).gecen === 0 && !(await bildirimVar("odemeozet", bugunku)) ? await odemesiGecikenler() : [];
   const odeme = geciken.length > 0 && (await odemeOzetBildir(geciken)) ? geciken.length : 0;
-  return { odeme, incelenen: satirlar.length, ozette: ozetGitti ? ozet.length : 0, musteriye, teklif: teklifGitti ? teklifler.length : 0 };
+  return { odeme, incelenen: satirlar.length, ozette: ozetGitti ? ozet.length : 0, teklif: teklifGitti ? teklifler.length : 0 };
 }

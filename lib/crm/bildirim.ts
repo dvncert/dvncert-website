@@ -1,7 +1,7 @@
 import "server-only";
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { crmBildirimler, crmCariler, crmEvraklar, crmFaturalar, crmGozetimler, crmIsler, crmMutabakatlar, crmTeklifler } from "@/lib/db/schema";
+import { crmBildirimler, crmCariler, crmEvraklar, crmFaturalar, crmIsler, crmMutabakatlar, crmTeklifler } from "@/lib/db/schema";
 import { epostaGonder } from "@/lib/email";
 import { paragraflaraBol } from "@/lib/eposta-sablon";
 import { siteConfig } from "@/lib/site-config";
@@ -10,14 +10,13 @@ import { bankaSatirlari } from "./banka";
 import { EKSTRE_DUGMESI, EKSTRE_NOTU, ekstreOzeti } from "./ekstre";
 import { ekstrePdf, ekstrePdfAdi } from "./ekstre-pdf";
 import { evrakIcerigi, muhatap } from "./veri";
-import { type AcikFatura, basimMetni, basimOzeti, type Degerler, faturaOzeti, GOZETIM_DUGMESI, GOZETIM_NOTU, odemeOzeti, ornekDegerler, type Yazi, yaziDoldur, type YaziKodu, YAZILAR, yaziTanimi } from "./yazilar";
-import { TEKLIF_EPOSTA_DUGMESI, TEKLIF_EPOSTA_NOTU, TEKLIF_TURLERI, teklifHesapla, teklifOzeti, type TeklifTuru } from "./teklif";
+import { type AcikFatura, basimMetni, basimOzeti, type Degerler, faturaOzeti, odemeOzeti, ornekDegerler, type Yazi, yaziDoldur, type YaziKodu, YAZILAR, yaziTanimi } from "./yazilar";
+import { TEKLIF_EPOSTA_DUGMESI, TEKLIF_EPOSTA_NOTU, TEKLIF_TURLERI, teklifBasligi, teklifHesapla, teklifOzeti, type TeklifTuru } from "./teklif";
 import { teklifPdf, teklifPdfAdi } from "./teklif-pdf";
-import { bakiyeAciklama, dbKurus, gozetimAdi, kdvHesapla, paraYaz, tarihYaz } from "./hesap";
+import { bakiyeAciklama, GOZETIM_BILDIRIM, gozetimAdi, kdvHesapla, paraYaz, tarihYaz } from "./hesap";
 
 type Is = typeof crmIsler.$inferSelect;
 type Cari = typeof crmCariler.$inferSelect;
-type Gozetim = typeof crmGozetimler.$inferSelect;
 type Teklif = typeof crmTeklifler.$inferSelect;
 type Mutabakat = typeof crmMutabakatlar.$inferSelect;
 
@@ -27,53 +26,13 @@ async function gonderVeKaydet(tur: string, isId: number | null, p: Parameters<ty
   return saglayiciId !== null;
 }
 
-export function onayUrl(token: string): string {
-  return `${siteConfig.url}/musteri-onay/${token}`;
-}
-
 /** Ekibe ve muhasebeye kendiliğinden giden yazı: Ayarlar'daki metin, kaydın bilgileriyle. */
 async function hazirYazi(kod: YaziKodu, d: Degerler) {
   const y = yaziDoldur(await yaziSablonu(kod), d);
   return { konu: y.konu, paragraflar: paragraflaraBol(y.metin) };
 }
 
-const gozetimKodu = (g: Gozetim) => (g.tur === "yenileme" ? "yenileme" : "gozetim");
-export const gozetimYazisi = async (g: Gozetim, is: Is, musteri: Cari, m: Awaited<ReturnType<typeof muhatap>>): Promise<Yazi> =>
-  yaziDoldur(await yaziSablonu(gozetimKodu(g)), { firma: musteri.unvan, yetkili: m.yetkili, standart: is.standart, gozetimTarihi: tarihYaz(g.planlananTarih) }, Boolean(m.danisman));
-export const gozetimBasligi = (g: Gozetim) => YAZILAR[gozetimKodu(g)].baslik;
-export const gozetimOzeti = (g: Gozetim, is: Is, musteri: Cari): [string, string][] => [
-  ["Firma", musteri.unvan],
-  ["Standart", is.standart],
-  ["Akreditasyon", is.akreditasyon],
-  ["Belgeyi düzenleyen kuruluş", is.belgeKurulusu ?? ""],
-  ["Kapsam", is.kapsam ?? ""],
-  [g.tur === "yenileme" ? "Geçerlilik bitişi" : "Gözetim tarihi", tarihYaz(g.planlananTarih)],
-];
-
 const bankamiz = async () => bankaSatirlari(await crmAyarlari());
-
-/** Müşteriye (danışmanı varsa danışmana) gözetim/yenileme bildirimi. Başarılıysa durum "bildirildi" olur. p verilmezse Ayarlar'daki metin gider. */
-export async function gozetimBildir(g: Gozetim, is: Is, musteri: Cari, p?: Gonderim): Promise<boolean> {
-  if (!p) {
-    const m = await muhatap(musteri);
-    if (!m.email) return false;
-    p = { ...(await gozetimYazisi(g, is, musteri, m)), alici: m.email, cc: [], deneme: false };
-  }
-  const ok = await yaziGonder("gozetim", musteri, p, {
-    baslik: gozetimBasligi(g),
-    satirlar: gozetimOzeti(g, is, musteri),
-    buton: { ad: GOZETIM_DUGMESI, url: p.deneme ? siteConfig.url : onayUrl(g.token) },
-    altParagraflar: [GOZETIM_NOTU],
-    banka: await bankamiz(),
-  }, is.id);
-  if (ok && !p.deneme) {
-    await db
-      .update(crmGozetimler)
-      .set({ bildirimTarihi: new Date(), ...(g.durum === "bekliyor" ? { durum: "bildirildi" } : {}) })
-      .where(eq(crmGozetimler.id, g.id));
-  }
-  return ok;
-}
 
 /** Muhasebeye satış faturası kesilmesi için bildirim. */
 export async function faturaBildir(p: { is: Is; musteri: Cari; fatura: Cari; konu: string; tarih: string; satis: number }): Promise<boolean> {
@@ -200,25 +159,8 @@ export async function yaziTestGonder(kod: YaziKodu, y: Yazi, alici: string): Pro
   });
 }
 
-/** Müşteri bağlantıdan yanıt verdiğinde ekibe bilgi. */
-export async function yanitBildir(g: Gozetim, is: Is, musteri: Cari, onay: boolean, not: string): Promise<boolean> {
-  const { ekipEposta } = await crmAyarlari();
-  return gonderVeKaydet("yanit", is.id, {
-    alici: ekipEposta,
-    ...(await hazirYazi("gozetimYanit", { firma: musteri.unvan, standart: is.standart, islem: gozetimAdi(g).toLocaleLowerCase("tr-TR"), sonuc: onay ? "onaylandı" : "onaylanmadı" })),
-    baslik: onay ? "Müşteri Onayladı" : "Müşteri Onaylamadı",
-    satirlar: [
-      ["Yanıt", onay ? "Onaylandı" : "Onaylanmadı"],
-      ["Planlanan tarih", tarihYaz(g.planlananTarih)],
-      ["Müşteri notu", not],
-      ["Son anlaşılan satış", dbKurus(is.satisFiyati) ? paraYaz(dbKurus(is.satisFiyati)) + " + KDV" : ""],
-    ],
-    buton: { ad: "CRM'de aç", url: `${siteConfig.url}/crm/isler/${is.id}` },
-  });
-}
-
 /** Günlük özet: yaklaşan gözetimler. */
-export async function ozetBildir(satirlar: { musteri: string; standart: string; ad: string; tarih: string; kalan: number }[]): Promise<boolean> {
+export async function ozetBildir(satirlar: { musteri: string; standart: string; ad: string; tarih: string; kalan: number; bildirildi: boolean }[]): Promise<boolean> {
   const { ekipEposta } = await crmAyarlari();
   return gonderVeKaydet("ozet", null, {
     alici: ekipEposta,
@@ -226,7 +168,7 @@ export async function ozetBildir(satirlar: { musteri: string; standart: string; 
     baslik: YAZILAR.gozetimOzet.baslik,
     satirlar: satirlar.map((s) => [
       s.musteri,
-      `${s.standart} - ${s.ad}\n${tarihYaz(s.tarih)} (${s.kalan < 0 ? `${-s.kalan} gün geçti` : s.kalan === 0 ? "bugün" : `${s.kalan} gün kaldı`})`,
+      `${s.standart} - ${s.ad}\n${tarihYaz(s.tarih)} (${s.kalan < 0 ? `${-s.kalan} gün geçti` : s.kalan === 0 ? "bugün" : `${s.kalan} gün kaldı`})${s.kalan <= GOZETIM_BILDIRIM && !s.bildirildi ? "\nMüşteriye bildirim gönderilmeli" : ""}`,
     ]),
     buton: { ad: "Gözetim listesini aç", url: `${siteConfig.url}/crm/gozetimler` },
   });
@@ -236,13 +178,19 @@ export async function ozetBildir(satirlar: { musteri: string; standart: string; 
 export function teklifUrl(token: string): string {
   return `${siteConfig.url}/teklif-onay/${token}`;
 }
+const YENILEME_ADI = gozetimAdi({ tur: "yenileme", sira: 0 });
 const teklifAdi = (t: Teklif) => `${TEKLIF_TURLERI[t.tur as TeklifTuru].ad} teklifi`;
 
 /** Gönderim penceresinde önerilen konu ve metin; kullanıcı göndermeden önce değiştirebilir. */
 export async function teklifYazisi(t: Teklif, musteri: Cari, m: Awaited<ReturnType<typeof muhatap>>, hatirlatma = false): Promise<Yazi> {
+  const gozetim = t.tur === "gozetim";
+  const kod = hatirlatma ? "teklifHatirlatma" : !gozetim ? "teklif" : t.kalemler.every((k) => k.islem === YENILEME_ADI) ? "yenileme" : "gozetim";
   return yaziDoldur(
-    await yaziSablonu(hatirlatma ? "teklifHatirlatma" : "teklif"),
-    { firma: musteri.unvan, yetkili: m.yetkili, teklifNo: `${t.no}${t.revizyon ? ` Rev.${t.revizyon}` : ""}`, teklifTuru: TEKLIF_TURLERI[t.tur as TeklifTuru].ad, gecerlilik: tarihYaz(t.gecerlilik) },
+    await yaziSablonu(kod),
+    {
+      firma: musteri.unvan, yetkili: m.yetkili, teklifNo: `${t.no}${t.revizyon ? ` Rev.${t.revizyon}` : ""}`, teklifTuru: TEKLIF_TURLERI[t.tur as TeklifTuru].ad, gecerlilik: tarihYaz(t.gecerlilik),
+      ...(gozetim ? { standart: [...new Set(t.kalemler.map((k) => k.ad))].join(", "), gozetimTarihi: tarihYaz(t.kalemler.map((k) => k.planlanan!).sort()[0]) } : {}),
+    },
     Boolean(m.danisman),
   );
 }
@@ -254,7 +202,7 @@ export async function teklifBildir(t: Teklif, musteri: Cari, p: Gonderim): Promi
     cc: p.cc,
     konu: p.deneme ? `[Test] ${p.konu}` : p.konu,
     gonderenKutu: "teklif",
-    baslik: `${TEKLIF_TURLERI[t.tur as TeklifTuru].ad} Teklifi`,
+    baslik: teklifBasligi(t.tur),
     paragraflar: paragraflaraBol(p.metin),
     satirlar: teklifOzeti(t, musteri.unvan),
     buton: { ad: TEKLIF_EPOSTA_DUGMESI, url: teklifUrl(t.token) },
