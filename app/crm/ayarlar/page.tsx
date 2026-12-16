@@ -1,33 +1,36 @@
 import { AlarmClock, Award, CalendarClock, FilePenLine, Landmark, Pencil, ReceiptText, Settings2, SlidersHorizontal, Stamp, type LucideIcon, Wallet } from "lucide-react";
-import { crmAyarlari, yaziSablonu } from "@/lib/crm/ayarlar";
+import { crmAyarlari, waSablonu, yaziSablonu } from "@/lib/crm/ayarlar";
 import { bankaSatirlari, ibanYaz } from "@/lib/crm/banka";
 import { kaseImza, kaseUrl } from "@/lib/crm/kase";
+import { WA_YAZILAR, type WaKodu } from "@/lib/crm/whatsapp";
 import { type Kim, KIMLER, type YaziKodu, YAZILAR, yaziTanimi } from "@/lib/crm/yazilar";
 import { oturumGerekli } from "@/lib/crm/yetki";
 import { ayarlariKaydet, kaseKaydet } from "../actions";
 import { Ikon } from "../_parcalar";
 import Pencere, { FormKoru } from "../_Pencere";
+import { WhatsAppYazisi } from "../_WhatsApp";
 import YaziFormu from "../_YaziFormu";
 
-type Modul = { kod: string; ad: string; alt: string; ikon: LucideIcon; renk: React.ComponentProps<typeof Ikon>["renk"]; mailler: YaziKodu[] };
+type Modul = { kod: string; ad: string; alt: string; ikon: LucideIcon; renk: React.ComponentProps<typeof Ikon>["renk"]; mailler: YaziKodu[]; whatsapp?: WaKodu[] };
 /** Her kart bir modülün ayarlarını ve o modülden giden mailleri toplar. */
 const MODULLER: Modul[] = [
   { kod: "genel", ad: "Genel ayarlar", alt: "Bildirim ve test adresleri", ikon: SlidersHorizontal, renk: "mavi", mailler: ["ulasmadi"] },
   { kod: "banka", ad: "Ödeme bilgileri", alt: "Teklif, fatura, ödeme hatırlatma ve gözetim maillerinde görünür", ikon: Landmark, renk: "yesil", mailler: [] },
-  { kod: "teklif", ad: "Teklif ayarları", alt: "Teklif gönderimi ve yanıtları", ikon: FilePenLine, renk: "turuncu", mailler: ["teklif", "teklifHatirlatma", "teklifYanit", "teklifEvrak", "teklifSure"] },
-  { kod: "gozetim", ad: "Gözetim ayarları", alt: "Yıllık gözetim ve belge yenileme", ikon: CalendarClock, renk: "teal", mailler: ["gozetim", "yenileme", "gozetimOzet"] },
+  { kod: "teklif", ad: "Teklif ayarları", alt: "Teklif gönderimi ve yanıtları", ikon: FilePenLine, renk: "turuncu", mailler: ["teklif", "teklifHatirlatma", "teklifYanit", "teklifEvrak", "teklifSure"], whatsapp: ["teklif", "teklifHatirlatma"] },
+  { kod: "gozetim", ad: "Gözetim ayarları", alt: "Yıllık gözetim ve belge yenileme", ikon: CalendarClock, renk: "teal", mailler: ["gozetim", "yenileme", "gozetimOzet"], whatsapp: ["gozetim", "yenileme"] },
   { kod: "sertifika", ad: "Sertifika ve tedarikçi ayarları", alt: "Belge basımı ve sertifika gönderimi", ikon: Award, renk: "yesil", mailler: ["basim", "sertifika"] },
-  { kod: "fatura", ad: "Fatura ayarları", alt: "Fatura gönderimi ve muhasebe", ikon: ReceiptText, renk: "mor", mailler: ["fatura", "faturaKes"] },
-  { kod: "odeme", ad: "Ödeme hatırlatma ayarları", alt: "Vadesi geçmiş faturalar", ikon: AlarmClock, renk: "turuncu", mailler: ["odeme", "odemeOzet"] },
+  { kod: "fatura", ad: "Fatura ayarları", alt: "Fatura gönderimi ve muhasebe", ikon: ReceiptText, renk: "mor", mailler: ["fatura", "faturaKes"], whatsapp: ["fatura"] },
+  { kod: "odeme", ad: "Ödeme hatırlatma ayarları", alt: "Vadesi geçmiş faturalar", ikon: AlarmClock, renk: "turuncu", mailler: ["odeme", "odemeOzet"], whatsapp: ["odeme"] },
   { kod: "cari", ad: "Cari hesap ayarları", alt: "Ekstre ve mutabakat", ikon: Wallet, renk: "teal", mailler: ["ekstre", "mutabakatYanit"] },
 ];
 
 export default async function Ayarlar() {
   await oturumGerekli();
-  const [a, kase, yazilar] = await Promise.all([
+  const [a, kase, yazilar, mesajlar] = await Promise.all([
     crmAyarlari(),
     kaseImza(),
     Promise.all((Object.keys(YAZILAR) as YaziKodu[]).map(async (kod) => [kod, await yaziSablonu(kod)] as const)).then((l) => new Map(l)),
+    Promise.all((Object.keys(WA_YAZILAR) as WaKodu[]).map(async (kod) => [kod, await waSablonu(kod)] as const)).then((l) => new Map(l)),
   ]);
   const alici = (kim: Kim) => (kim === "ekip" ? a.ekipEposta : kim === "muhasebe" ? a.muhasebeEposta : KIMLER[kim][1]);
   const eposta = (ad: "ekipEposta" | "muhasebeEposta" | "denemeEposta", etiket: string) => (
@@ -67,6 +70,18 @@ export default async function Ayarlar() {
                   <div><b>{t.ad}{y.degisti && <em>Metni değiştirildi</em>}</b><small>{KIMLER[t.kime][0]} · {t.zaman}</small></div>
                   <Pencere baslik={t.ad} kimlik={kod} sinif="crm-btn crm-btn-kucuk" dugme={<><Pencil size={14} /> Gör ve düzenle</>}>
                     <YaziFormu key={`${y.konu}\n${y.metin}`} kod={kod} yazi={{ konu: y.konu, metin: y.metin }} degisti={y.degisti} kime={alici(t.kime)} denemeAdresi={a.denemeEposta} banka={bankaSatirlari(a)} />
+                  </Pencere>
+                </div>
+              );
+            })}
+            {m.whatsapp && <h3 className="crm-mail-grup">WhatsApp mesajları</h3>}
+            {m.whatsapp?.map((kod) => {
+              const t = WA_YAZILAR[kod], y = mesajlar.get(kod)!;
+              return (
+                <div key={kod} className="crm-olay">
+                  <div><b>{t.ad}{y.degisti && <em>Metni değiştirildi</em>}</b><small>{t.zaman}</small></div>
+                  <Pencere baslik={`WhatsApp: ${t.ad}`} kimlik={kod} sinif="crm-btn crm-btn-kucuk" dugme={<><Pencil size={14} /> Mesajı düzenle</>}>
+                    <WhatsAppYazisi key={y.metin} kod={kod} metin={y.metin} degisti={y.degisti} />
                   </Pencere>
                 </div>
               );

@@ -15,6 +15,7 @@ import { dogrudanTedarikci, gozetimiBitir } from "@/lib/crm/gozetim";
 import { kaseImzaYaz, kaseUygun } from "@/lib/crm/kase";
 import { dbKurus, gozetimTakvimi, danismanMi, HAREKETLER, KART_TURLERI, kartTuru, KDV_ORANI, kurusDb, kurusOku, tarihGecerli } from "@/lib/crm/hesap";
 import { evrakIcerigi, faturasizSatisVar, isiCariyeIsle, parasutaBagli } from "@/lib/crm/veri";
+import { waNumara, waYaz } from "@/lib/crm/whatsapp";
 import { yetkiKontrol } from "@/lib/crm/yetki";
 
 const EPOSTA = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -63,12 +64,14 @@ export async function cariKaydet(fd: FormData) {
   const geri = id ? `/crm/cariler/${id}` : KART_TURLERI[tip].yol;
   const danismanId = tip === "musteri" ? no(fd, "danismanId") : null;
   if (danismanId && !danismanMi(await cariGetir(danismanId))) don(geri, "danisman");
+  const whatsapp = waNumara(s(fd, "whatsapp"));
   const temel = {
     unvan: s(fd, "unvan").replace(/\s+/g, " "),
     vergiDairesi: bos(s(fd, "vergiDairesi").slice(0, 120)),
     vergiNo: bos(s(fd, "vergiNo").replace(/\s/g, "")),
     yetkili: bos(s(fd, "yetkili").slice(0, 160)),
     telefon: bos(s(fd, "telefon").slice(0, 40)),
+    ...(fd.has("whatsapp") ? { whatsapp: whatsapp && waYaz(whatsapp) } : {}),
     email: bos(s(fd, "email").toLowerCase()),
     adres: bos(s(fd, "adres")),
     danismanlik,
@@ -80,6 +83,7 @@ export async function cariKaydet(fd: FormData) {
   };
   if (!temel.unvan) don(geri, "unvan");
   if (temel.email && !EPOSTA.test(temel.email)) don(geri, "eposta");
+  if (s(fd, "whatsapp") && !whatsapp) don(geri, "wanumara");
   if (temel.vergiNo && !/^\d{10,11}$/.test(temel.vergiNo)) don(geri, "vergino");
   if (id) {
     const eski = await cariGetir(id);

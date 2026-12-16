@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Building2, CalendarClock, ChevronLeft, CircleCheck, Download, Eye, Hash, Mail, MapPin, NotebookText, ReceiptText, Send, UserRound, Wallet } from "lucide-react";
-import { crmAyarlari, yaziSablonu } from "@/lib/crm/ayarlar";
+import { crmAyarlari, waSablonu, yaziSablonu } from "@/lib/crm/ayarlar";
 import { bankaSatirlari } from "@/lib/crm/banka";
+import { faturaUrl } from "@/lib/crm/fatura-baglantisi";
 import { kesimGetir } from "@/lib/crm/fatura-kes";
 import { dbKurus, kdvHesapla, paraYaz, tarihYaz } from "@/lib/crm/hesap";
 import { muhatap } from "@/lib/crm/veri";
@@ -20,7 +21,7 @@ export default async function FaturaSayfasi({ params }: { params: Promise<{ id: 
   const { k, cari, f } = r;
   const kesildi = k.durum === "kesildi";
   const t = kdvHesapla(dbKurus(k.matrah), k.kdvOrani);
-  const [kime, sablon, ayar] = await Promise.all([muhatap(cari), yaziSablonu("fatura"), crmAyarlari()]);
+  const [kime, sablon, ayar, wa] = await Promise.all([muhatap(cari), yaziSablonu("fatura"), crmAyarlari(), waSablonu("fatura")]);
   return (
     <>
       <Link href="/crm/faturalar" className="crm-geri"><ChevronLeft size={15} /> Faturalar</Link>
@@ -36,14 +37,14 @@ export default async function FaturaSayfasi({ params }: { params: Promise<{ id: 
             <div className="crm-dugmeler">
               <a className="crm-btn" href={`/api/crm/evrak/${f.evrakId}`} target="_blank" rel="noreferrer"><Eye size={15} /> PDF&apos;i aç</a>
               <a className="crm-btn" href={`/api/crm/evrak/${f.evrakId}?indir=1`}><Download size={15} /> İndir</a>
-              <FaturaGonder f={f} kime={{ unvan: cari.unvan, yetkili: kime.yetkili, email: kime.email, danisman: kime.danisman?.unvan ?? null, sablon, denemeAdresi: ayar.denemeEposta, banka: bankaSatirlari(ayar) }} geri={`/crm/faturalar/${k.id}`} sinif="crm-btn crm-btn-ana" dugme={<><Send size={15} /> {f.epostaTarihi ? "Yeniden gönder" : kime.danisman ? "Danışmana gönder" : "Müşteriye gönder"}</>} />
+              <FaturaGonder f={{ ...f, baglanti: faturaUrl(f.parasutId) }} kime={{ whatsapp: kime.whatsapp, waSablon: wa.metin, unvan: cari.unvan, yetkili: kime.yetkili, email: kime.email, danisman: kime.danisman?.unvan ?? null, sablon, denemeAdresi: ayar.denemeEposta, banka: bankaSatirlari(ayar) }} geri={`/crm/faturalar/${k.id}`} sinif="crm-btn crm-btn-ana" dugme={<><Send size={15} /> {f.epostaTarihi ? "Yeniden gönder" : kime.danisman ? "Danışmana gönder" : "Müşteriye gönder"}</>} />
             </div>
           )}
         </div>
         <div className="crm-kayit-ozet">
           <div><Ikon ikon={Wallet} renk="teal" /><div><span>Genel toplam</span><strong>{paraYaz(t.toplam)}</strong><small>{paraYaz(t.matrah)} + {paraYaz(t.kdv)} KDV</small></div></div>
           <div><Ikon ikon={CalendarClock} renk="mor" /><div><span>Fatura tarihi</span><strong>{tarihYaz(k.tarih)}</strong><small>Vade {tarihYaz(k.vade)}</small></div></div>
-          <div><Ikon ikon={Mail} renk={f?.epostaTarihi ? "yesil" : "sari"} /><div><span>E-posta</span><strong>{f?.epostaTarihi ? "Gönderildi" : "Gönderilmedi"}</strong>{f?.epostaTarihi && <small>{f.epostaAlici} · {zaman(f.epostaTarihi)}</small>}</div></div>
+          <div><Ikon ikon={Mail} renk={f?.epostaTarihi ? "yesil" : "sari"} /><div><span>Müşteriye gönderim</span><strong>{f?.epostaTarihi ? "Gönderildi" : "Gönderilmedi"}</strong>{f?.epostaTarihi && <small>{f.epostaAlici} · {zaman(f.epostaTarihi)}</small>}</div></div>
         </div>
       </section>
       {!(kesildi && (f?.evrakId || !f)) && <Kesim id={k.id} ilkHata={k.hata ?? ""} kesildi={kesildi} />}

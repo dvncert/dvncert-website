@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { crmCariHareketleri as h, crmCariler, crmEvrakParcalari, crmEvraklar, crmGozetimler, crmIsler, crmTedarikciUrunleri, crmTeklifler } from "@/lib/db/schema";
 import { coz } from "@/lib/kripto";
 import { ayEkle, BORC_TURLERI, bugun, dbKurus, isKodu, danismanMi, kartKodu, type KartTuru, kartTuru, kdvHesapla, kurusDb, ZORUNLU_EVRAKLAR } from "./hesap";
+import { cepMi, waNumara } from "./whatsapp";
 
 const bakiyeSql = sql<string>`coalesce(sum(case when ${inArray(h.tur, BORC_TURLERI)} then ${h.toplam} else -${h.toplam} end), 0)`;
 
@@ -137,7 +138,7 @@ export async function faturasizSatisVar(cariId: number): Promise<boolean> {
 export async function muhatap(musteri: typeof crmCariler.$inferSelect) {
   const danisman = musteri.danismanId ? (await db.select().from(crmCariler).where(eq(crmCariler.id, musteri.danismanId)))[0] : null;
   const k = danisman ?? musteri;
-  return { email: k.email, yetkili: k.yetkili || (danisman ? danisman.unvan : "Yetkili"), danisman: danisman ? { id: danisman.id, unvan: danisman.unvan } : null };
+  return { email: k.email, whatsapp: k.whatsapp ?? (cepMi(waNumara(k.telefon)) ? k.telefon : null), yetkili: k.yetkili || (danisman ? danisman.unvan : "Yetkili"), danisman: danisman ? { id: danisman.id, unvan: danisman.unvan } : null };
 }
 
 // ---------- Ekran listeleri ----------

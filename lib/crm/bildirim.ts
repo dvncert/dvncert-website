@@ -5,13 +5,14 @@ import { crmBildirimler, crmCariler, crmEvraklar, crmFaturalar, crmIsler, crmMut
 import { epostaGonder } from "@/lib/email";
 import { paragraflaraBol } from "@/lib/eposta-sablon";
 import { siteConfig } from "@/lib/site-config";
-import { crmAyarlari, yaziSablonu } from "./ayarlar";
+import { crmAyarlari, waSablonu, yaziSablonu } from "./ayarlar";
 import { bankaSatirlari } from "./banka";
 import { EKSTRE_DUGMESI, EKSTRE_NOTU, ekstreOzeti } from "./ekstre";
 import { ekstrePdf, ekstrePdfAdi } from "./ekstre-pdf";
 import { evrakIcerigi, muhatap } from "./veri";
 import { type AcikFatura, basimMetni, basimOzeti, type Degerler, faturaOzeti, odemeOzeti, ornekDegerler, type Yazi, yaziDoldur, type YaziKodu, YAZILAR, yaziTanimi } from "./yazilar";
 import { TEKLIF_EPOSTA_DUGMESI, TEKLIF_EPOSTA_NOTU, TEKLIF_TURLERI, teklifBasligi, teklifHesapla, teklifOzeti, type TeklifTuru } from "./teklif";
+import { waDoldur } from "./whatsapp";
 import { teklifPdf, teklifPdfAdi } from "./teklif-pdf";
 import { bakiyeAciklama, GOZETIM_BILDIRIM, gozetimAdi, kdvHesapla, paraYaz, tarihYaz } from "./hesap";
 
@@ -181,19 +182,20 @@ export function teklifUrl(token: string): string {
 const YENILEME_ADI = gozetimAdi({ tur: "yenileme", sira: 0 });
 const teklifAdi = (t: Teklif) => `${TEKLIF_TURLERI[t.tur as TeklifTuru].ad} teklifi`;
 
+type Muhatap = Awaited<ReturnType<typeof muhatap>>;
+const teklifKodu = (t: Teklif, hatirlatma: boolean) => (hatirlatma ? "teklifHatirlatma" : t.tur !== "gozetim" ? "teklif" : t.kalemler.every((k) => k.islem === YENILEME_ADI) ? "yenileme" : "gozetim");
+const teklifDegerleri = (t: Teklif, musteri: Cari, m: Muhatap): Degerler => ({
+  firma: musteri.unvan, yetkili: m.yetkili, teklifNo: `${t.no}${t.revizyon ? ` Rev.${t.revizyon}` : ""}`, teklifTuru: TEKLIF_TURLERI[t.tur as TeklifTuru].ad, gecerlilik: tarihYaz(t.gecerlilik),
+  ...(t.tur === "gozetim" ? { standart: [...new Set(t.kalemler.map((k) => k.ad))].join(", "), gozetimTarihi: tarihYaz(t.kalemler.map((k) => k.planlanan!).sort()[0]) } : {}),
+});
+
 /** Gönderim penceresinde önerilen konu ve metin; kullanıcı göndermeden önce değiştirebilir. */
-export async function teklifYazisi(t: Teklif, musteri: Cari, m: Awaited<ReturnType<typeof muhatap>>, hatirlatma = false): Promise<Yazi> {
-  const gozetim = t.tur === "gozetim";
-  const kod = hatirlatma ? "teklifHatirlatma" : !gozetim ? "teklif" : t.kalemler.every((k) => k.islem === YENILEME_ADI) ? "yenileme" : "gozetim";
-  return yaziDoldur(
-    await yaziSablonu(kod),
-    {
-      firma: musteri.unvan, yetkili: m.yetkili, teklifNo: `${t.no}${t.revizyon ? ` Rev.${t.revizyon}` : ""}`, teklifTuru: TEKLIF_TURLERI[t.tur as TeklifTuru].ad, gecerlilik: tarihYaz(t.gecerlilik),
-      ...(gozetim ? { standart: [...new Set(t.kalemler.map((k) => k.ad))].join(", "), gozetimTarihi: tarihYaz(t.kalemler.map((k) => k.planlanan!).sort()[0]) } : {}),
-    },
-    Boolean(m.danisman),
-  );
-}
+export const teklifYazisi = async (t: Teklif, musteri: Cari, m: Muhatap, hatirlatma = false): Promise<Yazi> =>
+  yaziDoldur(await yaziSablonu(teklifKodu(t, hatirlatma)), teklifDegerleri(t, musteri, m), Boolean(m.danisman));
+
+/** Aynı teklifin WhatsApp mesajı. */
+export const teklifWaMetni = async (t: Teklif, musteri: Cari, m: Muhatap, hatirlatma = false): Promise<string> =>
+  waDoldur((await waSablonu(teklifKodu(t, hatirlatma))).metin, { ...teklifDegerleri(t, musteri, m), tutar: `${paraYaz(teklifHesapla(t).matrah)} + KDV`, baglanti: teklifUrl(t.token) }, Boolean(m.danisman));
 
 /** Teklif e-postası: özet, müşteri bağlantısı ve PDF eki. Deneme gönderimi teklifin durumunu etkilemez. */
 export async function teklifBildir(t: Teklif, musteri: Cari, p: Gonderim): Promise<boolean> {

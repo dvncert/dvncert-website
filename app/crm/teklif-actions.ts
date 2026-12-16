@@ -14,7 +14,7 @@ import { bugun, dbKurus, KDV_ORANI, kurusDb, paraYaz, tarihGecerli } from "@/lib
 import { parasutHazir } from "@/lib/crm/fatura-kes";
 import { cariyeIslenir, isAcilir, mevcutIsler, otomatikTutar, TEKLIF_TURLERI, teklifHesapla, teklifOku, tutariDagit, type TeklifGirdisi, type TeklifTuru } from "@/lib/crm/teklif";
 import { kalemleriTamamla, teklifGetir } from "@/lib/crm/teklif-veri";
-import { gozetimiBitir, gozetimKalemleri, gozetimlereYansit, teklifGozetimleri } from "@/lib/crm/gozetim";
+import { gozetimiBitir, gozetimKalemleri, gozetimlereYansit, teklifGozetimleri, teklifiGonderildiYap } from "@/lib/crm/gozetim";
 import { gunEkle, isiCariyeIsle } from "@/lib/crm/veri";
 import { yetkiKontrol } from "@/lib/crm/yetki";
 
@@ -126,14 +126,7 @@ export async function teklifGonder(fd: FormData) {
     if (!(await teklifBildir(k.t, k.musteri, g))) don(geri, "gonderilemedi");
     if (g.deneme) don(geri, "deneme");
   }
-  await db.transaction(async (tx) => {
-    const [y] = await tx
-      .update(crmTeklifler)
-      .set({ durum: "gonderildi", gonderimTarihi: new Date(), hatirlatma: null })
-      .where(and(eq(crmTeklifler.id, k.t.id), eq(crmTeklifler.durum, k.t.durum), eq(crmTeklifler.revizyon, k.t.revizyon)))
-      .returning({ id: crmTeklifler.id });
-    if (y) await gozetimlereYansit(tx, k.t, "bildirildi");
-  });
+  await teklifiGonderildiYap(k.t);
   don(geri, paylas ? "baglanti" : "gonderildi");
 }
 

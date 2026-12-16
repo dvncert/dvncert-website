@@ -24,6 +24,9 @@ export const ALANLAR = {
   sonuc: ["Yanıtın sonucu", "onaylandı"],
   sayi: ["Listedeki kayıt sayısı", "2"],
   alici: ["E-postanın alıcısı", "ayse@ornek.com"],
+  baglanti: ["Müşteriye özel bağlantı", "https://www.dvncert.com/ornek-baglanti"],
+  faturalar: ["Fatura listesi", "DV02026000000001: 30.000,00 TL, vade 10.11.2026\nDV02026000000002: 12.000,00 TL, vade 01.12.2026"],
+  odemeBilgisi: ["Ticari ünvan ve banka bilgileri", "Ödeme bilgilerimiz\nTicari ünvan: Ayarlar'daki ünvan\nIBAN: Ayarlar'daki IBAN"],
 } as const;
 export type Alan = keyof typeof ALANLAR;
 
@@ -268,6 +271,9 @@ export type AcikFatura = { no: string | null; vade: string; kalan: number; paraB
 export const odemeOzeti = (l: AcikFatura[]): [string, string][] =>
   l.map((f) => [f.no ?? "Numarasız fatura", `${paraYaz(f.kalan)}${f.paraBirimi === "TRL" ? "" : ` (${f.paraBirimi} faturanın fatura kuruyla karşılığı)`}\nVade ${tarihYaz(f.vade)}`]);
 export const odemeDegerleri = (l: AcikFatura[], firma: string, yetkili: string): Degerler => ({ firma, yetkili, faturaSayisi: String(l.length), tutar: paraYaz(l.reduce((t, f) => t + f.kalan, 0)) });
+
+/** WhatsApp mesajındaki fatura satırları. */
+export const faturaListesi = (l: AcikFatura[]) => l.map((f) => `${f.no ?? "Numarasız fatura"}: ${paraYaz(f.kalan)}, vade ${tarihYaz(f.vade)}`).join("\n");
 
 export type BasimTalebi = { unvan: string; adresler: string[]; isler: { standart: string; akreditasyon: string; kapsam: string | null; kapsamEn: string | null }[]; evraklar: string[] };
 export const basimOzeti = (p: BasimTalebi): [string, string][] => [

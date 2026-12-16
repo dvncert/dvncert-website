@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { siteAyarlari } from "@/lib/db/schema";
 import { siteConfig } from "@/lib/site-config";
 import type { Banka } from "./banka";
+import { WA_YAZILAR, type WaKodu } from "./whatsapp";
 import { type Yazi, YAZILAR, type YaziKodu } from "./yazilar";
 
 const ANAHTARLAR = ["crm.ekipEposta", "crm.muhasebeEposta", "crm.denemeEposta", "crm.unvan", "crm.banka", "crm.iban"];
@@ -49,4 +50,16 @@ export async function yaziSablonuYaz(kod: YaziKodu, y: Yazi | null): Promise<voi
   if (!y) return void (await db.delete(siteAyarlari).where(eq(siteAyarlari.anahtar, anahtar)));
   const deger = JSON.stringify({ konu: y.konu, metin: y.metin });
   await db.insert(siteAyarlari).values({ anahtar, deger }).onConflictDoUpdate({ target: siteAyarlari.anahtar, set: { deger, guncellenme: new Date() } });
+}
+
+/** WhatsApp mesajı: Ayarlar'da değiştirilmişse o, değilse varsayılan. */
+export async function waSablonu(kod: WaKodu): Promise<{ metin: string; degisti: boolean }> {
+  const [r] = await db.select({ deger: siteAyarlari.deger }).from(siteAyarlari).where(eq(siteAyarlari.anahtar, `crm.wa.${kod}`));
+  return r?.deger ? { metin: r.deger, degisti: true } : { metin: WA_YAZILAR[kod].metin, degisti: false };
+}
+/** null: varsayılan metne döner. */
+export async function waSablonuYaz(kod: WaKodu, metin: string | null): Promise<void> {
+  const anahtar = `crm.wa.${kod}`;
+  if (metin === null) return void (await db.delete(siteAyarlari).where(eq(siteAyarlari.anahtar, anahtar)));
+  await db.insert(siteAyarlari).values({ anahtar, deger: metin }).onConflictDoUpdate({ target: siteAyarlari.anahtar, set: { deger: metin, guncellenme: new Date() } });
 }

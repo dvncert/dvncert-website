@@ -50,17 +50,21 @@ export function FormKoru({ anahtar, children }: { anahtar: string; children: Rea
 
 const ac = (d: HTMLDialogElement) => { if (!d.open) d.showModal(); };
 
-/** Düğme + açılır pencere. Kayıt başarılıysa kapanır; hata varsa ya da test maili gönderildiyse mesajla açık kalır. */
-export default function Pencere({ dugme, baslik, sinif = "crm-btn", kimlik = "", children }: { dugme: React.ReactNode; baslik: string; sinif?: string; kimlik?: string | number; children: React.ReactNode }) {
+/** Düğme + açılır pencere. Düğme verilmezse hemen açılır ve kapanınca onKapat çağrılır. Kayıt başarılıysa kapanır; hata varsa ya da test maili gönderildiyse mesajla açık kalır. */
+export default function Pencere({ dugme, baslik, sinif = "crm-btn", kimlik = "", onKapat, children }: { dugme?: React.ReactNode; onKapat?: () => void; baslik: string; sinif?: string; kimlik?: string | number; children: React.ReactNode }) {
   const { ref, basarili, hataMetni, denemeMetni, gonderildi } = useFormKoru<HTMLDialogElement>(`${baslik}:${kimlik}`, ac);
   // Yönlendirme sayfayı her zaman yeniden kurmaz; başarılı kayıtta pencere açıkça kapatılır.
   useEffect(() => {
     if (basarili) ref.current?.close();
   }, [basarili, ref]);
+  const dugmesiz = !dugme;
+  useEffect(() => {
+    if (dugmesiz && ref.current) ac(ref.current);
+  }, [dugmesiz, ref]);
   return (
     <>
-      <button type="button" className={sinif} onClick={() => ref.current?.showModal()}>{dugme}</button>
-      <dialog ref={ref} className="crm-pencere" aria-label={baslik} onSubmit={gonderildi}>
+      {dugme && <button type="button" className={sinif} onClick={() => ref.current?.showModal()}>{dugme}</button>}
+      <dialog ref={ref} className="crm-pencere" aria-label={baslik} onSubmit={gonderildi} onClose={(e) => { if (!e.currentTarget.open) onKapat?.(); }}>
         <div className="crm-pencere-ust">
           <h2>{baslik}</h2>
           <button type="button" aria-label="Kapat" onClick={() => ref.current?.close()}><X size={18} /></button>

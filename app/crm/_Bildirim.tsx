@@ -17,6 +17,8 @@ const IYI: Record<string, string> = {
   talep: "Belge basım talebi tedarikçiye gönderildi.",
   belge: "Kaydedildi ve muhasebeye fatura bildirimi gönderildi.",
   kopya: "Teklif kopyalandı. Bilgileri düzenleyip kaydedin.",
+  wateklif: "Müşteri bağlantısı açıldı. Mesajı açılan WhatsApp penceresinden gönderin.",
+  wakayit: "WhatsApp gönderimi kaydedildi.",
   baglanti: "Müşteri bağlantısı açıldı. Aşağıdan kopyalayıp paylaşabilirsiniz.",
   teklifis: "Teklif işleme alındı, tutarlar işlere yazıldı.",
   parasutbagli: "Paraşüt hesabı bağlandı. Şimdi faturaları getirebilirsiniz.",
@@ -30,6 +32,8 @@ const IYI: Record<string, string> = {
 };
 const HATA: Record<string, string> = {
   unvan: "Ünvan zorunludur.",
+  wanumara: "WhatsApp numarası okunamadı. Örnek: 0532 123 45 67",
+  wametin: "WhatsApp mesajının metnini yazın.",
   eposta: "Geçerli bir e-posta adresi girin.",
   iban: "IBAN hatalı. TR ile başlayan 26 haneli numarayı kontrol edin.",
   kase: "Kaşe-imza için en fazla 1 MB boyutunda, geçmeli (interlaced) olmayan bir PNG dosyası seçin.",

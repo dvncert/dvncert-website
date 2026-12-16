@@ -127,10 +127,10 @@ export function sonCuma(gun: string): { tarih: string; gecen: number } {
   return { tarih: gunEkle(gun, -gecen), gecen };
 }
 export async function bildirimVar(tur: string, gun: string): Promise<boolean> {
-  return (await db.$count(crmBildirimler, and(eq(crmBildirimler.tur, tur), eq(crmBildirimler.basarili, true), gte(crmBildirimler.olusturulma, gunBasi(gun))))) > 0;
+  return (await db.$count(crmBildirimler, and(eq(crmBildirimler.tur, tur), eq(crmBildirimler.kanal, "eposta"), eq(crmBildirimler.basarili, true), gte(crmBildirimler.olusturulma, gunBasi(gun))))) > 0;
 }
-/** Cumadan pazartesiye kadar, o hafta hiç hatırlatma gönderilmediyse firma sayısı; değilse 0. */
+/** Cumadan pazartesiye kadar, o hafta toplu e-posta gitmediyse hatırlatılmamış firma sayısı; değilse 0. WhatsApp yalnızca yazılan firmayı düşürür. */
 export async function bekleyenHatirlatma(): Promise<number> {
   const { tarih, gecen } = sonCuma(bugun());
-  return gecen > 3 || (await bildirimVar("odeme", tarih)) ? 0 : (await odemesiGecikenler()).length;
+  return gecen > 3 || (await bildirimVar("odeme", tarih)) ? 0 : (await odemesiGecikenler()).filter((x) => !x.son || x.son < gunBasi(tarih)).length;
 }

@@ -420,6 +420,8 @@ export const crmCariler = pgTable("crm_cariler", {
   vergiNo: varchar("vergi_no", { length: 11 }),
   yetkili: varchar("yetkili", { length: 160 }),
   telefon: varchar("telefon", { length: 40 }),
+  /** Boşsa ve telefon cep numarasıysa o kullanılır. */
+  whatsapp: varchar("whatsapp", { length: 40 }),
   email: varchar("email", { length: 255 }),
   /** Müşteride fatura adresi (vergi levhasındaki). */
   adres: text("adres"),
@@ -704,7 +706,7 @@ export const crmMutabakatlar = pgTable("crm_mutabakatlar", {
   olusturulma: timestamp("olusturulma", { withTimezone: true }).defaultNow().notNull(),
 }, (t) => [index("crm_mutabakatlar_cari_idx").on(t.cariId)]);
 
-/** Giden CRM e-postalarının kaydı. */
+/** Giden CRM e-postalarının ve elle gönderilen WhatsApp mesajlarının kaydı. */
 export const crmBildirimler = pgTable("crm_bildirimler", {
   id: serial("id").primaryKey(),
   isId: integer("is_id").references(() => crmIsler.id, { onDelete: "set null" }),
@@ -712,6 +714,8 @@ export const crmBildirimler = pgTable("crm_bildirimler", {
   cariId: integer("cari_id").references(() => crmCariler.id, { onDelete: "set null" }),
   /** gozetim | fatura (muhasebeye) | efatura (müşteriye) | sertifika | mutabakat | odeme | odemeozet | yanit | ozet | basim | teklif | deneme | ulasmadi */
   tur: varchar("tur", { length: 12 }).notNull(),
+  /** eposta | whatsapp */
+  kanal: varchar("kanal", { length: 10 }).notNull().default("eposta"),
   alici: text("alici").notNull(),
   konu: text("konu").notNull(),
   basarili: boolean("basarili").notNull(),

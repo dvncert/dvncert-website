@@ -169,6 +169,13 @@
       "when": 1797419429820,
       "tag": "0023_small_shotgun",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1797441634430,
+      "tag": "0024_mean_venom",
+      "breakpoints": true
     }
   ]
 }

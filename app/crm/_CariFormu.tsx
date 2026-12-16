@@ -13,6 +13,7 @@ export default function CariFormu({ cari, tip, danismanlar = [] }: { cari?: type
         {tip === "musteri" && <label>Danışmanı (varsa)<select name="danismanId" defaultValue={cari?.danismanId ?? ""} className="crm-girdi"><option value="">Doğrudan müşterimiz</option>{danismanlar.map((x) => <option key={x.id} value={x.id}>{x.unvan}</option>)}</select></label>}
         <label>Yetkili<input name="yetkili" defaultValue={cari?.yetkili ?? ""} maxLength={160} className="crm-girdi" /></label>
         <label>Telefon<input name="telefon" type="tel" defaultValue={cari?.telefon ?? ""} maxLength={40} className="crm-girdi" /></label>
+        <label>WhatsApp (boşsa telefondaki cep numarası)<input name="whatsapp" type="tel" defaultValue={cari?.whatsapp ?? ""} maxLength={40} className="crm-girdi" /></label>
         <label>E-posta<input name="email" type="email" defaultValue={cari?.email ?? ""} maxLength={255} className="crm-girdi" /></label>
         <label>Vergi dairesi<input name="vergiDairesi" defaultValue={cari?.vergiDairesi ?? ""} maxLength={120} className="crm-girdi" /></label>
         <label>Vergi no / T.C. kimlik no<input name="vergiNo" inputMode="numeric" defaultValue={cari?.vergiNo ?? ""} className="crm-girdi" /></label>

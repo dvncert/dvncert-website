@@ -96,7 +96,7 @@ export async function odemeHatirlatmalariGonder(fd: FormData) {
   const { denemeEposta } = await crmAyarlari();
   const gidecek = liste.map((x) => ({ ...x, alici: epostaListesi(deneme ? denemeEposta : s(fd, `alici-${x.cari.id}`)) }));
   if (gidecek.some((x) => x.alici?.length !== 1)) don(geri, "odemealici");
-  const bugunkuler = deneme ? [] : await db.select({ id: crmBildirimler.cariId }).from(crmBildirimler).where(and(eq(crmBildirimler.tur, "odeme"), eq(crmBildirimler.basarili, true), gte(crmBildirimler.olusturulma, gunBasi(bugun()))));
+  const bugunkuler = deneme ? [] : await db.select({ id: crmBildirimler.cariId }).from(crmBildirimler).where(and(eq(crmBildirimler.tur, "odeme"), eq(crmBildirimler.kanal, "eposta"), eq(crmBildirimler.basarili, true), gte(crmBildirimler.olusturulma, gunBasi(bugun()))));
   const kalan = gidecek.filter((x) => !bugunkuler.some((b) => b.id === x.cari.id));
   if (!kalan.length) don(geri, "odemebugun");
   let giden = 0;

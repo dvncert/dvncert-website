@@ -394,7 +394,7 @@ export function CariCubuklari({ baslik, satirlar, renk, bos }: { baslik: string;
   );
 }
 
-type FaturaSatiri = Awaited<ReturnType<typeof cariFaturalari>>[number] & { kart?: { id: number; unvan: string } };
+type FaturaSatiri = Awaited<ReturnType<typeof cariFaturalari>>[number] & { kart?: { id: number; unvan: string }; baglanti?: string };
 
 /** kime verilirse PDF'i olan her faturada e-postayla gönderme düğmesi çıkar. */
 export function FaturaSatirlari({ satirlar, kime }: { satirlar: FaturaSatiri[]; kime?: FaturaAlicisi & { cariId: number } }) {

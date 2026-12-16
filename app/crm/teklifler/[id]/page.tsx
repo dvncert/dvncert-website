@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { and, desc, eq } from "drizzle-orm";
-import { BellRing, Briefcase, Building2, CalendarClock, ChevronLeft, CircleCheck, CircleX, Copy, Download, FileText, Link2, Mail, Pencil, ReceiptText, Send, ThumbsDown, ThumbsUp, TrendingUp, Wallet } from "lucide-react";
+import { BellRing, Briefcase, Building2, CalendarClock, ChevronLeft, CircleCheck, CircleX, Copy, Download, FileText, Link2, Mail, MessageCircle, Pencil, ReceiptText, Send, ThumbsDown, ThumbsUp, TrendingUp, Wallet } from "lucide-react";
 import { db } from "@/lib/db";
 import { crmBildirimler, crmEvraklar, crmIsler } from "@/lib/db/schema";
 import { crmAyarlari } from "@/lib/crm/ayarlar";
 import { bankaSatirlari } from "@/lib/crm/banka";
-import { teklifUrl, teklifYazisi } from "@/lib/crm/bildirim";
+import { teklifUrl, teklifWaMetni, teklifYazisi } from "@/lib/crm/bildirim";
 import { bugun, gozetimAdi, isKodu, paraYaz, tarihYaz, TESLIM_DURUMLARI, type TeslimDurumu } from "@/lib/crm/hesap";
 import { teklifGozetimleri } from "@/lib/crm/gozetim";
 import { EN_DUSUK_KAR, isAcilir, karOrani, mevcutIsler, TEKLIF_TURLERI, teklifBasligi, teklifDurumu, teklifHesapla, teklifOzeti, type TeklifTuru } from "@/lib/crm/teklif";
@@ -22,8 +22,10 @@ import Pencere from "../../_Pencere";
 import Sil from "../../_Sil";
 import TeklifBelgesi from "../../_TeklifBelgesi";
 import TeklifGonder from "../../_TeklifGonder";
+import WhatsAppFormu from "../../_WhatsApp";
 import Yazdir from "../../_Yazdir";
 import { teklifGonder, teklifGozetimleriniTamamla, teklifiCariyeIsle, teklifKopyala, tekliftenIsAc, teklifSil, teklifYanitiIsle } from "../../teklif-actions";
+import { teklifWhatsApp } from "../../whatsapp-actions";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -52,7 +54,10 @@ export default async function TeklifSayfasi({ params }: Props) {
   const yeniIs = t.kalemler.length - mevcut.length;
   const yuklenen = t.durum === "onaylandi" ? await db.select({ id: crmEvraklar.id, ad: crmEvraklar.ad, tur: crmEvraklar.tur, dosyaAdi: crmEvraklar.dosyaAdi, olusturulma: crmEvraklar.olusturulma }).from(crmEvraklar).where(and(eq(crmEvraklar.teklifId, t.id), eq(crmEvraklar.tamam, true))).orderBy(desc(crmEvraklar.id)) : [];
   const gozetimler = await teklifGozetimleri(t.kalemler);
-  const [ayar, yazi, hatirlatmaYazisi] = await Promise.all([crmAyarlari(), teklifYazisi(t, musteri, kime), teklifYazisi(t, musteri, kime, true)]);
+  const [ayar, yazi, hatirlatmaYazisi, waMetni, waHatirlatma] = await Promise.all([crmAyarlari(), teklifYazisi(t, musteri, kime), teklifYazisi(t, musteri, kime, true), teklifWaMetni(t, musteri, kime), teklifWaMetni(t, musteri, kime, true)]);
+  const whatsapp = (hatirlatma: boolean) => (
+    <WhatsAppFormu hemen action={teklifWhatsApp} gizli={{ id: t.id, ...(hatirlatma ? { hatirlatma: 1 } : {}) }} numara={kime.whatsapp} danisman={kime.danisman?.unvan ?? null} metin={hatirlatma ? waHatirlatma : waMetni} />
+  );
   const gonderim = (hatirlatma: boolean) => (
     <TeklifGonder id={t.id} alici={kime.email} danisman={kime.danisman?.unvan ?? null} yazi={hatirlatma ? hatirlatmaYazisi : yazi} baslik={teklifBasligi(tur)} ozet={teklifOzeti(t, musteri.unvan)} denemeAdresi={ayar.denemeEposta} banka={bankaSatirlari(ayar)} pdfAdi={teklifPdfAdi(t)} />
   );
@@ -79,11 +84,12 @@ export default async function TeklifSayfasi({ params }: Props) {
                   {gonderim(false)}
                   <form action={teklifGonder} style={{ borderTop: "1px solid var(--cizgi)", marginTop: 18, paddingTop: 16 }}>
                     {kimlik}<input type="hidden" name="paylas" value="1" />
-                    <p className="crm-not">E-posta göndermeden müşteri bağlantısını açabilir, WhatsApp gibi bir kanaldan paylaşabilirsiniz.</p>
+                    <p className="crm-not">E-posta göndermeden müşteri bağlantısını açabilir, istediğiniz kanaldan paylaşabilirsiniz.</p>
                     <button type="submit" className="crm-btn"><Link2 size={15} /> Yalnızca bağlantıyı aç</button>
                   </form>
                 </Pencere>
               )}
+              {acik && teklifDurumu(t) !== "suredoldu" && <Pencere baslik="Teklifi WhatsApp'tan gönder" sinif="crm-btn crm-btn-wa" dugme={<><MessageCircle size={15} /> WhatsApp</>}>{whatsapp(false)}</Pencere>}
             </div>
           </div>
           <div className="crm-kayit-ozet">
@@ -98,6 +104,7 @@ export default async function TeklifSayfasi({ params }: Props) {
             <div><b>Müşteri bağlantısı</b><code>{teklifUrl(t.token)}</code><small style={{ display: "block", marginTop: 4 }}>{t.goruntulenme ? `Bağlantı ilk kez ${zaman(t.goruntulenme)} tarihinde açıldı` : "Bağlantı henüz açılmadı"}</small></div>
             <Kopyala metin={teklifUrl(t.token)} />
             {teklifDurumu(t) === "gonderildi" && <Pencere baslik="Müşteriye hatırlat" sinif="crm-btn crm-btn-kucuk" dugme={<><BellRing size={14} /> Hatırlat</>}>{gonderim(true)}</Pencere>}
+            {teklifDurumu(t) === "gonderildi" && <Pencere baslik="Müşteriye WhatsApp'tan hatırlat" sinif="crm-btn crm-btn-kucuk crm-btn-wa" dugme={<><MessageCircle size={14} /> WhatsApp&apos;tan hatırlat</>}>{whatsapp(true)}</Pencere>}
             <form action={teklifYanitiIsle} className="crm-dugmeler">
               {kimlik}
               <button name="durum" value="onaylandi" className="crm-btn crm-btn-kucuk"><ThumbsUp size={14} /> Onaylandı olarak işle</button>
@@ -165,9 +172,9 @@ export default async function TeklifSayfasi({ params }: Props) {
       <div className="crm-yazdirma">
         {epostalar.length > 0 && (
           <section className="crm-kart" style={{ marginTop: 16 }}>
-            <div className="crm-kart-ust"><h2>E-postalar<small>{epostalar.length}</small></h2></div>
+            <div className="crm-kart-ust"><h2>Gönderimler<small>{epostalar.length}</small></h2></div>
             {epostalar.map((e) => (
-              <div key={e.id} className="crm-olay"><Ikon ikon={Mail} renk={!e.basarili || e.teslim === "ulasmadi" || e.teslim === "spam" ? "kirmizi" : "teal"} /><div><b>{e.konu}</b><small>{e.alici} · {zaman(e.olusturulma)}{e.basarili ? "" : " · gönderilemedi"}{e.teslim && ` · ${TESLIM_DURUMLARI[e.teslim as TeslimDurumu]} (${zaman(e.teslimTarihi)})`}</small></div></div>
+              <div key={e.id} className="crm-olay"><Ikon ikon={e.kanal === "whatsapp" ? MessageCircle : Mail} renk={!e.basarili || e.teslim === "ulasmadi" || e.teslim === "spam" ? "kirmizi" : "teal"} /><div><b>{e.konu}</b><small>{e.alici} · {zaman(e.olusturulma)}{e.basarili ? "" : " · gönderilemedi"}{e.teslim && ` · ${TESLIM_DURUMLARI[e.teslim as TeslimDurumu]} (${zaman(e.teslimTarihi)})`}</small></div></div>
             ))}
           </section>
         )}

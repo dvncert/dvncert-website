@@ -71,6 +71,18 @@ export async function gozetimlereYansit(tx: Islem, t: { tur: string; kalemler: T
   }
 }
 
+/** Müşteri bağlantısını açar; gözetim teklifiyse gözetimler bildirildi olur. Bu arada yanıtlanan ya da değişen teklife dokunmaz. */
+export async function teklifiGonderildiYap(t: typeof crmTeklifler.$inferSelect) {
+  await db.transaction(async (tx) => {
+    const [y] = await tx
+      .update(crmTeklifler)
+      .set({ durum: "gonderildi", gonderimTarihi: new Date(), hatirlatma: null })
+      .where(and(eq(crmTeklifler.id, t.id), eq(crmTeklifler.durum, t.durum), eq(crmTeklifler.revizyon, t.revizyon)))
+      .returning({ id: crmTeklifler.id });
+    if (y) await gozetimlereYansit(tx, t, "bildirildi");
+  });
+}
+
 export async function teklifGozetimleri(kalemler: TeklifKalemi[]) {
   const idler = kalemler.flatMap((k) => (k.gozetimId ? [k.gozetimId] : []));
   return idler.length ? gozetimListesi(inArray(crmGozetimler.id, idler)) : [];
