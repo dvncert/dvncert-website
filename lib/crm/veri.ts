@@ -104,6 +104,26 @@ export async function cariyeIsle(p: {
   });
 }
 
+/** Belgelendirilmiş işin satış/alış tutarlarını cariye yazar. */
+export async function isiCariyeIsle(id: number) {
+  const [is] = await db.select().from(crmIsler).where(eq(crmIsler.id, id));
+  if (!is || is.durum !== "belgelendi" || !is.belgeTarihi) return;
+  await cariyeIsle({
+    kaynak: `is:${is.id}`,
+    isId: is.id,
+    musteriId: is.musteriId,
+    tedarikciId: is.tedarikciId,
+    faturaCariId: is.faturaCariId,
+    tarih: is.belgeTarihi,
+    aciklama: [is.standart, is.akreditasyon, "belgelendirme"].filter(Boolean).join(" "),
+    satis: dbKurus(is.satisFiyati),
+    satisFaturali: is.satisFaturali,
+    alis: dbKurus(is.alisFiyati),
+    alisFaturali: is.alisFaturali,
+    kdvOrani: is.kdvOrani,
+  });
+}
+
 export async function parasutaBagli(cariId: number): Promise<boolean> {
   return Boolean((await db.select({ p: crmCariler.parasutId }).from(crmCariler).where(eq(crmCariler.id, cariId)))[0]?.p);
 }

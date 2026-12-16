@@ -6,7 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Award, Building2, CalendarClock, ChevronsLeft, ChevronsRight, ExternalLink, FileSignature, Handshake, LayoutDashboard,
-  LogOut, Menu as MenuIkon, RefreshCw, Search, Settings2, Tags, UserRoundCheck, Wallet, type LucideIcon,
+  LogOut, Menu as MenuIkon, ReceiptText, RefreshCw, Search, Settings2, Tags, UserRoundCheck, Wallet, type LucideIcon,
 } from "lucide-react";
 
 type Oge = { href: string; ad: string; ikon: LucideIcon; sayi?: "gozetim" | "acik" | "teklif" };
@@ -29,7 +29,7 @@ const MENU: { baslik?: string; ogeler: Oge[] }[] = [
       { href: "/crm/gozetimler", ad: "Gözetim Takibi", ikon: CalendarClock, sayi: "gozetim" },
     ],
   },
-  { baslik: "Finans", ogeler: [{ href: "/crm/cari", ad: "Cari ve Muhasebe", ikon: Wallet }, { href: "/crm/parasut", ad: "Paraşüt", ikon: RefreshCw }] },
+  { baslik: "Finans", ogeler: [{ href: "/crm/faturalar", ad: "Faturalar", ikon: ReceiptText }, { href: "/crm/cari", ad: "Cari ve Muhasebe", ikon: Wallet }, { href: "/crm/parasut", ad: "Paraşüt", ikon: RefreshCw }] },
   { baslik: "Yönetim", ogeler: [{ href: "/crm/ayarlar", ad: "Ayarlar", ikon: Settings2 }] },
 ];
 

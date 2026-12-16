@@ -1,12 +1,12 @@
 import "server-only";
-import { and, asc, desc, eq, inArray, isNotNull, isNull, like, lt, notInArray, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNotNull, isNull, like, lt, or, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import {
-  crmCariHareketleri as h, crmCariler, crmEvraklar, crmEvrakParcalari, crmFaturalar, crmGozetimler, crmIsler, crmParasutCariler, crmTeklifler, siteAyarlari,
+  crmCariHareketleri as h, crmCariler, crmEvraklar, crmEvrakParcalari, crmFaturaKesimleri, crmFaturalar, crmGozetimler, crmIsler, crmParasutCariler, crmTeklifler, siteAyarlari,
 } from "@/lib/db/schema";
 import { sifrele } from "@/lib/kripto";
 import { bugun, dbKurus, EVRAK_MAKS_BAYT, gozetimAdi, kurusDb, PARCA_BAYT, tarihGecerli } from "./hesap";
-import { type Kaynak, metin, ParasutHatasi, parasutOku } from "./parasut";
+import { type Kaynak, metin, ParasutHatasi, parasutOku, type Yanit } from "./parasut";
 import { firmaAnahtari } from "./parasut-esleme";
 import { isAcilir, TEKLIF_TURLERI, teklifHesapla, type TeklifTuru } from "./teklif";
 import { cariyeIsle } from "./veri";
@@ -34,10 +34,11 @@ export async function hatayiYaz(e: unknown): Promise<string> {
 // ---------- Paraşüt kaydı → CRM kaydı ----------
 type Fatura = typeof crmFaturalar.$inferInsert;
 type ParasutCari = typeof crmParasutCariler.$inferInsert;
+type Islem = Parameters<Parameters<typeof db.transaction>[0]>[0];
 const sayi = (v: unknown) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 const gun = (v: unknown) => (tarihGecerli(metin(v).slice(0, 10)) ? metin(v).slice(0, 10) : null);
 const kisa = (v: unknown, n: number) => metin(v).slice(0, n) || null;
-const tekIliski = (k: Kaynak, ad: string) => {
+export const tekIliski = (k: Kaynak, ad: string) => {
   const d = k.relationships?.[ad]?.data;
   return d && !Array.isArray(d) ? d : null;
 };
@@ -98,6 +99,8 @@ function cariCevir(k: Kaynak): ParasutCari {
 
 /** Tüm satış faturalarını okur, kayıtları günceller, kesin eşleşenleri bağlar ve cariyi yeniler. */
 export async function faturalariAl(): Promise<number> {
+  // Okuma sürerken CRM'den kesilen fatura listede yoktur; silinmiş sanılmasın diye önceki kayıtlar baştan alınır.
+  const onceki = (await db.select({ id: crmFaturalar.parasutId }).from(crmFaturalar)).map((x) => x.id);
   const cariler = new Map<string, ParasutCari>();
   const faturalar = new Map<string, Fatura>();
   for (const tur of ["invoice", "export"]) {
@@ -124,8 +127,11 @@ export async function faturalariAl(): Promise<number> {
     }
     for (const f of faturalar.values()) await t.insert(crmFaturalar).values(f).onConflictDoUpdate({ target: crmFaturalar.parasutId, set: f });
     // Paraşüt'te silinen ya da iptal edilen faturalar PDF'leriyle birlikte kalkar.
-    if (faturalar.size) {
-      const giden = await t.delete(crmFaturalar).where(notInArray(crmFaturalar.parasutId, [...faturalar.keys()])).returning({ e: crmFaturalar.evrakId });
+    const gidenler = onceki.filter((id) => !faturalar.has(id));
+    if (faturalar.size && gidenler.length) {
+      // CRM'den kesilmiş olanların işleri de yeniden faturalanabilir duruma döner.
+      await t.delete(crmFaturaKesimleri).where(and(inArray(crmFaturaKesimleri.parasutId, gidenler), eq(crmFaturaKesimleri.durum, "kesildi")));
+      const giden = await t.delete(crmFaturalar).where(inArray(crmFaturalar.parasutId, gidenler)).returning({ e: crmFaturalar.evrakId });
       const evraklar = giden.map((g) => g.e).filter((e) => e !== null);
       if (evraklar.length) await t.delete(crmEvraklar).where(inArray(crmEvraklar.id, evraklar));
     }
@@ -134,6 +140,18 @@ export async function faturalariAl(): Promise<number> {
   await cariyiYenile();
   await durumYaz({ son: new Date().toISOString(), hata: "", iade });
   return faturalar.size;
+}
+
+/** Tek faturayı (contact, payments ve active_e_document ile okunmuş) kaydeder. */
+export async function faturayiKaydet(y: Yanit, t: Islem | typeof db = db): Promise<{ parasutId: string; cariParasutId: string } | null> {
+  if (Array.isArray(y.data)) return null;
+  const f = faturaCevir(y.data, new Map((y.included ?? []).map((k) => [`${k.type}:${k.id}`, k])));
+  const cari = (y.included ?? []).find((k) => k.type === "contacts" && k.id === f?.parasutCariId);
+  if (!f || !cari) return null;
+  const c = cariCevir(cari);
+  await t.insert(crmParasutCariler).values(c).onConflictDoUpdate({ target: crmParasutCariler.parasutId, set: c });
+  await t.insert(crmFaturalar).values(f).onConflictDoUpdate({ target: crmFaturalar.parasutId, set: f });
+  return { parasutId: f.parasutId, cariParasutId: f.parasutCariId };
 }
 
 // ---------- Eşleştirme ----------
@@ -307,18 +325,25 @@ export async function pdfleriAl(sureMs: number): Promise<number> {
   let islenen = 0;
   for (const { f, cariId } of liste) {
     if (Date.now() > bitis) break;
-    const y = await parasutOku(`${f.eBelge}/pdf`).catch((e) => {
-      // Tek belgenin sorunu diğerlerini durdurmaz; yetki ve sınır hataları durdurur.
-      if (e instanceof ParasutHatasi && [400, 404, 409, 422].includes(e.durum)) return null;
-      throw e;
-    });
-    const url = y?.data && !Array.isArray(y.data) ? metin(y.data.attributes.url) : "";
-    const veri = url ? await pdfIndir(url) : null;
-    if (veri) await pdfKaydet(f, cariId, veri);
+    await faturaPdfAl(f, cariId);
     await db.update(crmFaturalar).set({ pdfDenemesi: new Date() }).where(eq(crmFaturalar.parasutId, f.parasutId));
     islenen++;
   }
   return liste.length - islenen;
+}
+
+/** Faturanın PDF'ini karta yükler; PDF henüz hazır değilse false döner. */
+export async function faturaPdfAl(f: typeof crmFaturalar.$inferSelect, cariId: number): Promise<boolean> {
+  if (!f.eBelge) return false;
+  const y = await parasutOku(`${f.eBelge}/pdf`).catch((e) => {
+    // Tek belgenin sorunu diğerlerini durdurmaz; yetki ve sınır hataları durdurur.
+    if (e instanceof ParasutHatasi && [400, 404, 409, 422].includes(e.durum)) return null;
+    throw e;
+  });
+  const url = y && !Array.isArray(y.data) ? metin(y.data?.attributes.url) : "";
+  const veri = url ? await pdfIndir(url) : null;
+  if (veri) await pdfKaydet(f, cariId, veri);
+  return Boolean(veri);
 }
 
 async function pdfIndir(url: string): Promise<Buffer | null> {

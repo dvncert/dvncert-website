@@ -9,7 +9,8 @@ import { db } from "@/lib/db";
 import { crmCariHareketleri, crmCariler, crmIsler, crmTedarikciUrunleri, crmTeklifler } from "@/lib/db/schema";
 import { BORC_TURLERI, bugun, dbKurus, danismanMi, HAREKETLER, type HareketTuru, KART_TURLERI, kartKodu, kartTuru, KDV_ORANI, kdvHesapla, paraGirdi, paraYaz, tarihYaz, ZORUNLU_EVRAKLAR } from "@/lib/crm/hesap";
 import { cariFaturalari } from "@/lib/crm/parasut-esitle";
-import { evrakListesi, isSatirlari, musteri as musteriKarti } from "@/lib/crm/veri";
+import { faturalanacaklar } from "@/lib/crm/fatura-kes";
+import { evrakListesi, isSatirlari, musteri as musteriKarti, muhatap } from "@/lib/crm/veri";
 import { teklifSatirlari } from "@/lib/crm/teklif-veri";
 import { oturumGerekli } from "@/lib/crm/yetki";
 import { cariSil, hareketEkle, hareketSil, urunKaydet, urunSil } from "../../actions";
@@ -66,6 +67,7 @@ export default async function CariSayfasi({ params, searchParams }: { params: Pr
     ekstre.push({ h, borc, tutar, bakiye: (ekstre.at(-1)?.bakiye ?? 0) + (borc ? tutar : -tutar) });
   }
   const bakiye = ekstre.at(-1)?.bakiye ?? 0;
+  const [kime, faturasiz] = await Promise.all([muhatap(cari), faturalanacaklar(id)]);
   const tahsilatElle = !cari.parasutId || hareketler.some((x) => x.tur === "satis" && /^(is|gozetim):/.test(x.kaynak ?? ""));
   const toplam = (borc: boolean) => ekstre.filter((e) => e.borc === borc).reduce((t, e) => t + e.tutar, 0);
   const evrakTam = ZORUNLU_EVRAKLAR.filter(([t]) => evraklar.some((e) => e.tur === t)).length;
@@ -126,6 +128,7 @@ export default async function CariSayfasi({ params, searchParams }: { params: Pr
                 <button type="submit" className="crm-btn crm-btn-ana">Hareketi kaydet</button>
               </form>
             </Pencere>
+            {faturasiz.some((x) => !x.bildirildi) && <Link href={`/crm/faturalar/yeni?cari=${id}`} className="crm-btn"><ReceiptText size={15} /> Fatura kes</Link>}
             {musteri && isler.length > 0 && <Link href={`/crm/talep?musteri=${id}`} className="crm-btn"><Send size={15} /> Basım talebi</Link>}
             {musteri && <Link href={`/crm/teklifler/yeni?musteri=${id}`} className="crm-btn"><FileSignature size={15} /> Yeni teklif</Link>}
             {musteri && <Link href={`/crm/isler/yeni?musteri=${id}`} className="crm-btn crm-btn-ana"><Plus size={15} /> Yeni iş</Link>}
@@ -215,7 +218,7 @@ export default async function CariSayfasi({ params, searchParams }: { params: Pr
 
         {sekme === "teklifler" && (teklifler.length ? <div className="crm-tablo-kap"><TeklifSatirlari satirlar={teklifler} /></div> : <Bos ikon={FileSignature}>Bu müşteriye henüz teklif hazırlanmadı.</Bos>)}
 
-        {sekme === "faturalar" && (faturalar.length ? <div className="crm-tablo-kap"><FaturaSatirlari satirlar={faturalar} /></div> : <Bos ikon={ReceiptText}>Paraşüt&apos;te bu karta kesilmiş fatura yok.</Bos>)}
+        {sekme === "faturalar" && (faturalar.length ? <div className="crm-tablo-kap"><FaturaSatirlari satirlar={faturalar} kime={{ cariId: id, email: kime.email, danisman: kime.danisman?.unvan ?? null }} /></div> : <Bos ikon={ReceiptText}>Paraşüt&apos;te bu karta kesilmiş fatura yok.</Bos>)}
 
         {sekme === "cari" && cari.parasutId && <p className="crm-not" style={{ margin: "14px 18px" }}>Satış ve tahsilatlar Paraşüt&apos;teki faturalardan gelir. Belgelendirilen iş, faturası kesilince borca yansır. Faturasız satışlar doğrudan borca yazılır; tahsilatları elle girilir.</p>}
         {sekme === "cari" &&

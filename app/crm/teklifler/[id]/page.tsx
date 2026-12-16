@@ -4,10 +4,10 @@ import { notFound } from "next/navigation";
 import { desc, eq } from "drizzle-orm";
 import { Briefcase, Building2, CalendarClock, ChevronLeft, CircleCheck, CircleX, Copy, Link2, Mail, Pencil, ReceiptText, Send, ThumbsDown, ThumbsUp, TrendingUp, Wallet } from "lucide-react";
 import { db } from "@/lib/db";
-import { crmBildirimler } from "@/lib/db/schema";
+import { crmBildirimler, crmIsler } from "@/lib/db/schema";
 import { teklifUrl } from "@/lib/crm/bildirim";
-import { bugun, paraYaz, tarihYaz } from "@/lib/crm/hesap";
-import { EN_DUSUK_KAR, isAcilir, karOrani, TEKLIF_TURLERI, teklifDurumu, teklifHesapla, type TeklifTuru } from "@/lib/crm/teklif";
+import { bugun, isKodu, paraYaz, tarihYaz } from "@/lib/crm/hesap";
+import { EN_DUSUK_KAR, isAcilir, karOrani, mevcutIsler, TEKLIF_TURLERI, teklifDurumu, teklifHesapla, type TeklifTuru } from "@/lib/crm/teklif";
 import { teklifGetir } from "@/lib/crm/teklif-veri";
 import { muhatap } from "@/lib/crm/veri";
 import { oturumGerekli } from "@/lib/crm/yetki";
@@ -43,6 +43,8 @@ export default async function TeklifSayfasi({ params }: Props) {
   const dusuk = kar !== null && kar < EN_DUSUK_KAR;
   const acik = t.durum === "taslak" || t.durum === "gonderildi";
   const epostalar = await db.select().from(crmBildirimler).where(eq(crmBildirimler.teklifId, t.id)).orderBy(desc(crmBildirimler.id));
+  const mevcut = tur === "sistem" && t.durum === "onaylandi" && !t.islenme ? mevcutIsler(t.kalemler, await db.select().from(crmIsler).where(eq(crmIsler.musteriId, t.musteriId)).orderBy(crmIsler.id)).filter((i) => i !== null) : [];
+  const yeniIs = t.kalemler.length - mevcut.length;
   const kimlik = <input type="hidden" name="id" value={t.id} />;
   return (
     <>
@@ -99,20 +101,27 @@ export default async function TeklifSayfasi({ params }: Props) {
             </form>
           </section>
         )}
+        {t.durum === "taslak" && (
+          <section className="crm-kart crm-kart-ic crm-teklif-serit">
+            <div><b>Teklif taslak durumunda</b><small>Müşteriye gönderin ya da müşteriyle anlaştıysanız doğrudan onaylayın.</small></div>
+            <form action={teklifYanitiIsle}>{kimlik}<button name="durum" value="onaylandi" className="crm-btn crm-btn-kucuk"><ThumbsUp size={14} /> Onaylandı olarak işle</button></form>
+          </section>
+        )}
         {(t.durum === "onaylandi" || t.durum === "reddedildi") && (
           <section className="crm-kart crm-kart-ic crm-teklif-serit">
             <Ikon ikon={t.durum === "onaylandi" ? CircleCheck : CircleX} renk={t.durum === "onaylandi" ? "yesil" : "kirmizi"} />
             <div>
               <b>{t.durum === "onaylandi" ? "Teklif onaylandı" : "Teklif onaylanmadı"}</b>
+              {mevcut.length > 0 && <small>Tutar, fiyatı girilmemiş mevcut işlere yazılır: {mevcut.map((i) => isKodu(i.id)).join(", ")}.{yeniIs > 0 && ` Ayrıca ${yeniIs} yeni iş açılır.`}</small>}
               <small>{[[t.yanitlayan, t.yanitGorev].filter(Boolean).join(", "), zaman(t.yanitTarihi), t.yanitNotu].filter(Boolean).join(" · ")}</small>
             </div>
             {t.durum === "onaylandi" && !t.islenme && (isAcilir(tur) ? (
-              <form action={tekliftenIsAc}>{kimlik}<Gonder bekle="Açılıyor"><Briefcase size={15} /> İşleri aç ({t.kalemler.length})</Gonder></form>
+              <form action={tekliftenIsAc}>{kimlik}<Gonder bekle="İşleniyor"><Briefcase size={15} /> {mevcut.length ? "İşlere işle" : `İşleri aç (${t.kalemler.length})`}</Gonder></form>
             ) : (
               <Pencere baslik="Hizmet tamamlandı" sinif="crm-btn crm-btn-ana" dugme={<><ReceiptText size={15} /> Tamamlandı, faturalandır</>}>
                 <form action={teklifiCariyeIsle}>
                   {kimlik}
-                  <p className="crm-not">{paraYaz(h.toplam)} (KDV dahil) müşterinin cari hesabına satış olarak yazılır ve muhasebeye fatura bildirimi gider.</p>
+                  <p className="crm-not">{paraYaz(h.toplam)} (KDV dahil) müşterinin cari hesabına satış olarak yazılır ve fatura bekleyenlere eklenir.</p>
                   <div className="crm-izgara"><label>Tamamlanma tarihi<input type="date" name="tarih" required defaultValue={bugun()} className="crm-girdi" /></label></div>
                   <Gonder bekle="İşleniyor">Cariye işle</Gonder>
                 </form>

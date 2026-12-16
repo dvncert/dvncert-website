@@ -8,8 +8,9 @@ import { db } from "@/lib/db";
 import { crmCariHareketleri, crmCariler, crmEvraklar, crmGozetimler, crmIsler, crmTedarikciUrunleri, crmTeklifler } from "@/lib/db/schema";
 import { crmAyarYaz } from "@/lib/crm/ayarlar";
 import { basimTalebiBildir, faturaBildir, gozetimBildir } from "@/lib/crm/bildirim";
+import { parasutHazir } from "@/lib/crm/fatura-kes";
 import { dbKurus, gozetimAdi, gozetimTakvimi, danismanMi, HAREKETLER, KART_TURLERI, kartTuru, KDV_ORANI, kurusDb, kurusOku, tarihGecerli } from "@/lib/crm/hesap";
-import { cariyeIsle, evrakIcerigi, faturasizSatisVar, muhatap, parasutaBagli } from "@/lib/crm/veri";
+import { cariyeIsle, evrakIcerigi, faturasizSatisVar, isiCariyeIsle, muhatap, parasutaBagli } from "@/lib/crm/veri";
 import { yetkiKontrol } from "@/lib/crm/yetki";
 
 const EPOSTA = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -162,26 +163,6 @@ export async function hareketSil(fd: FormData) {
 }
 
 // ============ İŞLER ============
-/** Belgelendirilmiş işin satış/alış tutarlarını cariye yazar. */
-async function isiCariyeIsle(id: number) {
-  const is = await isGetir(id);
-  if (!is || is.durum !== "belgelendi" || !is.belgeTarihi) return;
-  await cariyeIsle({
-    kaynak: `is:${is.id}`,
-    isId: is.id,
-    musteriId: is.musteriId,
-    tedarikciId: is.tedarikciId,
-    faturaCariId: is.faturaCariId,
-    tarih: is.belgeTarihi,
-    aciklama: [is.standart, is.akreditasyon, "belgelendirme"].filter(Boolean).join(" "),
-    satis: dbKurus(is.satisFiyati),
-    satisFaturali: is.satisFaturali,
-    alis: dbKurus(is.alisFiyati),
-    alisFaturali: is.alisFaturali,
-    kdvOrani: is.kdvOrani,
-  });
-}
-
 export async function isKaydet(fd: FormData) {
   await yetkiKontrol();
   const id = no(fd, "id");
@@ -242,7 +223,10 @@ async function isFaturasiBildir(id: number): Promise<boolean> {
   return ok;
 }
 
-/** Belge bilgisi girişi: cariye işler, gözetim takvimini kurar, muhasebeye ilk girişte bildirir. */
+/**
+ * Belge bilgisi girişi: cariye işler, gözetim takvimini kurar. Paraşüt bağlıysa fatura CRM'den kesilir;
+ * değilse muhasebeye ilk girişte bildirilir. İkisi birden yapılsa aynı hizmete iki fatura kesilebilirdi.
+ */
 export async function belgeKaydet(fd: FormData) {
   await yetkiKontrol();
   const id = no(fd, "id");
@@ -282,7 +266,8 @@ export async function belgeKaydet(fd: FormData) {
       }
     });
   }
-  if (is.faturaBildirimi || !is.satisFaturali || dbKurus(is.satisFiyati) === 0) don(geri, "kaydedildi");
+  if (is.faturaBildirimi || is.faturaKesimId || !is.satisFaturali || dbKurus(is.satisFiyati) === 0) don(geri, "kaydedildi");
+  if (await parasutHazir()) don(geri, "faturabekliyor");
   don(geri, (await isFaturasiBildir(id)) ? "belge" : "muhasebe");
 }
 
@@ -345,7 +330,7 @@ export async function gozetimYanitiIsle(fd: FormData) {
 }
 
 /**
- * Gözetim: tutarlar cariye işlenir, muhasebeye bildirilir.
+ * Gözetim: tutarlar cariye işlenir; Paraşüt bağlı değilse muhasebeye bildirilir.
  * Yenileme: aynı bilgilerle yeni bir iş açılır; tutarlar o işten yürür.
  */
 export async function gozetimTamamla(fd: FormData) {
@@ -416,6 +401,7 @@ export async function gozetimTamamla(fd: FormData) {
     kdvOrani: is.kdvOrani,
   });
   if (satis === 0 || !satisFaturali) don(geri, "kaydedildi");
+  if (await parasutHazir()) don(geri, "faturabekliyor");
   const fatura = (is.faturaCariId && (await cariGetir(is.faturaCariId))) || musteri;
   const ok = await faturaBildir({ is, musteri, fatura, konu, tarih, satis });
   if (ok) await db.update(crmGozetimler).set({ faturaBildirimi: new Date() }).where(eq(crmGozetimler.id, g.id));

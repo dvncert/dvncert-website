@@ -64,7 +64,7 @@ export default async function Parasut() {
   return (
     <>
       <div className="crm-baslik">
-        <div><Ikon ikon={RefreshCw} /><div><h1>Paraşüt</h1><p>Kesilen faturalar, PDF&apos;leri ve tahsilatlar Paraşüt&apos;ten alınır. Paraşüt&apos;te hiçbir kayıt değiştirilmez.</p></div></div>
+        <div><Ikon ikon={RefreshCw} /><div><h1>Paraşüt</h1><p>Kesilen faturalar, PDF&apos;leri ve tahsilatlar Paraşüt&apos;ten alınır. Yeni fatura <Link href="/crm/faturalar" className="crm-bag">Faturalar</Link> sayfasından kesilir.</p></div></div>
         {baglanti?.firma && <div className="crm-dugmeler"><Esitle ilk={!durum.son} /></div>}
       </div>
 

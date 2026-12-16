@@ -479,8 +479,10 @@ export const crmIsler = pgTable("crm_isler", {
   belgeTarihi: varchar("belge_tarihi", { length: 10 }),
   gecerlilikTarihi: varchar("gecerlilik_tarihi", { length: 10 }),
   notlar: text("notlar"),
-  /** Muhasebeye fatura bildirimi gönderildiği an. */
+  /** Muhasebeye fatura bildirimi gönderildiği ya da faturanın CRM dışında kesildiği an. */
   faturaBildirimi: timestamp("fatura_bildirimi", { withTimezone: true }),
+  /** CRM'den kesilen fatura; doluysa iş yeniden faturalanamaz. */
+  faturaKesimId: integer("fatura_kesim_id").references(() => crmFaturaKesimleri.id, { onDelete: "set null" }),
   olusturulma: timestamp("olusturulma", { withTimezone: true }).defaultNow().notNull(),
   guncellenme: timestamp("guncellenme", { withTimezone: true }).defaultNow().notNull(),
 }, (t) => [index("crm_isler_musteri_idx").on(t.musteriId), index("crm_isler_tedarikci_idx").on(t.tedarikciId)]);
@@ -509,6 +511,7 @@ export const crmGozetimler = pgTable("crm_gozetimler", {
   satisFaturali: boolean("satis_faturali").default(true).notNull(),
   alisFaturali: boolean("alis_faturali").default(true).notNull(),
   faturaBildirimi: timestamp("fatura_bildirimi", { withTimezone: true }),
+  faturaKesimId: integer("fatura_kesim_id").references(() => crmFaturaKesimleri.id, { onDelete: "set null" }),
   olusturulma: timestamp("olusturulma", { withTimezone: true }).defaultNow().notNull(),
 }, (t) => [index("crm_gozetimler_is_idx").on(t.isId), index("crm_gozetimler_tarih_idx").on(t.planlananTarih)]);
 
@@ -589,6 +592,9 @@ export const crmTeklifler = pgTable("crm_teklifler", {
   yanitNotu: text("yanit_notu"),
   /** Onaydan sonra işlerin açıldığı ya da tutarın cariye işlendiği an. */
   islenme: timestamp("islenme", { withTimezone: true }),
+  /** Eğitim ve danışmanlık tekliflerinde; sistem ve ürün tekliflerinin faturası işlerden kesilir. */
+  faturaBildirimi: timestamp("fatura_bildirimi", { withTimezone: true }),
+  faturaKesimId: integer("fatura_kesim_id").references(() => crmFaturaKesimleri.id, { onDelete: "set null" }),
   olusturulma: timestamp("olusturulma", { withTimezone: true }).defaultNow().notNull(),
   guncellenme: timestamp("guncellenme", { withTimezone: true }).defaultNow().notNull(),
 }, (t) => [index("crm_teklifler_musteri_idx").on(t.musteriId)]);
@@ -625,14 +631,50 @@ export const crmFaturalar = pgTable("crm_faturalar", {
   evrakId: integer("evrak_id").references(() => crmEvraklar.id, { onDelete: "set null" }),
   /** PDF'in en son istendiği an; alınamayan dosya bir saat sonra yeniden denenir. */
   pdfDenemesi: timestamp("pdf_denemesi", { withTimezone: true }),
+  /** CRM'den müşteriye en son gönderildiği an ve alıcı. */
+  epostaTarihi: timestamp("eposta_tarihi", { withTimezone: true }),
+  epostaAlici: text("eposta_alici"),
 }, (t) => [index("crm_faturalar_cari_idx").on(t.parasutCariId)]);
+
+/**
+ * CRM'den Paraşüt'te kesilen faturalar. Kesim adım adım ilerler (bkz. lib/crm/fatura-kes.ts);
+ * sayfa kapansa ya da bağlantı kopsa da kaldığı yerden sürer, ikinci fatura kesilmez.
+ */
+export const crmFaturaKesimleri = pgTable("crm_fatura_kesimleri", {
+  id: serial("id").primaryKey(),
+  cariId: integer("cari_id").notNull().references((): AnyPgColumn => crmCariler.id),
+  /** Paraşüt'e gönderilen benzersiz anahtar; aynı anahtarla ikinci fatura oluşturulamaz. */
+  anahtar: varchar("anahtar", { length: 36 }).notNull().unique(),
+  /** suruyor | kesildi */
+  durum: varchar("durum", { length: 12 }).notNull().default("suruyor"),
+  tarih: varchar("tarih", { length: 10 }).notNull(),
+  vade: varchar("vade", { length: 10 }).notNull(),
+  aciklama: text("aciklama").notNull(),
+  matrah: numeric("matrah", { precision: 14, scale: 2 }).notNull(),
+  kdvOrani: integer("kdv_orani").notNull(),
+  il: varchar("il", { length: 60 }).notNull(),
+  ilce: varchar("ilce", { length: 60 }).notNull(),
+  /** Paraşüt'teki hizmet/ürün kaydı; boşsa ilk adımda açılır. */
+  urunId: varchar("urun_id", { length: 30 }),
+  /** basic | commercial; yalnızca alıcı e-Fatura mükellefiyse kullanılır. */
+  senaryo: varchar("senaryo", { length: 12 }).notNull(),
+  parasutId: varchar("parasut_id", { length: 30 }),
+  /** Resmileştirme isteği ve Paraşüt'ün iş numarası. */
+  resmiDenemesi: timestamp("resmi_denemesi", { withTimezone: true }),
+  isNo: varchar("is_no", { length: 60 }),
+  hata: text("hata"),
+  /** Aynı anda iki adımın çalışmasını önler. */
+  kilit: timestamp("kilit", { withTimezone: true }),
+  olusturan: varchar("olusturan", { length: 160 }),
+  olusturulma: timestamp("olusturulma", { withTimezone: true }).defaultNow().notNull(),
+}, (t) => [index("crm_fatura_kesimleri_cari_idx").on(t.cariId)]);
 
 /** Giden CRM e-postalarının kaydı. */
 export const crmBildirimler = pgTable("crm_bildirimler", {
   id: serial("id").primaryKey(),
   isId: integer("is_id").references(() => crmIsler.id, { onDelete: "set null" }),
   teklifId: integer("teklif_id").references(() => crmTeklifler.id, { onDelete: "set null" }),
-  /** gozetim | fatura | yanit | ozet | basim | teklif */
+  /** gozetim | fatura (muhasebeye) | efatura (müşteriye) | yanit | ozet | basim | teklif */
   tur: varchar("tur", { length: 12 }).notNull(),
   alici: text("alici").notNull(),
   konu: text("konu").notNull(),

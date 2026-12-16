@@ -3,13 +3,14 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Award, Building2, CalendarClock, Download, Eye, FileCheck2, FileWarning, Handshake, Hourglass, LayoutGrid, List, SearchX, UserRoundSearch, type LucideIcon } from "lucide-react";
+import { Award, Building2, CalendarClock, Download, Eye, FileCheck2, FileWarning, Handshake, Hourglass, LayoutGrid, List, Mail, SearchX, UserRoundSearch, type LucideIcon } from "lucide-react";
 import { ayEkle, AYLAR, bugun, dbKurus, gunFarki, KART_TURLERI, type KartTuru, KDV_ORANI, kdvHesapla, paraTam, paraYaz, standartNo, tarihYaz } from "@/lib/crm/hesap";
 import { TEKLIF_DURUMLARI, TEKLIF_TURLERI } from "@/lib/crm/teklif";
 import type { teklifSatirlari } from "@/lib/crm/teklif-veri";
 import type { cariFaturalari } from "@/lib/crm/parasut-esitle";
 import type { cariSatirlari, isSatirlari } from "@/lib/crm/veri";
 import EvrakYukle from "./_EvrakYukle";
+import FaturaGonder from "./_FaturaGonder";
 import { Avatar, Bakiye, Bos, Durum, Kalan, Std, StdIkon, TeklifIkon } from "./_parcalar";
 
 const kucuk = (x: string | null | undefined) => (x ?? "").toLocaleLowerCase("tr-TR");
@@ -392,7 +393,10 @@ export function CariCubuklari({ baslik, satirlar, renk, bos }: { baslik: string;
   );
 }
 
-export function FaturaSatirlari({ satirlar }: { satirlar: Awaited<ReturnType<typeof cariFaturalari>> }) {
+type FaturaSatiri = Awaited<ReturnType<typeof cariFaturalari>>[number] & { kart?: { id: number; unvan: string } };
+
+/** kime verilirse PDF'i olan her faturada e-postayla gönderme düğmesi çıkar. */
+export function FaturaSatirlari({ satirlar, kime }: { satirlar: FaturaSatiri[]; kime?: { cariId: number; email: string | null; danisman: string | null } }) {
   return (
     <table className="crm-tablo">
       <thead><tr><th>Fatura</th><th>Tarih</th><th className="sayi">Toplam</th><th className="sayi">Ödenen</th><th className="sayi">Kalan</th><th>Durum</th><th>PDF</th></tr></thead>
@@ -402,7 +406,7 @@ export function FaturaSatirlari({ satirlar }: { satirlar: Awaited<ReturnType<typ
           const [renk, durum] = !kalan ? ["iyi", "Ödendi"] : f.vade && f.vade < bugun() ? ["kotu", "Vadesi geçti"] : kalan < toplam ? ["uyari", "Kısmen ödendi"] : ["bilgi", "Ödeme bekliyor"];
           return (
             <tr key={f.parasutId}>
-              <td>{f.no ?? "Numarasız"}{f.aciklama && <small>{f.aciklama}</small>}</td>
+              <td>{f.kart && <Link href={`/crm/cariler/${f.kart.id}?sekme=faturalar`} className="crm-bag">{f.kart.unvan}</Link>}{f.kart ? <small>{f.no ?? "Numarasız"}</small> : (f.no ?? "Numarasız")}{f.aciklama && <small>{f.aciklama}</small>}</td>
               <td style={{ whiteSpace: "nowrap" }}>{tarihYaz(f.tarih)}{f.vade && <small>Vade {tarihYaz(f.vade)}</small>}</td>
               <td className="sayi">{paraYaz(toplam)}<small>KDV {paraYaz(dbKurus(f.kdv))}</small>{f.paraBirimi !== "TRL" && <small>{f.paraBirimi} fatura, kendi kuruyla</small>}</td>
               <td className="sayi">{paraYaz(toplam - kalan)}</td>
@@ -413,6 +417,7 @@ export function FaturaSatirlari({ satirlar }: { satirlar: Awaited<ReturnType<typ
                   <div style={{ display: "flex", gap: 4 }}>
                     <a className="crm-ikon-btn" href={`/api/crm/evrak/${f.evrakId}`} target="_blank" rel="noreferrer" aria-label={`${f.no ?? "Fatura"} PDF görüntüle`} title="Görüntüle"><Eye size={16} strokeWidth={1.75} /></a>
                     <a className="crm-ikon-btn" href={`/api/crm/evrak/${f.evrakId}?indir=1`} aria-label={`${f.no ?? "Fatura"} PDF indir`} title="İndir"><Download size={16} strokeWidth={1.75} /></a>
+                    {kime && <FaturaGonder parasutId={f.parasutId} no={f.no} alici={kime.email} danisman={kime.danisman} geri={`/crm/cariler/${kime.cariId}?sekme=faturalar`} sinif="crm-btn crm-btn-kucuk" dugme={<><Mail size={14} /> {f.epostaTarihi ? "Yeniden gönder" : "Gönder"}</>} />}
                   </div>
                 ) : (
                   <small>{f.eBelge ? "Henüz alınmadı" : "Resmileşmemiş"}</small>

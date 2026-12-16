@@ -107,14 +107,29 @@ export function listeMaliyetleri(kalemler: { ad: string; akreditasyon?: string }
   });
 }
 
-/** Teklif tutarını kalemlere maliyetleri oranında böler; payların toplamı tutara kuruşu kuruşuna eşittir. */
+/**
+ * Teklif hazırlanmadan önce açılmış, satış fiyatı girilmemiş işleri kalemlerle eşleştirir. Eşleşen kalem için
+ * yeni iş açılmaz, mevcut işin satış tutarı yazılır.
+ */
+export function mevcutIsler<T extends { standart: string; akreditasyon: string; satisFiyati: string; durum: string; faturaKesimId: number | null; notlar: string | null }>(kalemler: TeklifKalemi[], isler: T[]): (T | null)[] {
+  const bos = isler.filter((i) => i.durum !== "iptal" && !Number(i.satisFiyati) && !i.faturaKesimId && !i.notlar?.includes("Teklif: "));
+  return kalemler.map((k) => {
+    const sira = bos.findIndex((i) => i.standart === k.ad && i.akreditasyon === (k.akreditasyon ?? ""));
+    return sira < 0 ? null : bos.splice(sira, 1)[0];
+  });
+}
+
+/**
+ * Teklif tutarını kalemlere maliyetleri oranında böler; payların toplamı tutara kuruşu kuruşuna eşittir. Paylar tam
+ * liradır, kalanı en büyük pay alır: kalem kalem hesaplanan KDV'nin toplamı da faturadaki KDV ile aynı çıkar.
+ */
 export function tutariDagit(kalemler: TeklifKalemi[], tutar: number): TeklifKalemi[] {
   const bilinen = kalemler.flatMap((k) => (k.alis === undefined ? [] : [k.alis]));
   const ortalama = bilinen.reduce((a, b) => a + b, 0) / (bilinen.length || 1) || 1;
   let agirlik = kalemler.map((k) => k.alis ?? ortalama);
   if (!agirlik.some(Boolean)) agirlik = agirlik.map(() => 1);
   const toplam = agirlik.reduce((a, b) => a + b, 0);
-  const pay = agirlik.map((a) => Math.round((tutar * a) / toplam));
+  const pay = agirlik.map((a) => Math.round((tutar * a) / toplam / 100) * 100);
   pay[agirlik.indexOf(Math.max(...agirlik))] += tutar - pay.reduce((a, b) => a + b, 0);
   return kalemler.map((k, i) => ({ ...k, fiyat: pay[i] }));
 }

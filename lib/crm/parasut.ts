@@ -6,8 +6,8 @@ import { siteAyarlari } from "@/lib/db/schema";
 import { siteConfig } from "@/lib/site-config";
 
 /**
- * Paraşüt API v4 istemcisi (https://devhub.parasut.com). Yalnızca okur; Paraşüt'te kayıt
- * oluşturmaz ve değiştirmez.
+ * Paraşüt API v4 istemcisi (https://devhub.parasut.com). Paraşüt'e yalnızca kullanıcının
+ * başlattığı fatura kesimi yazar (lib/crm/fatura-kes.ts); eşitleme yalnızca okur.
  *
  * PARASUT_CLIENT_ID ve PARASUT_CLIENT_SECRET DevHub başvurusundan gelir. Kullanıcı hesabını
  * /crm/parasut sayfasından bağlar; alınan anahtarlar şifreli saklanır.
@@ -21,7 +21,7 @@ const ANAHTAR = "crm.parasut";
 
 /** Mesajı ekranda gösterilebilir hata; durum, API'nin HTTP kodudur. */
 export class ParasutHatasi extends Error {
-  constructor(mesaj: string, readonly durum = 0) {
+  constructor(mesaj: string, readonly durum = 0, readonly ek: Record<string, unknown> = {}) {
     super(mesaj);
   }
 }
@@ -152,39 +152,59 @@ const bekle = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const ARALIK = Number(process.env.PARASUT_ARALIK_MS ?? 1100);
 let sonIstek = 0;
 
-async function cagir(url: string, erisim: string): Promise<Response> {
+async function cagir(url: string, erisim: string, yontem = "GET", govde?: unknown): Promise<Response> {
   const sira = Math.max(Date.now(), sonIstek + ARALIK);
   sonIstek = sira;
   await bekle(sira - Date.now());
-  return fetch(url, { headers: { Authorization: `Bearer ${erisim}`, Accept: "application/vnd.api+json" }, cache: "no-store", signal: AbortSignal.timeout(30_000) });
+  return fetch(url, {
+    method: yontem,
+    headers: { Authorization: `Bearer ${erisim}`, Accept: "application/vnd.api+json", ...(govde ? { "Content-Type": "application/vnd.api+json" } : {}) },
+    body: govde ? JSON.stringify(govde) : undefined,
+    cache: "no-store",
+    signal: AbortSignal.timeout(30_000),
+  });
 }
 
 /** Firmanın bir kaynağını okur. 401'de bir kez yeniler; 429 ve 5xx'te bekleyip en çok üç kez daha dener. */
-export async function parasutOku(yol: string): Promise<Yanit> {
+export const parasutOku = (yol: string) => istek("GET", yol);
+
+/**
+ * Paraşüt'e yazar. Sunucu hatasında ya da yanıt gelmediğinde kendiliğinden yinelenmez: istek
+ * işlenmiş olabilir. Çağıran, yinelemeden önce Paraşüt'teki durumu okumalıdır.
+ */
+export const parasutYaz = (yontem: "POST" | "DELETE", yol: string, govde?: unknown) => istek(yontem, yol, govde);
+
+async function istek(yontem: string, yol: string, govde?: unknown): Promise<Yanit> {
   const firma = (await baglantiOku())?.firma;
   if (!firma) throw new ParasutHatasi("Paraşüt hesabı bağlı değil ya da firma seçilmedi.");
   let erisim = await erisimAnahtari();
   let yenilendi = false;
   for (let deneme = 1; ; deneme++) {
-    const r = await cagir(`${API}/${firma.id}/${yol}`, erisim);
-    if (r.ok) return (await r.json()) as Yanit;
+    const r = await cagir(`${API}/${firma.id}/${yol}`, erisim, yontem, govde).catch((e) => {
+      console.error("parasut", yontem, yol.split("?")[0], e instanceof Error ? e.message : e);
+      throw new ParasutHatasi("Paraşüt'ten yanıt alınamadı. Biraz sonra yeniden deneyin.");
+    });
+    if (r.ok) return r.status === 204 ? { data: [] } : ((await r.json()) as Yanit);
     if (r.status === 401 && !yenilendi) {
       yenilendi = true;
       erisim = await erisimAnahtari(erisim);
       continue;
     }
-    if ((r.status === 429 || r.status >= 500) && deneme < 4) {
+    if ((r.status === 429 || (r.status >= 500 && yontem === "GET")) && deneme < 4) {
       const sure = Number(r.headers.get("retry-after"));
       await bekle(sure > 0 && sure <= 60 ? sure * 1000 : ARALIK * 5 * deneme);
       continue;
     }
-    console.error("parasut", r.status, yol.split("?")[0]);
+    const ayrinti = ((await r.json().catch(() => null)) as { errors?: { title?: string; detail?: string; meta?: Record<string, unknown> }[] } | null)?.errors ?? [];
+    console.error("parasut", yontem, r.status, yol.split("?")[0]);
     const mesaj: Record<number, string> = {
       401: YENIDEN_BAGLAN,
       402: "Paraşüt kullanım süreniz sona ermiş görünüyor.",
       403: "Paraşüt bu firmaya erişime izin vermedi. Paraşüt'te Ayarlar > Kullanıcılar bölümünden kullanıcınızın \"Uygulama Entegrasyonları\" yetkisini açın.",
       429: "Paraşüt istek sınırı doldu. Bir süre sonra yeniden deneyin.",
     };
-    throw new ParasutHatasi(mesaj[r.status] ?? `Paraşüt isteği yanıtlamadı (${r.status}).`, r.status);
+    // 400 ve 422'de Paraşüt neyin eksik olduğunu yazar; kullanıcı bunu görmelidir.
+    const neden = [400, 422].includes(r.status) ? ayrinti.map((e) => metin(e.detail) || metin(e.title)).filter(Boolean).join(" ").slice(0, 500) : "";
+    throw new ParasutHatasi(neden ? `Paraşüt: ${neden}` : (mesaj[r.status] ?? `Paraşüt isteği yanıtlamadı (${r.status}).`), r.status, ayrinti[0]?.meta);
   }
 }

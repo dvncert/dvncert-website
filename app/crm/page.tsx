@@ -1,14 +1,14 @@
 import Link from "next/link";
-import { and, eq, gt, isNull, ne } from "drizzle-orm";
+import { ne } from "drizzle-orm";
 import {
   Award, BellRing, Building2, ChevronRight, CircleCheckBig, FilePlus2, FileSignature, FileWarning, HandCoins, Handshake, Hourglass, Plus, ReceiptText,
   ShieldCheck, ThumbsDown, ThumbsUp, TrendingUp, UserRoundSearch, Wallet, type LucideIcon,
 } from "lucide-react";
-import { db } from "@/lib/db";
-import { crmGozetimler, crmIsler } from "@/lib/db/schema";
+import { crmGozetimler } from "@/lib/db/schema";
 import { bugun, gozetimAdi, gunFarki, paraTam } from "@/lib/crm/hesap";
 import { TEKLIF_TURLERI } from "@/lib/crm/teklif";
 import { teklifSatirlari } from "@/lib/crm/teklif-veri";
+import { faturaBekleyenler } from "@/lib/crm/fatura-kes";
 import { aylikOzet, cariSatirlari, gozetimListesi, isSatirlari } from "@/lib/crm/veri";
 import { oturumGerekli } from "@/lib/crm/yetki";
 import { AylikGrafik, Dagilim, Takvim } from "./_Grafikler";
@@ -23,7 +23,7 @@ export default async function CrmPanel() {
     isSatirlari(),
     gozetimListesi(ne(crmGozetimler.durum, "tamamlandi")),
     aylikOzet(),
-    db.select({ id: crmIsler.id }).from(crmIsler).where(and(eq(crmIsler.durum, "belgelendi"), isNull(crmIsler.faturaBildirimi), eq(crmIsler.satisFaturali, true), gt(crmIsler.satisFiyati, "0"))),
+    faturaBekleyenler(),
     teklifSatirlari(),
   ]);
   const gun = bugun();
@@ -53,7 +53,7 @@ export default async function CrmPanel() {
   const gorevler: Gorev[] = [
     ...teklifler.filter((t) => t.durum === "onaylandi").map((t) => ({ href: `/crm/teklifler/${t.id}`, ad: "Teklif onaylandı, işleme alın", alt: `${t.musteri} · ${TEKLIF_TURLERI[t.tur].ad}`, ikon: FileSignature, renk: "yesil" })),
     ...gozetimler.map(gozetimGorevi).filter((x) => x !== null),
-    ...isler.filter((i) => faturasiz.some((f) => f.id === i.id)).map((i) => ({ href: `/crm/isler/${i.id}?sekme=belge`, ad: "Muhasebeye fatura bildirimi gönderin", alt: `${i.musteri} · ${i.standart}`, ikon: ReceiptText, renk: "mor" })),
+    ...faturasiz.map((f) => ({ href: `/crm/faturalar/yeni?cari=${f.id}`, ad: "Faturayı kesin", alt: `${f.unvan} · ${f.konular.join(", ")}`, ikon: ReceiptText, renk: "mor" })),
     ...acik.map((i) => ({ href: `/crm/isler/${i.id}`, ad: i.tedarikci ? "Belge bekleniyor" : "Tedarikçi seçin", alt: `${i.musteri} · ${i.standart}`, ikon: i.tedarikci ? Hourglass : UserRoundSearch, renk: i.tedarikci ? "sari" : "mavi" })),
     ...evraksiz.map((m) => ({ href: `/crm/cariler/${m.id}?sekme=evraklar`, ad: `${m.eksikEvrak} yasal evrak eksik`, alt: m.unvan, ikon: FileWarning, renk: "sari" })),
   ];

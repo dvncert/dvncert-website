@@ -1,9 +1,8 @@
 import Link from "next/link";
-import { and, eq, gt, isNull } from "drizzle-orm";
 import { ArrowDownLeft, ArrowUpRight, ChevronRight, HandCoins, ReceiptText, Wallet, WalletCards } from "lucide-react";
-import { crmIsler } from "@/lib/db/schema";
+import { faturaBekleyenler } from "@/lib/crm/fatura-kes";
 import { dbKurus, HAREKETLER, type HareketTuru, paraTam, paraYaz, tarihYaz } from "@/lib/crm/hesap";
-import { aylikOzet, cariSatirlari, isSatirlari, sonHareketler } from "@/lib/crm/veri";
+import { aylikOzet, cariSatirlari, sonHareketler } from "@/lib/crm/veri";
 import { oturumGerekli } from "@/lib/crm/yetki";
 import { AylikGrafik } from "../_Grafikler";
 import HareketIkonu from "../_HareketIkonu";
@@ -16,7 +15,7 @@ export default async function CariVeMuhasebe() {
     cariSatirlari(),
     aylikOzet(),
     sonHareketler(15),
-    isSatirlari(and(eq(crmIsler.durum, "belgelendi"), isNull(crmIsler.faturaBildirimi), eq(crmIsler.satisFaturali, true), gt(crmIsler.satisFiyati, "0"))),
+    faturaBekleyenler(),
   ]);
   const sirala = (yon: 1 | -1) => hepsi.map((c) => ({ id: c.id, unvan: c.unvan, tutar: c.bakiye * yon })).filter((c) => c.tutar > 0).sort((a, b) => b.tutar - a.tutar);
   const alacaklar = sirala(1);
@@ -34,12 +33,12 @@ export default async function CariVeMuhasebe() {
       <div className="crm-sutun crm-esit">
         <AylikGrafik baslik="Aylık tahsilat ve ödeme" seriler={["Tahsilat", "Ödeme"]} fark="Net" veri={aylar.map((a) => ({ ay: a.ay, a: a.tahsilat, b: a.odeme }))} />
         <section className="crm-kart">
-          <div className="crm-kart-ust"><h2>Muhasebeye bildirilecek<small>{faturasiz.length}</small></h2></div>
+          <div className="crm-kart-ust"><h2>Faturası kesilecekler<small>{faturasiz.length}</small></h2></div>
           {faturasiz.length === 0 ? (
-            <Bos ikon={ReceiptText}>Bekleyen fatura bildirimi yok.</Bos>
+            <Bos ikon={ReceiptText}>Faturası kesilecek hizmet yok.</Bos>
           ) : (
             <div className="crm-liste">
-              {faturasiz.slice(0, 5).map((i) => <Link key={i.id} href={`/crm/isler/${i.id}?sekme=belge`}><Ikon ikon={ReceiptText} renk="mor" /><div><b>{i.musteri}</b><small>{i.standart} · {paraTam(i.satis)} + KDV</small></div><ChevronRight size={17} /></Link>)}
+              {faturasiz.slice(0, 5).map((i) => <Link key={i.id} href={`/crm/faturalar/yeni?cari=${i.id}`}><Ikon ikon={ReceiptText} renk="mor" /><div><b>{i.unvan}</b><small>{i.konular.join(", ")} · {paraTam(i.tutar)} + KDV</small></div><ChevronRight size={17} /></Link>)}
             </div>
           )}
         </section>

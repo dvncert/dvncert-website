@@ -1,11 +1,11 @@
 import "server-only";
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { crmBildirimler, crmCariler, crmGozetimler, crmIsler, crmTeklifler } from "@/lib/db/schema";
+import { crmBildirimler, crmCariler, crmFaturalar, crmGozetimler, crmIsler, crmTeklifler } from "@/lib/db/schema";
 import { epostaGonder } from "@/lib/email";
 import { siteConfig } from "@/lib/site-config";
 import { crmAyarlari } from "./ayarlar";
-import { muhatap } from "./veri";
+import { evrakIcerigi, muhatap } from "./veri";
 import { TEKLIF_TURLERI, teklifHesapla, type TeklifTuru } from "./teklif";
 import { dbKurus, gozetimAdi, kdvHesapla, paraYaz, tarihYaz } from "./hesap";
 
@@ -89,6 +89,34 @@ export async function faturaBildir(p: { is: Is; musteri: Cari; fatura: Cari; kon
     ],
     buton: { ad: "İşi CRM'de aç", url: `${siteConfig.url}/crm/isler/${p.is.id}` },
   });
+}
+
+/** Kesilmiş faturanın PDF'ini gönderir. */
+export async function faturaMusteriyeGonder(parasutId: string, alici: string, not: string): Promise<boolean> {
+  const [x] = await db.select({ f: crmFaturalar, cari: crmCariler }).from(crmFaturalar).innerJoin(crmCariler, eq(crmCariler.parasutId, crmFaturalar.parasutCariId)).where(eq(crmFaturalar.parasutId, parasutId));
+  if (!x?.f.evrakId) return false;
+  const { f, cari } = x;
+  const m = await muhatap(cari);
+  const ad = `Fatura ${f.no ?? tarihYaz(f.tarih)}`;
+  const tutarlar: [string, string][] = [["Tutar (KDV hariç)", paraYaz(dbKurus(f.matrah))], ["KDV", paraYaz(dbKurus(f.kdv))], ["Genel toplam", paraYaz(dbKurus(f.toplam))]];
+  const ok = await gonderVeKaydet("efatura", null, {
+    alici,
+    konu: `${ad} - ${cari.unvan}`,
+    baslik: "Fatura",
+    paragraflar: [`Sayın ${m.yetkili},`, ...danismanNotu(m, cari), `${m.danisman ? "Firma" : "Firmanız"} adına düzenlenen fatura ekte bilgilerinize sunulmuştur.`, ...(not ? [not] : [])],
+    satirlar: [
+      ["Firma", cari.unvan],
+      ["Fatura no", f.no ?? ""],
+      ["Fatura tarihi", tarihYaz(f.tarih)],
+      ["Vade", f.vade ? tarihYaz(f.vade) : ""],
+      // Dövizli faturanın tutarı ekteki belgede kendi para birimiyle yazar.
+      ...(f.paraBirimi === "TRL" ? tutarlar : []),
+    ],
+    altParagraflar: ["İyi çalışmalar dileriz."],
+    ekler: [{ ad: `${ad.replace(/[\\/:*?"<>|]/g, "-")}.pdf`, veri: await evrakIcerigi(f.evrakId!) }],
+  });
+  if (ok) await db.update(crmFaturalar).set({ epostaTarihi: new Date(), epostaAlici: alici }).where(eq(crmFaturalar.parasutId, parasutId));
+  return ok;
 }
 
 /** Tedarikçiye belge basım talebi; gönderim, seçilen her işin e-posta geçmişine yazılır. */

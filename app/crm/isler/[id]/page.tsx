@@ -78,7 +78,7 @@ function GozetimKarti({ g, kdvOrani, kime, komisyon, satisFaturali }: { g: Gozet
           <p className="crm-not">
             Satış {paraYaz(dbKurus(g.satisFiyati))}, alış {paraYaz(dbKurus(g.alisFiyati))} (KDV hariç).
             {!g.satisFaturali && " Satış faturasız."}
-            {dbKurus(g.satisFiyati) > 0 && g.satisFaturali && !g.faturaBildirimi && " Muhasebeye e-posta gönderilemedi, lütfen elle bildirin."}
+            {dbKurus(g.satisFiyati) > 0 && g.satisFaturali && !g.faturaBildirimi && !g.faturaKesimId && " Fatura henüz kesilmedi."}
           </p>
         )
       ) : (
@@ -104,7 +104,7 @@ function GozetimKarti({ g, kdvOrani, kime, komisyon, satisFaturali }: { g: Gozet
             <Pencere baslik={`${ad}: ${bitir.toLocaleLowerCase("tr-TR")}`} sinif={`crm-btn ${g.durum === "onaylandi" ? "crm-btn-ana" : ""}`} dugme={<><Check size={15} /> {bitir}</>}>
               <form action={gozetimTamamla}>
                 <input type="hidden" name="id" value={g.id} />
-                <p className="crm-not">{yenileme ? "Aynı bilgilerle yeni bir iş açılır; tutarlar yeni işten yürür." : "Tutarlar cariye işlenir; fatura kesilecekse muhasebeye bildirim gider."}</p>
+                <p className="crm-not">{yenileme ? "Aynı bilgilerle yeni bir iş açılır; tutarlar yeni işten yürür." : "Tutarlar cariye işlenir; fatura kesilecekse fatura bekleyenlere eklenir."}</p>
                 <div className="crm-izgara">
                   <label>Tarih<input type="date" name="tamamlanmaTarihi" required defaultValue={bugun()} className="crm-girdi" /></label>
                   {!yenileme && (
@@ -224,7 +224,7 @@ export default async function IsSayfasi({ params, searchParams }: { params: Prom
               { ad: "İş açıldı", alt: zaman.format(is.olusturulma).slice(0, 10), ikon: FilePlus2, bitti: true },
               { ad: "Tedarikçi seçildi", alt: !tedarikci ? "Bekliyor" : talep ? `Talep gönderildi: ${zaman.format(talep.olusturulma).slice(0, 10)}` : undefined, ikon: Handshake, bitti: Boolean(tedarikci) },
               { ad: "Belge çıktı", alt: is.belgeTarihi ? tarihYaz(is.belgeTarihi) : "Bekliyor", ikon: Award, bitti: belgeli },
-              !is.satisFaturali ? { ad: "Faturasız satış", alt: "Fatura kesilmeyecek", ikon: ReceiptText, bitti: belgeli } : { ad: "Muhasebeye bildirildi", alt: is.faturaBildirimi ? zaman.format(is.faturaBildirimi).slice(0, 10) : "Bekliyor", ikon: ReceiptText, bitti: Boolean(is.faturaBildirimi) },
+              !is.satisFaturali ? { ad: "Faturasız satış", alt: "Fatura kesilmeyecek", ikon: ReceiptText, bitti: belgeli } : { ad: "Fatura", alt: is.faturaKesimId ? "CRM'den kesildi" : is.faturaBildirimi ? `Bildirildi: ${zaman.format(is.faturaBildirimi).slice(0, 10)}` : "Bekliyor", ikon: ReceiptText, bitti: Boolean(is.faturaKesimId || is.faturaBildirimi) },
               { ad: siradaki ? gozetimAdi(siradaki) : "Gözetim", alt: siradaki ? tarihYaz(siradaki.planlananTarih) : belgeli ? "Tamamlandı" : "Belgeden sonra", ikon: BellRing, bitti: belgeli && !siradaki },
             ]}
           />
@@ -287,9 +287,11 @@ export default async function IsSayfasi({ params, searchParams }: { params: Prom
                   </article>
                   <article className="crm-evrak">
                     <header>
-                      <Ikon ikon={ReceiptText} renk={is.faturaBildirimi ? "yesil" : "mor"} />
-                      <h3>Fatura bildirimi<small>{is.faturaBildirimi ? `Gönderildi: ${zaman.format(is.faturaBildirimi)}` : is.satisFaturali ? "Muhasebeye henüz bildirilmedi" : "Bu işe fatura kesilmeyecek"}</small></h3>
-                      {belgeli && is.satisFaturali && (
+                      <Ikon ikon={ReceiptText} renk={is.faturaKesimId || is.faturaBildirimi ? "yesil" : "mor"} />
+                      <h3>Fatura<small>{is.faturaKesimId ? "CRM'den kesildi ya da kesiliyor" : is.faturaBildirimi ? `Bildirildi ya da kesildi: ${zaman.format(is.faturaBildirimi)}` : is.satisFaturali ? "Henüz kesilmedi" : "Bu işe fatura kesilmeyecek"}</small></h3>
+                      {is.faturaKesimId && <Link href={`/crm/faturalar/${is.faturaKesimId}`} className="crm-btn crm-btn-kucuk"><ReceiptText size={14} /> Faturayı gör</Link>}
+                      {belgeli && is.satisFaturali && !is.faturaKesimId && dbKurus(is.satisFiyati) > 0 && <Link href={`/crm/faturalar/yeni?cari=${is.faturaCariId ?? is.musteriId}&kaynak=is:${id}`} className="crm-btn crm-btn-kucuk crm-btn-ana"><ReceiptText size={14} /> Fatura kes</Link>}
+                      {belgeli && is.satisFaturali && !is.faturaKesimId && (
                         <form action={faturaBildirimiGonder}>
                           <input type="hidden" name="id" value={id} />
                           <button className="crm-btn crm-btn-kucuk"><Send size={14} /> {is.faturaBildirimi ? "Tekrar bildir" : "Muhasebeye bildir"}</button>

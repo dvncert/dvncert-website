@@ -12,12 +12,14 @@ const IYI: Record<string, string> = {
   belge: "Kaydedildi ve muhasebeye fatura bildirimi gönderildi.",
   kopya: "Teklif kopyalandı. Bilgileri düzenleyip kaydedin.",
   baglanti: "Müşteri bağlantısı açıldı. Aşağıdan kopyalayıp paylaşabilirsiniz.",
-  teklifis: "Teklifteki her kalem için iş açıldı.",
+  teklifis: "Teklif işleme alındı, tutarlar işlere yazıldı.",
   parasutbagli: "Paraşüt hesabı bağlandı. Şimdi faturaları getirebilirsiniz.",
   parasutkesildi: "Paraşüt bağlantısı kaldırıldı. Alınan faturalar duruyor.",
   parasuteklendi: "Müşteri kartları açıldı, faturaları ve tahsilatları cariye işlendi.",
   eslesmekalkti: "Eşleşme kaldırıldı.",
   eslesti: "Eşleştirildi. Faturaları ve tahsilatları cariye işlendi.",
+  faturabekliyor: "Kaydedildi. Faturayı Faturalar sayfasından kesebilirsiniz.",
+  faturavazgec: "Fatura işleminden vazgeçildi. Hizmetler yeniden fatura bekleyenlere alındı.",
   yenileme: "Yenileme için yeni iş açıldı. Yeni belge çıkınca bilgilerini buraya girin.",
 };
 const HATA: Record<string, string> = {
@@ -49,6 +51,7 @@ const HATA: Record<string, string> = {
   parasuthata: "Paraşüt bağlantısı kurulamadı. Uygulama bilgilerini kontrol edip yeniden deneyin.",
   eslesme: "Bu firma ya da müşteri zaten eşleşmiş. Sayfayı yenileyip tekrar deneyin.",
   gonderilemedi: "E-posta gönderilemedi. Lütfen tekrar deneyin.",
+  faturadegisti: "Seçilen kayıtlar değişmiş. Yeniden seçin.",
   muhasebe: "Kaydedildi, ancak muhasebeye e-posta gönderilemedi.",
 };
 

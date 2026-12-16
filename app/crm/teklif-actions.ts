@@ -9,9 +9,10 @@ import { db } from "@/lib/db";
 import { crmCariHareketleri, crmCariler, crmIsler, crmTeklifler } from "@/lib/db/schema";
 import { teklifBildir, teklifFaturaBildir } from "@/lib/crm/bildirim";
 import { bugun, KDV_ORANI, kurusDb, paraYaz, tarihGecerli } from "@/lib/crm/hesap";
-import { isAcilir, otomatikTutar, TEKLIF_TURLERI, teklifHesapla, teklifOku, tutariDagit, type TeklifGirdisi, type TeklifTuru } from "@/lib/crm/teklif";
+import { parasutHazir } from "@/lib/crm/fatura-kes";
+import { isAcilir, mevcutIsler, otomatikTutar, TEKLIF_TURLERI, teklifHesapla, teklifOku, tutariDagit, type TeklifGirdisi, type TeklifTuru } from "@/lib/crm/teklif";
 import { kalemleriTamamla, teklifGetir } from "@/lib/crm/teklif-veri";
-import { gunEkle, muhatap } from "@/lib/crm/veri";
+import { gunEkle, isiCariyeIsle, muhatap } from "@/lib/crm/veri";
 import { yetkiKontrol } from "@/lib/crm/yetki";
 
 function don(yol: string, kod: string): never {
@@ -135,16 +136,29 @@ export async function teklifYanitiIsle(fd: FormData) {
 const isleme = (tx: Islem, id: number) =>
   tx.update(crmTeklifler).set({ islenme: new Date() }).where(and(eq(crmTeklifler.id, id), eq(crmTeklifler.durum, "onaylandi"), isNull(crmTeklifler.islenme))).returning({ id: crmTeklifler.id });
 
-/** Onaylanan sistem ve ürün teklifleri: her kalem için bir iş açılır; teklif tutarı işlere maliyet oranında bölünür. */
+/**
+ * Onaylanan sistem ve ürün teklifleri: her kalem için bir iş açılır; teklif tutarı işlere maliyet oranında bölünür.
+ * Fiyatı girilmemiş mevcut iş varsa yenisi açılmaz, tutar o işe yazılır.
+ */
 export async function tekliftenIsAc(fd: FormData) {
   await yetkiKontrol();
   const k = await getir(fd);
   if (!k || !isAcilir(k.t.tur)) return;
   const { t, musteri } = k;
+  const guncellenen: number[] = [];
+  const not = [`Teklif: ${t.no}`, t.detay.gozetim ? `Teklifteki toplam yıllık gözetim bedeli: ${paraYaz(t.detay.gozetim)} + KDV` : ""].filter(Boolean).join("\n");
   const tamam = await db.transaction(async (tx) => {
     if (!(await isleme(tx, t.id)).length) return false;
-    await tx.insert(crmIsler).values(
-      t.kalemler.map((x) => ({
+    const mevcut = t.tur === "sistem" ? mevcutIsler(t.kalemler, await tx.select().from(crmIsler).where(eq(crmIsler.musteriId, t.musteriId)).orderBy(crmIsler.id).for("update")) : [];
+    for (const [i, is] of mevcut.entries()) {
+      if (!is) continue;
+      const eskiNot = (is.notlar ?? "").replace("Satış fiyatı henüz girilmedi.", "").trim();
+      await tx.update(crmIsler).set({ satisFiyati: kurusDb(t.kalemler[i].fiyat), kdvOrani: t.kdvOrani, notlar: [eskiNot, not].filter(Boolean).join("\n"), guncellenme: new Date() }).where(eq(crmIsler.id, is.id));
+      guncellenen.push(is.id);
+    }
+    const yeniler = t.kalemler.filter((_, i) => !mevcut[i]);
+    if (yeniler.length) await tx.insert(crmIsler).values(
+      yeniler.map((x) => ({
         musteriId: t.musteriId,
         tedarikciId: x.tedarikciId ?? null,
         standart: x.ad,
@@ -154,12 +168,13 @@ export async function tekliftenIsAc(fd: FormData) {
         satisFiyati: kurusDb(x.fiyat),
         alisFiyati: kurusDb(x.alis ?? 0),
         kdvOrani: t.kdvOrani,
-        notlar: [`Teklif: ${t.no}`, t.detay.gozetim ? `Teklifteki toplam yıllık gözetim bedeli: ${paraYaz(t.detay.gozetim)} + KDV` : ""].filter(Boolean).join("\n"),
+        notlar: not,
       })),
     );
     if (!musteri.belgeAdresleri && t.detay.adresler) await tx.update(crmCariler).set({ belgeAdresleri: t.detay.adresler }).where(eq(crmCariler.id, musteri.id));
     return true;
   });
+  for (const id of guncellenen) await isiCariyeIsle(id);
   if (tamam) don(`/crm/cariler/${t.musteriId}?sekme=isler`, "teklifis");
 }
 
@@ -184,5 +199,8 @@ export async function teklifiCariyeIsle(fd: FormData) {
   });
   if (!tamam) return;
   if (h.toplam === 0) don(yolu(t.id), "kaydedildi");
-  don(yolu(t.id), (await teklifFaturaBildir(t, musteri, tarih)) ? "belge" : "muhasebe");
+  if (await parasutHazir()) don(yolu(t.id), "faturabekliyor");
+  const ok = await teklifFaturaBildir(t, musteri, tarih);
+  if (ok) await db.update(crmTeklifler).set({ faturaBildirimi: new Date() }).where(eq(crmTeklifler.id, t.id));
+  don(yolu(t.id), ok ? "belge" : "muhasebe");
 }
