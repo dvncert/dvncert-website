@@ -59,7 +59,7 @@ export async function sertifikalar(kosul?: SQL) {
     .filter((x) => !gorulen.has(x.is.id) && gorulen.add(x.is.id))
     .map(({ e, is, unvan }) => ({
       evrakId: e.id, musteriId: is.musteriId, unvan, standart: is.standart, dosyaAdi: e.dosyaAdi, boyut: e.boyut, epostaTarihi: e.epostaTarihi, epostaAlici: e.epostaAlici,
-      ozet: [is.standart, [is.belgeNo && `Belge no: ${is.belgeNo}`, `${tarihYaz(is.belgeTarihi)} – ${tarihYaz(is.gecerlilikTarihi)}`].filter(Boolean).join("\n")] as [string, string],
+      ozet: [is.standart, `Belge tarihi: ${tarihYaz(is.belgeTarihi)}\nGeçerlilik tarihi: ${tarihYaz(is.gecerlilikTarihi)}`] as [string, string],
     }))
     .sort((a, b) => a.evrakId - b.evrakId);
 }

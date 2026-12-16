@@ -71,7 +71,7 @@ export const YAZILAR = {
     kime: "musteri",
     zaman: "Sertifika yüklendikten sonra, Sertifikaları gönder ekranından gönderdiğinizde",
     alanlar: ["yetkili", "firma"],
-    satirlar: [["ISO 9001:2015", "Belge no: ORN-001\n16.12.2026 – 15.12.2027"], ["ISO 14001:2015", "Belge no: ORN-002\n16.12.2026 – 15.12.2027"]],
+    satirlar: [["ISO 9001:2015", "Belge tarihi: 16.12.2026\nGeçerlilik tarihi: 15.12.2027"], ["ISO 14001:2015", "Belge tarihi: 16.12.2026\nGeçerlilik tarihi: 15.12.2027"]],
     ek: "Seçtiğiniz sertifika PDF'leri",
     konu: "Sertifikalarınız - {firma}",
     metin: "Sayın {yetkili},\n\n{firma} adına düzenlenen sertifikalar ekte bilgilerinize sunulmuştur. Belge bilgileri aşağıda yer almaktadır.\n\nBelgelerinizin geçerliliği, yıllık gözetimlerin zamanında tamamlanmasına bağlıdır. Gözetim tarihi yaklaştığında sizi bilgilendireceğiz.",
