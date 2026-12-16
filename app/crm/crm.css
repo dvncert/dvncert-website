@@ -129,6 +129,10 @@
 .crm-filtre { display: flex; gap: 10px; padding: 12px; flex-wrap: wrap; }
 .crm-filtre > * { flex: 1 1 150px; width: auto; }
 .crm-filtre > input { flex: 3 1 240px; }
+.crm-fatura-filtre { border-bottom: 1px solid #edf2f5; }
+.crm-fatura-filtre > select { flex: 1 0 250px; }
+.crm-fatura-filtre > .crm-gorunum { flex: 0 1 auto; max-width: 100%; overflow-x: auto; }
+.crm-fatura-filtre > .crm-gorunum button { white-space: nowrap; flex: none; }
 .crm-gorunum { display: flex; flex: 0 0 auto; background: var(--zemin); border-radius: 10px; padding: 3px; }
 .crm-gorunum button { display: flex; align-items: center; gap: 6px; border: 0; background: none; border-radius: 8px; padding: 6px 13px; font-size: 13px; font-weight: 600; color: var(--soluk); cursor: pointer; }
 .crm-gorunum button[aria-pressed="true"] { background: #fff; color: var(--p700); box-shadow: 0 1px 4px rgba(15, 40, 50, 0.14); }

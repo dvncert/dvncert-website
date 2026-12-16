@@ -13,7 +13,8 @@ import EvrakYukle from "./_EvrakYukle";
 import FaturaGonder, { type FaturaAlicisi } from "./_FaturaGonder";
 import { Avatar, Bakiye, Bos, Durum, Kalan, Std, StdIkon, TeklifIkon } from "./_parcalar";
 
-const kucuk = (x: string | null | undefined) => (x ?? "").toLocaleLowerCase("tr-TR");
+/** Aramada I, ı, İ ve i aynı sayılır. */
+const kucuk = (x: string | null | undefined) => (x ?? "").toLocaleLowerCase("tr-TR").replaceAll("ı", "i");
 
 /** Filtre çubuğu + kayıt sayılı kart çerçevesi. Süzme tarayıcıda, yazdıkça yapılır. */
 function Liste<T>({
@@ -396,6 +397,53 @@ export function CariCubuklari({ baslik, satirlar, renk, bos }: { baslik: string;
 
 type FaturaSatiri = Awaited<ReturnType<typeof cariFaturalari>>[number] & { kart?: { id: number; unvan: string }; baglanti?: string };
 
+/** [etiket rengi, etiket, Faturalar sayfasındaki grup]. Kısmen ödenen, vadesi geçmediyse ödeme bekleyenlerdedir. */
+function faturaDurumu(f: FaturaSatiri): [string, string, "gecti" | "bekliyor" | "odendi"] {
+  const [toplam, kalan] = [dbKurus(f.toplam), dbKurus(f.kalan)];
+  if (!kalan) return ["iyi", "Ödendi", "odendi"];
+  if (f.vade && f.vade < bugun()) return ["kotu", "Vadesi geçti", "gecti"];
+  return kalan < toplam ? ["uyari", "Kısmen ödendi", "bekliyor"] : ["bilgi", "Ödeme bekliyor", "bekliyor"];
+}
+
+const FATURA_GRUPLARI = { "": "Tümü", gecti: "Vadesi geçenler", bekliyor: "Ödeme bekleyenler", odendi: "Ödenenler" };
+const FATURA_SIRALARI: Record<string, [string, (a: FaturaSatiri, b: FaturaSatiri) => number]> = {
+  yeni: ["Tarih: yeniden eskiye", () => 0], // sunucudan bu sırayla gelir
+  vade: ["Vade: eskiden yeniye", (a, b) => (a.vade ?? "9999").localeCompare(b.vade ?? "9999")],
+  kalan: ["Kalan tutar: yüksekten düşüğe", (a, b) => dbKurus(b.kalan) - dbKurus(a.kalan)],
+  toplam: ["Fatura tutarı: yüksekten düşüğe", (a, b) => dbKurus(b.toplam) - dbKurus(a.toplam)],
+  firma: ["Firma: A'dan Z'ye", (a, b) => (a.kart?.unvan ?? "").localeCompare(b.kart?.unvan ?? "", "tr")],
+};
+
+/** Kesilen faturalar: ödeme durumuna göre süzülür, aranır ve sıralanır. */
+export function KesilenFaturalar({ satirlar }: { satirlar: FaturaSatiri[] }) {
+  const [grup, setGrup] = useState("");
+  const [sira, setSira] = useState("yeni");
+  const [q, setQ] = useState("");
+  const a = kucuk(q.trim());
+  const aranan = satirlar.filter((f) => !a || [f.kart?.unvan, f.no, f.aciklama].some((m) => kucuk(m).includes(a)));
+  const gruptaki = (g: string) => (g ? aranan.filter((f) => faturaDurumu(f)[2] === g) : aranan);
+  const liste = gruptaki(grup).toSorted(FATURA_SIRALARI[sira][1]);
+  const kalan = liste.reduce((t, f) => t + dbKurus(f.kalan), 0);
+  return (
+    <section className="crm-kart">
+      <div className="crm-kart-ust">
+        <h2>Kesilen faturalar<small>{liste.length}</small></h2>
+        {kalan > 0 && <span>Kalan toplam <b>{paraYaz(kalan)}</b></span>}
+      </div>
+      <div className="crm-filtre crm-fatura-filtre">
+        <div className="crm-gorunum" role="group" aria-label="Ödeme durumu">
+          {Object.entries(FATURA_GRUPLARI).map(([g, ad]) => <button key={g} type="button" aria-pressed={grup === g} onClick={() => setGrup(g)}>{ad} ({gruptaki(g).length})</button>)}
+        </div>
+        <input type="search" className="crm-girdi" placeholder="Firma, fatura no veya hizmet ara" aria-label="Fatura ara" value={q} onChange={(e) => setQ(e.target.value)} />
+        <select className="crm-girdi" aria-label="Sıralama" value={sira} onChange={(e) => setSira(e.target.value)}>
+          {Object.entries(FATURA_SIRALARI).map(([k, [ad]]) => <option key={k} value={k}>{ad}</option>)}
+        </select>
+      </div>
+      {liste.length === 0 ? <Bos ikon={SearchX}>Bu seçime uyan fatura yok.</Bos> : <div className="crm-tablo-kap"><FaturaSatirlari satirlar={liste} /></div>}
+    </section>
+  );
+}
+
 /** kime verilirse PDF'i olan her faturada e-postayla gönderme düğmesi çıkar. */
 export function FaturaSatirlari({ satirlar, kime }: { satirlar: FaturaSatiri[]; kime?: FaturaAlicisi & { cariId: number } }) {
   return (
@@ -404,7 +452,7 @@ export function FaturaSatirlari({ satirlar, kime }: { satirlar: FaturaSatiri[]; 
       <tbody>
         {satirlar.map((f) => {
           const [toplam, kalan] = [dbKurus(f.toplam), dbKurus(f.kalan)];
-          const [renk, durum] = !kalan ? ["iyi", "Ödendi"] : f.vade && f.vade < bugun() ? ["kotu", "Vadesi geçti"] : kalan < toplam ? ["uyari", "Kısmen ödendi"] : ["bilgi", "Ödeme bekliyor"];
+          const [renk, durum] = faturaDurumu(f);
           return (
             <tr key={f.parasutId}>
               <td>{f.kart && <Link href={`/crm/cariler/${f.kart.id}?sekme=faturalar`} className="crm-bag">{f.kart.unvan}</Link>}{f.kart ? <small>{f.no ?? "Numarasız"}</small> : (f.no ?? "Numarasız")}{f.aciklama && <small>{f.aciklama}</small>}</td>

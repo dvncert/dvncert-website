@@ -351,5 +351,5 @@ export const kesimListesi = (kosul = eq(k.durum, "suruyor")) =>
   db.select({ id: k.id, cariId: k.cariId, unvan: crmCariler.unvan, aciklama: k.aciklama, matrah: k.matrah, hata: k.hata }).from(k).innerJoin(crmCariler, eq(k.cariId, crmCariler.id)).where(kosul).orderBy(desc(k.id));
 
 /** Paraşüt'ten alınan ve CRM'den kesilen bütün faturalar, yeniden eskiye. */
-export const sonFaturalar = (adet: number) =>
-  db.select({ f: crmFaturalar, cariId: crmCariler.id, unvan: crmCariler.unvan }).from(crmFaturalar).innerJoin(crmCariler, eq(crmCariler.parasutId, crmFaturalar.parasutCariId)).orderBy(desc(crmFaturalar.tarih), desc(crmFaturalar.no)).limit(adet);
+export const sonFaturalar = () =>
+  db.select({ f: crmFaturalar, cariId: crmCariler.id, unvan: crmCariler.unvan }).from(crmFaturalar).innerJoin(crmCariler, eq(crmCariler.parasutId, crmFaturalar.parasutCariId)).orderBy(desc(crmFaturalar.tarih), desc(crmFaturalar.no));

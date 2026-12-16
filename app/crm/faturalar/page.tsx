@@ -3,12 +3,12 @@ import { ChevronRight, CircleAlert, FileText, LoaderCircle, ReceiptText } from "
 import { faturaBekleyenler, kesimListesi, parasutHazir, sonFaturalar } from "@/lib/crm/fatura-kes";
 import { dbKurus, paraTam, paraYaz } from "@/lib/crm/hesap";
 import { oturumGerekli } from "@/lib/crm/yetki";
-import { FaturaSatirlari } from "../_Listeler";
+import { KesilenFaturalar } from "../_Listeler";
 import { Bos, Ikon } from "../_parcalar";
 
 export default async function Faturalar() {
   await oturumGerekli();
-  const [bekleyen, suren, son, hazir] = await Promise.all([faturaBekleyenler(), kesimListesi(), sonFaturalar(100), parasutHazir()]);
+  const [bekleyen, suren, son, hazir] = await Promise.all([faturaBekleyenler(), kesimListesi(), sonFaturalar(), parasutHazir()]);
   return (
     <>
       <div className="crm-baslik"><div><Ikon ikon={ReceiptText} renk="mor" /><div><h1>Faturalar</h1><p>Faturası kesilecek hizmetler ve kesilen faturalar</p></div></div></div>
@@ -31,10 +31,11 @@ export default async function Faturalar() {
           </div>
         )}
       </section>
-      <section className="crm-kart">
-        <div className="crm-kart-ust"><h2>Kesilen faturalar<small>{son.length === 100 ? "Son 100" : son.length}</small></h2></div>
-        {son.length === 0 ? <Bos ikon={FileText}>Henüz fatura yok.</Bos> : <div className="crm-tablo-kap"><FaturaSatirlari satirlar={son.map(({ f, cariId, unvan }) => ({ ...f, kart: { id: cariId, unvan } }))} /></div>}
-      </section>
+      {son.length === 0 ? (
+        <section className="crm-kart"><div className="crm-kart-ust"><h2>Kesilen faturalar</h2></div><Bos ikon={FileText}>Henüz fatura yok.</Bos></section>
+      ) : (
+        <KesilenFaturalar satirlar={son.map(({ f, cariId, unvan }) => ({ ...f, kart: { id: cariId, unvan } }))} />
+      )}
     </>
   );
 }
