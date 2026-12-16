@@ -2,7 +2,7 @@ import "server-only";
 import { cookies } from "next/headers";
 import { and, asc, desc, eq, gt, gte, inArray, isNotNull, isNull, lt, max, ne, or, type SQL } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { crmBildirimler, crmCariHareketleri, crmCariler, crmEvraklar, crmFaturaKesimleri, crmFaturalar, crmIsler, crmMutabakatlar } from "@/lib/db/schema";
+import { crmBildirimler, crmCariHareketleri, crmCariler, crmEvraklar, crmFaturaKesimleri, crmFaturalar, crmGozetimler, crmIsler, crmMutabakatlar } from "@/lib/db/schema";
 import { yaziSablonu } from "./ayarlar";
 import { ekstreHesapla } from "./ekstre";
 import { bugun, dbKurus, epostaListesi, tarihYaz } from "./hesap";
@@ -16,11 +16,11 @@ export async function cariGetir(id: number): Promise<Cari | null> {
   return Number.isInteger(id) && id > 0 && id < 2 ** 31 ? ((await db.select().from(crmCariler).where(eq(crmCariler.id, id)))[0] ?? null) : null;
 }
 
-/** Gönderim formundaki alanlar; geçersizse hata kodu döner. Deneme yalnızca ekip adresine gider. */
-export function gonderimOku(fd: FormData, ekipEposta: string): Gonderim | "epostalar" | "epostametin" {
+/** Gönderim formundaki alanlar; geçersizse hata kodu döner. Test maili yalnızca Ayarlar'daki test adresine gider. */
+export function gonderimOku(fd: FormData, denemeEposta: string): Gonderim | "epostalar" | "epostametin" {
   const oku = (ad: string, en: number) => String(fd.get(ad) ?? "").trim().slice(0, en);
   const deneme = fd.get("deneme") === "1";
-  const alici = epostaListesi(deneme ? ekipEposta : oku("alici", 255)), cc = deneme ? [] : epostaListesi(oku("cc", 1000));
+  const alici = epostaListesi(deneme ? denemeEposta : oku("alici", 255)), cc = deneme ? [] : epostaListesi(oku("cc", 1000));
   if (alici?.length !== 1 || !cc || cc.length > 5) return "epostalar";
   const konu = oku("konu", 200).replace(/\s+/g, " "), metin = oku("metin", 4000);
   return konu && metin ? { alici: alici[0], cc, konu, metin, deneme } : "epostametin";
@@ -30,6 +30,18 @@ export function gonderimOku(fd: FormData, ekipEposta: string): Gonderim | "epost
 export async function onerilenYazi(kod: YaziKodu, cari: Cari, degerler: Degerler): Promise<{ yazi: Yazi; alici: string | null; danisman: string | null }> {
   const [sablon, m] = await Promise.all([yaziSablonu(kod), muhatap(cari)]);
   return { yazi: yaziDoldur(sablon, { firma: cari.unvan, yetkili: m.yetkili, ...degerler }, Boolean(m.danisman)), alici: m.email, danisman: m.danisman?.unvan ?? null };
+}
+
+/** Bildirimi gönderilebilecek gözetim: belgesi geçerli işin tamamlanmamış gözetimi. */
+export async function gozetimGetir(id: number) {
+  if (!Number.isInteger(id) || id <= 0 || id >= 2 ** 31) return null;
+  const [k] = await db
+    .select({ g: crmGozetimler, is: crmIsler, musteri: crmCariler })
+    .from(crmGozetimler)
+    .innerJoin(crmIsler, eq(crmGozetimler.isId, crmIsler.id))
+    .innerJoin(crmCariler, eq(crmIsler.musteriId, crmCariler.id))
+    .where(and(eq(crmGozetimler.id, id), eq(crmIsler.durum, "belgelendi"), ne(crmGozetimler.durum, "tamamlandi")));
+  return k ?? null;
 }
 
 // ---------- Sertifikalar ----------

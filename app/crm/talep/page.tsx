@@ -4,11 +4,15 @@ import { and, asc, eq, isNotNull, ne } from "drizzle-orm";
 import { Award, Building2, ChevronLeft, FileText, Handshake, Mail, Send, TriangleAlert } from "lucide-react";
 import { db } from "@/lib/db";
 import { crmCariler, crmIsler } from "@/lib/db/schema";
+import { crmAyarlari } from "@/lib/crm/ayarlar";
+import { basimYazisi } from "@/lib/crm/bildirim";
 import { boyutYaz, isKodu, ZORUNLU_EVRAKLAR } from "@/lib/crm/hesap";
 import { evrakListesi } from "@/lib/crm/veri";
 import { oturumGerekli } from "@/lib/crm/yetki";
 import { basimTalebiGonder } from "../actions";
 import Gonder from "../_Gonder";
+import { DenemeDugmesi } from "../_EpostaFormu";
+import TalepYazisi from "../_TalepYazisi";
 import { Bos, Ikon, StdIkon } from "../_parcalar";
 import { FormKoru } from "../_Pencere";
 
@@ -44,6 +48,8 @@ export default async function TalepSayfasi({ searchParams }: { searchParams: Pro
   const enYeni = new Set(ZORUNLU_EVRAKLAR.map(([t]) => evraklar.find((e) => e.tur === t)?.id));
   const dosyalar = evraklar.filter((e) => e.tur !== "belge").sort((a, b) => Number(enYeni.has(b.id)) - Number(enYeni.has(a.id)));
   const eksik = ZORUNLU_EVRAKLAR.filter(([t]) => !evraklar.some((e) => e.tur === t)).map(([, ad]) => ad);
+
+  const [yazi, { denemeEposta }] = await Promise.all([basimYazisi(musteri, secili), crmAyarlari()]);
 
   return (
     <>
@@ -108,8 +114,12 @@ export default async function TalepSayfasi({ searchParams }: { searchParams: Pro
           </section>
 
           <section className="crm-kart crm-talep">
-            <div className="crm-izgara"><label className="crm-tam">Tedarikçiye not (isteğe bağlı)<textarea name="not" rows={2} maxLength={2000} className="crm-girdi" /></label></div>
-            <Gonder bekle="Gönderiliyor"><Send size={15} /> Tedarikçiye gönder</Gonder>
+            <header><Ikon ikon={Mail} renk="turuncu" /><h2>E-posta<small>Konu ve metni yalnızca bu gönderim için değiştirebilirsiniz</small></h2></header>
+            <TalepYazisi yazi={yazi} unvan={musteri.unvan} isler={isler.map((i) => ({ id: i.id, standart: i.standart, akreditasyon: i.akreditasyon }))} evraklar={dosyalar.map((e) => ({ id: e.id, ad: e.ad }))} />
+            <div className="crm-dugmeler">
+              <Gonder bekle="Gönderiliyor"><Send size={15} /> Tedarikçiye gönder</Gonder>
+              <DenemeDugmesi adres={denemeEposta} />
+            </div>
           </section>
         </form>
       </FormKoru>

@@ -6,12 +6,13 @@ import { redirect } from "next/navigation";
 import { and, eq, inArray, isNull, ne, or } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { crmCariHareketleri, crmCariler, crmEvraklar, crmGozetimler, crmIsler, crmTedarikciUrunleri, crmTeklifler } from "@/lib/db/schema";
-import { crmAyarYaz } from "@/lib/crm/ayarlar";
-import { basimTalebiBildir, faturaBildir, gozetimBildir } from "@/lib/crm/bildirim";
+import { crmAyarlari, crmAyarYaz } from "@/lib/crm/ayarlar";
+import { basimTalebiBildir, faturaBildir } from "@/lib/crm/bildirim";
 import { parasutHazir } from "@/lib/crm/fatura-kes";
+import { gonderimOku } from "@/lib/crm/gonderim";
 import { kaseImzaYaz, kaseUygun } from "@/lib/crm/kase";
 import { dbKurus, gozetimAdi, gozetimTakvimi, danismanMi, HAREKETLER, KART_TURLERI, kartTuru, KDV_ORANI, kurusDb, kurusOku, tarihGecerli } from "@/lib/crm/hesap";
-import { cariyeIsle, evrakIcerigi, faturasizSatisVar, isiCariyeIsle, muhatap, parasutaBagli } from "@/lib/crm/veri";
+import { cariyeIsle, evrakIcerigi, faturasizSatisVar, isiCariyeIsle, parasutaBagli } from "@/lib/crm/veri";
 import { yetkiKontrol } from "@/lib/crm/yetki";
 
 const EPOSTA = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -299,16 +300,6 @@ async function gozetimGetir(fd: FormData) {
   return g && is && musteri ? { g, is, musteri } : null;
 }
 
-export async function gozetimBildirimiGonder(fd: FormData) {
-  await yetkiKontrol();
-  const k = await gozetimGetir(fd);
-  if (!k || k.is.durum !== "belgelendi" || k.g.durum === "tamamlandi") return;
-  const geri = `/crm/isler/${k.is.id}?sekme=gozetim`;
-  const m = await muhatap(k.musteri);
-  if (!m.email) don(geri, m.danisman ? "danismaneposta" : "epostayok");
-  don(geri, (await gozetimBildir(k.g, k.is, k.musteri)) ? "gonderildi" : "gonderilemedi");
-}
-
 export async function gozetimTarihiDegistir(fd: FormData) {
   await yetkiKontrol();
   const k = await gozetimGetir(fd);
@@ -424,7 +415,10 @@ export async function basimTalebiGonder(fd: FormData) {
   const secilen = (onek: string) => [...fd.keys()].filter((k) => k.startsWith(onek)).map((k) => Number(k.slice(onek.length))).filter((n) => Number.isInteger(n) && n > 0);
   const isIdleri = secilen("is-");
   const evrakIdleri = secilen("evrak-");
-  if (!tedarikci.email) don(geri, "talepeposta");
+  if (!tedarikci.email && fd.get("deneme") !== "1") don(geri, "talepeposta");
+  fd.set("alici", tedarikci.email ?? "");
+  const gonderim = gonderimOku(fd, (await crmAyarlari()).denemeEposta);
+  if (typeof gonderim === "string") don(geri, gonderim);
   const adresler = s(fd, "belgeAdresleri").split(/\r?\n/).map((a) => a.trim()).filter(Boolean);
   if (!adresler.length) don(geri, "talepadres");
 
@@ -440,13 +434,14 @@ export async function basimTalebiGonder(fd: FormData) {
     : [];
   if (evraklar.reduce((t, e) => t + e.boyut, 0) > EK_SINIRI) don(geri, "talepboyut");
 
-  await db.transaction(async (tx) => {
+  if (!gonderim.deneme) await db.transaction(async (tx) => {
     await tx.update(crmCariler).set({ belgeAdresleri: adresler.join("\n"), guncellenme: new Date() }).where(eq(crmCariler.id, musteriId));
     for (const i of isler) await tx.update(crmIsler).set({ kapsam: i.kapsam, kapsamEn: i.kapsamEn, guncellenme: new Date() }).where(eq(crmIsler.id, i.id));
   });
   const ekler = [];
   for (const e of evraklar) ekler.push({ ad: e.ad, dosyaAdi: e.dosyaAdi, veri: await evrakIcerigi(e.id) });
-  const ok = await basimTalebiBildir({ musteri, tedarikci, isler, adresler, evraklar: ekler, not: s(fd, "not") });
+  const ok = await basimTalebiBildir({ musteri, isler, adresler, evraklar: ekler, not: s(fd, "not"), gonderim });
+  if (gonderim.deneme) don(geri, ok ? "denemegitti" : "gonderilemedi");
   don(ok ? `/crm/isler/${isler[0].id}?sekme=epostalar` : geri, ok ? "talep" : "gonderilemedi");
 }
 
@@ -458,12 +453,12 @@ export async function evrakSil(fd: FormData) {
   revalidatePath("/crm", "layout");
 }
 
+/** Ayarlar'daki her kart yalnızca kendi alanlarını gönderir. */
 export async function ayarlariKaydet(fd: FormData) {
   await yetkiKontrol();
-  const ekipEposta = s(fd, "ekipEposta").toLowerCase();
-  const muhasebeEposta = s(fd, "muhasebeEposta").toLowerCase();
-  if (!EPOSTA.test(ekipEposta) || !EPOSTA.test(muhasebeEposta)) don("/crm/ayarlar", "eposta");
-  await crmAyarYaz({ ekipEposta, muhasebeEposta, otomatikGonderim: fd.get("otomatikGonderim") === "on" });
+  const adresler = (["ekipEposta", "muhasebeEposta", "denemeEposta"] as const).filter((ad) => fd.has(ad)).map((ad) => [ad, s(fd, ad).toLowerCase()]);
+  if (!adresler.every(([, e]) => EPOSTA.test(e))) don("/crm/ayarlar", "eposta");
+  await crmAyarYaz({ ...Object.fromEntries(adresler), ...(fd.get("kart") === "gozetim" ? { otomatikGonderim: fd.get("otomatikGonderim") === "on" } : {}) });
   don("/crm/ayarlar", "kaydedildi");
 }
 

@@ -10,7 +10,7 @@ import { FormKoru } from "../_Pencere";
 
 export default async function Odemeler() {
   await oturumGerekli();
-  const [liste, sablon, { ekipEposta }] = await Promise.all([odemesiGecikenler(), yaziSablonu("odeme"), crmAyarlari()]);
+  const [liste, sablon, { denemeEposta }] = await Promise.all([odemesiGecikenler(), yaziSablonu("odeme"), crmAyarlari()]);
   const sinir = new Date();
   sinir.setDate(sinir.getDate() - HATIRLATMA_ARASI);
   const firmalar = await Promise.all(liste.map(async ({ cari, faturalar, toplam, son }) => {
@@ -27,7 +27,7 @@ export default async function Odemeler() {
       {firmalar.length === 0 ? (
         <section className="crm-kart"><Bos ikon={CircleCheckBig}>Vadesi geçmiş fatura yok.</Bos></section>
       ) : (
-        <FormKoru anahtar="odeme"><OdemeFormu firmalar={firmalar} sablon={{ konu: sablon.konu, metin: sablon.metin }} denemeAdresi={ekipEposta} /></FormKoru>
+        <FormKoru anahtar="odeme"><OdemeFormu firmalar={firmalar} sablon={{ konu: sablon.konu, metin: sablon.metin }} denemeAdresi={denemeEposta} /></FormKoru>
       )}
     </>
   );

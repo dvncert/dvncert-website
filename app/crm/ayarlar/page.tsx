@@ -1,62 +1,88 @@
-import { Mail, Pencil, Settings2 } from "lucide-react";
+import { AlarmClock, Award, CalendarClock, FilePenLine, Pencil, ReceiptText, Settings2, SlidersHorizontal, Stamp, type LucideIcon, Wallet } from "lucide-react";
 import { crmAyarlari, yaziSablonu } from "@/lib/crm/ayarlar";
 import { kaseImza, kaseUrl } from "@/lib/crm/kase";
-import { YAZILAR, type YaziKodu } from "@/lib/crm/yazilar";
+import { type Kim, KIMLER, type YaziKodu, YAZILAR, yaziTanimi } from "@/lib/crm/yazilar";
 import { oturumGerekli } from "@/lib/crm/yetki";
 import { ayarlariKaydet, kaseKaydet } from "../actions";
 import { Ikon } from "../_parcalar";
 import Pencere from "../_Pencere";
 import YaziFormu from "../_YaziFormu";
 
+type Modul = { kod: string; ad: string; alt: string; ikon: LucideIcon; renk: React.ComponentProps<typeof Ikon>["renk"]; mailler: YaziKodu[] };
+/** Her kart bir modülün ayarlarını ve o modülden giden mailleri toplar. */
+const MODULLER: Modul[] = [
+  { kod: "genel", ad: "Genel ayarlar", alt: "Bildirim ve test adresleri", ikon: SlidersHorizontal, renk: "mavi", mailler: ["ulasmadi"] },
+  { kod: "teklif", ad: "Teklif ayarları", alt: "Teklif gönderimi ve yanıtları", ikon: FilePenLine, renk: "turuncu", mailler: ["teklif", "teklifHatirlatma", "teklifYanit", "teklifEvrak", "teklifSure"] },
+  { kod: "gozetim", ad: "Gözetim ayarları", alt: "Yıllık gözetim ve belge yenileme", ikon: CalendarClock, renk: "teal", mailler: ["gozetim", "yenileme", "gozetimOzet", "gozetimYanit"] },
+  { kod: "sertifika", ad: "Sertifika ve tedarikçi ayarları", alt: "Belge basımı ve sertifika gönderimi", ikon: Award, renk: "yesil", mailler: ["basim", "sertifika"] },
+  { kod: "fatura", ad: "Fatura ayarları", alt: "Fatura gönderimi ve muhasebe", ikon: ReceiptText, renk: "mor", mailler: ["fatura", "faturaKes"] },
+  { kod: "odeme", ad: "Ödeme hatırlatma ayarları", alt: "Vadesi geçmiş faturalar", ikon: AlarmClock, renk: "turuncu", mailler: ["odeme", "odemeOzet"] },
+  { kod: "cari", ad: "Cari hesap ayarları", alt: "Ekstre ve mutabakat", ikon: Wallet, renk: "teal", mailler: ["ekstre", "mutabakatYanit"] },
+];
+
 export default async function Ayarlar() {
   await oturumGerekli();
-  const a = await crmAyarlari();
-  const kase = await kaseImza();
-  const yazilar = await Promise.all((Object.keys(YAZILAR) as YaziKodu[]).map(async (kod) => ({ kod, ...(await yaziSablonu(kod)) })));
+  const [a, kase, yazilar] = await Promise.all([
+    crmAyarlari(),
+    kaseImza(),
+    Promise.all((Object.keys(YAZILAR) as YaziKodu[]).map(async (kod) => [kod, await yaziSablonu(kod)] as const)).then((l) => new Map(l)),
+  ]);
+  const alici = (kim: Kim) => (kim === "ekip" ? a.ekipEposta : kim === "muhasebe" ? a.muhasebeEposta : KIMLER[kim][1]);
+  const eposta = (ad: "ekipEposta" | "muhasebeEposta" | "denemeEposta", etiket: string) => (
+    <label className="crm-tam">{etiket}<input type="email" name={ad} required defaultValue={a[ad]} className="crm-girdi" /></label>
+  );
+  const alanlar: Record<string, React.ReactNode> = {
+    genel: <>{eposta("ekipEposta", "Bildirimlerin size geleceği e-posta")}{eposta("denemeEposta", "Test maillerinin gideceği e-posta")}</>,
+    fatura: eposta("muhasebeEposta", "Muhasebe e-postası"),
+    gozetim: (
+      <label className="crm-tam crm-onay">
+        <input type="checkbox" className="crm-anahtar" name="otomatikGonderim" defaultChecked={a.otomatikGonderim} /> Gözetim bildirimini müşteriye ya da danışmanına otomatik gönder
+      </label>
+    ),
+  };
   return (
     <>
-      <div className="crm-baslik"><div><Ikon ikon={Settings2} /><div><h1>Ayarlar</h1><p>Bildirim adresleri, otomatik gönderim, e-posta yazıları, kaşe ve imza</p></div></div></div>
-      <form action={ayarlariKaydet} className="crm-kart crm-kart-ic" style={{ maxWidth: 680 }}>
-        <div className="crm-izgara">
-          <label className="crm-tam">Gözetim uyarılarının gideceği e-posta<input type="email" name="ekipEposta" required defaultValue={a.ekipEposta} className="crm-girdi" /></label>
-          <label className="crm-tam">Muhasebe e-postası (fatura bildirimi)<input type="email" name="muhasebeEposta" required defaultValue={a.muhasebeEposta} className="crm-girdi" /></label>
-          <label className="crm-tam crm-onay">
-            <input type="checkbox" className="crm-anahtar" name="otomatikGonderim" defaultChecked={a.otomatikGonderim} /> Gözetim bildirimini müşteriye ya da danışmanına otomatik gönder
-          </label>
-        </div>
-        <p className="crm-not">
-          Gözetime 90, 60 ve 30 gün kala ve tarihi geldiğinde size uyarı gider. Otomatik gönderim kapalıyken müşteriye e-posta yalnızca siz iş sayfasından gönderdiğinizde gider. Danışmanı olan müşterinin bildirimleri danışmana gider.
-        </p>
-        <button type="submit" className="crm-btn crm-btn-ana">Kaydet</button>
-      </form>
-      <section className="crm-kart" style={{ maxWidth: 680, marginTop: 16 }}>
-        <div className="crm-kart-ust"><h2>E-posta yazıları</h2></div>
-        <div>
-          {yazilar.map((y) => (
-            <div key={y.kod} className="crm-olay">
-              <Ikon ikon={Mail} renk={y.degisti ? "turuncu" : "teal"} />
-              <div><b>{YAZILAR[y.kod].ad}</b><small>{YAZILAR[y.kod].aciklama}{y.degisti && " · Metni değiştirildi"}</small></div>
-              <Pencere baslik={YAZILAR[y.kod].ad} kimlik={y.kod} sinif="crm-btn crm-btn-kucuk" dugme={<><Pencil size={14} /> Düzenle</>}>
-                <YaziFormu key={`${y.konu}\n${y.metin}`} kod={y.kod} yazi={{ konu: y.konu, metin: y.metin }} degisti={y.degisti} />
-              </Pencere>
+      <div className="crm-baslik"><div><Ikon ikon={Settings2} /><div><h1>Ayarlar</h1><p>Her modülün ayarları ve gönderdiği mailler kendi kartında</p></div></div></div>
+      <div className="crm-ayarlar">
+        {MODULLER.map((m) => (
+          <section key={m.kod} className="crm-kart" aria-label={m.ad}>
+            <header className="crm-ayar-ust"><Ikon ikon={m.ikon} renk={m.renk} /><h2>{m.ad}<small>{m.alt}</small></h2></header>
+            {alanlar[m.kod] && (
+              <form action={ayarlariKaydet} className="crm-ayar-form">
+                <input type="hidden" name="kart" value={m.kod} />
+                <div className="crm-izgara" style={{ marginTop: 0 }}>{alanlar[m.kod]}</div>
+                <button type="submit" className="crm-btn crm-btn-ana">Kaydet</button>
+              </form>
+            )}
+            <h3 className="crm-mail-grup">Mailler</h3>
+            {m.mailler.map((kod) => {
+              const t = yaziTanimi(kod), y = yazilar.get(kod)!;
+              return (
+                <div key={kod} className="crm-olay">
+                  <div><b>{t.ad}{y.degisti && <em>Metni değiştirildi</em>}</b><small>{KIMLER[t.kime][0]} · {t.zaman}</small></div>
+                  <Pencere baslik={t.ad} kimlik={kod} sinif="crm-btn crm-btn-kucuk" dugme={<><Pencil size={14} /> Gör ve düzenle</>}>
+                    <YaziFormu key={`${y.konu}\n${y.metin}`} kod={kod} yazi={{ konu: y.konu, metin: y.metin }} degisti={y.degisti} kime={alici(t.kime)} denemeAdresi={a.denemeEposta} />
+                  </Pencere>
+                </div>
+              );
+            })}
+          </section>
+        ))}
+        <section className="crm-kart" aria-label="Kaşe ve imza">
+          <header className="crm-ayar-ust"><Ikon ikon={Stamp} renk="mavi" /><h2>Kaşe ve imza<small>Tekliflerde ve cari ekstre PDF&apos;inde görünür</small></h2></header>
+          <form action={kaseKaydet} className="crm-ayar-form">
+            {/* eslint-disable-next-line @next/next/no-img-element -- veritabanından gelen gömülü görsel */}
+            {kase && <img src={kaseUrl(kase)} alt="Kayıtlı kaşe ve imza" className="crm-kase" />}
+            <div className="crm-izgara" style={{ marginTop: kase ? 12 : 0 }}>
+              <label className="crm-tam">{kase ? "Yeni görsel" : "Görsel"} (şeffaf arka planlı PNG)<input type="file" name="kase" accept="image/png" required className="crm-girdi" /></label>
             </div>
-          ))}
-        </div>
-        <p className="crm-not" style={{ margin: "12px 18px 16px" }}>Buradaki metinler gönderim ekranına hazır gelir. Her gönderimden önce metni görüp yalnızca o e-posta için de değiştirebilirsiniz.</p>
-      </section>
-      <form action={kaseKaydet} className="crm-kart crm-kart-ic" style={{ maxWidth: 680, marginTop: 16 }}>
-        <h2 style={{ fontSize: 16, margin: "0 0 12px" }}>Kaşe ve imza</h2>
-        {/* eslint-disable-next-line @next/next/no-img-element -- veritabanından gelen gömülü görsel */}
-        {kase && <img src={kaseUrl(kase)} alt="Kayıtlı kaşe ve imza" className="crm-kase" />}
-        <div className="crm-izgara" style={{ marginTop: 12 }}>
-          <label className="crm-tam">{kase ? "Yeni görsel" : "Görsel"} (şeffaf arka planlı PNG)<input type="file" name="kase" accept="image/png" required className="crm-girdi" /></label>
-        </div>
-        <p className="crm-not">Tekliflerde ve cari ekstrelerin PDF&apos;inde görünür.</p>
-        <div className="crm-dugmeler">
-          <button type="submit" className="crm-btn crm-btn-ana">Kaydet</button>
-          {kase && <button type="submit" name="kaldir" value="1" formNoValidate className="crm-btn crm-btn-tehlike">Kaldır</button>}
-        </div>
-      </form>
+            <div className="crm-dugmeler">
+              <button type="submit" className="crm-btn crm-btn-ana">Kaydet</button>
+              {kase && <button type="submit" name="kaldir" value="1" formNoValidate className="crm-btn crm-btn-tehlike">Kaldır</button>}
+            </div>
+          </form>
+        </section>
+      </div>
     </>
   );
 }

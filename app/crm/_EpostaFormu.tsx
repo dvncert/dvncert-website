@@ -9,8 +9,8 @@ import Gonder from "./_Gonder";
 
 export function DenemeDugmesi({ adres }: { adres: string }) {
   const { pending } = useFormStatus();
-  // Deneme kendi adresimize gider; alıcı alanı boşken de gönderilebilir.
-  return <button type="submit" name="deneme" value="1" formNoValidate disabled={pending} className="crm-btn"><FlaskConical size={15} /> Deneme gönder: {adres}</button>;
+  // Test maili Ayarlar'daki test adresine gider; alıcı alanı boşken de gönderilebilir.
+  return <button type="submit" name="deneme" value="1" formNoValidate disabled={pending} className="crm-btn"><FlaskConical size={15} /> Test maili gönder: {adres}</button>;
 }
 
 export function EpostaOnizleme({ html, acik }: { html: string; acik?: boolean }) {

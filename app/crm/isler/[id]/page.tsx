@@ -11,7 +11,7 @@ import { bugun, danismanMi, dbKurus, gozetimAdi, gunFarki, isKodu, KDV_ORANI, kd
 import { onayUrl } from "@/lib/crm/bildirim";
 import { evrakListesi, muhatap } from "@/lib/crm/veri";
 import { oturumGerekli } from "@/lib/crm/yetki";
-import { faturaBildirimiGonder, gozetimBildirimiGonder, gozetimTamamla, gozetimTarihiDegistir, gozetimYanitiIsle, isIptalDegistir } from "../../actions";
+import { faturaBildirimiGonder, gozetimTamamla, gozetimTarihiDegistir, gozetimYanitiIsle, isIptalDegistir } from "../../actions";
 import BelgeFormu from "../../_BelgeFormu";
 import EvrakYukle from "../../_EvrakYukle";
 import { EvrakSatiri } from "../../_Evraklar";
@@ -60,7 +60,7 @@ function BelgeOmru({ bas, bit: gecerlilik, gozetimler }: { bas: string; bit: str
   );
 }
 
-function GozetimKarti({ g, kdvOrani, kime, komisyon, satisFaturali }: { g: Gozetim; kdvOrani: number; kime: { email: string | null; danisman: { unvan: string } | null }; komisyon: boolean; satisFaturali: boolean }) {
+function GozetimKarti({ g, kdvOrani, kime, komisyon, satisFaturali, belgeli }: { g: Gozetim; belgeli: boolean; kdvOrani: number; kime: { email: string | null; danisman: { unvan: string } | null }; komisyon: boolean; satisFaturali: boolean }) {
   const ad = gozetimAdi(g);
   const bitti = g.durum === "tamamlandi";
   const yenileme = g.tur === "yenileme";
@@ -90,10 +90,7 @@ function GozetimKarti({ g, kdvOrani, kime, komisyon, satisFaturali }: { g: Gozet
             </p>
           )}
           <div className="crm-dugmeler">
-            <form action={gozetimBildirimiGonder}>
-              <input type="hidden" name="id" value={g.id} />
-              <button className={`crm-btn ${g.durum === "bekliyor" && gunFarki(bugun(), g.planlananTarih) <= 90 ? "crm-btn-ana" : ""}`} disabled={!kime.email} title={kime.email ?? undefined}><Send size={15} /> {kime.danisman ? "Danışmana" : "Müşteriye"} {g.bildirimTarihi ? "tekrar gönder" : "e-posta gönder"}</button>
-            </form>
+            {belgeli && <Link href={`/crm/gonder/gozetim/${g.id}`} className={`crm-btn ${g.durum === "bekliyor" && gunFarki(bugun(), g.planlananTarih) <= 90 ? "crm-btn-ana" : ""}`}><Send size={15} /> {kime.danisman ? "Danışmana" : "Müşteriye"} {g.bildirimTarihi ? "tekrar gönder" : "e-posta gönder"}</Link>}
             {(["onaylandi", "reddedildi"] as const).filter((d) => d !== g.durum).map((d) => (
               <form key={d} action={gozetimYanitiIsle}>
                 <input type="hidden" name="id" value={g.id} />
@@ -307,7 +304,7 @@ export default async function IsSayfasi({ params, searchParams }: { params: Prom
             (belgeli && is.belgeTarihi && is.gecerlilikTarihi ? (
               <>
                 <BelgeOmru bas={is.belgeTarihi} bit={is.gecerlilikTarihi} gozetimler={gozetimler} />
-                {gozetimler.map((g) => <GozetimKarti key={g.id} g={g} kdvOrani={is.kdvOrani} kime={kime} komisyon={komisyon} satisFaturali={is.satisFaturali} />)}
+                {gozetimler.map((g) => <GozetimKarti key={g.id} g={g} belgeli={belgeli} kdvOrani={is.kdvOrani} kime={kime} komisyon={komisyon} satisFaturali={is.satisFaturali} />)}
               </>
             ) : (
               <Bos ikon={CalendarClock}>Gözetim takvimi, belge bilgileri girildiğinde otomatik oluşur.</Bos>

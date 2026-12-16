@@ -16,7 +16,7 @@ export default async function SertifikaGonder({ params }: { params: Promise<{ id
   await oturumGerekli();
   const cari = await cariGetir(Number((await params).id));
   if (cari?.tip !== "musteri") notFound();
-  const [liste, oneri, { ekipEposta }] = await Promise.all([sertifikalar(eq(crmIsler.musteriId, cari.id)), onerilenYazi("sertifika", cari, {}), crmAyarlari()]);
+  const [liste, oneri, { denemeEposta }] = await Promise.all([sertifikalar(eq(crmIsler.musteriId, cari.id)), onerilenYazi("sertifika", cari, {}), crmAyarlari()]);
   const bekleyen = liste.filter((x) => !x.epostaTarihi);
   return (
     <>
@@ -35,7 +35,7 @@ export default async function SertifikaGonder({ params }: { params: Promise<{ id
               gizli={{ cariId: cari.id }}
               {...oneri}
               baslik={YAZILAR.sertifika.baslik}
-              denemeAdresi={ekipEposta}
+              denemeAdresi={denemeEposta}
               ekler={liste.map((x) => ({ id: x.evrakId, ad: x.dosyaAdi, href: `/api/crm/evrak/${x.evrakId}`, secili: bekleyen.length ? !x.epostaTarihi : true, ozet: x.ozet, not: x.epostaAlici ? `${x.epostaAlici} adresine gönderildi` : undefined }))}
             />
           </FormKoru>

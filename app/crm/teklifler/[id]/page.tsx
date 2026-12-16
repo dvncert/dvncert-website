@@ -49,9 +49,9 @@ export default async function TeklifSayfasi({ params }: Props) {
   const mevcut = tur === "sistem" && t.durum === "onaylandi" && !t.islenme ? mevcutIsler(t.kalemler, await db.select().from(crmIsler).where(eq(crmIsler.musteriId, t.musteriId)).orderBy(crmIsler.id)).filter((i) => i !== null) : [];
   const yeniIs = t.kalemler.length - mevcut.length;
   const yuklenen = t.durum === "onaylandi" ? await db.select({ id: crmEvraklar.id, ad: crmEvraklar.ad, tur: crmEvraklar.tur, dosyaAdi: crmEvraklar.dosyaAdi, olusturulma: crmEvraklar.olusturulma }).from(crmEvraklar).where(and(eq(crmEvraklar.teklifId, t.id), eq(crmEvraklar.tamam, true))).orderBy(desc(crmEvraklar.id)) : [];
-  const { ekipEposta } = await crmAyarlari();
+  const [{ denemeEposta }, yazi, hatirlatmaYazisi] = await Promise.all([crmAyarlari(), teklifYazisi(t, musteri, kime), teklifYazisi(t, musteri, kime, true)]);
   const gonderim = (hatirlatma: boolean) => (
-    <TeklifGonder id={t.id} alici={kime.email} danisman={kime.danisman?.unvan ?? null} yazi={teklifYazisi(t, musteri, kime, hatirlatma)} baslik={`${TEKLIF_TURLERI[tur].ad} Teklifi`} ozet={teklifOzeti(t, musteri.unvan)} denemeAdresi={ekipEposta} pdfAdi={teklifPdfAdi(t)} />
+    <TeklifGonder id={t.id} alici={kime.email} danisman={kime.danisman?.unvan ?? null} yazi={hatirlatma ? hatirlatmaYazisi : yazi} baslik={`${TEKLIF_TURLERI[tur].ad} Teklifi`} ozet={teklifOzeti(t, musteri.unvan)} denemeAdresi={denemeEposta} pdfAdi={teklifPdfAdi(t)} />
   );
   const kimlik = <input type="hidden" name="id" value={t.id} />;
   return (

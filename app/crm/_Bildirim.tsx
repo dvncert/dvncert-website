@@ -8,8 +8,9 @@ const IYI: Record<string, string> = {
   kaydedildi: "Kaydedildi.",
   silindi: "Silindi.",
   gonderildi: "E-posta gönderildi.",
-  deneme: "Deneme e-postası gönderildi. Teklifin durumu değişmedi.",
-  denemegitti: "Deneme e-postası gönderildi. Kayıtlar değişmedi.",
+  deneme: "Test maili gönderildi. Teklifin durumu değişmedi.",
+  denemegitti: "Test maili gönderildi. Kayıtlar değişmedi.",
+  testgitti: "Test maili gönderildi. Metinde değişiklik yaptıysanız ayrıca Kaydet'e basın.",
   ekstregitti: "Cari ekstre gönderildi. Mutabakat yanıtı geldiğinde burada görünür.",
   odemegitti: "Ödeme hatırlatmaları gönderildi.",
   yazivarsayilan: "Varsayılan metne dönüldü.",
@@ -43,10 +44,8 @@ const HATA: Record<string, string> = {
   tarih: "Geçerli bir tarih girin.",
   tedarikci: "Alış fiyatı girildiğinde tedarikçi seçilmelidir.",
   belgetarih: "Belge tarihi ile ondan sonraki bir geçerlilik tarihi girin.",
-  danismaneposta: "Müşterinin danışmanının kartında e-posta adresi yok. Önce adresi ekleyin.",
   epostalar: "Geçerli bir alıcı adresi girin. CC alanına en fazla 5 adres yazılabilir.",
   epostametin: "E-postanın konusunu ve metnini yazın.",
-  epostayok: "Müşteri kartında e-posta adresi yok. Önce adresi ekleyin.",
   talepis: "En az bir standart seçin.",
   talepkapsam: "Seçtiğiniz her standart için kapsam yazın.",
   talepadres: "Sertifikada yazacak adresi girin.",
@@ -83,7 +82,7 @@ export function useSonuc() {
   const damga = p.get("t") ?? "";
   const kapali = useSyncExternalStore(abone, () => kapanan, () => "") === damga && damga !== "";
   const m = kapali ? "" : (p.get("m") ?? "");
-  return { metin: IYI[m] ?? HATA[m] ?? "", hata: m in HATA, deneme: m === "deneme" || m === "denemegitti", damga };
+  return { metin: IYI[m] ?? HATA[m] ?? "", hata: m in HATA, deneme: m === "deneme" || m === "denemegitti" || m === "testgitti", damga };
 }
 
 /**

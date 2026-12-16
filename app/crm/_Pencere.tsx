@@ -26,7 +26,7 @@ function geriYukle(form: HTMLFormElement, alanlar: [string, string][]) {
   }
 }
 
-/** Hatalı gönderimden ya da denemeden sonra formu yazılanlarla geri getirir; gerekiyorsa pencereyi yeniden açar. */
+/** Hatalı gönderimden ya da denemeden sonra formu yazılanlarla geri getirir; pencere kapandıysa yeniden açar. */
 function useFormKoru<T extends HTMLElement>(anahtar: string, ac?: (el: T) => void) {
   const ref = useRef<T>(null);
   const { metin, hata, deneme, damga } = useSonuc();
@@ -37,10 +37,10 @@ function useFormKoru<T extends HTMLElement>(anahtar: string, ac?: (el: T) => voi
     const kimlik = alanlar.find(([ad]) => ad === "id")?.[1];
     const form = [...ref.current.querySelectorAll("form")].find((f) => (f.querySelector<HTMLInputElement>("input[type=hidden][name=id]")?.value ?? undefined) === kimlik);
     if (!form) return;
-    if (hata) ac?.(ref.current);
+    ac?.(ref.current);
     geriYukle(form, alanlar);
   }, [hata, deneme, damga, anahtar, ac]);
-  return { ref, basarili: metin && !hata ? damga : "", hataMetni: hata ? metin : "", gonderildi: (e: React.FormEvent) => sakla(anahtar, e.target as HTMLFormElement) };
+  return { ref, basarili: metin && !hata && !deneme ? damga : "", hataMetni: hata ? metin : "", denemeMetni: deneme ? metin : "", gonderildi: (e: React.FormEvent) => sakla(anahtar, e.target as HTMLFormElement) };
 }
 
 export function FormKoru({ anahtar, children }: { anahtar: string; children: React.ReactNode }) {
@@ -50,9 +50,9 @@ export function FormKoru({ anahtar, children }: { anahtar: string; children: Rea
 
 const ac = (d: HTMLDialogElement) => { if (!d.open) d.showModal(); };
 
-/** Düğme + açılır pencere. Kayıt başarılıysa kapanır, hata varsa mesajla açık kalır. */
+/** Düğme + açılır pencere. Kayıt başarılıysa kapanır; hata varsa ya da test maili gönderildiyse mesajla açık kalır. */
 export default function Pencere({ dugme, baslik, sinif = "crm-btn", kimlik = "", children }: { dugme: React.ReactNode; baslik: string; sinif?: string; kimlik?: string | number; children: React.ReactNode }) {
-  const { ref, basarili, hataMetni, gonderildi } = useFormKoru<HTMLDialogElement>(`${baslik}:${kimlik}`, ac);
+  const { ref, basarili, hataMetni, denemeMetni, gonderildi } = useFormKoru<HTMLDialogElement>(`${baslik}:${kimlik}`, ac);
   // Yönlendirme sayfayı her zaman yeniden kurmaz; başarılı kayıtta pencere açıkça kapatılır.
   useEffect(() => {
     if (basarili) ref.current?.close();
@@ -67,6 +67,7 @@ export default function Pencere({ dugme, baslik, sinif = "crm-btn", kimlik = "",
         </div>
         <div className="crm-pencere-ic">
           {hataMetni && <div role="alert" className="crm-mesaj crm-mesaj-hata">{hataMetni}</div>}
+          {denemeMetni && <div role="status" className="crm-mesaj">{denemeMetni}</div>}
           {children}
         </div>
       </dialog>

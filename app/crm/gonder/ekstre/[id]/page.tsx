@@ -19,7 +19,7 @@ export default async function EkstreGonder({ params, searchParams }: { params: P
   const a = await searchParams, gun = bugun();
   const bit = a.bit && tarihGecerli(a.bit) ? a.bit : gun;
   const bas = a.bas && tarihGecerli(a.bas) && a.bas <= bit ? a.bas : `${bit.slice(0, 4)}-01-01`;
-  const [e, { ekipEposta }] = await Promise.all([cariEkstresi(cari.id, bas, bit), crmAyarlari()]);
+  const [e, { denemeEposta }] = await Promise.all([cariEkstresi(cari.id, bas, bit), crmAyarlari()]);
   const oneri = await onerilenYazi("ekstre", cari, { tarih: tarihYaz(bit), bakiye: bakiyeYazisi(e.bakiye) });
   const faturasiz = e.satirlar.filter((s) => s.aciklama.includes("(faturasız)")).length;
   // Cari değişirse eski bakiyeyi taşıyan metin geri yüklenmesin.
@@ -46,7 +46,7 @@ export default async function EkstreGonder({ params, searchParams }: { params: P
             ozet={ekstreOzeti(e, cari.unvan)}
             dugme={EKSTRE_DUGMESI}
             dipnot={EKSTRE_NOTU}
-            denemeAdresi={ekipEposta}
+            denemeAdresi={denemeEposta}
             pdf={{ ad: "Kaşeli ve imzalı cari ekstre (PDF)", href: `/api/crm/ekstre/${cari.id}/pdf?bas=${bas}&bit=${bit}` }}
           />
         </FormKoru>

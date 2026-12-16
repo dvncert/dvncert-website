@@ -110,7 +110,7 @@ export async function teklifGonder(fd: FormData) {
   if (k.t.gecerlilik < bugun()) don(geri, "teklifsure");
   const paylas = fd.get("paylas") === "1";
   if (!paylas) {
-    const g = gonderimOku(fd, (await crmAyarlari()).ekipEposta);
+    const g = gonderimOku(fd, (await crmAyarlari()).denemeEposta);
     if (typeof g === "string") don(geri, g);
     if (!(await teklifBildir(k.t, k.musteri, g))) don(geri, "gonderilemedi");
     if (g.deneme) don(geri, "deneme");

@@ -78,7 +78,7 @@ export async function faturaGonder(fd: FormData) {
   await yetkiKontrol();
   const geri = s(fd, "geri");
   const yol = /^\/crm\/(faturalar|cariler)\/\d+(\?sekme=faturalar)?$/.test(geri) ? geri : "/crm/faturalar";
-  const g = gonderimOku(fd, (await crmAyarlari()).ekipEposta);
+  const g = gonderimOku(fd, (await crmAyarlari()).denemeEposta);
   if (typeof g === "string") don(yol, g);
   const ok = await faturaMusteriyeGonder(s(fd, "parasutId", 30), g);
   don(yol, !ok ? "gonderilemedi" : g.deneme ? "denemegitti" : "gonderildi");

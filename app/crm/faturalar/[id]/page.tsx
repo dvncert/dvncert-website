@@ -19,7 +19,7 @@ export default async function FaturaSayfasi({ params }: { params: Promise<{ id: 
   const { k, cari, f } = r;
   const kesildi = k.durum === "kesildi";
   const t = kdvHesapla(dbKurus(k.matrah), k.kdvOrani);
-  const [kime, sablon, { ekipEposta }] = await Promise.all([muhatap(cari), yaziSablonu("fatura"), crmAyarlari()]);
+  const [kime, sablon, { denemeEposta }] = await Promise.all([muhatap(cari), yaziSablonu("fatura"), crmAyarlari()]);
   return (
     <>
       <Link href="/crm/faturalar" className="crm-geri"><ChevronLeft size={15} /> Faturalar</Link>
@@ -35,7 +35,7 @@ export default async function FaturaSayfasi({ params }: { params: Promise<{ id: 
             <div className="crm-dugmeler">
               <a className="crm-btn" href={`/api/crm/evrak/${f.evrakId}`} target="_blank" rel="noreferrer"><Eye size={15} /> PDF&apos;i aç</a>
               <a className="crm-btn" href={`/api/crm/evrak/${f.evrakId}?indir=1`}><Download size={15} /> İndir</a>
-              <FaturaGonder f={f} kime={{ unvan: cari.unvan, yetkili: kime.yetkili, email: kime.email, danisman: kime.danisman?.unvan ?? null, sablon, denemeAdresi: ekipEposta }} geri={`/crm/faturalar/${k.id}`} sinif="crm-btn crm-btn-ana" dugme={<><Send size={15} /> {f.epostaTarihi ? "Yeniden gönder" : kime.danisman ? "Danışmana gönder" : "Müşteriye gönder"}</>} />
+              <FaturaGonder f={f} kime={{ unvan: cari.unvan, yetkili: kime.yetkili, email: kime.email, danisman: kime.danisman?.unvan ?? null, sablon, denemeAdresi: denemeEposta }} geri={`/crm/faturalar/${k.id}`} sinif="crm-btn crm-btn-ana" dugme={<><Send size={15} /> {f.epostaTarihi ? "Yeniden gönder" : kime.danisman ? "Danışmana gönder" : "Müşteriye gönder"}</>} />
             </div>
           )}
         </div>

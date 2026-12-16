@@ -1,4 +1,9 @@
+import { EKSTRE_DUGMESI, EKSTRE_NOTU } from "./ekstre";
 import { dbKurus, paraYaz, tarihYaz } from "./hesap";
+import { TEKLIF_EPOSTA_DUGMESI, TEKLIF_EPOSTA_NOTU } from "./teklif";
+
+export const GOZETIM_DUGMESI = "Yanıtla ve evrak yükle";
+export const GOZETIM_NOTU = "Bağlantı firmanıza özeldir, lütfen üçüncü kişilerle paylaşmayınız. Onayınızın ardından aynı sayfada güncel evraklarınızı yükleyebilirsiniz.";
 
 /** Ayarlar'dan değiştirilebilen e-posta yazıları (saf; istemcide de kullanılır). */
 export type Yazi = { konu: string; metin: string };
@@ -12,45 +17,237 @@ export const ALANLAR = {
   faturaSayisi: ["Vadesi geçen fatura sayısı", "2"],
   tarih: ["Ekstre tarihi", "16.12.2026"],
   bakiye: ["Bakiye", "42.000,00 TL (firmanızın borcu)"],
+  teklifNo: ["Teklif numarası", "TKF-2026-0001"],
+  teklifTuru: ["Teklif türü", "Sistem Belgelendirme"],
+  gecerlilik: ["Teklifin son günü", "15.01.2027"],
+  standart: ["Standart", "ISO 9001:2015"],
+  gozetimTarihi: ["Gözetim ya da yenileme tarihi", "15.12.2027"],
+  islem: ["Gözetim ya da yenileme adı", "1. gözetim"],
+  hizmet: ["Hizmet", "ISO 9001:2015 UAF belgelendirme"],
+  sonuc: ["Yanıtın sonucu", "onaylandı"],
+  sayi: ["Listedeki kayıt sayısı", "2"],
+  alici: ["E-postanın alıcısı", "ayse@ornek.com"],
 } as const;
 export type Alan = keyof typeof ALANLAR;
 
-type Tanim = Yazi & { ad: string; baslik: string; aciklama: string; alanlar: Alan[] };
+export const KIMLER = {
+  musteri: ["Müşteriye", "Müşteri (danışmanı varsa danışmanı)"],
+  tedarikci: ["Tedarikçiye", "İşin tedarikçisi"],
+  muhasebe: ["Muhasebeye", "Muhasebe"],
+  ekip: ["Size", "Ekip"],
+} as const;
+export type Kim = keyof typeof KIMLER;
+
+/** satirlar: e-postada metnin altındaki tablo, gönderirken kayıtlardan dolar; burada önizleme örneğidir. */
+type Tanim = Yazi & { ad: string; baslik: string; kime: Kim; zaman: string; otomatik?: boolean; alanlar: Alan[]; satirlar: [string, string][]; dugme?: string; dipnot?: string; ek?: string; kutu?: string };
+const FIRMA: [string, string] = ["Firma", ALANLAR.firma[1]];
+const TEKLIF = {
+  kime: "musteri", alanlar: ["yetkili", "firma", "teklifNo", "teklifTuru", "gecerlilik"], dugme: TEKLIF_EPOSTA_DUGMESI, dipnot: TEKLIF_EPOSTA_NOTU, ek: "Teklifin PDF'i", kutu: "teklif", baslik: "Sistem Belgelendirme Teklifi",
+  satirlar: [["Teklif no", "TKF-2026-0001"], FIRMA, ["Konu", "ISO 9001:2015 · UAF\nISO 14001:2015 · UAF"], ["Toplam", "35.000,00 TL + KDV"], ["Geçerlilik", "15.01.2027"]],
+} satisfies Partial<Tanim>;
+const GOZETIM = {
+  kime: "musteri", alanlar: ["yetkili", "firma", "standart", "gozetimTarihi"], dugme: GOZETIM_DUGMESI, dipnot: GOZETIM_NOTU,
+  satirlar: [FIRMA, ["Standart", "ISO 9001:2015"], ["Akreditasyon", "UAF"], ["Belge no", "ORN-001"], ["Kapsam", "Makina imalatı"], ["Tarih", "15.12.2027"]],
+} satisfies Partial<Tanim>;
+
 export const YAZILAR = {
+  teklif: {
+    ...TEKLIF,
+    ad: "Teklif",
+    zaman: "Teklif sayfasında Gönder düğmesine bastığınızda",
+    konu: "{teklifTuru} Teklifi - {teklifNo}",
+    metin: "Sayın {yetkili},\n\nTalebiniz doğrultusunda hazırladığımız teklifi bilgilerinize sunarız. Teklifi ekteki PDF'ten inceleyebilir, aşağıdaki bağlantıdan çevrim içi onaylayabilirsiniz.\n\nSorularınız için bu e-postayı yanıtlayabilir ya da bizi arayabilirsiniz.",
+  },
+  teklifHatirlatma: {
+    ...TEKLIF,
+    ad: "Teklif hatırlatma",
+    zaman: "Yanıtlanmayan teklifte Hatırlat düğmesine bastığınızda",
+    konu: "Hatırlatma: {teklifTuru} Teklifi - {teklifNo}",
+    metin: "Sayın {yetkili},\n\nTarafınıza ilettiğimiz {teklifNo} numaralı teklifimiz {gecerlilik} tarihine kadar geçerlidir. Değerlendirmenizi tamamladığınızda aşağıdaki bağlantıdan yanıtlayabilirsiniz.\n\nSorularınız için bu e-postayı yanıtlayabilir ya da bizi arayabilirsiniz.",
+  },
   sertifika: {
     ad: "Sertifika gönderimi",
     baslik: "Sertifikalarınız",
-    aciklama: "Sertifika PDF'leri müşteriye gönderilirken",
+    kime: "musteri",
+    zaman: "Sertifika yüklendikten sonra, Sertifikaları gönder ekranından gönderdiğinizde",
     alanlar: ["yetkili", "firma"],
+    satirlar: [["ISO 9001:2015", "Belge no: ORN-001\n16.12.2026 – 15.12.2027"], ["ISO 14001:2015", "Belge no: ORN-002\n16.12.2026 – 15.12.2027"]],
+    ek: "Seçtiğiniz sertifika PDF'leri",
     konu: "Sertifikalarınız - {firma}",
     metin: "Sayın {yetkili},\n\n{firma} adına düzenlenen sertifikalar ekte bilgilerinize sunulmuştur. Belge bilgileri aşağıda yer almaktadır.\n\nBelgelerinizin geçerliliği, yıllık gözetimlerin zamanında tamamlanmasına bağlıdır. Gözetim tarihi yaklaştığında sizi bilgilendireceğiz.",
   },
   fatura: {
     ad: "Fatura gönderimi",
     baslik: "Fatura",
-    aciklama: "Kesilen faturanın PDF'i müşteriye gönderilirken",
+    kime: "musteri",
+    zaman: "Fatura kesildikten sonra, Müşteriye gönder düğmesine bastığınızda",
     alanlar: ["yetkili", "firma", "faturaNo", "tutar", "vade"],
+    satirlar: [FIRMA, ["Fatura no", "DV02026000000001"], ["Fatura tarihi", "16.12.2026"], ["Vade", "16.12.2026"], ["Tutar (KDV hariç)", "35.000,00 TL"], ["KDV", "7.000,00 TL"], ["Genel toplam", "42.000,00 TL"]],
+    ek: "Faturanın PDF'i",
     konu: "Fatura {faturaNo} - {firma}",
     metin: "Sayın {yetkili},\n\n{firma} adına düzenlenen {faturaNo} numaralı fatura ekte bilgilerinize sunulmuştur.\n\nİyi çalışmalar dileriz.",
   },
   ekstre: {
     ad: "Cari ekstre ve mutabakat",
     baslik: "Cari Hesap Mutabakatı",
-    aciklama: "Cari ekstre mutabakat için gönderilirken",
+    kime: "musteri",
+    zaman: "Cari hesap sekmesinden ekstre gönderdiğinizde",
     alanlar: ["yetkili", "firma", "tarih", "bakiye"],
+    satirlar: [FIRMA, ["Dönem", "01.01.2026 – 16.12.2026"], ["Bakiye", "42.000,00 TL (firmanızın borcu)"]],
+    dugme: EKSTRE_DUGMESI,
+    dipnot: EKSTRE_NOTU,
+    ek: "Kaşeli ve imzalı cari ekstre (PDF)",
     konu: "Cari Hesap Mutabakatı ({tarih}) - {firma}",
     metin: "Sayın {yetkili},\n\n{firma} ile cari hesabımızın {tarih} tarihli ekstresi ekte bilgilerinize sunulmuştur. Kayıtlarımıza göre bakiye: {bakiye}.\n\nEkstreyi kayıtlarınızla karşılaştırarak mutabık olup olmadığınızı aşağıdaki bağlantıdan bildirmenizi rica ederiz.",
   },
   odeme: {
     ad: "Ödeme hatırlatma (cuma)",
     baslik: "Ödeme Hatırlatması",
-    aciklama: "Vadesi geçmiş faturası olan firmalara her cuma",
+    kime: "musteri",
+    zaman: "Cuma günleri hazırlanır; Ödeme Hatırlatma sayfasından siz gönderirsiniz",
     alanlar: ["yetkili", "firma", "tutar", "faturaSayisi"],
+    satirlar: [["DV02026000000001", "30.000,00 TL\nVade 10.11.2026"], ["DV02026000000002", "12.000,00 TL\nVade 01.12.2026"]],
     konu: "Finansal Yükümlülüklerinizin Yerine Getirilmesi Hakkında - {firma}",
     metin: "Sayın {yetkili},\n\n{firma} adına düzenlenen ve vadesi geçen {faturaSayisi} faturanın toplam {tutar} tutarındaki kalanı kayıtlarımızda ödenmemiş görünmektedir. Fatura bilgileri aşağıda yer almaktadır.\n\nFinansal yükümlülüklerinizin yerine getirilmesi kapsamında ödemenin en kısa sürede yapılmasını ve dekontun tarafımıza iletilmesini rica ederiz.\n\nÖdemeyi yaptıysanız kayıtlarımızı güncelleyebilmemiz için dekontu paylaşmanız yeterlidir.",
   },
+  gozetim: {
+    ...GOZETIM,
+    ad: "Gözetim bildirimi",
+    baslik: "Gözetim Bildirimi",
+    zaman: "İşin Gözetim takvimi sekmesinden gönderdiğinizde; otomatik gönderim açıksa 90, 60, 30 gün kala ve tarihinde",
+    konu: "{standart} yıllık gözetim bildirimi - {firma}",
+    metin: "Sayın {yetkili},\n\n{standart} belgenizin yıllık gözetim tarihi {gozetimTarihi} olarak planlanmıştır. Belgenizin geçerliliğini sürdürebilmesi için gözetimin bu tarihe kadar tamamlanması gerekir.",
+  },
+  yenileme: {
+    ...GOZETIM,
+    ad: "Belge yenileme bildirimi",
+    baslik: "Belge Yenileme Bildirimi",
+    zaman: "Gözetim bildirimi gibi; üç yıllık döngünün sonunda",
+    konu: "{standart} belge yenileme bildirimi - {firma}",
+    metin: "Sayın {yetkili},\n\n{standart} belgenizin geçerlilik süresi {gozetimTarihi} tarihinde dolmaktadır. Belgenizin kesintisiz devam edebilmesi için yenileme sürecinin bu tarihten önce tamamlanması gerekir.",
+  },
+  basim: {
+    ad: "Belge basım talebi",
+    baslik: "Belge Basım Talebi",
+    kime: "tedarikci",
+    zaman: "Basım talebi ekranından gönderdiğinizde",
+    alanlar: ["yetkili", "firma"],
+    konu: "Belge basım talebi: {firma}",
+    metin: "Sayın {yetkili},\n\nAşağıda bilgileri yer alan kuruluş için belge basımını rica ederiz.",
+    satirlar: [["Ticari ünvan", "ÖRNEK SANAYİ A.Ş."], ["Adres", "Örnek Mah. 1 Kartepe / Kocaeli"], ["ISO 9001:2015", "Akreditasyon: UAF\nKapsam: Makina imalatı\nScope: Machine manufacturing"], ["Ekler", "Vergi levhası\nTicaret sicil gazetesi"]],
+    ek: "Seçtiğiniz resmi evraklar",
+  },
+  faturaKes: {
+    ad: "Fatura kesim bildirimi",
+    baslik: "Fatura Kesim Bildirimi",
+    kime: "muhasebe",
+    zaman: "Muhasebeye bildir düğmesine bastığınızda; Paraşüt bağlı değilse belge girilince ya da hizmet tamamlanınca kendiliğinden",
+    alanlar: ["firma", "hizmet", "tutar"],
+    konu: "Fatura kesilecek: {firma} - {hizmet}",
+    metin: "Aşağıdaki hizmet tamamlanmıştır. Satış faturasının kesilmesi gerekmektedir.",
+    satirlar: [["Fatura kesilecek firma", "ÖRNEK SANAYİ A.Ş."], ["Vergi dairesi / no", "Alemdar / 1234567890"], ["Hizmet", "ISO 9001:2015 UAF belgelendirme"], ["Tarih", "16.12.2026"], ["Tutar (KDV hariç)", "35.000,00 TL"], ["KDV (%20)", "7.000,00 TL"], ["Genel toplam", "42.000,00 TL"]],
+    dugme: "İşi CRM'de aç",
+  },
+  teklifYanit: {
+    ad: "Teklif yanıtlandı",
+    baslik: "Teklif Onaylandı",
+    kime: "ekip",
+    zaman: "Müşteri teklifi onayladığında ya da onaylamadığında",
+    otomatik: true,
+    alanlar: ["firma", "teklifNo", "sonuc"],
+    konu: "{firma}: teklif {sonuc} ({teklifNo})",
+    metin: "{firma}, {teklifNo} numaralı teklifi yanıtladı.",
+    satirlar: [["Yanıtlayan", "Ayşe Yılmaz, Genel Müdür"], ["Teklif", "Sistem Belgelendirme teklifi"], ["Tutar", "35.000,00 TL + KDV"], ["Müşteri notu", "Teşekkürler"]],
+    dugme: "Teklifi CRM'de aç",
+  },
+  teklifEvrak: {
+    ad: "Müşteri evrak yükledi",
+    baslik: "Müşteri Evrak Yükledi",
+    kime: "ekip",
+    zaman: "Müşteri, teklif onayından sonra evraklarını yüklediğinde",
+    otomatik: true,
+    alanlar: ["firma", "teklifNo"],
+    konu: "{firma}: evraklar yüklendi ({teklifNo})",
+    metin: "{firma}, {teklifNo} numaralı teklifin onayından sonra evraklarını yükledi. Dosyalar müşteri kartındadır.",
+    satirlar: [["Yüklenen", "Vergi levhası\nİmza sirküleri"], ["Eksik", "Yok"]],
+    dugme: "Evrakları CRM'de aç",
+  },
+  teklifSure: {
+    ad: "Teklifin süresi doluyor",
+    baslik: "Süresi Dolmak Üzere Olan Teklifler",
+    kime: "ekip",
+    zaman: "Yanıtlanmayan teklifin son gününe üç gün kala",
+    otomatik: true,
+    alanlar: ["sayi"],
+    konu: "Yanıt bekleyen teklif: {sayi} teklifin süresi doluyor",
+    metin: "Aşağıdaki teklifler yanıtlanmadı. Teklif sayfasındaki \"Hatırlat\" düğmesiyle müşteriye hatırlatma gönderebilirsiniz.",
+    satirlar: [["TKF-2026-0001", "ÖRNEK SANAYİ A.Ş.\n35.000,00 TL + KDV, son gün 15.01.2027"], ["TKF-2026-0002", "ÖRNEK GIDA LTD. ŞTİ.\n20.000,00 TL + KDV, son gün 15.01.2027"]],
+    dugme: "Teklifleri aç",
+  },
+  gozetimOzet: {
+    ad: "Yaklaşan gözetimler",
+    baslik: "Yaklaşan Gözetim ve Yenilemeler",
+    kime: "ekip",
+    zaman: "Gözetim ya da yenilemeye 90, 60, 30 gün kala ve tarihi geldiğinde",
+    otomatik: true,
+    alanlar: ["sayi"],
+    konu: "Gözetim hatırlatması: {sayi} belge",
+    metin: "Aşağıdaki belgeler için gözetim veya yenileme tarihi yaklaşıyor. Müşteri bildirimini CRM üzerinden gönderebilirsiniz.",
+    satirlar: [["ÖRNEK SANAYİ A.Ş.", "ISO 9001:2015 - 1. gözetim\n15.12.2027 (30 gün kaldı)"], ["ÖRNEK GIDA LTD. ŞTİ.", "ISO 22000:2018 - Belge yenileme\n20.12.2027 (35 gün kaldı)"]],
+    dugme: "Gözetim listesini aç",
+  },
+  gozetimYanit: {
+    ad: "Gözetim bildirimi yanıtlandı",
+    baslik: "Müşteri Onayladı",
+    kime: "ekip",
+    zaman: "Müşteri gözetim ya da yenileme bildirimini yanıtladığında",
+    otomatik: true,
+    alanlar: ["firma", "standart", "islem", "sonuc"],
+    konu: "{firma}: {islem} {sonuc}",
+    metin: "{firma}, {standart} için {islem} bildirimini yanıtladı.",
+    satirlar: [["Yanıt", "Onaylandı"], ["Planlanan tarih", "15.12.2027"], ["Müşteri notu", "Adres değişti"]],
+    dugme: "CRM'de aç",
+  },
+  mutabakatYanit: {
+    ad: "Mutabakat yanıtlandı",
+    baslik: "Mutabakat Sağlandı",
+    kime: "ekip",
+    zaman: "Firma cari ekstreye mutabık olduğunu ya da olmadığını bildirdiğinde",
+    otomatik: true,
+    alanlar: ["firma", "tarih", "sonuc"],
+    konu: "{firma}: {sonuc}",
+    metin: "{firma}, {tarih} tarihli cari hesap ekstresini yanıtladı.",
+    satirlar: [["Yanıt", "Mutabıkız"], ["Yanıtlayan", "Ayşe Yılmaz, Muhasebe Müdürü"], ["Ekstredeki bakiye", "42.000,00 TL (bize borçlu)"]],
+    dugme: "CRM'de aç",
+  },
+  odemeOzet: {
+    ad: "Cuma hatırlatması hazır",
+    baslik: "Haftalık Ödeme Hatırlatması",
+    kime: "ekip",
+    zaman: "Cuma sabahı, vadesi geçmiş faturası olan firma varsa",
+    otomatik: true,
+    alanlar: ["sayi"],
+    konu: "Ödeme hatırlatması onayınızı bekliyor: {sayi} firma",
+    metin: "Aşağıdaki firmaların vadesi geçmiş faturası var. Firmalara henüz e-posta gönderilmedi; metni inceleyip CRM üzerinden gönderebilirsiniz.",
+    satirlar: [["ÖRNEK SANAYİ A.Ş.", "42.000,00 TL\n2 fatura"], ["ÖRNEK GIDA LTD. ŞTİ.", "12.000,00 TL\n1 fatura"]],
+    dugme: "Hatırlatmaları incele",
+  },
+  ulasmadi: {
+    ad: "E-posta ulaşmadı",
+    baslik: "E-posta Alıcıya Ulaşmadı",
+    kime: "ekip",
+    zaman: "Gönderilen bir e-postayı alıcının sunucusu kabul etmediğinde",
+    otomatik: true,
+    alanlar: ["alici"],
+    konu: "E-posta ulaşmadı: {alici}",
+    metin: "Aşağıdaki e-posta alıcının sunucusu tarafından kabul edilmedi. Adresi kontrol edip yeniden gönderin.",
+    satirlar: [["Alıcı", "ayse@ornek.com"], ["Konu", "Sistem Belgelendirme Teklifi - TKF-2026-0001"]],
+    dugme: "CRM'de aç",
+  },
 } as const satisfies Record<string, Tanim>;
 export type YaziKodu = keyof typeof YAZILAR;
+/** Alanları eksiksiz tipiyle tanım; isteğe bağlı alanlar da okunabilir. */
+export const yaziTanimi = (kod: YaziKodu): Tanim => YAZILAR[kod];
 
 /** Yazıda kullanılmış ama bu e-postada karşılığı olmayan {alan} adları. */
 export function bilinmeyenAlanlar(kod: YaziKodu, y: Yazi): string[] {
@@ -86,3 +283,13 @@ export type AcikFatura = { no: string | null; vade: string; kalan: number; paraB
 export const odemeOzeti = (l: AcikFatura[]): [string, string][] =>
   l.map((f) => [f.no ?? "Numarasız fatura", `${paraYaz(f.kalan)}${f.paraBirimi === "TRL" ? "" : ` (${f.paraBirimi} faturanın fatura kuruyla karşılığı)`}\nVade ${tarihYaz(f.vade)}`]);
 export const odemeDegerleri = (l: AcikFatura[], firma: string, yetkili: string): Degerler => ({ firma, yetkili, faturaSayisi: String(l.length), tutar: paraYaz(l.reduce((t, f) => t + f.kalan, 0)) });
+
+export type BasimTalebi = { unvan: string; adresler: string[]; isler: { standart: string; akreditasyon: string; kapsam: string | null; kapsamEn: string | null }[]; evraklar: string[] };
+export const basimOzeti = (p: BasimTalebi): [string, string][] => [
+  ["Ticari ünvan", p.unvan],
+  ...p.adresler.map((a, i): [string, string] => [p.adresler.length > 1 ? `Adres ${i + 1}` : "Adres", a]),
+  ...p.isler.map((i): [string, string] => [i.standart, `Akreditasyon: ${i.akreditasyon || "Akreditesiz"}\nKapsam: ${i.kapsam ?? ""}${i.kapsamEn ? `\nScope: ${i.kapsamEn}` : ""}`]),
+  ["Ekler", p.evraklar.join("\n")],
+];
+/** Metnin sonuna, ek varsa ek cümlesi ve yazıldıysa not eklenir. */
+export const basimMetni = (metin: string, evrakVar: boolean, not: string) => [metin, evrakVar && "Kuruluşun resmi evrakları ektedir.", not].filter(Boolean).join("\n\n");

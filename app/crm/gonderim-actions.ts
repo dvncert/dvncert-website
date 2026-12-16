@@ -8,8 +8,8 @@ import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { crmBildirimler, crmEvraklar, crmIsler, crmMutabakatlar } from "@/lib/db/schema";
 import { crmAyarlari, yaziSablonuYaz } from "@/lib/crm/ayarlar";
-import { ekstreGonder, type Gonderim, odemeHatirlat, sertifikaMusteriyeGonder } from "@/lib/crm/bildirim";
-import { cariEkstresi, cariGetir, gonderimOku, gunBasi, odemesiGecikenler, sertifikalar } from "@/lib/crm/gonderim";
+import { ekstreGonder, type Gonderim, gozetimBildir, odemeHatirlat, sertifikaMusteriyeGonder, yaziTestGonder } from "@/lib/crm/bildirim";
+import { cariEkstresi, cariGetir, gonderimOku, gozetimGetir, gunBasi, odemesiGecikenler, sertifikalar } from "@/lib/crm/gonderim";
 import { bugun, epostaListesi, tarihGecerli } from "@/lib/crm/hesap";
 import { muhatap } from "@/lib/crm/veri";
 import { bilinmeyenAlanlar, odemeDegerleri, YAZILAR, yaziDoldur, type YaziKodu } from "@/lib/crm/yazilar";
@@ -25,7 +25,7 @@ const EK_SINIRI = 25 * 1024 * 1024;
 const secilenIdler = (fd: FormData, on: string) => [...fd.keys()].filter((k) => k.startsWith(`${on}-`)).map((k) => Number(k.slice(on.length + 1))).filter((n) => Number.isInteger(n) && n > 0);
 
 async function gonderimiAl(fd: FormData, geri: string): Promise<Gonderim> {
-  const g = gonderimOku(fd, (await crmAyarlari()).ekipEposta);
+  const g = gonderimOku(fd, (await crmAyarlari()).denemeEposta);
   if (typeof g === "string") don(geri, g);
   return g;
 }
@@ -53,6 +53,18 @@ export async function sertifikaGonderildiSay(fd: FormData) {
   const liste = (await sertifikalar(eq(crmIsler.musteriId, id))).filter((x) => !x.epostaTarihi);
   if (liste.length) await db.update(crmEvraklar).set({ epostaTarihi: new Date() }).where(inArray(crmEvraklar.id, liste.map((x) => x.evrakId)));
   don(`/crm/cariler/${id}?sekme=isler`, "kaydedildi");
+}
+
+// ============ GÖZETİM BİLDİRİMİ ============
+export async function gozetimGonder(fd: FormData) {
+  await yetkiKontrol();
+  const k = await gozetimGetir(Number(fd.get("gozetimId")));
+  if (!k) return;
+  const geri = `/crm/gonder/gozetim/${k.g.id}`;
+  const g = await gonderimiAl(fd, geri);
+  const ok = await gozetimBildir(k.g, k.is, k.musteri, g);
+  if (!ok || g.deneme) don(geri, ok ? "denemegitti" : "gonderilemedi");
+  don(`/crm/isler/${k.is.id}?sekme=gozetim`, "gonderildi");
 }
 
 // ============ CARİ EKSTRE ============
@@ -93,8 +105,8 @@ export async function odemeHatirlatmalariGonder(fd: FormData) {
   const idler = deneme ? [Number(fd.get("onizlenen"))] : secilenIdler(fd, "cari");
   const liste = idler.length ? await odemesiGecikenler(idler) : [];
   if (!liste.length) don(geri, "odemesec");
-  const { ekipEposta } = await crmAyarlari();
-  const gidecek = liste.map((x) => ({ ...x, alici: epostaListesi(deneme ? ekipEposta : s(fd, `alici-${x.cari.id}`)) }));
+  const { denemeEposta } = await crmAyarlari();
+  const gidecek = liste.map((x) => ({ ...x, alici: epostaListesi(deneme ? denemeEposta : s(fd, `alici-${x.cari.id}`)) }));
   if (gidecek.some((x) => x.alici?.length !== 1)) don(geri, "odemealici");
   const bugunkuler = deneme ? [] : await db.select({ id: crmBildirimler.cariId }).from(crmBildirimler).where(and(eq(crmBildirimler.tur, "odeme"), eq(crmBildirimler.basarili, true), gte(crmBildirimler.olusturulma, gunBasi(bugun()))));
   const kalan = gidecek.filter((x) => !bugunkuler.some((b) => b.id === x.cari.id));
@@ -123,6 +135,7 @@ export async function yaziKaydet(fd: FormData) {
   const y = { konu: s(fd, "konu").slice(0, 200).replace(/\s+/g, " "), metin: s(fd, "metin").slice(0, 4000) };
   if (!y.konu || !y.metin) don(geri, "epostametin");
   if (bilinmeyenAlanlar(k, y).length) don(geri, "yazialan");
+  if (fd.get("deneme") === "1") don(geri, (await yaziTestGonder(k, y, (await crmAyarlari()).denemeEposta)) ? "testgitti" : "gonderilemedi");
   await yaziSablonuYaz(k, y);
   don(geri, "kaydedildi");
 }
