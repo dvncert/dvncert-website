@@ -15,6 +15,7 @@ type Is = {
   akreditasyon: string;
   satisFiyati: string;
   alisFiyati: string;
+  satisFaturali: boolean;
   alisFaturali: boolean;
   notlar: string | null;
 };
@@ -43,9 +44,10 @@ export default function IsFormu({
   const [akreditasyon, setAkreditasyon] = useState(is?.akreditasyon ?? "");
   const [satis, setSatis] = useState(paraGirdi(is?.satisFiyati));
   const [alis, setAlis] = useState(paraGirdi(is?.alisFiyati));
+  const [satisFaturali, setSatisFaturali] = useState(is?.satisFaturali ?? true);
   const [faturali, setFaturali] = useState(is?.alisFaturali ?? true);
 
-  const s = kdvHesapla(kurusOku(satis) ?? 0, kdvOrani);
+  const s = kdvHesapla(kurusOku(satis) ?? 0, satisFaturali ? kdvOrani : 0);
   const a = kdvHesapla(komisyon ? 0 : (kurusOku(alis) ?? 0), faturali ? kdvOrani : 0);
   const uygun = urunler.filter((u) => !tedarikciId || String(u.tedarikciId) === tedarikciId);
 
@@ -103,7 +105,7 @@ export default function IsFormu({
           <input name="akreditasyon" value={akreditasyon} onChange={(e) => setAkreditasyon(e.target.value)} placeholder="TÜRKAK, UAF" maxLength={80} className="crm-girdi" />
         </label>
         <label>
-          Fatura kime kesilecek
+          {satisFaturali ? "Fatura kime kesilecek" : "Borç kime yazılacak"}
           <select name="faturaKime" value={kime} onChange={(e) => setKime(e.target.value)} className="crm-girdi">
             <option value="">Müşteriye</option>
             <option value="tedarikci">Tedarikçiye (komisyon)</option>
@@ -113,6 +115,13 @@ export default function IsFormu({
         <label>
           {komisyon ? "Komisyon tutarı (KDV hariç)" : "Satış fiyatı (KDV hariç)"}
           <input name="satisFiyati" inputMode="decimal" value={satis} onChange={(e) => setSatis(e.target.value)} placeholder="25.000" className="crm-girdi" />
+        </label>
+        <label>
+          Satış faturası
+          <select name="satisFaturali" value={satisFaturali ? "1" : "0"} onChange={(e) => setSatisFaturali(e.target.value === "1")} className="crm-girdi">
+            <option value="1">Kesilecek (+%{kdvOrani} KDV)</option>
+            <option value="0">Kesilmeyecek</option>
+          </select>
         </label>
         {!komisyon && <><label>
           Alış fiyatı (KDV hariç)

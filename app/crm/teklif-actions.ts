@@ -11,7 +11,7 @@ import { teklifBildir, teklifFaturaBildir } from "@/lib/crm/bildirim";
 import { bugun, KDV_ORANI, kurusDb, paraYaz, tarihGecerli } from "@/lib/crm/hesap";
 import { isAcilir, netTutarlar, TEKLIF_TURLERI, teklifHesapla, teklifOku, type TeklifGirdisi, type TeklifTuru } from "@/lib/crm/teklif";
 import { kalemleriTamamla, teklifGetir } from "@/lib/crm/teklif-veri";
-import { gunEkle } from "@/lib/crm/veri";
+import { gunEkle, muhatap } from "@/lib/crm/veri";
 import { yetkiKontrol } from "@/lib/crm/yetki";
 
 function don(yol: string, kod: string): never {
@@ -103,7 +103,8 @@ export async function teklifGonder(fd: FormData) {
   if (k.t.gecerlilik < bugun()) don(geri, "teklifsure");
   const paylas = fd.get("paylas") === "1";
   if (!paylas) {
-    if (!k.musteri.email) don(geri, "epostayok");
+    const m = await muhatap(k.musteri);
+    if (!m.email) don(geri, m.danisman ? "danismaneposta" : "epostayok");
     if (!(await teklifBildir(k.t, k.musteri, String(fd.get("not") ?? "").trim().slice(0, 2000)))) don(geri, "gonderilemedi");
   }
   await db

@@ -468,6 +468,8 @@ export const crmIsler = pgTable("crm_isler", {
   /** KDV hariç. */
   satisFiyati: numeric("satis_fiyati", { precision: 14, scale: 2 }).notNull().default("0"),
   alisFiyati: numeric("alis_fiyati", { precision: 14, scale: 2 }).notNull().default("0"),
+  /** Satışa fatura kesilecek mi — kesilmeyecekse KDV eklenmez, muhasebeye bildirim gitmez. */
+  satisFaturali: boolean("satis_faturali").default(true).notNull(),
   /** Tedarikçi faturalı mı — faturalıysa alışa KDV eklenir. */
   alisFaturali: boolean("alis_faturali").default(true).notNull(),
   kdvOrani: integer("kdv_orani").notNull().default(20),
@@ -504,6 +506,7 @@ export const crmGozetimler = pgTable("crm_gozetimler", {
   tamamlanmaTarihi: varchar("tamamlanma_tarihi", { length: 10 }),
   satisFiyati: numeric("satis_fiyati", { precision: 14, scale: 2 }).notNull().default("0"),
   alisFiyati: numeric("alis_fiyati", { precision: 14, scale: 2 }).notNull().default("0"),
+  satisFaturali: boolean("satis_faturali").default(true).notNull(),
   alisFaturali: boolean("alis_faturali").default(true).notNull(),
   faturaBildirimi: timestamp("fatura_bildirimi", { withTimezone: true }),
   olusturulma: timestamp("olusturulma", { withTimezone: true }).defaultNow().notNull(),

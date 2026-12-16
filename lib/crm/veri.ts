@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, desc, eq, gte, inArray, isNull, lte, ne, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, isNull, like, lte, ne, or, sql, type SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { db } from "@/lib/db";
 import { crmCariHareketleri as h, crmCariler, crmEvrakParcalari, crmEvraklar, crmGozetimler, crmIsler, crmTedarikciUrunleri, crmTeklifler } from "@/lib/db/schema";
@@ -59,7 +59,8 @@ export async function evrakIcerigi(id: number): Promise<Buffer> {
  * Bir işin ya da gözetimin satış/alış kayıtlarını cariye işler. Kaynak anahtarı
  * benzersizdir: tekrar çağrılırsa mevcut kayıt güncellenir, tutar 0 ise silinir.
  * Satış, faturanın kesildiği karta yazılır (boşsa müşteri). O kart Paraşüt'e bağlıysa hiç
- * yazılmaz; borç, kesilen faturadan gelir.
+ * yazılmaz; borç, kesilen faturadan gelir. Faturasız satışın Paraşüt'te karşılığı olmadığı için
+ * bağlı karta da KDV'siz yazılır.
  */
 export async function cariyeIsle(p: {
   kaynak: string;
@@ -70,14 +71,15 @@ export async function cariyeIsle(p: {
   tarih: string;
   aciklama: string;
   satis: number;
+  satisFaturali: boolean;
   alis: number;
   alisFaturali: boolean;
   kdvOrani: number;
 }) {
   const borclu = p.faturaCariId ?? p.musteriId;
-  const satisYazilir = !(await parasutaBagli(borclu));
+  const satisYazilir = !p.satisFaturali || !(await parasutaBagli(borclu));
   const kayitlar = [
-    { tur: "satis", cariId: satisYazilir ? borclu : null, t: kdvHesapla(p.satis, p.kdvOrani) },
+    { tur: "satis", cariId: satisYazilir ? borclu : null, t: kdvHesapla(p.satis, p.satisFaturali ? p.kdvOrani : 0) },
     { tur: "alis", cariId: p.tedarikciId, t: kdvHesapla(p.alis, p.alisFaturali ? p.kdvOrani : 0) },
   ];
   await db.transaction(async (tx) => {
@@ -92,7 +94,7 @@ export async function cariyeIsle(p: {
         isId: p.isId,
         tur: k.tur,
         tarih: p.tarih,
-        aciklama: p.aciklama + (k.tur === "alis" && !p.alisFaturali ? " (faturasız)" : ""),
+        aciklama: p.aciklama + ((k.tur === "alis" ? p.alisFaturali : p.satisFaturali) ? "" : " (faturasız)"),
         matrah: kurusDb(k.t.matrah),
         kdv: kurusDb(k.t.kdv),
         toplam: kurusDb(k.t.toplam),
@@ -104,6 +106,18 @@ export async function cariyeIsle(p: {
 
 export async function parasutaBagli(cariId: number): Promise<boolean> {
   return Boolean((await db.select({ p: crmCariler.parasutId }).from(crmCariler).where(eq(crmCariler.id, cariId)))[0]?.p);
+}
+
+/** Paraşüt'e bağlı kartta işlerden gelen satış yalnızca faturasızdır; tahsilatı elle girilir. */
+export async function faturasizSatisVar(cariId: number): Promise<boolean> {
+  return (await db.$count(h, and(eq(h.cariId, cariId), eq(h.tur, "satis"), or(like(h.kaynak, "is:%"), like(h.kaynak, "gozetim:%"))))) > 0;
+}
+
+/** Müşteriyle yazışılacak kişi: danışmanı varsa bütün bildirimler danışmana gider, müşteriye yazılmaz. */
+export async function muhatap(musteri: typeof crmCariler.$inferSelect) {
+  const danisman = musteri.danismanId ? (await db.select().from(crmCariler).where(eq(crmCariler.id, musteri.danismanId)))[0] : null;
+  const k = danisman ?? musteri;
+  return { email: k.email, yetkili: k.yetkili || (danisman ? danisman.unvan : "Yetkili"), danisman: danisman ? { id: danisman.id, unvan: danisman.unvan } : null };
 }
 
 // ---------- Ekran listeleri ----------

@@ -9,7 +9,7 @@ import { crmCariHareketleri, crmCariler, crmEvraklar, crmGozetimler, crmIsler, c
 import { crmAyarYaz } from "@/lib/crm/ayarlar";
 import { basimTalebiBildir, faturaBildir, gozetimBildir } from "@/lib/crm/bildirim";
 import { dbKurus, gozetimAdi, gozetimTakvimi, danismanMi, HAREKETLER, KART_TURLERI, kartTuru, KDV_ORANI, kurusDb, kurusOku, tarihGecerli } from "@/lib/crm/hesap";
-import { cariyeIsle, evrakIcerigi, parasutaBagli } from "@/lib/crm/veri";
+import { cariyeIsle, evrakIcerigi, faturasizSatisVar, muhatap, parasutaBagli } from "@/lib/crm/veri";
 import { yetkiKontrol } from "@/lib/crm/yetki";
 
 const EPOSTA = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -142,7 +142,7 @@ export async function hareketEkle(fd: FormData) {
   const tutarK = kurusOku(s(fd, "tutar"));
   const tarih = s(fd, "tarih");
   if (!ELLE_GIRILEN.includes(tur) || !tutarK || !tarihGecerli(tarih)) don(geri, "hareket");
-  if (tur === "tahsilat" && (await parasutaBagli(cariId))) don(geri, "parasuttahsilat");
+  if (tur === "tahsilat" && (await parasutaBagli(cariId)) && !(await faturasizSatisVar(cariId))) don(geri, "parasuttahsilat");
   await db.insert(crmCariHareketleri).values({
     cariId,
     tur,
@@ -175,6 +175,7 @@ async function isiCariyeIsle(id: number) {
     tarih: is.belgeTarihi,
     aciklama: [is.standart, is.akreditasyon, "belgelendirme"].filter(Boolean).join(" "),
     satis: dbKurus(is.satisFiyati),
+    satisFaturali: is.satisFaturali,
     alis: dbKurus(is.alisFiyati),
     alisFaturali: is.alisFaturali,
     kdvOrani: is.kdvOrani,
@@ -206,6 +207,7 @@ export async function isKaydet(fd: FormData) {
     standart,
     akreditasyon: s(fd, "akreditasyon").slice(0, 80),
     satisFiyati: kurusDb(satis),
+    satisFaturali: s(fd, "satisFaturali") !== "0",
     alisFiyati: kurusDb(alis),
     alisFaturali: s(fd, "alisFaturali") === "1",
     notlar: bos(s(fd, "notlar")),
@@ -227,7 +229,7 @@ async function isFaturasiBildir(id: number): Promise<boolean> {
   const is = await isGetir(id);
   const musteri = is && (await cariGetir(is.musteriId));
   const fatura = is?.faturaCariId ? await cariGetir(is.faturaCariId) : musteri;
-  if (!is?.belgeTarihi || !musteri || !fatura) return false;
+  if (!is?.belgeTarihi || !is.satisFaturali || !musteri || !fatura) return false;
   const ok = await faturaBildir({
     is,
     musteri,
@@ -275,12 +277,12 @@ export async function belgeKaydet(fd: FormData) {
       );
       if (yeni.length) {
         await tx.insert(crmGozetimler).values(
-          yeni.map((t) => ({ isId: id, tur: t.tur, sira: t.sira, planlananTarih: t.tarih, token: randomBytes(24).toString("hex"), alisFaturali: is.alisFaturali })),
+          yeni.map((t) => ({ isId: id, tur: t.tur, sira: t.sira, planlananTarih: t.tarih, token: randomBytes(24).toString("hex"), satisFaturali: is.satisFaturali, alisFaturali: is.alisFaturali })),
         );
       }
     });
   }
-  if (is.faturaBildirimi || dbKurus(is.satisFiyati) === 0) don(geri, "kaydedildi");
+  if (is.faturaBildirimi || !is.satisFaturali || dbKurus(is.satisFiyati) === 0) don(geri, "kaydedildi");
   don(geri, (await isFaturasiBildir(id)) ? "belge" : "muhasebe");
 }
 
@@ -316,7 +318,8 @@ export async function gozetimBildirimiGonder(fd: FormData) {
   const k = await gozetimGetir(fd);
   if (!k || k.is.durum !== "belgelendi" || k.g.durum === "tamamlandi") return;
   const geri = `/crm/isler/${k.is.id}?sekme=gozetim`;
-  if (!k.musteri.email) don(geri, "epostayok");
+  const m = await muhatap(k.musteri);
+  if (!m.email) don(geri, m.danisman ? "danismaneposta" : "epostayok");
   don(geri, (await gozetimBildir(k.g, k.is, k.musteri)) ? "gonderildi" : "gonderilemedi");
 }
 
@@ -372,6 +375,7 @@ export async function gozetimTamamla(fd: FormData) {
           kapsamEn: is.kapsamEn,
           belgeKurulusu: is.belgeKurulusu,
           satisFiyati: is.satisFiyati,
+          satisFaturali: is.satisFaturali,
           alisFiyati: is.alisFiyati,
           alisFaturali: is.alisFaturali,
           kdvOrani: is.kdvOrani,
@@ -388,11 +392,12 @@ export async function gozetimTamamla(fd: FormData) {
   const alis = is.faturaCariId !== null && is.faturaCariId === is.tedarikciId ? 0 : tutar(fd, "alisFiyati");
   if (satis === null || alis === null) don(geri, "tutar");
   if (alis > 0 && !is.tedarikciId) don(geri, "tedarikci");
+  const satisFaturali = s(fd, "satisFaturali") !== "0";
   const alisFaturali = s(fd, "alisFaturali") === "1";
   const konu = `${is.standart} ${gozetimAdi(g)}`;
   const [bitti] = await db
     .update(crmGozetimler)
-    .set({ durum: "tamamlandi", tamamlanmaTarihi: tarih, satisFiyati: kurusDb(satis), alisFiyati: kurusDb(alis), alisFaturali })
+    .set({ durum: "tamamlandi", tamamlanmaTarihi: tarih, satisFiyati: kurusDb(satis), satisFaturali, alisFiyati: kurusDb(alis), alisFaturali })
     .where(bitir)
     .returning({ id: crmGozetimler.id });
   if (!bitti) return;
@@ -405,11 +410,12 @@ export async function gozetimTamamla(fd: FormData) {
     tarih,
     aciklama: konu,
     satis,
+    satisFaturali,
     alis,
     alisFaturali,
     kdvOrani: is.kdvOrani,
   });
-  if (satis === 0) don(geri, "kaydedildi");
+  if (satis === 0 || !satisFaturali) don(geri, "kaydedildi");
   const fatura = (is.faturaCariId && (await cariGetir(is.faturaCariId))) || musteri;
   const ok = await faturaBildir({ is, musteri, fatura, konu, tarih, satis });
   if (ok) await db.update(crmGozetimler).set({ faturaBildirimi: new Date() }).where(eq(crmGozetimler.id, g.id));

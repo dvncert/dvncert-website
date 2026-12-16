@@ -35,6 +35,7 @@ const HATA: Record<string, string> = {
   tarih: "Geçerli bir tarih girin.",
   tedarikci: "Alış fiyatı girildiğinde tedarikçi seçilmelidir.",
   belgetarih: "Belge tarihi ile ondan sonraki bir geçerlilik tarihi girin.",
+  danismaneposta: "Müşterinin danışmanının kartında e-posta adresi yok. Önce adresi ekleyin.",
   epostayok: "Müşteri kartında e-posta adresi yok. Önce adresi ekleyin.",
   talepis: "En az bir standart seçin.",
   talepkapsam: "Seçtiğiniz her standart için kapsam yazın.",

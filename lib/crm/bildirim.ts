@@ -5,6 +5,7 @@ import { crmBildirimler, crmCariler, crmGozetimler, crmIsler, crmTeklifler } fro
 import { epostaGonder } from "@/lib/email";
 import { siteConfig } from "@/lib/site-config";
 import { crmAyarlari } from "./ayarlar";
+import { muhatap } from "./veri";
 import { TEKLIF_TURLERI, teklifHesapla, type TeklifTuru } from "./teklif";
 import { dbKurus, gozetimAdi, kdvHesapla, paraYaz, tarihYaz } from "./hesap";
 
@@ -23,17 +24,22 @@ export function onayUrl(token: string): string {
   return `${siteConfig.url}/musteri-onay/${token}`;
 }
 
-/** Müşteriye gözetim/yenileme bildirimi. Başarılıysa durum "bildirildi" olur. */
+/** Danışmana giden yazının hangi müşteriyle ilgili olduğunu söyler. */
+const danismanNotu = (m: Awaited<ReturnType<typeof muhatap>>, musteri: Cari) => (m.danisman ? [`Bu yazı, danışmanlığını yürüttüğünüz ${musteri.unvan} firması adına tarafınıza gönderilmiştir.`] : []);
+
+/** Müşteriye (danışmanı varsa danışmana) gözetim/yenileme bildirimi. Başarılıysa durum "bildirildi" olur. */
 export async function gozetimBildir(g: Gozetim, is: Is, musteri: Cari): Promise<boolean> {
-  if (!musteri.email) return false;
+  const m = await muhatap(musteri);
+  if (!m.email) return false;
   const yenileme = g.tur === "yenileme";
   const ad = yenileme ? "belge yenileme" : "yıllık gözetim";
   const ok = await gonderVeKaydet("gozetim", is.id, {
-    alici: musteri.email,
+    alici: m.email,
     konu: `${is.standart} ${ad} bildirimi - ${musteri.unvan}`,
     baslik: yenileme ? "Belge Yenileme Bildirimi" : "Gözetim Bildirimi",
     paragraflar: [
-      `Sayın ${musteri.yetkili || "Yetkili"},`,
+      `Sayın ${m.yetkili},`,
+      ...danismanNotu(m, musteri),
       yenileme
         ? `${is.standart} belgenizin geçerlilik süresi ${tarihYaz(g.planlananTarih)} tarihinde dolmaktadır. Belgenizin kesintisiz devam edebilmesi için yenileme sürecinin bu tarihten önce tamamlanması gerekir.`
         : `${is.standart} belgenizin yıllık gözetim tarihi ${tarihYaz(g.planlananTarih)} olarak planlanmıştır. Belgenizin geçerliliğini sürdürebilmesi için gözetimin bu tarihe kadar tamamlanması gerekir.`,
@@ -151,15 +157,16 @@ export function teklifUrl(token: string): string {
 }
 const teklifAdi = (t: Teklif) => `${TEKLIF_TURLERI[t.tur as TeklifTuru].ad} teklifi`;
 
-/** Müşteriye teklif bağlantısı. */
+/** Müşteriye (danışmanı varsa danışmana) teklif bağlantısı. */
 export async function teklifBildir(t: Teklif, musteri: Cari, not: string): Promise<boolean> {
-  if (!musteri.email) return false;
+  const m = await muhatap(musteri);
+  if (!m.email) return false;
   const h = teklifHesapla(t);
   return gonderVeKaydet("teklif", null, {
-    alici: musteri.email,
+    alici: m.email,
     konu: `${teklifAdi(t)} - ${t.no}${t.revizyon ? ` Rev.${t.revizyon}` : ""}`,
     baslik: teklifAdi(t),
-    paragraflar: [`Sayın ${musteri.yetkili || "Yetkili"},`, "Talebiniz doğrultusunda hazırladığımız teklifi bilgilerinize sunarız. Teklifin tamamını aşağıdaki bağlantıdan inceleyebilir, PDF olarak kaydedebilir ve yanıtlayabilirsiniz.", ...(not ? [not] : [])],
+    paragraflar: [`Sayın ${m.yetkili},`, ...danismanNotu(m, musteri), "Talebiniz doğrultusunda hazırladığımız teklifi bilgilerinize sunarız. Teklifin tamamını aşağıdaki bağlantıdan inceleyebilir, PDF olarak kaydedebilir ve yanıtlayabilirsiniz.", ...(not ? [not] : [])],
     satirlar: [
       ["Teklif no", t.no],
       ["Firma", musteri.unvan],

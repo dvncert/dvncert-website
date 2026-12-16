@@ -66,6 +66,7 @@ export default async function CariSayfasi({ params, searchParams }: { params: Pr
     ekstre.push({ h, borc, tutar, bakiye: (ekstre.at(-1)?.bakiye ?? 0) + (borc ? tutar : -tutar) });
   }
   const bakiye = ekstre.at(-1)?.bakiye ?? 0;
+  const tahsilatElle = !cari.parasutId || hareketler.some((x) => x.tur === "satis" && /^(is|gozetim):/.test(x.kaynak ?? ""));
   const toplam = (borc: boolean) => ekstre.filter((e) => e.borc === borc).reduce((t, e) => t + e.tutar, 0);
   const evrakTam = ZORUNLU_EVRAKLAR.filter(([t]) => evraklar.some((e) => e.tur === t)).length;
   const eksik = musteri ? ZORUNLU_EVRAKLAR.length - evrakTam : 0;
@@ -108,14 +109,14 @@ export default async function CariSayfasi({ params, searchParams }: { params: Pr
               <CariFormu key={cari.guncellenme.getTime()} cari={cari} tip={cari.tip} danismanlar={danismanlar} />
               <div style={{ borderTop: "1px solid var(--cizgi)", marginTop: 18, paddingTop: 16 }}><Sil id={id} action={cariSil} etiket="Kartı sil" /></div>
             </Pencere>
-            <Pencere baslik="Cari hareket ekle" dugme={<><Banknote size={15} /> {tedarikci ? "Ödeme gir" : cari.parasutId ? "Hareket ekle" : "Tahsilat gir"}</>}>
+            <Pencere baslik="Cari hareket ekle" dugme={<><Banknote size={15} /> {tedarikci ? "Ödeme gir" : tahsilatElle ? "Tahsilat gir" : "Hareket ekle"}</>}>
               <form action={hareketEkle}>
                 <input type="hidden" name="cariId" value={id} />
                 <div className="crm-izgara">
                   <label>
                     İşlem
-                    <select name="tur" defaultValue={tedarikci ? "odeme" : cari.parasutId ? "alacak" : "tahsilat"} className="crm-girdi">
-                      {(["tahsilat", "odeme", "borc", "alacak"] as const).filter((t) => t !== "tahsilat" || !cari.parasutId).map((t) => <option key={t} value={t}>{HAREKETLER[t].ad}</option>)}
+                    <select name="tur" defaultValue={tedarikci ? "odeme" : tahsilatElle ? "tahsilat" : "alacak"} className="crm-girdi">
+                      {(["tahsilat", "odeme", "borc", "alacak"] as const).filter((t) => t !== "tahsilat" || tahsilatElle).map((t) => <option key={t} value={t}>{HAREKETLER[t].ad}</option>)}
                     </select>
                   </label>
                   <label>Tarih<input type="date" name="tarih" required defaultValue={bugun()} className="crm-girdi" /></label>
@@ -169,6 +170,7 @@ export default async function CariSayfasi({ params, searchParams }: { params: Pr
                 ["Yetkili", cari.yetkili, UserRound],
                 ["Telefon", cari.telefon, Phone],
                 ["E-posta", cari.email, Mail],
+                ...(cari.danismanId ? ([["Bildirimler", `Danışmana gider: ${danismanlar.find((x) => x.id === cari.danismanId)?.unvan ?? ""}`, Mail]] as [string, string, typeof Mail][]) : []),
                 ["Notlar", cari.notlar, NotebookText],
               ]}
             />
@@ -215,7 +217,7 @@ export default async function CariSayfasi({ params, searchParams }: { params: Pr
 
         {sekme === "faturalar" && (faturalar.length ? <div className="crm-tablo-kap"><FaturaSatirlari satirlar={faturalar} /></div> : <Bos ikon={ReceiptText}>Paraşüt&apos;te bu karta kesilmiş fatura yok.</Bos>)}
 
-        {sekme === "cari" && cari.parasutId && <p className="crm-not" style={{ margin: "14px 18px" }}>Satış ve tahsilatlar Paraşüt&apos;teki faturalardan gelir. Belgelendirilen iş, faturası kesilince borca yansır.</p>}
+        {sekme === "cari" && cari.parasutId && <p className="crm-not" style={{ margin: "14px 18px" }}>Satış ve tahsilatlar Paraşüt&apos;teki faturalardan gelir. Belgelendirilen iş, faturası kesilince borca yansır. Faturasız satışlar doğrudan borca yazılır; tahsilatları elle girilir.</p>}
         {sekme === "cari" &&
           (ekstre.length === 0 ? (
             <Bos ikon={WalletCards}>Henüz hareket yok. Satış ve alış kayıtları, belge bilgisi girildiğinde otomatik oluşur.</Bos>

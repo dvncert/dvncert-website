@@ -235,14 +235,14 @@ export async function eslesmeyiKaldir(cariId: number) {
     if (is.belgeTarihi) {
       await cariyeIsle({
         ...ortak, kaynak: `is:${is.id}`, tarih: is.belgeTarihi, aciklama: [is.standart, is.akreditasyon, "belgelendirme"].filter(Boolean).join(" "),
-        satis: dbKurus(is.satisFiyati), alis: dbKurus(is.alisFiyati), alisFaturali: is.alisFaturali,
+        satis: dbKurus(is.satisFiyati), satisFaturali: is.satisFaturali, alis: dbKurus(is.alisFiyati), alisFaturali: is.alisFaturali,
       });
     }
     for (const g of await db.select().from(crmGozetimler).where(and(eq(crmGozetimler.isId, is.id), eq(crmGozetimler.durum, "tamamlandi")))) {
       if (!g.tamamlanmaTarihi || (g.tur === "yenileme" && !dbKurus(g.satisFiyati) && !dbKurus(g.alisFiyati))) continue;
       await cariyeIsle({
         ...ortak, kaynak: `gozetim:${g.id}`, tarih: g.tamamlanmaTarihi, aciklama: `${is.standart} ${gozetimAdi(g)}`,
-        satis: dbKurus(g.satisFiyati), alis: dbKurus(g.alisFiyati), alisFaturali: g.alisFaturali,
+        satis: dbKurus(g.satisFiyati), satisFaturali: g.satisFaturali, alis: dbKurus(g.alisFiyati), alisFaturali: g.alisFaturali,
       });
     }
   }
@@ -260,6 +260,7 @@ export async function eslesmeyiKaldir(cariId: number) {
 /**
  * Bağlı müşterilerin cari kayıtlarını faturalardan baştan yazar. Borç yalnızca faturadan gelir:
  * aynı müşterinin işlerinden gelen satış satırları kaldırılır, yoksa borç iki kez görünürdü.
+ * Faturasız satışlar kalır, çünkü Paraşüt'te karşılıkları yoktur.
  */
 export async function cariyiYenile() {
   await db.transaction(async (t) => {
@@ -271,6 +272,9 @@ export async function cariyiYenile() {
         eq(h.tur, "satis"),
         or(like(h.kaynak, "is:%"), like(h.kaynak, "gozetim:%"), like(h.kaynak, "teklif:%")),
         inArray(h.cariId, t.select({ id: crmCariler.id }).from(crmCariler).where(isNotNull(crmCariler.parasutId))),
+        sql`case when ${h.kaynak} like 'is:%' then coalesce((select i.satis_faturali from crm_isler i where i.id = split_part(${h.kaynak}, ':', 2)::int), true)
+          when ${h.kaynak} like 'gozetim:%' then coalesce((select g.satis_faturali from crm_gozetimler g where g.id = split_part(${h.kaynak}, ':', 2)::int), true)
+          else true end`,
       ),
     );
     const satirlar: (typeof h.$inferInsert)[] = [];

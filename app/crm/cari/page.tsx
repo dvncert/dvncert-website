@@ -16,7 +16,7 @@ export default async function CariVeMuhasebe() {
     cariSatirlari(),
     aylikOzet(),
     sonHareketler(15),
-    isSatirlari(and(eq(crmIsler.durum, "belgelendi"), isNull(crmIsler.faturaBildirimi), gt(crmIsler.satisFiyati, "0"))),
+    isSatirlari(and(eq(crmIsler.durum, "belgelendi"), isNull(crmIsler.faturaBildirimi), eq(crmIsler.satisFaturali, true), gt(crmIsler.satisFiyati, "0"))),
   ]);
   const sirala = (yon: 1 | -1) => hepsi.map((c) => ({ id: c.id, unvan: c.unvan, tutar: c.bakiye * yon })).filter((c) => c.tutar > 0).sort((a, b) => b.tutar - a.tutar);
   const alacaklar = sirala(1);

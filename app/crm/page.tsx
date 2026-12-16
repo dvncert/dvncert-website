@@ -23,7 +23,7 @@ export default async function CrmPanel() {
     isSatirlari(),
     gozetimListesi(ne(crmGozetimler.durum, "tamamlandi")),
     aylikOzet(),
-    db.select({ id: crmIsler.id }).from(crmIsler).where(and(eq(crmIsler.durum, "belgelendi"), isNull(crmIsler.faturaBildirimi), gt(crmIsler.satisFiyati, "0"))),
+    db.select({ id: crmIsler.id }).from(crmIsler).where(and(eq(crmIsler.durum, "belgelendi"), isNull(crmIsler.faturaBildirimi), eq(crmIsler.satisFaturali, true), gt(crmIsler.satisFiyati, "0"))),
     teklifSatirlari(),
   ]);
   const gun = bugun();

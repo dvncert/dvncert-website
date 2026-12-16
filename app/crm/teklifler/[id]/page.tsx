@@ -9,6 +9,7 @@ import { teklifUrl } from "@/lib/crm/bildirim";
 import { bugun, paraYaz, tarihYaz } from "@/lib/crm/hesap";
 import { isAcilir, TEKLIF_TURLERI, teklifDurumu, teklifHesapla, type TeklifTuru } from "@/lib/crm/teklif";
 import { teklifGetir } from "@/lib/crm/teklif-veri";
+import { muhatap } from "@/lib/crm/veri";
 import { oturumGerekli } from "@/lib/crm/yetki";
 import Gonder from "../../_Gonder";
 import Kopyala from "../../_Kopyala";
@@ -34,6 +35,7 @@ export default async function TeklifSayfasi({ params }: Props) {
   const k = await teklifGetir(Number((await params).id));
   if (!k) notFound();
   const { t, musteri } = k;
+  const kime = await muhatap(musteri);
   const tur = t.tur as TeklifTuru;
   const h = teklifHesapla(t);
   const acik = t.durum === "taslak" || t.durum === "gonderildi";
@@ -56,16 +58,16 @@ export default async function TeklifSayfasi({ params }: Props) {
               {t.durum !== "onaylandi" && <Link href={`/crm/teklifler/${t.id}/duzenle`} className="crm-btn"><Pencil size={15} /> Düzenle</Link>}
               <form action={teklifKopyala}>{kimlik}<button type="submit" className="crm-btn"><Copy size={15} /> Kopyala</button></form>
               {acik && (
-                <Pencere baslik="Teklifi müşteriye gönder" sinif="crm-btn crm-btn-ana" dugme={<><Send size={15} /> {t.durum === "taslak" ? "Gönder" : "Yeniden gönder"}</>}>
-                  {musteri.email ? (
+                <Pencere baslik={`Teklifi ${kime.danisman ? "danışmana" : "müşteriye"} gönder`} sinif="crm-btn crm-btn-ana" dugme={<><Send size={15} /> {t.durum === "taslak" ? "Gönder" : "Yeniden gönder"}</>}>
+                  {kime.email ? (
                     <form action={teklifGonder}>
                       {kimlik}
-                      <p className="crm-not">Alıcı: <b>{musteri.email}</b>. Müşteri bağlantıdan teklifi görür, PDF kaydeder ve yanıtlar.</p>
+                      <p className="crm-not">Alıcı: <b>{kime.email}</b>{kime.danisman && ` (danışman: ${kime.danisman.unvan})`}. Alıcı bağlantıdan teklifi görür, PDF kaydeder ve yanıtlar.</p>
                       <div className="crm-izgara"><label className="crm-tam">E-postaya eklenecek not (isteğe bağlı)<textarea name="not" rows={3} maxLength={2000} className="crm-girdi" /></label></div>
                       <Gonder bekle="Gönderiliyor"><Mail size={15} /> E-postayla gönder</Gonder>
                     </form>
                   ) : (
-                    <p className="crm-not">Müşteri kartında e-posta adresi yok. <Link href={`/crm/cariler/${musteri.id}`} className="crm-bag">Kartı açıp ekleyin</Link> ya da bağlantıyı kendiniz paylaşın.</p>
+                    <p className="crm-not">{kime.danisman ? `${kime.danisman.unvan} (danışman)` : "Müşteri"} kartında e-posta adresi yok. <Link href={`/crm/cariler/${kime.danisman?.id ?? musteri.id}`} className="crm-bag">Kartı açıp ekleyin</Link> ya da bağlantıyı kendiniz paylaşın.</p>
                   )}
                   <form action={teklifGonder} style={{ borderTop: "1px solid var(--cizgi)", marginTop: 18, paddingTop: 16 }}>
                     {kimlik}<input type="hidden" name="paylas" value="1" />
