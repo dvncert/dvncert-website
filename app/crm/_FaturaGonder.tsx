@@ -5,7 +5,7 @@ import EpostaFormu from "./_EpostaFormu";
 import { faturaGonder } from "./fatura-actions";
 import Pencere from "./_Pencere";
 
-export type FaturaAlicisi = { unvan: string; yetkili: string; email: string | null; danisman: string | null; sablon: Yazi; denemeAdresi: string };
+export type FaturaAlicisi = { unvan: string; yetkili: string; email: string | null; danisman: string | null; sablon: Yazi; denemeAdresi: string; banka: [string, string][] };
 type Fatura = Parameters<typeof faturaOzeti>[0] & { parasutId: string; evrakId: number | null };
 
 /** Fatura PDF'ini e-postayla gönderme penceresi. */
@@ -21,6 +21,7 @@ export default function FaturaGonder({ f, kime, geri, dugme, sinif }: { f: Fatur
         baslik={YAZILAR.fatura.baslik}
         ozet={faturaOzeti(f, kime.unvan)}
         denemeAdresi={kime.denemeAdresi}
+        banka={kime.banka}
         pdf={{ ad: `${f.no ?? "Fatura"}.pdf`, href: `/api/crm/evrak/${f.evrakId}` }}
       />
     </Pencere>

@@ -12,7 +12,7 @@ export function AlanListesi({ kod }: { kod: YaziKodu }) {
 }
 
 /** E-posta yazısının Ayarlar'daki düzenleme formu; önizleme örnek bilgilerle doldurulur. */
-export default function YaziFormu({ kod, yazi, degisti, kime, denemeAdresi }: { kod: YaziKodu; yazi: Yazi; degisti: boolean; kime: string; denemeAdresi: string }) {
+export default function YaziFormu({ kod, yazi, degisti, kime, denemeAdresi, banka }: { kod: YaziKodu; yazi: Yazi; degisti: boolean; kime: string; denemeAdresi: string; banka: [string, string][] }) {
   const [y, setY] = useState(yazi);
   const t = yaziTanimi(kod);
   const hatali = bilinmeyenAlanlar(kod, y);
@@ -32,8 +32,8 @@ export default function YaziFormu({ kod, yazi, degisti, kime, denemeAdresi }: { 
       <AlanListesi kod={kod} />
       {hatali.length > 0 && <p role="alert" className="crm-mesaj crm-mesaj-hata">Bu alanların karşılığı yok: {hatali.map((x) => `{${x}}`).join(", ")}</p>}
       <p className="crm-not">Konu: <b>{o.konu}</b></p>
-      <EpostaOnizleme acik html={epostaHtml({ baslik: t.baslik, paragraflar: paragraflaraBol(o.metin), satirlar: t.satirlar, buton: t.dugme ? { ad: t.dugme, url: "#" } : undefined, altParagraflar: t.dipnot ? [t.dipnot] : [] })} />
-      <p className="crm-not">Önizleme ve test maili örnek bilgilerle doldurulur{t.ek && ", test mailine dosya eklenmez"}. Tablodaki bilgiler gönderirken kayıtlardan gelir.</p>
+      <EpostaOnizleme acik html={epostaHtml({ baslik: t.baslik, paragraflar: paragraflaraBol(o.metin), satirlar: t.satirlar, buton: t.dugme ? { ad: t.dugme, url: "#" } : undefined, altParagraflar: t.dipnot ? [t.dipnot] : [], banka: t.banka ? banka : [] })} />
+      <p className="crm-not">Önizleme ve test maili örnek bilgilerle doldurulur{t.ek && ", test mailine dosya eklenmez"}. Tablodaki bilgiler gönderirken kayıtlardan gelir.{t.banka && (banka.length ? " Ödeme bilgileriniz Ayarlar'daki Ödeme bilgileri kartından gelir." : " IBAN'ınızın görünmesi için Ayarlar'daki Ödeme bilgileri kartını doldurun.")}</p>
       <div className="crm-dugmeler">
         <Gonder bekle="Kaydediliyor">Kaydet</Gonder>
         <DenemeDugmesi adres={denemeAdresi} />

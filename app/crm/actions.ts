@@ -7,6 +7,7 @@ import { and, eq, inArray, isNull, ne, or } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { crmCariHareketleri, crmCariler, crmEvraklar, crmGozetimler, crmIsler, crmTedarikciUrunleri, crmTeklifler } from "@/lib/db/schema";
 import { crmAyarlari, crmAyarYaz } from "@/lib/crm/ayarlar";
+import { ibanGecerli, ibanSade } from "@/lib/crm/banka";
 import { basimTalebiBildir, faturaBildir } from "@/lib/crm/bildirim";
 import { parasutHazir } from "@/lib/crm/fatura-kes";
 import { gonderimOku } from "@/lib/crm/gonderim";
@@ -458,6 +459,13 @@ export async function ayarlariKaydet(fd: FormData) {
   await yetkiKontrol();
   const adresler = (["ekipEposta", "muhasebeEposta", "denemeEposta"] as const).filter((ad) => fd.has(ad)).map((ad) => [ad, s(fd, ad).toLowerCase()]);
   if (!adresler.every(([, e]) => EPOSTA.test(e))) don("/crm/ayarlar", "eposta");
+  if (fd.get("kart") === "banka") {
+    const iban = ibanSade(s(fd, "iban")), unvan = s(fd, "unvan").slice(0, 200);
+    if (!unvan) don("/crm/ayarlar", "unvan");
+    if (iban && !ibanGecerli(iban)) don("/crm/ayarlar", "iban");
+    await crmAyarYaz({ unvan, banka: s(fd, "banka").slice(0, 120), iban });
+    don("/crm/ayarlar", "kaydedildi");
+  }
   await crmAyarYaz({ ...Object.fromEntries(adresler), ...(fd.get("kart") === "gozetim" ? { otomatikGonderim: fd.get("otomatikGonderim") === "on" } : {}) });
   don("/crm/ayarlar", "kaydedildi");
 }

@@ -9,6 +9,7 @@ import { db } from "@/lib/db";
 import { crmCariHareketleri, crmCariler, crmIsler, crmTedarikciUrunleri, crmTeklifler } from "@/lib/db/schema";
 import { bakiyeAciklama, BORC_TURLERI, bugun, dbKurus, danismanMi, HAREKETLER, type HareketTuru, KART_TURLERI, kartKodu, kartTuru, KDV_ORANI, kdvHesapla, paraGirdi, paraYaz, tarihYaz, ZORUNLU_EVRAKLAR } from "@/lib/crm/hesap";
 import { crmAyarlari, yaziSablonu } from "@/lib/crm/ayarlar";
+import { bankaSatirlari } from "@/lib/crm/banka";
 import { MUTABAKAT_DURUMLARI } from "@/lib/crm/ekstre";
 import { mutabakatlar } from "@/lib/crm/gonderim";
 import { cariFaturalari } from "@/lib/crm/parasut-esitle";
@@ -73,7 +74,7 @@ export default async function CariSayfasi({ params, searchParams }: { params: Pr
     ekstre.push({ h, borc, tutar, bakiye: (ekstre.at(-1)?.bakiye ?? 0) + (borc ? tutar : -tutar) });
   }
   const bakiye = ekstre.at(-1)?.bakiye ?? 0;
-  const [kime, faturasiz, sablon, { denemeEposta }, mutabakat] = await Promise.all([muhatap(cari), faturalanacaklar(id), yaziSablonu("fatura"), crmAyarlari(), mutabakatlar(id)]);
+  const [kime, faturasiz, sablon, ayar, mutabakat] = await Promise.all([muhatap(cari), faturalanacaklar(id), yaziSablonu("fatura"), crmAyarlari(), mutabakatlar(id)]);
   const kesilecek = faturasiz.filter((x) => !x.bildirildi);
   const tahsilatElle = !cari.parasutId || hareketler.some((x) => x.tur === "satis" && /^(is|gozetim):/.test(x.kaynak ?? ""));
   const toplam = (borc: boolean) => ekstre.filter((e) => e.borc === borc).reduce((t, e) => t + e.tutar, 0);
@@ -234,7 +235,7 @@ export default async function CariSayfasi({ params, searchParams }: { params: Pr
             <Link href={`/crm/faturalar/yeni?cari=${id}`} className="crm-btn crm-btn-ana"><ReceiptText size={15} /> Fatura kes</Link>
           </div>
         )}
-        {sekme === "faturalar" && (faturalar.length ? <div className="crm-tablo-kap"><FaturaSatirlari satirlar={faturalar} kime={{ cariId: id, unvan: cari.unvan, yetkili: kime.yetkili, email: kime.email, danisman: kime.danisman?.unvan ?? null, sablon, denemeAdresi: denemeEposta }} /></div> : <Bos ikon={ReceiptText}>Bu karta kesilmiş fatura yok.</Bos>)}
+        {sekme === "faturalar" && (faturalar.length ? <div className="crm-tablo-kap"><FaturaSatirlari satirlar={faturalar} kime={{ cariId: id, unvan: cari.unvan, yetkili: kime.yetkili, email: kime.email, danisman: kime.danisman?.unvan ?? null, sablon, denemeAdresi: ayar.denemeEposta, banka: bankaSatirlari(ayar) }} /></div> : <Bos ikon={ReceiptText}>Bu karta kesilmiş fatura yok.</Bos>)}
 
         {sekme === "cari" && ekstre.length > 0 && <div className="crm-sekme-ust"><Link href={`/crm/gonder/ekstre/${id}`} className="crm-btn crm-btn-ana"><Mail size={15} /> Ekstre gönder, mutabakat iste</Link></div>}
         {sekme === "cari" && mutabakat.length > 0 && (

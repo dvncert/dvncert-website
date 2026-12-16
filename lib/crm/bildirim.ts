@@ -6,6 +6,7 @@ import { epostaGonder } from "@/lib/email";
 import { paragraflaraBol } from "@/lib/eposta-sablon";
 import { siteConfig } from "@/lib/site-config";
 import { crmAyarlari, yaziSablonu } from "./ayarlar";
+import { bankaSatirlari } from "./banka";
 import { EKSTRE_DUGMESI, EKSTRE_NOTU, ekstreOzeti } from "./ekstre";
 import { ekstrePdf, ekstrePdfAdi } from "./ekstre-pdf";
 import { evrakIcerigi, muhatap } from "./veri";
@@ -49,6 +50,8 @@ export const gozetimOzeti = (g: Gozetim, is: Is, musteri: Cari): [string, string
   [g.tur === "yenileme" ? "Geçerlilik bitişi" : "Gözetim tarihi", tarihYaz(g.planlananTarih)],
 ];
 
+const bankamiz = async () => bankaSatirlari(await crmAyarlari());
+
 /** Müşteriye (danışmanı varsa danışmana) gözetim/yenileme bildirimi. Başarılıysa durum "bildirildi" olur. p verilmezse Ayarlar'daki metin gider. */
 export async function gozetimBildir(g: Gozetim, is: Is, musteri: Cari, p?: Gonderim): Promise<boolean> {
   if (!p) {
@@ -61,6 +64,7 @@ export async function gozetimBildir(g: Gozetim, is: Is, musteri: Cari, p?: Gonde
     satirlar: gozetimOzeti(g, is, musteri),
     buton: { ad: GOZETIM_DUGMESI, url: p.deneme ? siteConfig.url : onayUrl(g.token) },
     altParagraflar: [GOZETIM_NOTU],
+    banka: await bankamiz(),
   }, is.id);
   if (ok && !p.deneme) {
     await db
@@ -98,7 +102,7 @@ export async function faturaBildir(p: { is: Is; musteri: Cari; fatura: Cari; kon
 
 // ---------- Müşteriye giden yazılar (konu ve metin gönderim penceresinden gelir) ----------
 export type Gonderim = { alici: string; cc: string[]; konu: string; metin: string; deneme: boolean };
-type Govde = { baslik: string; satirlar: [string, string][]; buton?: { ad: string; url: string }; altParagraflar?: string[]; ekler?: { ad: string; veri: Buffer }[] };
+type Govde = { baslik: string; satirlar: [string, string][]; buton?: { ad: string; url: string }; altParagraflar?: string[]; banka?: [string, string][]; ekler?: { ad: string; veri: Buffer }[] };
 
 /** Test maili yalnızca Ayarlar'daki test adresine gider ve hiçbir kaydı değiştirmez. Adresi olmayan karta, kullanılan adres yazılır. */
 async function yaziGonder(tur: string, cari: Cari, p: Gonderim, govde: Govde, isId: number | null = null): Promise<boolean> {
@@ -123,6 +127,7 @@ export async function faturaMusteriyeGonder(parasutId: string, p: Gonderim): Pro
   const ok = await yaziGonder("efatura", cari, p, {
     baslik: YAZILAR.fatura.baslik,
     satirlar: faturaOzeti(f, cari.unvan),
+    banka: await bankamiz(),
     ekler: [{ ad: `Fatura ${f.no ?? tarihYaz(f.tarih)}.pdf`.replace(/[\\/:*?"<>|]/g, "-"), veri: await evrakIcerigi(f.evrakId!) }],
   });
   if (ok && !p.deneme) await db.update(crmFaturalar).set({ epostaTarihi: new Date(), epostaAlici: p.alici }).where(eq(crmFaturalar.parasutId, parasutId));
@@ -140,7 +145,7 @@ export async function ekstreGonder(m: Mutabakat, cari: Cari, p: Gonderim): Promi
   });
 }
 
-export const odemeHatirlat = (cari: Cari, faturalar: AcikFatura[], p: Gonderim) => yaziGonder("odeme", cari, p, { baslik: YAZILAR.odeme.baslik, satirlar: odemeOzeti(faturalar) });
+export const odemeHatirlat = async (cari: Cari, faturalar: AcikFatura[], p: Gonderim) => yaziGonder("odeme", cari, p, { baslik: YAZILAR.odeme.baslik, satirlar: odemeOzeti(faturalar), banka: await bankamiz() });
 
 /** Cuma sabahı ekibe: hatırlatmalar hazır, gönderim onay bekliyor. */
 export async function odemeOzetBildir(liste: { cari: Cari; faturalar: AcikFatura[]; toplam: number }[]): Promise<boolean> {
@@ -191,6 +196,7 @@ export async function yaziTestGonder(kod: YaziKodu, y: Yazi, alici: string): Pro
   return gonderVeKaydet("deneme", null, {
     alici, konu: `[Test] ${o.konu}`, baslik: t.baslik, paragraflar: paragraflaraBol(o.metin), satirlar: t.satirlar, gonderenKutu: t.kutu,
     buton: t.dugme ? { ad: t.dugme, url: siteConfig.url } : undefined, altParagraflar: t.dipnot ? [t.dipnot] : [],
+    banka: t.banka ? await bankamiz() : [],
   });
 }
 
@@ -253,6 +259,7 @@ export async function teklifBildir(t: Teklif, musteri: Cari, p: Gonderim): Promi
     satirlar: teklifOzeti(t, musteri.unvan),
     buton: { ad: TEKLIF_EPOSTA_DUGMESI, url: teklifUrl(t.token) },
     altParagraflar: [TEKLIF_EPOSTA_NOTU],
+    banka: await bankamiz(),
     ekler: [{ ad: teklifPdfAdi(t), veri: await teklifPdf(t, musteri) }],
   }, t.id);
 }

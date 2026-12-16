@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BellRing, ChevronLeft } from "lucide-react";
 import { crmAyarlari } from "@/lib/crm/ayarlar";
+import { bankaSatirlari } from "@/lib/crm/banka";
 import { gozetimBasligi, gozetimOzeti, gozetimYazisi } from "@/lib/crm/bildirim";
 import { gozetimGetir } from "@/lib/crm/gonderim";
 import { gozetimAdi, tarihYaz } from "@/lib/crm/hesap";
@@ -18,7 +19,7 @@ export default async function GozetimGonder({ params }: { params: Promise<{ id: 
   const k = await gozetimGetir(Number((await params).id));
   if (!k) notFound();
   const { g, is, musteri } = k;
-  const [kime, { denemeEposta }] = await Promise.all([muhatap(musteri), crmAyarlari()]);
+  const [kime, ayar] = await Promise.all([muhatap(musteri), crmAyarlari()]);
   const yazi = await gozetimYazisi(g, is, musteri, kime);
   return (
     <>
@@ -38,7 +39,8 @@ export default async function GozetimGonder({ params }: { params: Promise<{ id: 
             ozet={gozetimOzeti(g, is, musteri)}
             dugme={GOZETIM_DUGMESI}
             dipnot={GOZETIM_NOTU}
-            denemeAdresi={denemeEposta}
+            denemeAdresi={ayar.denemeEposta}
+            banka={bankaSatirlari(ayar)}
           />
         </FormKoru>
       </section>

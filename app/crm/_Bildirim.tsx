@@ -31,6 +31,7 @@ const IYI: Record<string, string> = {
 const HATA: Record<string, string> = {
   unvan: "Ünvan zorunludur.",
   eposta: "Geçerli bir e-posta adresi girin.",
+  iban: "IBAN hatalı. TR ile başlayan 26 haneli numarayı kontrol edin.",
   kase: "Kaşe-imza için en fazla 1 MB boyutunda, geçmeli (interlaced) olmayan bir PNG dosyası seçin.",
   vergino: "Vergi numarası 10, T.C. kimlik numarası 11 haneli olmalıdır.",
   kullanimda: "Bu kartın işi, teklifi veya cari hareketi olduğu için silinemez. Pasife alabilirsiniz.",

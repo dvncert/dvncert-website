@@ -14,7 +14,7 @@ import { odemeHatirlatmalariGonder } from "./gonderim-actions";
 type Firma = { id: number; unvan: string; yetkili: string; email: string | null; danisman: string | null; faturalar: AcikFatura[]; toplam: number; son: string | null; secili: boolean };
 
 /** Haftalık ödeme hatırlatması: firmalar seçilir, ortak metin düzenlenir, her firmanın e-postası ayrı ayrı önizlenir. */
-export default function OdemeFormu({ firmalar, sablon, denemeAdresi }: { firmalar: Firma[]; sablon: Yazi; denemeAdresi: string }) {
+export default function OdemeFormu({ firmalar, sablon, denemeAdresi, banka }: { firmalar: Firma[]; sablon: Yazi; denemeAdresi: string; banka: [string, string][] }) {
   const [y, setY] = useState(sablon);
   const [secili, setSecili] = useState(() => new Set(firmalar.filter((f) => f.secili).map((f) => f.id)));
   const [adres, setAdres] = useState<Record<number, string>>(() => Object.fromEntries(firmalar.map((f) => [f.id, f.email ?? ""])));
@@ -56,7 +56,7 @@ export default function OdemeFormu({ firmalar, sablon, denemeAdresi }: { firmala
           <label className="crm-tam">Önizlenen firma<select name="onizlenen" value={f.id} onChange={(e) => setOnizlenen(Number(e.target.value))} className="crm-girdi">{firmalar.map((x) => <option key={x.id} value={x.id}>{x.unvan}</option>)}</select></label>
         </div>
         <p className="crm-not">Konu: <b>{o.konu}</b></p>
-        <EpostaOnizleme acik html={epostaHtml({ baslik: YAZILAR.odeme.baslik, paragraflar: paragraflaraBol(o.metin), satirlar: odemeOzeti(f.faturalar) })} />
+        <EpostaOnizleme acik html={epostaHtml({ baslik: YAZILAR.odeme.baslik, paragraflar: paragraflaraBol(o.metin), satirlar: odemeOzeti(f.faturalar), banka })} />
         <div className="crm-dugmeler">
           <Gonder bekle="Gönderiliyor"><Mail size={15} /> {secili.size} firmaya gönder</Gonder>
           <DenemeDugmesi adres={denemeAdresi} />

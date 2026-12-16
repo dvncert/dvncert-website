@@ -3,11 +3,12 @@ import { eq, inArray } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { siteAyarlari } from "@/lib/db/schema";
 import { siteConfig } from "@/lib/site-config";
+import type { Banka } from "./banka";
 import { type Yazi, YAZILAR, type YaziKodu } from "./yazilar";
 
-const ANAHTARLAR = ["crm.ekipEposta", "crm.muhasebeEposta", "crm.denemeEposta", "crm.otomatikGonderim"];
+const ANAHTARLAR = ["crm.ekipEposta", "crm.muhasebeEposta", "crm.denemeEposta", "crm.otomatikGonderim", "crm.unvan", "crm.banka", "crm.iban"];
 
-export type CrmAyarlari = { ekipEposta: string; muhasebeEposta: string; denemeEposta: string; otomatikGonderim: boolean };
+export type CrmAyarlari = { ekipEposta: string; muhasebeEposta: string; denemeEposta: string; otomatikGonderim: boolean } & Banka;
 
 export async function crmAyarlari(): Promise<CrmAyarlari> {
   const satirlar = await db.select().from(siteAyarlari).where(inArray(siteAyarlari.anahtar, ANAHTARLAR));
@@ -19,6 +20,9 @@ export async function crmAyarlari(): Promise<CrmAyarlari> {
     denemeEposta: h.get("crm.denemeEposta") || ekipEposta,
     muhasebeEposta: h.get("crm.muhasebeEposta") || varsayilan,
     otomatikGonderim: h.get("crm.otomatikGonderim") === "1",
+    unvan: h.get("crm.unvan") || siteConfig.ticariUnvan,
+    banka: h.get("crm.banka") ?? "",
+    iban: h.get("crm.iban") ?? "",
   };
 }
 

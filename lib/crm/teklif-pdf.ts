@@ -2,6 +2,8 @@ import "server-only";
 import path from "node:path";
 import PDFDocument from "pdfkit";
 import { siteConfig } from "@/lib/site-config";
+import { crmAyarlari } from "./ayarlar";
+import { BANKA_BASLIGI, bankaSatirlari } from "./banka";
 import { paraYaz, tarihYaz } from "./hesap";
 import { kaseImza } from "./kase";
 import { AKREDITESIZ, BIRIMLER, SUREC, TEKLIF_TURLERI, teklifHesapla, type TeklifTuru } from "./teklif";
@@ -23,7 +25,7 @@ type Hucre = { metin: string; alt?: string };
  * kalem bazında fiyat burada da yazılmaz.
  */
 export async function teklifPdf(t: Teklif, musteri: Cari): Promise<Buffer> {
-  const tur = t.tur as TeklifTuru, h = teklifHesapla(t), d = t.detay, kase = await kaseImza();
+  const tur = t.tur as TeklifTuru, h = teklifHesapla(t), d = t.detay, [kase, ayar] = await Promise.all([kaseImza(), crmAyarlari()]), banka = bankaSatirlari(ayar);
   const N = dosya("lib/crm/yazi/Inter-Regular.ttf"), K = dosya("lib/crm/yazi/Inter-SemiBold.ttf");
   const doc = new PDFDocument({ size: "A4", margins: { top: 46, bottom: 0, left: SOL, right: SOL }, bufferPages: true, font: N, info: { Title: `${t.no} ${TEKLIF_TURLERI[tur].ad} Teklifi`, Author: siteConfig.ticariUnvan } });
   const parcalar: Buffer[] = [];
@@ -81,7 +83,7 @@ export async function teklifPdf(t: Teklif, musteri: Cari): Promise<Buffer> {
   const adres = musteri.adres || musteri.belgeAdresleri?.split("\n")[0];
   const en1 = 186, en2 = 176, x3 = SOL + en1 + en2 + 24, en3 = GENIS - en1 - en2 - 24;
   const alt1 = sutun(SOL, en1, [[N, 8.5, SOLUK, "Müşteri"], [K, 9.5, KOYU, musteri.unvan], ...[musteri.yetkili, adres, [musteri.telefon, musteri.email].filter(Boolean).join(" · ")].flatMap((x): [string, number, string, string][] => (x ? [[N, 8.5, ORTA, x]] : []))]);
-  const alt2 = sutun(SOL + en1 + 12, en2, [[N, 8.5, SOLUK, "Teklifi veren"], [K, 9.5, KOYU, siteConfig.ticariUnvan], [N, 8.5, ORTA, siteConfig.adresTamMetin], [N, 8.5, ORTA, `${siteConfig.telefonGorunen} · ${siteConfig.email}`]]);
+  const alt2 = sutun(SOL + en1 + 12, en2, [[N, 8.5, SOLUK, "Teklifi veren"], [K, 9.5, KOYU, ayar.unvan], [N, 8.5, ORTA, siteConfig.adresTamMetin], [N, 8.5, ORTA, `${siteConfig.telefonGorunen} · ${siteConfig.email}`]]);
   const alt3 = sutun(x3, en3, ([["Teklif tarihi", tarihYaz(t.tarih)], ["Geçerlilik", tarihYaz(t.gecerlilik)], ["Hazırlayan", t.hazirlayan]] as const).flatMap(([a, b]): [string, number, string, string][] => (b ? [[N, 8.5, SOLUK, a], [K, 9.5, KOYU, b]] : [])));
   y = Math.max(alt1, alt2, alt3);
 
@@ -138,6 +140,7 @@ export async function teklifPdf(t: Teklif, musteri: Cari): Promise<Buffer> {
     for (const k of programlar) { yer(34); y += yaz(K, 9.5, KOYU, k.ad, SOL, y, GENIS) + 4; for (const x of k.konular!) paragraf(`• ${x}`, 8); y += 4; }
   }
   if (t.odeme) { bolum("Ödeme koşulu", 20); paragraf(t.odeme); }
+  if (banka.length) { bolum(BANKA_BASLIGI, 80); bilgi(banka); }
   const sartlar = (t.sartlar ?? "").split("\n").map((x) => x.trim()).filter(Boolean);
   if (sartlar.length) { bolum("Şartlar", 20); sartlar.forEach((x, i) => paragraf(`${i + 1}. ${x}`)); }
 
@@ -147,7 +150,7 @@ export async function teklifPdf(t: Teklif, musteri: Cari): Promise<Buffer> {
   const onay = t.durum === "onaylandi" && t.yanitTarihi
     ? `${t.yanitlayan ? `${[t.yanitlayan, t.yanitGorev].filter(Boolean).join(", ")} tarafından ` : ""}${new Intl.DateTimeFormat("tr-TR", { dateStyle: "long", timeStyle: "short", timeZone: "Europe/Istanbul" }).format(t.yanitTarihi)} tarihinde ${t.yanitlayan ? "elektronik ortamda onaylandı." : "onaylandı."}`
     : "Ad soyad, tarih, kaşe ve imza";
-  ([["Teklifi veren", siteConfig.ticariUnvan, ""], ["Müşteri onayı", musteri.unvan, onay]] as const).forEach(([a, b, c], i) => {
+  ([["Teklifi veren", ayar.unvan, ""], ["Müşteri onayı", musteri.unvan, onay]] as const).forEach(([a, b, c], i) => {
     const x = SOL + i * (kutu + 14);
     doc.roundedRect(x, y, kutu, kutuBoy, 6).lineWidth(0.7).strokeColor(CIZGI).stroke();
     yaz(N, 8.5, SOLUK, a, x + 10, y + 9, kutu - 20);

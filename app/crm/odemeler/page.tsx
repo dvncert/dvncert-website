@@ -1,5 +1,6 @@
 import { AlarmClock, CircleCheckBig } from "lucide-react";
 import { crmAyarlari, yaziSablonu } from "@/lib/crm/ayarlar";
+import { bankaSatirlari } from "@/lib/crm/banka";
 import { HATIRLATMA_ARASI, odemesiGecikenler } from "@/lib/crm/gonderim";
 import { paraTam } from "@/lib/crm/hesap";
 import { muhatap } from "@/lib/crm/veri";
@@ -10,7 +11,7 @@ import { FormKoru } from "../_Pencere";
 
 export default async function Odemeler() {
   await oturumGerekli();
-  const [liste, sablon, { denemeEposta }] = await Promise.all([odemesiGecikenler(), yaziSablonu("odeme"), crmAyarlari()]);
+  const [liste, sablon, ayar] = await Promise.all([odemesiGecikenler(), yaziSablonu("odeme"), crmAyarlari()]);
   const sinir = new Date();
   sinir.setDate(sinir.getDate() - HATIRLATMA_ARASI);
   const firmalar = await Promise.all(liste.map(async ({ cari, faturalar, toplam, son }) => {
@@ -27,7 +28,7 @@ export default async function Odemeler() {
       {firmalar.length === 0 ? (
         <section className="crm-kart"><Bos ikon={CircleCheckBig}>Vadesi geçmiş fatura yok.</Bos></section>
       ) : (
-        <FormKoru anahtar="odeme"><OdemeFormu firmalar={firmalar} sablon={{ konu: sablon.konu, metin: sablon.metin }} denemeAdresi={denemeEposta} /></FormKoru>
+        <FormKoru anahtar="odeme"><OdemeFormu firmalar={firmalar} sablon={{ konu: sablon.konu, metin: sablon.metin }} denemeAdresi={ayar.denemeEposta} banka={bankaSatirlari(ayar)} /></FormKoru>
       )}
     </>
   );

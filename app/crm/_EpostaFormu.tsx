@@ -29,6 +29,7 @@ export type EpostaFormuGirdisi = {
   dugme?: string;
   dipnot?: string;
   denemeAdresi: string;
+  banka?: [string, string][];
   /** Tek ve değişmeyen ek. */
   pdf?: { ad: string; href: string };
   /** Seçilebilen ekler; seçilenlerin bilgileri e-postanın tablosunda yer alır. */
@@ -36,7 +37,7 @@ export type EpostaFormuGirdisi = {
 };
 
 /** Müşteriye giden e-posta: alıcı, CC, konu ve metin gönderimden önce değiştirilebilir; önizleme gerçek e-posta şablonudur. */
-export default function EpostaFormu({ action, gizli, alici, danisman, yazi, baslik, ozet = [], dugme, dipnot, denemeAdresi, pdf, ekler = [] }: EpostaFormuGirdisi) {
+export default function EpostaFormu({ action, gizli, alici, danisman, yazi, baslik, ozet = [], dugme, dipnot, denemeAdresi, banka, pdf, ekler = [] }: EpostaFormuGirdisi) {
   // Deneme gönderiminden sonra sayfada kalınır; yazılanlar ve seçimler kaybolmasın diye alanlar denetimlidir, formun sıfırlanması engellenir.
   const [metin, setMetin] = useState(yazi.metin);
   const [konu, setKonu] = useState(yazi.konu);
@@ -49,6 +50,7 @@ export default function EpostaFormu({ action, gizli, alici, danisman, yazi, basl
     satirlar: [...ozet, ...ekler.filter((e) => secili.has(e.id)).map((e) => e.ozet)],
     buton: dugme ? { ad: dugme, url: "#" } : undefined,
     altParagraflar: dipnot ? [dipnot] : [],
+    banka,
   });
   return (
     <form action={action} onReset={(e) => e.preventDefault()}>

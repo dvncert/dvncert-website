@@ -1,17 +1,19 @@
-import { AlarmClock, Award, CalendarClock, FilePenLine, Pencil, ReceiptText, Settings2, SlidersHorizontal, Stamp, type LucideIcon, Wallet } from "lucide-react";
+import { AlarmClock, Award, CalendarClock, FilePenLine, Landmark, Pencil, ReceiptText, Settings2, SlidersHorizontal, Stamp, type LucideIcon, Wallet } from "lucide-react";
 import { crmAyarlari, yaziSablonu } from "@/lib/crm/ayarlar";
+import { bankaSatirlari, ibanYaz } from "@/lib/crm/banka";
 import { kaseImza, kaseUrl } from "@/lib/crm/kase";
 import { type Kim, KIMLER, type YaziKodu, YAZILAR, yaziTanimi } from "@/lib/crm/yazilar";
 import { oturumGerekli } from "@/lib/crm/yetki";
 import { ayarlariKaydet, kaseKaydet } from "../actions";
 import { Ikon } from "../_parcalar";
-import Pencere from "../_Pencere";
+import Pencere, { FormKoru } from "../_Pencere";
 import YaziFormu from "../_YaziFormu";
 
 type Modul = { kod: string; ad: string; alt: string; ikon: LucideIcon; renk: React.ComponentProps<typeof Ikon>["renk"]; mailler: YaziKodu[] };
 /** Her kart bir modülün ayarlarını ve o modülden giden mailleri toplar. */
 const MODULLER: Modul[] = [
   { kod: "genel", ad: "Genel ayarlar", alt: "Bildirim ve test adresleri", ikon: SlidersHorizontal, renk: "mavi", mailler: ["ulasmadi"] },
+  { kod: "banka", ad: "Ödeme bilgileri", alt: "Teklif, fatura, ödeme hatırlatma ve gözetim maillerinde görünür", ikon: Landmark, renk: "yesil", mailler: [] },
   { kod: "teklif", ad: "Teklif ayarları", alt: "Teklif gönderimi ve yanıtları", ikon: FilePenLine, renk: "turuncu", mailler: ["teklif", "teklifHatirlatma", "teklifYanit", "teklifEvrak", "teklifSure"] },
   { kod: "gozetim", ad: "Gözetim ayarları", alt: "Yıllık gözetim ve belge yenileme", ikon: CalendarClock, renk: "teal", mailler: ["gozetim", "yenileme", "gozetimOzet", "gozetimYanit"] },
   { kod: "sertifika", ad: "Sertifika ve tedarikçi ayarları", alt: "Belge basımı ve sertifika gönderimi", ikon: Award, renk: "yesil", mailler: ["basim", "sertifika"] },
@@ -33,6 +35,14 @@ export default async function Ayarlar() {
   );
   const alanlar: Record<string, React.ReactNode> = {
     genel: <>{eposta("ekipEposta", "Bildirimlerin size geleceği e-posta")}{eposta("denemeEposta", "Test maillerinin gideceği e-posta")}</>,
+    banka: (
+      <>
+        <label className="crm-tam">Ticari ünvan<input name="unvan" required maxLength={200} defaultValue={a.unvan} className="crm-girdi" /></label>
+        <label className="crm-tam">Banka (isteğe bağlı)<input name="banka" maxLength={120} defaultValue={a.banka} className="crm-girdi" /></label>
+        <label className="crm-tam">IBAN<input name="iban" maxLength={40} placeholder="TR" autoComplete="off" defaultValue={ibanYaz(a.iban)} className="crm-girdi" /></label>
+        {!a.iban && <p className="crm-not crm-tam" style={{ margin: 0 }}>IBAN girilene kadar bu bölüm maillerde ve tekliflerde görünmez.</p>}
+      </>
+    ),
     fatura: eposta("muhasebeEposta", "Muhasebe e-postası"),
     gozetim: (
       <label className="crm-tam crm-onay">
@@ -48,20 +58,20 @@ export default async function Ayarlar() {
           <section key={m.kod} className="crm-kart" aria-label={m.ad}>
             <header className="crm-ayar-ust"><Ikon ikon={m.ikon} renk={m.renk} /><h2>{m.ad}<small>{m.alt}</small></h2></header>
             {alanlar[m.kod] && (
-              <form action={ayarlariKaydet} className="crm-ayar-form">
+              <FormKoru anahtar={`ayar:${m.kod}`}><form action={ayarlariKaydet} className="crm-ayar-form">
                 <input type="hidden" name="kart" value={m.kod} />
                 <div className="crm-izgara" style={{ marginTop: 0 }}>{alanlar[m.kod]}</div>
                 <button type="submit" className="crm-btn crm-btn-ana">Kaydet</button>
-              </form>
+              </form></FormKoru>
             )}
-            <h3 className="crm-mail-grup">Mailler</h3>
+            {m.mailler.length > 0 && <h3 className="crm-mail-grup">Mailler</h3>}
             {m.mailler.map((kod) => {
               const t = yaziTanimi(kod), y = yazilar.get(kod)!;
               return (
                 <div key={kod} className="crm-olay">
                   <div><b>{t.ad}{y.degisti && <em>Metni değiştirildi</em>}</b><small>{KIMLER[t.kime][0]} · {t.zaman}</small></div>
                   <Pencere baslik={t.ad} kimlik={kod} sinif="crm-btn crm-btn-kucuk" dugme={<><Pencil size={14} /> Gör ve düzenle</>}>
-                    <YaziFormu key={`${y.konu}\n${y.metin}`} kod={kod} yazi={{ konu: y.konu, metin: y.metin }} degisti={y.degisti} kime={alici(t.kime)} denemeAdresi={a.denemeEposta} />
+                    <YaziFormu key={`${y.konu}\n${y.metin}`} kod={kod} yazi={{ konu: y.konu, metin: y.metin }} degisti={y.degisti} kime={alici(t.kime)} denemeAdresi={a.denemeEposta} banka={bankaSatirlari(a)} />
                   </Pencere>
                 </div>
               );

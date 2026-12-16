@@ -39,14 +39,14 @@ export const KIMLER = {
 export type Kim = keyof typeof KIMLER;
 
 /** satirlar: e-postada metnin altındaki tablo, gönderirken kayıtlardan dolar; burada önizleme örneğidir. */
-type Tanim = Yazi & { ad: string; baslik: string; kime: Kim; zaman: string; otomatik?: boolean; alanlar: Alan[]; satirlar: [string, string][]; dugme?: string; dipnot?: string; ek?: string; kutu?: string };
+type Tanim = Yazi & { ad: string; baslik: string; kime: Kim; zaman: string; otomatik?: boolean; alanlar: Alan[]; satirlar: [string, string][]; dugme?: string; dipnot?: string; ek?: string; kutu?: string; /** Ayarlar'daki ünvan ve IBAN e-postada görünür. */ banka?: boolean };
 const FIRMA: [string, string] = ["Firma", ALANLAR.firma[1]];
 const TEKLIF = {
-  kime: "musteri", alanlar: ["yetkili", "firma", "teklifNo", "teklifTuru", "gecerlilik"], dugme: TEKLIF_EPOSTA_DUGMESI, dipnot: TEKLIF_EPOSTA_NOTU, ek: "Teklifin PDF'i", kutu: "teklif", baslik: "Sistem Belgelendirme Teklifi",
+  kime: "musteri", alanlar: ["yetkili", "firma", "teklifNo", "teklifTuru", "gecerlilik"], dugme: TEKLIF_EPOSTA_DUGMESI, dipnot: TEKLIF_EPOSTA_NOTU, ek: "Teklifin PDF'i", kutu: "teklif", banka: true, baslik: "Sistem Belgelendirme Teklifi",
   satirlar: [["Teklif no", "TKF-2026-0001"], FIRMA, ["Konu", "ISO 9001:2015 · UAF\nISO 14001:2015 · UAF"], ["Toplam", "35.000,00 TL + KDV"], ["Geçerlilik", "15.01.2027"]],
 } satisfies Partial<Tanim>;
 const GOZETIM = {
-  kime: "musteri", alanlar: ["yetkili", "firma", "standart", "gozetimTarihi"], dugme: GOZETIM_DUGMESI, dipnot: GOZETIM_NOTU,
+  kime: "musteri", alanlar: ["yetkili", "firma", "standart", "gozetimTarihi"], dugme: GOZETIM_DUGMESI, dipnot: GOZETIM_NOTU, banka: true,
   satirlar: [FIRMA, ["Standart", "ISO 9001:2015"], ["Akreditasyon", "UAF"], ["Kapsam", "Makina imalatı"], ["Tarih", "15.12.2027"]],
 } satisfies Partial<Tanim>;
 
@@ -84,6 +84,7 @@ export const YAZILAR = {
     alanlar: ["yetkili", "firma", "faturaNo", "tutar", "vade"],
     satirlar: [FIRMA, ["Fatura no", "DV02026000000001"], ["Fatura tarihi", "16.12.2026"], ["Vade", "16.12.2026"], ["Tutar (KDV hariç)", "35.000,00 TL"], ["KDV", "7.000,00 TL"], ["Genel toplam", "42.000,00 TL"]],
     ek: "Faturanın PDF'i",
+    banka: true,
     konu: "Fatura {faturaNo} - {firma}",
     metin: "Sayın {yetkili},\n\n{firma} adına düzenlenen {faturaNo} numaralı fatura ekte bilgilerinize sunulmuştur.\n\nİyi çalışmalar dileriz.",
   },
@@ -103,6 +104,7 @@ export const YAZILAR = {
   odeme: {
     ad: "Ödeme hatırlatma (cuma)",
     baslik: "Ödeme Hatırlatması",
+    banka: true,
     kime: "musteri",
     zaman: "Cuma günleri hazırlanır; Ödeme Hatırlatma sayfasından siz gönderirsiniz",
     alanlar: ["yetkili", "firma", "tutar", "faturaSayisi"],

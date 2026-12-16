@@ -1,4 +1,6 @@
 import Image from "next/image";
+import { crmAyarlari } from "@/lib/crm/ayarlar";
+import { BANKA_BASLIGI, bankaSatirlari } from "@/lib/crm/banka";
 import { paraYaz, tarihYaz } from "@/lib/crm/hesap";
 import { kaseImza, kaseUrl } from "@/lib/crm/kase";
 import { AKREDITESIZ, BIRIMLER, SUREC, TEKLIF_TURLERI, teklifHesapla, type PlanAsamasi, type TeklifTuru } from "@/lib/crm/teklif";
@@ -32,7 +34,8 @@ export default async function TeklifBelgesi({ t, musteri }: { t: Teklif; musteri
   const tur = t.tur as TeklifTuru;
   const h = teklifHesapla(t);
   const d = t.detay;
-  const kase = await kaseImza();
+  const [kase, ayar] = await Promise.all([kaseImza(), crmAyarlari()]);
+  const banka = bankaSatirlari(ayar);
   const sartlar = (t.sartlar ?? "").split("\n").map((x) => x.trim()).filter(Boolean);
   return (
     <article className="crm-teklif">
@@ -52,7 +55,7 @@ export default async function TeklifBelgesi({ t, musteri }: { t: Teklif; musteri
         </div>
         <div>
           <span>Teklifi veren</span>
-          <b>{siteConfig.ticariUnvan}</b>
+          <b>{ayar.unvan}</b>
           <p>{siteConfig.adresTamMetin}</p>
           <p>{siteConfig.telefonGorunen} · {siteConfig.email}</p>
         </div>
@@ -122,12 +125,13 @@ export default async function TeklifBelgesi({ t, musteri }: { t: Teklif; musteri
         </section>
       )}
       {t.odeme && <section><h2>Ödeme koşulu</h2><p className="satirli">{t.odeme}</p></section>}
+      {banka.length > 0 && <section style={{ breakInside: "avoid" }}><h2>{BANKA_BASLIGI}</h2><dl className="bilgi">{banka.map(([ad, deger]) => <div key={ad}><dt>{ad}</dt><dd>{deger}</dd></div>)}</dl></section>}
       {sartlar.length > 0 && <section><h2>Şartlar</h2><ol className="sartlar">{sartlar.map((x, i) => <li key={i}>{x}</li>)}</ol></section>}
 
       <div className="imza">
         <div>
           <span>Teklifi veren</span>
-          <b>{siteConfig.ticariUnvan}</b>
+          <b>{ayar.unvan}</b>
           {/* eslint-disable-next-line @next/next/no-img-element -- veritabanından gelen gömülü görsel */}
           {kase && <img src={kaseUrl(kase)} alt="DVN Cert kaşe ve imza" />}
         </div>
