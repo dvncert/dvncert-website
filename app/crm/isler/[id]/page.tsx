@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 import { db } from "@/lib/db";
 import { crmBildirimler, crmCariler, crmGozetimler, crmIsler, crmTedarikciUrunleri } from "@/lib/db/schema";
-import { bugun, dbKurus, gozetimAdi, gunFarki, isKodu, KDV_ORANI, kdvHesapla, paraGirdi, paraYaz, tarihYaz } from "@/lib/crm/hesap";
+import { bugun, danismanMi, dbKurus, gozetimAdi, gunFarki, isKodu, KDV_ORANI, kdvHesapla, paraGirdi, paraYaz, tarihYaz } from "@/lib/crm/hesap";
 import { onayUrl } from "@/lib/crm/bildirim";
 import { evrakListesi } from "@/lib/crm/veri";
 import { oturumGerekli } from "@/lib/crm/yetki";
@@ -148,7 +148,7 @@ export default async function IsSayfasi({ params, searchParams }: { params: Prom
   if (!is) notFound();
   const [cariler, urunler, gozetimler, bildirimler, evraklar] = await Promise.all([
     db
-      .select({ id: crmCariler.id, unvan: crmCariler.unvan, tip: crmCariler.tip, email: crmCariler.email })
+      .select({ id: crmCariler.id, unvan: crmCariler.unvan, tip: crmCariler.tip, danismanlik: crmCariler.danismanlik, email: crmCariler.email })
       .from(crmCariler)
       .where(or(inArray(crmCariler.id, [is.musteriId, is.tedarikciId, is.faturaCariId].filter((x) => x !== null)), and(inArray(crmCariler.tip, ["tedarikci", "danisman"]), eq(crmCariler.aktif, true))))
       .orderBy(asc(crmCariler.unvan)),
@@ -199,7 +199,7 @@ export default async function IsSayfasi({ params, searchParams }: { params: Prom
               <button className="crm-btn">{is.durum === "iptal" ? <><RotateCcw size={15} /> İptali geri al</> : <><Ban size={15} /> İşi iptal et</>}</button>
             </form>
             <Pencere baslik="İş bilgilerini düzenle" dugme={<><Pencil size={15} /> Düzenle</>}>
-              <IsFormu key={is.guncellenme.getTime()} is={is} tedarikciler={tedarikciler} danismanlar={cariler.filter((c) => c.tip === "danisman")} urunler={urunler} kdvOrani={is.kdvOrani ?? KDV_ORANI} />
+              <IsFormu key={is.guncellenme.getTime()} is={is} tedarikciler={tedarikciler} danismanlar={cariler.filter(danismanMi)} urunler={urunler} kdvOrani={is.kdvOrani ?? KDV_ORANI} />
             </Pencere>
             {is.durum !== "iptal" && tedarikci && <Link href={`/crm/talep?musteri=${is.musteriId}&is=${id}`} className="crm-btn"><Send size={15} /> {talep ? "Talebi tekrar gönder" : "Tedarikçiye gönder"}</Link>}
             {is.durum !== "iptal" && (

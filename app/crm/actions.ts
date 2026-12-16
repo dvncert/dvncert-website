@@ -8,7 +8,7 @@ import { db } from "@/lib/db";
 import { crmCariHareketleri, crmCariler, crmEvraklar, crmGozetimler, crmIsler, crmTedarikciUrunleri, crmTeklifler } from "@/lib/db/schema";
 import { crmAyarYaz } from "@/lib/crm/ayarlar";
 import { basimTalebiBildir, faturaBildir, gozetimBildir } from "@/lib/crm/bildirim";
-import { dbKurus, gozetimAdi, gozetimTakvimi, HAREKETLER, KART_TURLERI, kartTuru, KDV_ORANI, kurusDb, kurusOku, tarihGecerli } from "@/lib/crm/hesap";
+import { dbKurus, gozetimAdi, gozetimTakvimi, danismanMi, HAREKETLER, KART_TURLERI, kartTuru, KDV_ORANI, kurusDb, kurusOku, tarihGecerli } from "@/lib/crm/hesap";
 import { cariyeIsle, evrakIcerigi, parasutaBagli } from "@/lib/crm/veri";
 import { yetkiKontrol } from "@/lib/crm/yetki";
 
@@ -40,24 +40,24 @@ async function isGetir(id: number) {
 }
 
 // ============ CARİ KARTLAR ============
-/** Kart, mevcut türüyle işlerde kullanılıyorsa türü değişemez. */
-async function turdeKullaniliyor(c: typeof crmCariler.$inferSelect): Promise<boolean> {
-  const say =
-    c.tip === "musteri"
-      ? [db.$count(crmIsler, eq(crmIsler.musteriId, c.id)), db.$count(crmTeklifler, eq(crmTeklifler.musteriId, c.id))]
-      : c.tip === "tedarikci"
-        ? [db.$count(crmIsler, or(eq(crmIsler.tedarikciId, c.id), eq(crmIsler.faturaCariId, c.id))), db.$count(crmTedarikciUrunleri, eq(crmTedarikciUrunleri.tedarikciId, c.id))]
-        : [db.$count(crmIsler, eq(crmIsler.faturaCariId, c.id)), db.$count(crmCariler, eq(crmCariler.danismanId, c.id))];
+/** Kart, bırakacağı rolle bir yerde kullanılıyorsa o rolden çıkamaz. */
+async function birakilanRoldeKullaniliyor(c: typeof crmCariler.$inferSelect, yeni: { tip: string; danismanlik: boolean }): Promise<boolean> {
+  const say: Promise<number>[] = [];
+  if (c.tip === "musteri" && yeni.tip !== "musteri") say.push(db.$count(crmIsler, eq(crmIsler.musteriId, c.id)), db.$count(crmTeklifler, eq(crmTeklifler.musteriId, c.id)));
+  if (c.tip === "tedarikci" && yeni.tip !== "tedarikci") say.push(db.$count(crmIsler, eq(crmIsler.tedarikciId, c.id)), db.$count(crmTedarikciUrunleri, eq(crmTedarikciUrunleri.tedarikciId, c.id)));
+  if (danismanMi(c) && !danismanMi(yeni)) say.push(db.$count(crmIsler, and(eq(crmIsler.faturaCariId, c.id), or(isNull(crmIsler.tedarikciId), ne(crmIsler.tedarikciId, c.id)))), db.$count(crmCariler, eq(crmCariler.danismanId, c.id)));
   return (await Promise.all(say)).some((n) => n > 0);
 }
 
 export async function cariKaydet(fd: FormData) {
   await yetkiKontrol();
   const id = no(fd, "id");
-  const tip = kartTuru(s(fd, "tip"));
+  // "tedarikci_danisman": tek kartta iki rol, tek cari hesap.
+  const danismanlik = s(fd, "tip") === "tedarikci_danisman";
+  const tip = danismanlik ? "tedarikci" : kartTuru(s(fd, "tip"));
   const geri = id ? `/crm/cariler/${id}` : KART_TURLERI[tip].yol;
   const danismanId = tip === "musteri" ? no(fd, "danismanId") : null;
-  if (danismanId && (await cariGetir(danismanId))?.tip !== "danisman") don(geri, "danisman");
+  if (danismanId && !danismanMi(await cariGetir(danismanId))) don(geri, "danisman");
   const temel = {
     unvan: s(fd, "unvan").replace(/\s+/g, " "),
     vergiDairesi: bos(s(fd, "vergiDairesi").slice(0, 120)),
@@ -66,6 +66,7 @@ export async function cariKaydet(fd: FormData) {
     telefon: bos(s(fd, "telefon").slice(0, 40)),
     email: bos(s(fd, "email").toLowerCase()),
     adres: bos(s(fd, "adres")),
+    danismanlik,
     danismanId,
     ...(fd.has("belgeAdresleri") ? { belgeAdresleri: bos(s(fd, "belgeAdresleri")) } : {}),
     ...(fd.has("iban") ? { iban: bos(s(fd, "iban").replace(/\s/g, "").slice(0, 40)) } : {}),
@@ -78,7 +79,7 @@ export async function cariKaydet(fd: FormData) {
   if (id) {
     const eski = await cariGetir(id);
     if (!eski) return;
-    if (eski.tip !== tip && (await turdeKullaniliyor(eski))) don(geri, "karttur");
+    if (await birakilanRoldeKullaniliyor(eski, { tip, danismanlik })) don(geri, "karttur");
     await db.update(crmCariler).set({ ...temel, tip, aktif: fd.get("aktif") === "on" }).where(eq(crmCariler.id, id));
     don(geri, "kaydedildi");
   }
@@ -187,10 +188,10 @@ export async function isKaydet(fd: FormData) {
   const geri = id ? `/crm/isler/${id}` : "/crm/isler/yeni";
   const satis = tutar(fd, "satisFiyati");
   // "tedarikci": müşteriyle tedarikçi doğrudan çalışır, biz tedarikçiden komisyon alırız; alış olmaz.
-  const komisyon = s(fd, "faturaKime") === "tedarikci";
+  const tedarikciId = no(fd, "tedarikciId");
+  const komisyon = s(fd, "faturaKime") === "tedarikci" || (tedarikciId !== null && no(fd, "faturaKime") === tedarikciId);
   const alis = komisyon ? 0 : tutar(fd, "alisFiyati");
   const standart = s(fd, "standart").replace(/\s+/g, " ");
-  const tedarikciId = no(fd, "tedarikciId");
   if (!musteriId || !standart) don(geri, "is");
   if (satis === null || alis === null) don(geri, "tutar");
   if (alis > 0 && !tedarikciId) don(geri, "tedarikci");
@@ -198,7 +199,7 @@ export async function isKaydet(fd: FormData) {
   if ((await cariGetir(musteriId))?.tip !== "musteri") don(geri, "is");
   if (tedarikciId && (await cariGetir(tedarikciId))?.tip !== "tedarikci") don(geri, "is");
   const faturaCariId = komisyon ? tedarikciId : no(fd, "faturaKime");
-  if (faturaCariId && !komisyon && (await cariGetir(faturaCariId))?.tip !== "danisman") don(geri, "danisman");
+  if (faturaCariId && !komisyon && !danismanMi(await cariGetir(faturaCariId))) don(geri, "danisman");
   const temel = {
     tedarikciId,
     faturaCariId,

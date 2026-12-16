@@ -1,5 +1,5 @@
 import { Award, Building2, FileWarning, HandCoins, Handshake, Plus, Tags, UserRoundCheck, UsersRound, Wallet } from "lucide-react";
-import { KART_TURLERI, type KartTuru, paraTam } from "@/lib/crm/hesap";
+import { danismanMi, KART_TURLERI, type KartTuru, paraTam } from "@/lib/crm/hesap";
 import { cariSatirlari } from "@/lib/crm/veri";
 import { oturumGerekli } from "@/lib/crm/yetki";
 import CariFormu from "./_CariFormu";
@@ -20,7 +20,7 @@ export default async function CariSayfasi({ tip }: { tip: KartTuru }) {
   const { ad, cogul } = KART_TURLERI[tip];
   const { ikon, renk, alt } = GORUNUM[tip];
   const hepsi = await cariSatirlari();
-  const satirlar = hepsi.filter((s) => s.tip === tip);
+  const satirlar = hepsi.filter((s) => s.tip === tip || (tip === "danisman" && danismanMi(s)));
   const kucuk = ad.toLocaleLowerCase("tr-TR");
   const yeni = `Yeni ${kucuk}`;
   const alacak = satirlar.reduce((t, s) => t + Math.max(0, s.bakiye), 0);
@@ -35,7 +35,7 @@ export default async function CariSayfasi({ tip }: { tip: KartTuru }) {
             <p>{alt}</p>
           </div>
         </div>
-        <Pencere baslik={yeni} sinif="crm-btn crm-btn-ana" dugme={<><Plus size={16} /> {yeni}</>}><CariFormu tip={tip} danismanlar={hepsi.filter((s) => s.tip === "danisman")} /></Pencere>
+        <Pencere baslik={yeni} sinif="crm-btn crm-btn-ana" dugme={<><Plus size={16} /> {yeni}</>}><CariFormu tip={tip} danismanlar={hepsi.filter(danismanMi)} /></Pencere>
       </div>
       <div className="crm-kpi">
         <Kpi ad={`Aktif ${kucuk}`} deger={satirlar.filter((s) => s.aktif).length} ikon={ikon} renk={renk} />

@@ -170,6 +170,8 @@ export const KART_TURLERI = {
 } as const;
 export type KartTuru = keyof typeof KART_TURLERI;
 export const kartTuru = (tip: string): KartTuru => (tip in KART_TURLERI ? (tip as KartTuru) : "musteri");
+/** Danışman kartı ya da danışmanlık da yapan tedarikçi. */
+export const danismanMi = (c: { tip: string; danismanlik: boolean } | null | undefined): boolean => Boolean(c && (c.tip === "danisman" || (c.tip === "tedarikci" && c.danismanlik)));
 
 export function kartKodu(tip: string, id: number): string {
   return `${KART_TURLERI[kartTuru(tip)].harf}-${String(id).padStart(4, "0")}`;

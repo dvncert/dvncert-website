@@ -4,7 +4,7 @@ import { alias } from "drizzle-orm/pg-core";
 import { db } from "@/lib/db";
 import { crmCariHareketleri as h, crmCariler, crmEvrakParcalari, crmEvraklar, crmGozetimler, crmIsler, crmTedarikciUrunleri, crmTeklifler } from "@/lib/db/schema";
 import { coz } from "@/lib/kripto";
-import { ayEkle, BORC_TURLERI, bugun, dbKurus, isKodu, kartKodu, type KartTuru, kartTuru, kdvHesapla, kurusDb, ZORUNLU_EVRAKLAR } from "./hesap";
+import { ayEkle, BORC_TURLERI, bugun, dbKurus, isKodu, danismanMi, kartKodu, type KartTuru, kartTuru, kdvHesapla, kurusDb, ZORUNLU_EVRAKLAR } from "./hesap";
 
 const bakiyeSql = sql<string>`coalesce(sum(case when ${inArray(h.tur, BORC_TURLERI)} then ${h.toplam} else -${h.toplam} end), 0)`;
 
@@ -160,18 +160,20 @@ export async function cariSatirlari(tur?: KartTuru) {
     db.select({ tedarikciId: crmTedarikciUrunleri.tedarikciId, ad: crmTedarikciUrunleri.ad }).from(crmTedarikciUrunleri),
   ]);
   const kartlar = new Map(cariler.map((c) => [c.id, c]));
-  return cariler.filter((c) => !tur || c.tip === tur).map((c) => {
+  return cariler.filter((c) => !tur || c.tip === tur || (tur === "danisman" && danismanMi(c))).map((c) => {
     const tip = kartTuru(c.tip);
+    const danisman = danismanMi(c);
     const kendi = isler.filter((i) =>
-      tip === "musteri" ? i.musteriId === c.id : tip === "tedarikci" ? i.tedarikciId === c.id : i.faturaCariId === c.id || kartlar.get(i.musteriId)?.danismanId === c.id,
+      tip === "musteri" ? i.musteriId === c.id : i.tedarikciId === c.id || (danisman && (i.faturaCariId === c.id || kartlar.get(i.musteriId)?.danismanId === c.id)),
     );
     const urun = urunler.filter((u) => u.tedarikciId === c.id);
     return {
       id: c.id,
       tip,
       kod: kartKodu(tip, c.id),
+      danismanlik: c.danismanlik,
       danisman: c.danismanId ? (kartlar.get(c.danismanId)?.unvan ?? null) : null,
-      musteriSayisi: tip === "danisman" ? cariler.filter((m) => m.danismanId === c.id).length : 0,
+      musteriSayisi: danisman ? cariler.filter((m) => m.danismanId === c.id).length : 0,
       unvan: c.unvan,
       vergiNo: c.vergiNo,
       yetkili: c.yetkili,

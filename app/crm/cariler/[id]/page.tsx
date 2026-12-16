@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 import { db } from "@/lib/db";
 import { crmCariHareketleri, crmCariler, crmIsler, crmTedarikciUrunleri, crmTeklifler } from "@/lib/db/schema";
-import { BORC_TURLERI, bugun, dbKurus, HAREKETLER, type HareketTuru, KART_TURLERI, kartKodu, kartTuru, KDV_ORANI, kdvHesapla, paraGirdi, paraYaz, tarihYaz, ZORUNLU_EVRAKLAR } from "@/lib/crm/hesap";
+import { BORC_TURLERI, bugun, dbKurus, danismanMi, HAREKETLER, type HareketTuru, KART_TURLERI, kartKodu, kartTuru, KDV_ORANI, kdvHesapla, paraGirdi, paraYaz, tarihYaz, ZORUNLU_EVRAKLAR } from "@/lib/crm/hesap";
 import { cariFaturalari } from "@/lib/crm/parasut-esitle";
 import { evrakListesi, isSatirlari, musteri as musteriKarti } from "@/lib/crm/veri";
 import { teklifSatirlari } from "@/lib/crm/teklif-veri";
@@ -46,15 +46,15 @@ export default async function CariSayfasi({ params, searchParams }: { params: Pr
   const tur = KART_TURLERI[kartTuru(cari.tip)];
   const musteri = cari.tip === "musteri";
   const tedarikci = cari.tip === "tedarikci";
-  const danisman = cari.tip === "danisman";
+  const danisman = danismanMi(cari);
   const [hareketler, isler, evraklar, urunler, teklifler, faturalar, danismanlar, getirdikleri] = await Promise.all([
     db.select().from(crmCariHareketleri).where(eq(crmCariHareketleri.cariId, id)).orderBy(asc(crmCariHareketleri.tarih), asc(crmCariHareketleri.id)),
-    isSatirlari(danisman ? or(eq(crmIsler.faturaCariId, id), eq(musteriKarti.danismanId, id)) : eq(musteri ? crmIsler.musteriId : crmIsler.tedarikciId, id)),
+    isSatirlari(musteri ? eq(crmIsler.musteriId, id) : or(eq(crmIsler.tedarikciId, id), ...(danisman ? [eq(crmIsler.faturaCariId, id), eq(musteriKarti.danismanId, id)] : []))),
     evrakListesi(id),
     !tedarikci ? [] : db.select().from(crmTedarikciUrunleri).where(eq(crmTedarikciUrunleri.tedarikciId, id)).orderBy(asc(crmTedarikciUrunleri.ad), asc(crmTedarikciUrunleri.akreditasyon)),
     musteri ? teklifSatirlari(eq(crmTeklifler.musteriId, id)) : [],
     cari.parasutId ? cariFaturalari(cari.parasutId) : [],
-    musteri ? db.select({ id: crmCariler.id, unvan: crmCariler.unvan }).from(crmCariler).where(eq(crmCariler.tip, "danisman")).orderBy(asc(crmCariler.unvan)) : [],
+    musteri ? db.select({ id: crmCariler.id, unvan: crmCariler.unvan }).from(crmCariler).where(or(eq(crmCariler.tip, "danisman"), eq(crmCariler.danismanlik, true))).orderBy(asc(crmCariler.unvan)) : [],
     danisman ? db.select({ id: crmCariler.id, unvan: crmCariler.unvan, yetkili: crmCariler.yetkili, telefon: crmCariler.telefon }).from(crmCariler).where(eq(crmCariler.danismanId, id)).orderBy(asc(crmCariler.unvan)) : [],
   ]);
 
@@ -93,6 +93,7 @@ export default async function CariSayfasi({ params, searchParams }: { params: Pr
             <div className="crm-kayit-ust">
               <span className="crm-kod">{kartKodu(cari.tip, id)}</span>
               {!musteri && <span className="crm-etiket crm-etiket-bilgi">{tur.ad}</span>}
+              {tedarikci && danisman && <span className="crm-etiket crm-etiket-bilgi">Danışman</span>}
               <span className={`crm-etiket ${cari.aktif ? "crm-etiket-iyi" : ""}`}>{cari.aktif ? "Aktif" : "Pasif"}</span>
             </div>
             <h1>{cari.unvan}</h1>

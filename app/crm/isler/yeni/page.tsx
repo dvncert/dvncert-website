@@ -3,7 +3,7 @@ import { Building2, ChevronLeft, FilePlus2 } from "lucide-react";
 import { asc, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { crmCariler, crmTedarikciUrunleri } from "@/lib/db/schema";
-import { KDV_ORANI } from "@/lib/crm/hesap";
+import { danismanMi, KDV_ORANI } from "@/lib/crm/hesap";
 import { oturumGerekli } from "@/lib/crm/yetki";
 import IsFormu from "../../_IsFormu";
 import { Bos, Ikon } from "../../_parcalar";
@@ -13,12 +13,12 @@ export default async function YeniIs({ searchParams }: { searchParams: Promise<{
   await oturumGerekli();
   const musteriId = Number((await searchParams).musteri) || undefined;
   const [cariler, urunler] = await Promise.all([
-    db.select({ id: crmCariler.id, unvan: crmCariler.unvan, tip: crmCariler.tip }).from(crmCariler).where(eq(crmCariler.aktif, true)).orderBy(asc(crmCariler.unvan)),
+    db.select({ id: crmCariler.id, unvan: crmCariler.unvan, tip: crmCariler.tip, danismanlik: crmCariler.danismanlik }).from(crmCariler).where(eq(crmCariler.aktif, true)).orderBy(asc(crmCariler.unvan)),
     db.select().from(crmTedarikciUrunleri).orderBy(asc(crmTedarikciUrunleri.ad)),
   ]);
   const musteriler = cariler.filter((c) => c.tip === "musteri");
   const tedarikciler = cariler.filter((c) => c.tip === "tedarikci");
-  const danismanlar = cariler.filter((c) => c.tip === "danisman");
+  const danismanlar = cariler.filter(danismanMi);
   return (
     <>
       <Link href="/crm/isler" className="crm-geri"><ChevronLeft size={15} /> İşler ve belgeler</Link>

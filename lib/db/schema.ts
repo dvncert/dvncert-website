@@ -426,6 +426,8 @@ export const crmCariler = pgTable("crm_cariler", {
   belgeAdresleri: text("belge_adresleri"),
   iban: varchar("iban", { length: 40 }),
   notlar: text("notlar"),
+  /** Tedarikçi kartı aynı zamanda danışmansa (müşteri getiriyorsa) true. */
+  danismanlik: boolean("danismanlik").default(false).notNull(),
   /** Müşteriyi getiren danışman. */
   danismanId: integer("danisman_id").references((): AnyPgColumn => crmCariler.id, { onDelete: "set null" }),
   /** Doluysa kartın satış ve tahsilat kayıtları Paraşüt'ten gelir (bkz. lib/crm/parasut-esitle.ts). */

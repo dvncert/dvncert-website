@@ -38,7 +38,7 @@ export default function IsFormu({
 }) {
   const [tedarikciId, setTedarikciId] = useState(String(is?.tedarikciId ?? ""));
   const [kime, setKime] = useState(!is?.faturaCariId ? "" : is.faturaCariId === is.tedarikciId ? "tedarikci" : String(is.faturaCariId));
-  const komisyon = kime === "tedarikci";
+  const komisyon = kime === "tedarikci" || (kime !== "" && kime === tedarikciId);
   const [standart, setStandart] = useState(is?.standart ?? "");
   const [akreditasyon, setAkreditasyon] = useState(is?.akreditasyon ?? "");
   const [satis, setSatis] = useState(paraGirdi(is?.satisFiyati));

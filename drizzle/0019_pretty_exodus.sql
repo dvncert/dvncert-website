@@ -1,0 +1,1 @@
+ALTER TABLE "crm_cariler" ADD COLUMN "danismanlik" boolean DEFAULT false NOT NULL;
