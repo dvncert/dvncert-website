@@ -60,20 +60,21 @@ export async function gozetimBildir(g: Gozetim, is: Is, musteri: Cari): Promise<
 }
 
 /** Muhasebeye satış faturası kesilmesi için bildirim. */
-export async function faturaBildir(p: { is: Is; musteri: Cari; konu: string; tarih: string; satis: number }): Promise<boolean> {
+export async function faturaBildir(p: { is: Is; musteri: Cari; fatura: Cari; konu: string; tarih: string; satis: number }): Promise<boolean> {
   const { muhasebeEposta } = await crmAyarlari();
   const t = kdvHesapla(p.satis, p.is.kdvOrani);
   return gonderVeKaydet("fatura", p.is.id, {
     alici: muhasebeEposta,
-    konu: `Fatura kesilecek: ${p.musteri.unvan} - ${p.konu}`,
+    konu: `Fatura kesilecek: ${p.fatura.unvan} - ${p.konu}`,
     baslik: "Fatura Kesim Bildirimi",
     paragraflar: ["Aşağıdaki hizmet tamamlanmıştır. Satış faturasının kesilmesi gerekmektedir."],
     satirlar: [
-      ["Müşteri", p.musteri.unvan],
-      ["Vergi dairesi / no", [p.musteri.vergiDairesi, p.musteri.vergiNo].filter(Boolean).join(" / ") || "Girilmemiş"],
-      ["Fatura adresi", p.musteri.adres || "Girilmemiş"],
-      ["E-posta", p.musteri.email ?? ""],
-      ["Hizmet", p.konu],
+      ["Fatura kesilecek firma", p.fatura.unvan],
+      ["Vergi dairesi / no", [p.fatura.vergiDairesi, p.fatura.vergiNo].filter(Boolean).join(" / ") || "Girilmemiş"],
+      ["Fatura adresi", p.fatura.adres || "Girilmemiş"],
+      ["E-posta", p.fatura.email ?? ""],
+      ["Hizmet", p.fatura.id === p.is.tedarikciId ? `${p.konu} (komisyon)` : p.konu],
+      ["Belge sahibi", p.fatura.id === p.musteri.id ? "" : p.musteri.unvan],
       ["Belge no", p.is.belgeNo ?? ""],
       ["Tarih", tarihYaz(p.tarih)],
       ["Tutar (KDV hariç)", paraYaz(t.matrah)],

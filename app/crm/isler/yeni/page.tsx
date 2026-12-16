@@ -18,6 +18,7 @@ export default async function YeniIs({ searchParams }: { searchParams: Promise<{
   ]);
   const musteriler = cariler.filter((c) => c.tip === "musteri");
   const tedarikciler = cariler.filter((c) => c.tip === "tedarikci");
+  const danismanlar = cariler.filter((c) => c.tip === "danisman");
   return (
     <>
       <Link href="/crm/isler" className="crm-geri"><ChevronLeft size={15} /> İşler ve belgeler</Link>
@@ -33,7 +34,7 @@ export default async function YeniIs({ searchParams }: { searchParams: Promise<{
       {musteriler.length === 0 ? (
         <div className="crm-kart"><Bos ikon={Building2}>Önce bir <Link href="/crm/musteriler" className="crm-bag">müşteri ekleyin</Link>.</Bos></div>
       ) : (
-        <section className="crm-kart crm-kart-ic"><FormKoru anahtar="yeni-is"><IsFormu musteriler={musteriler} tedarikciler={tedarikciler} urunler={urunler} musteriId={musteriId} kdvOrani={KDV_ORANI} /></FormKoru></section>
+        <section className="crm-kart crm-kart-ic"><FormKoru anahtar="yeni-is"><IsFormu musteriler={musteriler} tedarikciler={tedarikciler} danismanlar={danismanlar} urunler={urunler} musteriId={musteriId} kdvOrani={KDV_ORANI} /></FormKoru></section>
       )}
     </>
   );

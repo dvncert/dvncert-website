@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { and, asc, desc, eq, or } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, or } from "drizzle-orm";
 import {
   Award, Ban, BellRing, Building2, CalendarCheck, CalendarClock, CalendarDays, Check, ChevronLeft, CircleArrowDown, ClipboardList, FileBadge, FilePlus2,
   Handshake, Hash, Landmark, Mail, MailCheck, MailX, NotebookText, Pencil, ReceiptText, RotateCcw, Send, Target, ThumbsDown, ThumbsUp, TrendingUp, type LucideIcon,
@@ -60,7 +60,7 @@ function BelgeOmru({ bas, bit: gecerlilik, gozetimler }: { bas: string; bit: str
   );
 }
 
-function GozetimKarti({ g, kdvOrani, eposta }: { g: Gozetim; kdvOrani: number; eposta: boolean }) {
+function GozetimKarti({ g, kdvOrani, eposta, komisyon }: { g: Gozetim; kdvOrani: number; eposta: boolean; komisyon: boolean }) {
   const ad = gozetimAdi(g);
   const bitti = g.durum === "tamamlandi";
   const yenileme = g.tur === "yenileme";
@@ -108,15 +108,15 @@ function GozetimKarti({ g, kdvOrani, eposta }: { g: Gozetim; kdvOrani: number; e
                   <label>Tarih<input type="date" name="tamamlanmaTarihi" required defaultValue={bugun()} className="crm-girdi" /></label>
                   {!yenileme && (
                     <>
-                      <label>Satış (KDV hariç)<input name="satisFiyati" inputMode="decimal" defaultValue={paraGirdi(g.satisFiyati)} className="crm-girdi" /></label>
-                      <label>Alış (KDV hariç)<input name="alisFiyati" inputMode="decimal" defaultValue={paraGirdi(g.alisFiyati)} className="crm-girdi" /></label>
+                      <label>{komisyon ? "Komisyon" : "Satış"} (KDV hariç)<input name="satisFiyati" inputMode="decimal" defaultValue={paraGirdi(g.satisFiyati)} className="crm-girdi" /></label>
+                      {!komisyon && <><label>Alış (KDV hariç)<input name="alisFiyati" inputMode="decimal" defaultValue={paraGirdi(g.alisFiyati)} className="crm-girdi" /></label>
                       <label>
                         Tedarikçi faturası
                         <select name="alisFaturali" defaultValue={g.alisFaturali ? "1" : "0"} className="crm-girdi">
                           <option value="1">Faturalı (+%{kdvOrani} KDV)</option>
                           <option value="0">Faturasız</option>
                         </select>
-                      </label>
+                      </label></>}
                     </>
                   )}
                 </div>
@@ -150,7 +150,7 @@ export default async function IsSayfasi({ params, searchParams }: { params: Prom
     db
       .select({ id: crmCariler.id, unvan: crmCariler.unvan, tip: crmCariler.tip, email: crmCariler.email })
       .from(crmCariler)
-      .where(or(eq(crmCariler.id, is.musteriId), and(eq(crmCariler.tip, "tedarikci"), is.tedarikciId ? or(eq(crmCariler.aktif, true), eq(crmCariler.id, is.tedarikciId)) : eq(crmCariler.aktif, true))))
+      .where(or(inArray(crmCariler.id, [is.musteriId, is.tedarikciId, is.faturaCariId].filter((x) => x !== null)), and(inArray(crmCariler.tip, ["tedarikci", "danisman"]), eq(crmCariler.aktif, true))))
       .orderBy(asc(crmCariler.unvan)),
     db.select().from(crmTedarikciUrunleri).orderBy(asc(crmTedarikciUrunleri.ad)),
     db.select().from(crmGozetimler).where(eq(crmGozetimler.isId, id)).orderBy(asc(crmGozetimler.planlananTarih)),
@@ -160,6 +160,8 @@ export default async function IsSayfasi({ params, searchParams }: { params: Prom
   const musteri = cariler.find((c) => c.id === is.musteriId)!;
   const tedarikciler = cariler.filter((c) => c.tip === "tedarikci");
   const tedarikci = tedarikciler.find((t) => t.id === is.tedarikciId);
+  const faturali = cariler.find((c) => c.id === is.faturaCariId);
+  const komisyon = Boolean(tedarikci) && faturali?.id === tedarikci?.id;
   const belgeDosyalari = evraklar.filter((e) => e.isId === id && e.tur === "belge");
   const satis = kdvHesapla(dbKurus(is.satisFiyati), is.kdvOrani);
   const alis = kdvHesapla(dbKurus(is.alisFiyati), is.alisFaturali ? is.kdvOrani : 0);
@@ -188,6 +190,7 @@ export default async function IsSayfasi({ params, searchParams }: { params: Prom
             <p>
               <Link href={`/crm/cariler/${musteri.id}`} className="crm-bag"><Building2 size={14} /> {musteri.unvan}</Link>
               {tedarikci && <Link href={`/crm/cariler/${tedarikci.id}`} className="crm-bag"><Handshake size={14} /> {tedarikci.unvan}</Link>}
+              {faturali && !komisyon && <Link href={`/crm/cariler/${faturali.id}`} className="crm-bag"><ReceiptText size={14} /> Fatura: {faturali.unvan}</Link>}
             </p>
           </div>
           <div className="crm-dugmeler">
@@ -196,7 +199,7 @@ export default async function IsSayfasi({ params, searchParams }: { params: Prom
               <button className="crm-btn">{is.durum === "iptal" ? <><RotateCcw size={15} /> İptali geri al</> : <><Ban size={15} /> İşi iptal et</>}</button>
             </form>
             <Pencere baslik="İş bilgilerini düzenle" dugme={<><Pencil size={15} /> Düzenle</>}>
-              <IsFormu key={is.guncellenme.getTime()} is={is} tedarikciler={tedarikciler} urunler={urunler} kdvOrani={is.kdvOrani ?? KDV_ORANI} />
+              <IsFormu key={is.guncellenme.getTime()} is={is} tedarikciler={tedarikciler} danismanlar={cariler.filter((c) => c.tip === "danisman")} urunler={urunler} kdvOrani={is.kdvOrani ?? KDV_ORANI} />
             </Pencere>
             {is.durum !== "iptal" && tedarikci && <Link href={`/crm/talep?musteri=${is.musteriId}&is=${id}`} className="crm-btn"><Send size={15} /> {talep ? "Talebi tekrar gönder" : "Tedarikçiye gönder"}</Link>}
             {is.durum !== "iptal" && (
@@ -218,7 +221,7 @@ export default async function IsSayfasi({ params, searchParams }: { params: Prom
           />
         )}
         <div className="crm-kayit-ozet">
-          <div><Ikon ikon={ReceiptText} renk="teal" /><div><span>Satış</span><strong>{paraYaz(satis.matrah)}</strong><small>KDV dahil {paraYaz(satis.toplam)}</small></div></div>
+          <div><Ikon ikon={ReceiptText} renk="teal" /><div><span>{komisyon ? "Komisyon" : "Satış"}</span><strong>{paraYaz(satis.matrah)}</strong><small>KDV dahil {paraYaz(satis.toplam)}</small></div></div>
           <div><Ikon ikon={CircleArrowDown} renk="turuncu" /><div><span>Alış {is.alisFaturali ? "(faturalı)" : "(faturasız)"}</span><strong>{paraYaz(alis.matrah)}</strong><small>Ödenecek {paraYaz(alis.toplam)}</small></div></div>
           <div><Ikon ikon={TrendingUp} renk={satis.matrah < alis.matrah ? "kirmizi" : "yesil"} /><div><span>Brüt kâr</span><strong>{paraYaz(satis.matrah - alis.matrah)}</strong><small>{satis.matrah ? `Kâr oranı %${Math.round(((satis.matrah - alis.matrah) / satis.matrah) * 100)}` : "Satış fiyatı girilmedi"}</small></div></div>
         </div>
@@ -238,6 +241,7 @@ export default async function IsSayfasi({ params, searchParams }: { params: Prom
                 satirlar={[
                   ["Müşteri", musteri.unvan, Building2],
                   ["Tedarikçi", tedarikci?.unvan, Handshake],
+                  ["Fatura kesilecek", komisyon ? `${faturali?.unvan} (komisyon; iş tedarikçi ile müşteri arasında yürür)` : (faturali?.unvan ?? musteri.unvan), ReceiptText],
                   ["Standart", is.standart, Award],
                   ["Akreditasyon", is.akreditasyon, Landmark],
                   ["Kapsam (Türkçe)", is.kapsam, Target],
@@ -292,7 +296,7 @@ export default async function IsSayfasi({ params, searchParams }: { params: Prom
             (belgeli && is.belgeTarihi && is.gecerlilikTarihi ? (
               <>
                 <BelgeOmru bas={is.belgeTarihi} bit={is.gecerlilikTarihi} gozetimler={gozetimler} />
-                {gozetimler.map((g) => <GozetimKarti key={g.id} g={g} kdvOrani={is.kdvOrani} eposta={Boolean(musteri.email)} />)}
+                {gozetimler.map((g) => <GozetimKarti key={g.id} g={g} kdvOrani={is.kdvOrani} eposta={Boolean(musteri.email)} komisyon={komisyon} />)}
               </>
             ) : (
               <Bos ikon={CalendarClock}>Gözetim takvimi, belge bilgileri girildiğinde otomatik oluşur.</Bos>

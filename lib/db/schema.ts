@@ -5,7 +5,7 @@
  * içeriğiyle alan adları uyumludur; seed scripti bu içeriği DB'ye taşır.
  */
 
-import { pgTable, serial, text, integer, boolean, timestamp, jsonb, varchar, customType, primaryKey, numeric, index } from "drizzle-orm/pg-core";
+import { pgTable, serial, text, integer, boolean, timestamp, jsonb, varchar, customType, primaryKey, numeric, index, type AnyPgColumn } from "drizzle-orm/pg-core";
 import type { TeklifDetayi, TeklifKalemi } from "../crm/teklif";
 
 /** Postgres bytea (ikili veri) — yüklenen logo görselleri webp olarak burada saklanır. */
@@ -412,7 +412,7 @@ export const egitimTanimlari = pgTable("egitim_tanimlari", {
 /** Cari kart: müşteri ve tedarikçi aynı yapıdadır, "tip" ile ayrılır. */
 export const crmCariler = pgTable("crm_cariler", {
   id: serial("id").primaryKey(),
-  /** musteri | tedarikci */
+  /** musteri | tedarikci | danisman */
   tip: varchar("tip", { length: 12 }).notNull(),
   unvan: text("unvan").notNull(),
   vergiDairesi: varchar("vergi_dairesi", { length: 120 }),
@@ -426,7 +426,9 @@ export const crmCariler = pgTable("crm_cariler", {
   belgeAdresleri: text("belge_adresleri"),
   iban: varchar("iban", { length: 40 }),
   notlar: text("notlar"),
-  /** Doluysa müşterinin satış ve tahsilat kayıtları Paraşüt'ten gelir (bkz. lib/crm/parasut-esitle.ts). */
+  /** Müşteriyi getiren danışman. */
+  danismanId: integer("danisman_id").references((): AnyPgColumn => crmCariler.id, { onDelete: "set null" }),
+  /** Doluysa kartın satış ve tahsilat kayıtları Paraşüt'ten gelir (bkz. lib/crm/parasut-esitle.ts). */
   parasutId: varchar("parasut_id", { length: 30 }).unique(),
   aktif: boolean("aktif").default(true).notNull(),
   olusturulma: timestamp("olusturulma", { withTimezone: true }).defaultNow().notNull(),
@@ -449,6 +451,11 @@ export const crmIsler = pgTable("crm_isler", {
   id: serial("id").primaryKey(),
   musteriId: integer("musteri_id").notNull().references(() => crmCariler.id),
   tedarikciId: integer("tedarikci_id").references(() => crmCariler.id),
+  /**
+   * Faturanın kesileceği kart; boşsa müşteri. Danışman olabilir. Tedarikçinin kendisiyse iş
+   * doğrudan tedarikçi ile müşteri arasındadır ve satış tutarı tedarikçiden alınan komisyondur.
+   */
+  faturaCariId: integer("fatura_cari_id").references(() => crmCariler.id),
   standart: text("standart").notNull(),
   akreditasyon: varchar("akreditasyon", { length: 80 }).notNull().default(""),
   kapsam: text("kapsam"),

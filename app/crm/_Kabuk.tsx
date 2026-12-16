@@ -6,7 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Award, Building2, CalendarClock, ChevronsLeft, ChevronsRight, ExternalLink, FileSignature, Handshake, LayoutDashboard,
-  LogOut, Menu as MenuIkon, RefreshCw, Search, Settings2, Tags, Wallet, type LucideIcon,
+  LogOut, Menu as MenuIkon, RefreshCw, Search, Settings2, Tags, UserRoundCheck, Wallet, type LucideIcon,
 } from "lucide-react";
 
 type Oge = { href: string; ad: string; ikon: LucideIcon; sayi?: "gozetim" | "acik" | "teklif" };
@@ -18,6 +18,7 @@ const MENU: { baslik?: string; ogeler: Oge[] }[] = [
     ogeler: [
       { href: "/crm/musteriler", ad: "Müşteriler", ikon: Building2 },
       { href: "/crm/tedarikciler", ad: "Tedarikçiler", ikon: Handshake },
+      { href: "/crm/danismanlar", ad: "Danışmanlar", ikon: UserRoundCheck },
       { href: "/crm/urunler", ad: "Ürün ve Fiyatlar", ikon: Tags },
     ],
   },

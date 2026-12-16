@@ -1,15 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { asc, eq } from "drizzle-orm";
+import { asc, eq, or } from "drizzle-orm";
 import {
   Award, Banknote, Building2, ChevronLeft, CircleArrowDown, CircleArrowUp, FileSignature, FileText, Hash, Landmark, Mail, MapPin, NotebookText, Pencil, Phone, Plus,
-  ReceiptText, Scale, Send, Tags, UserRound, WalletCards,
+  ReceiptText, Scale, Send, Tags, UserRound, UserRoundCheck, WalletCards,
 } from "lucide-react";
 import { db } from "@/lib/db";
 import { crmCariHareketleri, crmCariler, crmIsler, crmTedarikciUrunleri, crmTeklifler } from "@/lib/db/schema";
-import { BORC_TURLERI, bugun, dbKurus, HAREKETLER, type HareketTuru, kartKodu, KDV_ORANI, kdvHesapla, paraGirdi, paraYaz, tarihYaz, ZORUNLU_EVRAKLAR } from "@/lib/crm/hesap";
+import { BORC_TURLERI, bugun, dbKurus, HAREKETLER, type HareketTuru, KART_TURLERI, kartKodu, kartTuru, KDV_ORANI, kdvHesapla, paraGirdi, paraYaz, tarihYaz, ZORUNLU_EVRAKLAR } from "@/lib/crm/hesap";
 import { cariFaturalari } from "@/lib/crm/parasut-esitle";
-import { evrakListesi, isSatirlari } from "@/lib/crm/veri";
+import { evrakListesi, isSatirlari, musteri as musteriKarti } from "@/lib/crm/veri";
 import { teklifSatirlari } from "@/lib/crm/teklif-veri";
 import { oturumGerekli } from "@/lib/crm/yetki";
 import { cariSil, hareketEkle, hareketSil, urunKaydet, urunSil } from "../../actions";
@@ -43,14 +43,19 @@ export default async function CariSayfasi({ params, searchParams }: { params: Pr
   const id = Number((await params).id);
   const cari = Number.isInteger(id) ? (await db.select().from(crmCariler).where(eq(crmCariler.id, id)))[0] : null;
   if (!cari) notFound();
+  const tur = KART_TURLERI[kartTuru(cari.tip)];
   const musteri = cari.tip === "musteri";
-  const [hareketler, isler, evraklar, urunler, teklifler, faturalar] = await Promise.all([
+  const tedarikci = cari.tip === "tedarikci";
+  const danisman = cari.tip === "danisman";
+  const [hareketler, isler, evraklar, urunler, teklifler, faturalar, danismanlar, getirdikleri] = await Promise.all([
     db.select().from(crmCariHareketleri).where(eq(crmCariHareketleri.cariId, id)).orderBy(asc(crmCariHareketleri.tarih), asc(crmCariHareketleri.id)),
-    isSatirlari(eq(musteri ? crmIsler.musteriId : crmIsler.tedarikciId, id)),
+    isSatirlari(danisman ? or(eq(crmIsler.faturaCariId, id), eq(musteriKarti.danismanId, id)) : eq(musteri ? crmIsler.musteriId : crmIsler.tedarikciId, id)),
     evrakListesi(id),
-    musteri ? [] : db.select().from(crmTedarikciUrunleri).where(eq(crmTedarikciUrunleri.tedarikciId, id)).orderBy(asc(crmTedarikciUrunleri.ad), asc(crmTedarikciUrunleri.akreditasyon)),
+    !tedarikci ? [] : db.select().from(crmTedarikciUrunleri).where(eq(crmTedarikciUrunleri.tedarikciId, id)).orderBy(asc(crmTedarikciUrunleri.ad), asc(crmTedarikciUrunleri.akreditasyon)),
     musteri ? teklifSatirlari(eq(crmTeklifler.musteriId, id)) : [],
     cari.parasutId ? cariFaturalari(cari.parasutId) : [],
+    musteri ? db.select({ id: crmCariler.id, unvan: crmCariler.unvan }).from(crmCariler).where(eq(crmCariler.tip, "danisman")).orderBy(asc(crmCariler.unvan)) : [],
+    danisman ? db.select({ id: crmCariler.id, unvan: crmCariler.unvan, yetkili: crmCariler.yetkili, telefon: crmCariler.telefon }).from(crmCariler).where(eq(crmCariler.danismanId, id)).orderBy(asc(crmCariler.unvan)) : [],
   ]);
 
   // Yürüyen bakiye eskiden yeniye hesaplanır, liste yeniden eskiye gösterilir.
@@ -67,7 +72,8 @@ export default async function CariSayfasi({ params, searchParams }: { params: Pr
 
   const sekmeler = [
     { kod: "genel", ad: "Genel bilgiler", ikon: Building2 },
-    ...(musteri ? [] : [{ kod: "urunler", ad: "Ürünler", ikon: Tags }]),
+    ...(tedarikci ? [{ kod: "urunler", ad: "Ürünler", ikon: Tags }] : []),
+    ...(danisman ? [{ kod: "musteriler", ad: "Müşterileri", ikon: UserRoundCheck }] : []),
     { kod: "isler", ad: musteri ? "Sertifikalar" : "İşler ve belgeler", ikon: Award },
     ...(musteri ? [{ kod: "teklifler", ad: "Teklifler", ikon: FileSignature }] : []),
     ...(cari.parasutId ? [{ kod: "faturalar", ad: "Faturalar", ikon: ReceiptText }] : []),
@@ -79,13 +85,14 @@ export default async function CariSayfasi({ params, searchParams }: { params: Pr
 
   return (
     <>
-      <Link href={musteri ? "/crm/musteriler" : "/crm/tedarikciler"} className="crm-geri"><ChevronLeft size={15} /> {musteri ? "Müşteriler" : "Tedarikçiler"}</Link>
+      <Link href={tur.yol} className="crm-geri"><ChevronLeft size={15} /> {tur.cogul}</Link>
       <section className="crm-kart">
         <div className="crm-kayit">
           <Avatar ad={cari.unvan} id={id} buyuk />
           <div>
             <div className="crm-kayit-ust">
               <span className="crm-kod">{kartKodu(cari.tip, id)}</span>
+              {!musteri && <span className="crm-etiket crm-etiket-bilgi">{tur.ad}</span>}
               <span className={`crm-etiket ${cari.aktif ? "crm-etiket-iyi" : ""}`}>{cari.aktif ? "Aktif" : "Pasif"}</span>
             </div>
             <h1>{cari.unvan}</h1>
@@ -97,16 +104,16 @@ export default async function CariSayfasi({ params, searchParams }: { params: Pr
           </div>
           <div className="crm-dugmeler">
             <Pencere baslik="Kart bilgilerini düzenle" dugme={<><Pencil size={15} /> Düzenle</>}>
-              <CariFormu key={cari.guncellenme.getTime()} cari={cari} tip={cari.tip} />
+              <CariFormu key={cari.guncellenme.getTime()} cari={cari} tip={cari.tip} danismanlar={danismanlar} />
               <div style={{ borderTop: "1px solid var(--cizgi)", marginTop: 18, paddingTop: 16 }}><Sil id={id} action={cariSil} etiket="Kartı sil" /></div>
             </Pencere>
-            <Pencere baslik="Cari hareket ekle" dugme={<><Banknote size={15} /> {cari.parasutId ? "Hareket ekle" : musteri ? "Tahsilat gir" : "Ödeme gir"}</>}>
+            <Pencere baslik="Cari hareket ekle" dugme={<><Banknote size={15} /> {tedarikci ? "Ödeme gir" : cari.parasutId ? "Hareket ekle" : "Tahsilat gir"}</>}>
               <form action={hareketEkle}>
                 <input type="hidden" name="cariId" value={id} />
                 <div className="crm-izgara">
                   <label>
                     İşlem
-                    <select name="tur" defaultValue={cari.parasutId ? "alacak" : musteri ? "tahsilat" : "odeme"} className="crm-girdi">
+                    <select name="tur" defaultValue={tedarikci ? "odeme" : cari.parasutId ? "alacak" : "tahsilat"} className="crm-girdi">
                       {(["tahsilat", "odeme", "borc", "alacak"] as const).filter((t) => t !== "tahsilat" || !cari.parasutId).map((t) => <option key={t} value={t}>{HAREKETLER[t].ad}</option>)}
                     </select>
                   </label>
@@ -129,7 +136,7 @@ export default async function CariSayfasi({ params, searchParams }: { params: Pr
           {musteri ? (
             <div><Halka dolu={evrakTam} toplam={ZORUNLU_EVRAKLAR.length} boy={44} /><div><span>Yasal evrak</span><strong>{eksik ? `${eksik} eksik` : "Tamam"}</strong></div></div>
           ) : (
-            <div><Ikon ikon={Tags} renk="mor" /><div><span>Tanımlı ürün</span><strong>{urunler.length}</strong></div></div>
+            <div><Ikon ikon={danisman ? UserRoundCheck : Tags} renk="mor" /><div><span>{danisman ? "Getirdiği müşteri" : "Tanımlı ürün"}</span><strong>{danisman ? getirdikleri.length : urunler.length}</strong></div></div>
           )}
         </div>
       </section>
@@ -157,6 +164,7 @@ export default async function CariSayfasi({ params, searchParams }: { params: Pr
             <h2 className="crm-alt-baslik"><UserRound size={17} /> İletişim ve notlar</h2>
             <Bilgiler
               satirlar={[
+                ...(musteri ? ([["Danışmanı", danismanlar.find((x) => x.id === cari.danismanId)?.unvan ?? "Doğrudan müşterimiz", UserRoundCheck]] as [string, string, typeof UserRound][]) : []),
                 ["Yetkili", cari.yetkili, UserRound],
                 ["Telefon", cari.telefon, Phone],
                 ["E-posta", cari.email, Mail],
@@ -194,11 +202,17 @@ export default async function CariSayfasi({ params, searchParams }: { params: Pr
           </div>
         )}
 
+        {sekme === "musteriler" && (getirdikleri.length ? (
+          <div className="crm-liste">
+            {getirdikleri.map((m) => <Link key={m.id} href={`/crm/cariler/${m.id}`}><Avatar ad={m.unvan} id={m.id} /><div><b>{m.unvan}</b><small>{[kartKodu("musteri", m.id), m.yetkili, m.telefon].filter(Boolean).join(" · ")}</small></div></Link>)}
+          </div>
+        ) : <Bos ikon={UserRoundCheck}>Bu danışmana bağlı müşteri yok. Müşteri kartındaki Düzenle penceresinden danışmanı seçin.</Bos>)}
+
         {sekme === "isler" && (isler.length ? <div className="crm-tablo-kap">{musteri ? <SertifikaTablosu cariId={id} satirlar={isler} dosyalar={evraklar.filter((e) => e.tur === "belge").map(({ id: eid, isId, dosyaAdi }) => ({ id: eid, isId, dosyaAdi }))} /> : <IsSatirlari satirlar={isler} />}</div> : <Bos ikon={Award}>{musteri ? "Henüz sertifika yok. Yeni iş açtığınızda burada görünür." : "Bu cariye ait iş yok."}</Bos>)}
 
         {sekme === "teklifler" && (teklifler.length ? <div className="crm-tablo-kap"><TeklifSatirlari satirlar={teklifler} /></div> : <Bos ikon={FileSignature}>Bu müşteriye henüz teklif hazırlanmadı.</Bos>)}
 
-        {sekme === "faturalar" && (faturalar.length ? <div className="crm-tablo-kap"><FaturaSatirlari satirlar={faturalar} /></div> : <Bos ikon={ReceiptText}>Paraşüt&apos;te bu müşteriye kesilmiş fatura yok.</Bos>)}
+        {sekme === "faturalar" && (faturalar.length ? <div className="crm-tablo-kap"><FaturaSatirlari satirlar={faturalar} /></div> : <Bos ikon={ReceiptText}>Paraşüt&apos;te bu karta kesilmiş fatura yok.</Bos>)}
 
         {sekme === "cari" && cari.parasutId && <p className="crm-not" style={{ margin: "14px 18px" }}>Satış ve tahsilatlar Paraşüt&apos;teki faturalardan gelir. Belgelendirilen iş, faturası kesilince borca yansır.</p>}
         {sekme === "cari" &&

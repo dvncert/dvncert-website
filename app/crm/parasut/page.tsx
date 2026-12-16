@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { Building2, CircleAlert, FileText, HandCoins, Link2, Link2Off, ReceiptText, RefreshCw, TriangleAlert, UserPlus } from "lucide-react";
-import { dbKurus, paraTam, paraYaz } from "@/lib/crm/hesap";
+import { dbKurus, KART_TURLERI, kartTuru, paraTam, paraYaz } from "@/lib/crm/hesap";
 import { baglantiOku, DONUS_URL, parasutTanimli } from "@/lib/crm/parasut";
-import { bagsizMusteriler, esitlemeDurumu, eslesmeyenFirmalar, parasutOzeti } from "@/lib/crm/parasut-esitle";
+import { bagsizKartlar, esitlemeDurumu, eslesmeyenFirmalar, parasutOzeti } from "@/lib/crm/parasut-esitle";
 import { benzerlik } from "@/lib/crm/parasut-esleme";
 import { oturumGerekli } from "@/lib/crm/yetki";
 import { baglantiyiKes, firmaBagla, firmalariMusteriYap, parasutaGit, parasutFirmaSec } from "../parasut-actions";
@@ -31,14 +31,14 @@ function Kurulum() {
 export default async function Parasut() {
   await oturumGerekli();
   const baglanti = parasutTanimli() ? await baglantiOku() : null;
-  const [durum, ozet, firmalar, musteriler] = await Promise.all([esitlemeDurumu(), parasutOzeti(), eslesmeyenFirmalar(), bagsizMusteriler()]);
+  const [durum, ozet, firmalar, musteriler] = await Promise.all([esitlemeDurumu(), parasutOzeti(), eslesmeyenFirmalar(), bagsizKartlar()]);
   const oneriler = firmalar.map((f) => {
     const aday = musteriler.map((m) => ({ m, b: f.vergiNo && f.vergiNo === m.vergiNo ? 2 : benzerlik(f.ad, m.unvan) })).filter((x) => x.b >= 0.5).sort((a, b) => b.b - a.b)[0];
     return { f, oneri: aday?.m ?? null };
   });
   const onerili = oneriler.filter((x) => x.oneri);
   const yeni = oneriler.filter((x) => !x.oneri);
-  const secenekler = musteriler.map((m) => <option key={m.id} value={m.id}>{m.unvan}</option>);
+  const secenekler = musteriler.map((m) => <option key={m.id} value={m.id}>{m.unvan}{m.tip !== "musteri" && ` (${KART_TURLERI[kartTuru(m.tip)].ad})`}</option>);
   const satir = ({ f, oneri }: (typeof oneriler)[number]) => (
     <tr key={f.parasutId}>
       <td>{f.ad}<small>{f.vergiNo ? `Vergi no ${f.vergiNo}` : "Vergi no yok"}</small></td>
@@ -47,7 +47,7 @@ export default async function Parasut() {
       <td>
         <form action={firmaBagla} className="crm-esleme">
           <input type="hidden" name="parasutId" value={f.parasutId} />
-          <select name="cariId" required defaultValue={oneri?.id ?? ""} aria-label={`${f.ad} için CRM müşterisi`} className="crm-girdi"><option value="">Müşteri seçin</option>{secenekler}</select>
+          <select name="cariId" required defaultValue={oneri?.id ?? ""} aria-label={`${f.ad} için CRM kartı`} className="crm-girdi"><option value="">Kart seçin</option>{secenekler}</select>
           <button type="submit" className={`crm-btn crm-btn-kucuk ${oneri ? "crm-btn-ana" : ""}`}><Link2 size={14} /> Eşleştir</button>
         </form>
       </td>
@@ -59,7 +59,7 @@ export default async function Parasut() {
       </td>
     </tr>
   );
-  const baslik = <thead><tr><th>Paraşüt&apos;teki firma</th><th className="sayi">Fatura</th><th className="sayi">Toplam</th><th>CRM müşterisi</th><th /></tr></thead>;
+  const baslik = <thead><tr><th>Paraşüt&apos;teki firma</th><th className="sayi">Fatura</th><th className="sayi">Toplam</th><th>CRM kartı</th><th /></tr></thead>;
 
   return (
     <>
@@ -101,7 +101,7 @@ export default async function Parasut() {
       {onerili.length > 0 && (
         <section className="crm-kart">
           <div className="crm-kart-ust"><h2>Onayınızı bekleyen eşleşmeler<small>{onerili.length}</small></h2></div>
-          <p className="crm-not" style={{ margin: "12px 18px" }}>Ünvanı CRM&apos;deki bir müşteriye benziyor. Doğruysa eşleştirin, değilse yeni kart açın.</p>
+          <p className="crm-not" style={{ margin: "12px 18px" }}>Ünvanı CRM&apos;deki bir karta benziyor. Doğruysa eşleştirin, değilse yeni kart açın.</p>
           <div className="crm-tablo-kap"><table className="crm-tablo">{baslik}<tbody>{onerili.map(satir)}</tbody></table></div>
         </section>
       )}
@@ -121,14 +121,14 @@ export default async function Parasut() {
 
       {ozet.bagli.length > 0 && (
         <section className="crm-kart">
-          <div className="crm-kart-ust"><h2>Eşleşen müşteriler<small>{ozet.bagli.length}</small></h2></div>
+          <div className="crm-kart-ust"><h2>Eşleşen kartlar<small>{ozet.bagli.length}</small></h2></div>
           <div className="crm-tablo-kap">
             <table className="crm-tablo">
-              <thead><tr><th>Müşteri</th><th className="sayi">Fatura</th><th className="sayi">PDF</th><th className="sayi">Toplam</th><th className="sayi">Kalan</th><th /></tr></thead>
+              <thead><tr><th>Kart</th><th className="sayi">Fatura</th><th className="sayi">PDF</th><th className="sayi">Toplam</th><th className="sayi">Kalan</th><th /></tr></thead>
               <tbody>
                 {ozet.bagli.map((m) => (
                   <tr key={m.id}>
-                    <td><div className="crm-firma-ad"><Avatar ad={m.unvan} id={m.id} /><div><Link href={`/crm/cariler/${m.id}?sekme=faturalar`} className="crm-bag">{m.unvan}</Link>{m.parasutAd !== m.unvan && <small>Paraşüt&apos;te: {m.parasutAd}</small>}</div></div></td>
+                    <td><div className="crm-firma-ad"><Avatar ad={m.unvan} id={m.id} /><div><Link href={`/crm/cariler/${m.id}?sekme=faturalar`} className="crm-bag">{m.unvan}</Link>{m.tip !== "musteri" && <small>{KART_TURLERI[kartTuru(m.tip)].ad}</small>}{m.parasutAd !== m.unvan && <small>Paraşüt&apos;te: {m.parasutAd}</small>}</div></div></td>
                     <td className="sayi">{m.adet}</td>
                     <td className="sayi">{m.pdf}</td>
                     <td className="sayi">{paraYaz(dbKurus(m.toplam))}</td>

@@ -2,7 +2,7 @@ import { desc, eq, ilike, or } from "drizzle-orm";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { crmCariler, crmIsler, crmTeklifler } from "@/lib/db/schema";
-import { isKodu, kartKodu } from "@/lib/crm/hesap";
+import { isKodu, KART_TURLERI, kartKodu, kartTuru } from "@/lib/crm/hesap";
 
 /** Üst çubuktaki arama: kart, teklif ve iş. */
 export async function GET(req: Request) {
@@ -33,7 +33,7 @@ export async function GET(req: Request) {
       .limit(5),
   ]);
   return Response.json([
-    ...cariler.map((c) => ({ href: `/crm/cariler/${c.id}`, ad: c.unvan, kod: kartKodu(c.tip, c.id), tur: c.tip === "musteri" ? "Müşteri" : "Tedarikçi" })),
+    ...cariler.map((c) => ({ href: `/crm/cariler/${c.id}`, ad: c.unvan, kod: kartKodu(c.tip, c.id), tur: KART_TURLERI[kartTuru(c.tip)].ad })),
     ...teklifler.map((t) => ({ href: `/crm/teklifler/${t.id}`, ad: t.musteri, kod: t.no, tur: "Teklif" })),
     ...isler.map((i) => ({ href: `/crm/isler/${i.id}`, ad: `${i.musteri} — ${i.standart}`, kod: i.belgeNo ?? isKodu(i.id), tur: "İş" })),
   ]);

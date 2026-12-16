@@ -10,6 +10,7 @@ type Is = {
   id: number;
   musteriId: number;
   tedarikciId: number | null;
+  faturaCariId: number | null;
   standart: string;
   akreditasyon: string;
   satisFiyati: string;
@@ -22,6 +23,7 @@ export default function IsFormu({
   is,
   musteriler = [],
   tedarikciler,
+  danismanlar,
   urunler,
   musteriId,
   kdvOrani,
@@ -29,11 +31,14 @@ export default function IsFormu({
   is?: Is;
   musteriler?: Secenek[];
   tedarikciler: Secenek[];
+  danismanlar: Secenek[];
   urunler: Urun[];
   musteriId?: number;
   kdvOrani: number;
 }) {
   const [tedarikciId, setTedarikciId] = useState(String(is?.tedarikciId ?? ""));
+  const [kime, setKime] = useState(!is?.faturaCariId ? "" : is.faturaCariId === is.tedarikciId ? "tedarikci" : String(is.faturaCariId));
+  const komisyon = kime === "tedarikci";
   const [standart, setStandart] = useState(is?.standart ?? "");
   const [akreditasyon, setAkreditasyon] = useState(is?.akreditasyon ?? "");
   const [satis, setSatis] = useState(paraGirdi(is?.satisFiyati));
@@ -41,7 +46,7 @@ export default function IsFormu({
   const [faturali, setFaturali] = useState(is?.alisFaturali ?? true);
 
   const s = kdvHesapla(kurusOku(satis) ?? 0, kdvOrani);
-  const a = kdvHesapla(kurusOku(alis) ?? 0, faturali ? kdvOrani : 0);
+  const a = kdvHesapla(komisyon ? 0 : (kurusOku(alis) ?? 0), faturali ? kdvOrani : 0);
   const uygun = urunler.filter((u) => !tedarikciId || String(u.tedarikciId) === tedarikciId);
 
   function urunSec(id: string) {
@@ -98,10 +103,18 @@ export default function IsFormu({
           <input name="akreditasyon" value={akreditasyon} onChange={(e) => setAkreditasyon(e.target.value)} placeholder="TÜRKAK, UAF" maxLength={80} className="crm-girdi" />
         </label>
         <label>
-          Satış fiyatı (KDV hariç)
-          <input name="satisFiyati" inputMode="decimal" value={satis} onChange={(e) => setSatis(e.target.value)} placeholder="25.000" className="crm-girdi" />
+          Fatura kime kesilecek
+          <select name="faturaKime" value={kime} onChange={(e) => setKime(e.target.value)} className="crm-girdi">
+            <option value="">Müşteriye</option>
+            <option value="tedarikci">Tedarikçiye (komisyon)</option>
+            {danismanlar.map((x) => <option key={x.id} value={x.id}>Danışmana: {x.unvan}</option>)}
+          </select>
         </label>
         <label>
+          {komisyon ? "Komisyon tutarı (KDV hariç)" : "Satış fiyatı (KDV hariç)"}
+          <input name="satisFiyati" inputMode="decimal" value={satis} onChange={(e) => setSatis(e.target.value)} placeholder="25.000" className="crm-girdi" />
+        </label>
+        {!komisyon && <><label>
           Alış fiyatı (KDV hariç)
           <input name="alisFiyati" inputMode="decimal" value={alis} onChange={(e) => setAlis(e.target.value)} placeholder="15.000" className="crm-girdi" />
         </label>
@@ -111,7 +124,8 @@ export default function IsFormu({
             <option value="1">Faturalı (+%{kdvOrani} KDV)</option>
             <option value="0">Faturasız</option>
           </select>
-        </label>
+        </label></>}
+        {komisyon && <p className="crm-not crm-tam" style={{ margin: 0 }}>Teklif, denetim ve tahsilatı tedarikçi doğrudan müşteriyle yürütür. Biz tedarikçiye komisyon faturası keseriz; müşteriye borç yazılmaz.</p>}
         {!is && (
           <>
             <label className="crm-tam">
@@ -131,15 +145,17 @@ export default function IsFormu({
       </div>
       <dl className="crm-ozet">
         <div>
-          <dt>Müşteriye yazılacak</dt>
+          <dt>{komisyon ? "Tedarikçiden alacak" : kime ? "Danışmana yazılacak" : "Müşteriye yazılacak"}</dt>
           <dd>{paraYaz(s.toplam)}</dd>
           <small>{paraYaz(s.matrah)} + {paraYaz(s.kdv)} KDV</small>
         </div>
-        <div>
-          <dt>Tedarikçiye yazılacak</dt>
-          <dd>{paraYaz(a.toplam)}</dd>
-          <small>{paraYaz(a.matrah)} + {paraYaz(a.kdv)} KDV</small>
-        </div>
+        {!komisyon && (
+          <div>
+            <dt>Tedarikçiye yazılacak</dt>
+            <dd>{paraYaz(a.toplam)}</dd>
+            <small>{paraYaz(a.matrah)} + {paraYaz(a.kdv)} KDV</small>
+          </div>
+        )}
         <div>
           <dt>Brüt kâr (KDV hariç)</dt>
           <dd style={{ color: s.matrah < a.matrah ? "var(--kotu)" : undefined }}>{paraYaz(s.matrah - a.matrah)}</dd>

@@ -156,17 +156,18 @@ export async function eslesmeyenFirmalar() {
   });
 }
 
-export function bagsizMusteriler() {
+/** Paraşüt'e bağlı olmayan kartlar; komisyon faturası tedarikçiye, bazı faturalar danışmana kesilir. */
+export function bagsizKartlar() {
   return db
-    .select({ id: crmCariler.id, unvan: crmCariler.unvan, vergiNo: crmCariler.vergiNo })
+    .select({ id: crmCariler.id, tip: crmCariler.tip, unvan: crmCariler.unvan, vergiNo: crmCariler.vergiNo })
     .from(crmCariler)
-    .where(and(eq(crmCariler.tip, "musteri"), isNull(crmCariler.parasutId)))
+    .where(isNull(crmCariler.parasutId))
     .orderBy(asc(crmCariler.unvan));
 }
 
-/** Vergi numarası ya da tam ünvanı tek bir müşteriyle aynı olan firmaları bağlar. */
+/** Vergi numarası ya da tam ünvanı tek bir kartla aynı olan firmaları bağlar. */
 async function kesinEslesenleriBagla() {
-  const [firmalar, musteriler] = await Promise.all([eslesmeyenFirmalar(), bagsizMusteriler()]);
+  const [firmalar, musteriler] = await Promise.all([eslesmeyenFirmalar(), bagsizKartlar()]);
   for (const f of firmalar) {
     if (!f.otomatik) continue;
     const ad = firmaAnahtari(f.ad);
@@ -180,10 +181,10 @@ async function kesinEslesenleriBagla() {
 
 const ilkEposta = (v: string | null) => (v ?? "").toLowerCase().split(/[\s,;]+/).find((x) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x)) ?? null;
 
-/** Firmayı mevcut müşteriye bağlar; kartta boş olan bilgileri doldurur, dolu olana dokunmaz. */
+/** Firmayı mevcut karta bağlar; kartta boş olan bilgileri doldurur, dolu olana dokunmaz. */
 export async function eslestir(parasutId: string, cariId: number): Promise<boolean> {
   const f = (await db.select().from(crmParasutCariler).where(eq(crmParasutCariler.parasutId, parasutId)))[0];
-  const c = (await db.select().from(crmCariler).where(and(eq(crmCariler.id, cariId), eq(crmCariler.tip, "musteri"))))[0];
+  const c = (await db.select().from(crmCariler).where(eq(crmCariler.id, cariId)))[0];
   if (!f || !c || c.parasutId) return false;
   try {
     const r = await db
@@ -229,8 +230,8 @@ export async function eslesmeyiKaldir(cariId: number) {
   });
   await cariyiYenile();
 
-  for (const is of await db.select().from(crmIsler).where(and(eq(crmIsler.musteriId, cariId), eq(crmIsler.durum, "belgelendi")))) {
-    const ortak = { isId: is.id, musteriId: cariId, tedarikciId: is.tedarikciId, kdvOrani: is.kdvOrani };
+  for (const is of await db.select().from(crmIsler).where(and(or(eq(crmIsler.faturaCariId, cariId), and(isNull(crmIsler.faturaCariId), eq(crmIsler.musteriId, cariId))), eq(crmIsler.durum, "belgelendi")))) {
+    const ortak = { isId: is.id, musteriId: is.musteriId, tedarikciId: is.tedarikciId, faturaCariId: is.faturaCariId, kdvOrani: is.kdvOrani };
     if (is.belgeTarihi) {
       await cariyeIsle({
         ...ortak, kaynak: `is:${is.id}`, tarih: is.belgeTarihi, aciklama: [is.standart, is.akreditasyon, "belgelendirme"].filter(Boolean).join(" "),
@@ -367,7 +368,7 @@ export async function parasutOzeti() {
       })
       .from(crmFaturalar),
     db
-      .select({ id: crmCariler.id, unvan: crmCariler.unvan, parasutAd: crmParasutCariler.ad, adet, pdf, toplam, kalan })
+      .select({ id: crmCariler.id, tip: crmCariler.tip, unvan: crmCariler.unvan, parasutAd: crmParasutCariler.ad, adet, pdf, toplam, kalan })
       .from(crmCariler)
       .innerJoin(crmParasutCariler, eq(crmParasutCariler.parasutId, crmCariler.parasutId))
       .leftJoin(crmFaturalar, eq(crmFaturalar.parasutCariId, crmParasutCariler.parasutId))

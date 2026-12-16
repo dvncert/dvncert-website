@@ -12,14 +12,12 @@ import { Bos, Ikon, Kpi } from "../_parcalar";
 
 export default async function CariVeMuhasebe() {
   await oturumGerekli();
-  const [musteriler, tedarikciler, aylar, hareketler, faturasiz] = await Promise.all([
-    cariSatirlari("musteri"),
-    cariSatirlari("tedarikci"),
+  const [hepsi, aylar, hareketler, faturasiz] = await Promise.all([
+    cariSatirlari(),
     aylikOzet(),
     sonHareketler(15),
     isSatirlari(and(eq(crmIsler.durum, "belgelendi"), isNull(crmIsler.faturaBildirimi), gt(crmIsler.satisFiyati, "0"))),
   ]);
-  const hepsi = [...musteriler, ...tedarikciler];
   const sirala = (yon: 1 | -1) => hepsi.map((c) => ({ id: c.id, unvan: c.unvan, tutar: c.bakiye * yon })).filter((c) => c.tutar > 0).sort((a, b) => b.tutar - a.tutar);
   const alacaklar = sirala(1);
   const borclar = sirala(-1);

@@ -18,9 +18,8 @@ type Gorev = { href: string; ad: string; alt: string; ikon: LucideIcon; renk: st
 
 export default async function CrmPanel() {
   await oturumGerekli();
-  const [musteriler, tedarikciler, isler, gozetimler, aylar, faturasiz, teklifler] = await Promise.all([
-    cariSatirlari("musteri"),
-    cariSatirlari("tedarikci"),
+  const [cariler, isler, gozetimler, aylar, faturasiz, teklifler] = await Promise.all([
+    cariSatirlari(),
     isSatirlari(),
     gozetimListesi(ne(crmGozetimler.durum, "tamamlandi")),
     aylikOzet(),
@@ -28,8 +27,10 @@ export default async function CrmPanel() {
     teklifSatirlari(),
   ]);
   const gun = bugun();
-  const alacak = [...musteriler, ...tedarikciler].reduce((t, c) => t + Math.max(0, c.bakiye), 0);
-  const borc = [...musteriler, ...tedarikciler].reduce((t, c) => t + Math.max(0, -c.bakiye), 0);
+  const musteriler = cariler.filter((c) => c.tip === "musteri");
+  const tedarikciler = cariler.filter((c) => c.tip === "tedarikci");
+  const alacak = cariler.reduce((t, c) => t + Math.max(0, c.bakiye), 0);
+  const borc = cariler.reduce((t, c) => t + Math.max(0, -c.bakiye), 0);
   const buAy = aylar[11];
   const satis = aylar.reduce((t, a) => t + a.satis, 0);
   const alis = aylar.reduce((t, a) => t + a.alis, 0);
@@ -46,7 +47,7 @@ export default async function CrmPanel() {
     if (g.durum === "onaylandi") return { ...temel, ad: `${ad} onaylandı, planlayın`, ikon: ThumbsUp, renk: "yesil" };
     if (kalan > 90) return null;
     const sure = kalan < 0 ? `tarihi ${-kalan} gün geçti` : kalan === 0 ? "tarihi bugün" : `için ${kalan} gün kaldı`;
-    return { ...temel, ad: `${ad} ${sure}, ${g.durum === "bildirildi" ? "yanıt bekleniyor" : "müşteriye bildirin"}`, ikon: BellRing, renk: kalan <= 30 ? "kirmizi" : "turuncu" };
+    return { ...temel, ad: `${ad} ${sure}, ${is.faturaCariId && is.faturaCariId === is.tedarikciId ? "tedarikçiyle takip edin" : g.durum === "bildirildi" ? "yanıt bekleniyor" : "müşteriye bildirin"}`, ikon: BellRing, renk: kalan <= 30 ? "kirmizi" : "turuncu" };
   };
   const bekleyen = teklifler.filter((t) => t.durum === "gonderildi");
   const gorevler: Gorev[] = [

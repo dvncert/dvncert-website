@@ -163,8 +163,16 @@ export function boyutYaz(b: number): string {
 }
 
 // ---------- Kodlar ve kısa biçimler ----------
+export const KART_TURLERI = {
+  musteri: { ad: "Müşteri", cogul: "Müşteriler", yol: "/crm/musteriler", harf: "M" },
+  tedarikci: { ad: "Tedarikçi", cogul: "Tedarikçiler", yol: "/crm/tedarikciler", harf: "T" },
+  danisman: { ad: "Danışman", cogul: "Danışmanlar", yol: "/crm/danismanlar", harf: "D" },
+} as const;
+export type KartTuru = keyof typeof KART_TURLERI;
+export const kartTuru = (tip: string): KartTuru => (tip in KART_TURLERI ? (tip as KartTuru) : "musteri");
+
 export function kartKodu(tip: string, id: number): string {
-  return `${tip === "musteri" ? "M" : "T"}-${String(id).padStart(4, "0")}`;
+  return `${KART_TURLERI[kartTuru(tip)].harf}-${String(id).padStart(4, "0")}`;
 }
 export function isKodu(id: number): string {
   return `İŞ-${String(id).padStart(4, "0")}`;

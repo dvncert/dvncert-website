@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Award, Building2, CalendarClock, Download, Eye, FileCheck2, FileWarning, Handshake, Hourglass, LayoutGrid, List, SearchX, UserRoundSearch, type LucideIcon } from "lucide-react";
-import { ayEkle, AYLAR, bugun, dbKurus, gunFarki, KDV_ORANI, kdvHesapla, paraTam, paraYaz, standartNo, tarihYaz } from "@/lib/crm/hesap";
+import { ayEkle, AYLAR, bugun, dbKurus, gunFarki, KART_TURLERI, type KartTuru, KDV_ORANI, kdvHesapla, paraTam, paraYaz, standartNo, tarihYaz } from "@/lib/crm/hesap";
 import { TEKLIF_DURUMLARI, TEKLIF_TURLERI } from "@/lib/crm/teklif";
 import type { teklifSatirlari } from "@/lib/crm/teklif-veri";
 import type { cariFaturalari } from "@/lib/crm/parasut-esitle";
@@ -94,15 +94,17 @@ function Firma({ id, ad, href, alt }: { id: number; ad: string; href: string; al
   );
 }
 
-export function CariTablosu({ tip, satirlar }: { tip: "musteri" | "tedarikci"; satirlar: Awaited<ReturnType<typeof cariSatirlari>> }) {
+export function CariTablosu({ tip, satirlar }: { tip: KartTuru; satirlar: Awaited<ReturnType<typeof cariSatirlari>> }) {
   const musteri = tip === "musteri";
+  const danisman = tip === "danisman";
+  const { ad: turAdi, cogul } = KART_TURLERI[tip];
   return (
     <Liste
-      baslik={musteri ? "Müşteriler" : "Tedarikçiler"}
+      baslik={cogul}
       satirlar={satirlar}
       yerTutucu="Ünvan, kod, yetkili, vergi no veya e-posta ara..."
-      bos={musteri ? "Henüz müşteri yok. Yeni müşteri düğmesiyle başlayın." : "Henüz tedarikçi yok. Yeni tedarikçi düğmesiyle başlayın."}
-      metin={(s) => [s.unvan, s.kod, s.yetkili, s.vergiNo, s.email, s.telefon]}
+      bos={`Henüz ${turAdi.toLocaleLowerCase("tr-TR")} yok. Yeni ${turAdi.toLocaleLowerCase("tr-TR")} düğmesiyle başlayın.`}
+      metin={(s) => [s.unvan, s.kod, s.yetkili, s.vergiNo, s.email, s.telefon, s.danisman]}
       secimler={[
         {
           ad: "Durum",
@@ -110,21 +112,22 @@ export function CariTablosu({ tip, satirlar }: { tip: "musteri" | "tedarikci"; s
           uygun: (s, v) => (v === "aktif" ? s.aktif : v === "pasif" ? !s.aktif : v === "bakiye" ? s.bakiye !== 0 : s.eksikEvrak > 0),
         },
         { ad: "Standart", secenekler: tekil(satirlar.flatMap((s) => s.standartlar)), uygun: (s, v) => s.standartlar.includes(v) },
+        ...(satirlar.some((s) => s.danisman) ? [{ ad: "Danışman", secenekler: tekil(satirlar.map((s) => s.danisman ?? "")), uygun: (s: (typeof satirlar)[number], v: string) => s.danisman === v }] : []),
       ]}
     >
       {(liste) => (
         <table className="crm-tablo">
           <thead>
             <tr>
-              <th>{musteri ? "Müşteri" : "Tedarikçi"}</th><th>Yetkili</th><th>Standartlar</th>
-              {musteri ? <><th>Sıradaki gözetim</th><th>Evrak</th></> : <><th>Ürün</th><th>İş</th></>}
+              <th>{turAdi}</th><th>Yetkili</th><th>Standartlar</th>
+              {musteri ? <><th>Sıradaki gözetim</th><th>Evrak</th></> : <><th>{danisman ? "Müşteri" : "Ürün"}</th><th>İş</th></>}
               <th className="sayi">Bakiye</th>
             </tr>
           </thead>
           <tbody>
             {liste.map((s) => (
               <Satir key={s.id} href={`/crm/cariler/${s.id}`}>
-                <Firma id={s.id} ad={s.unvan} href={`/crm/cariler/${s.id}`} alt={`${s.kod}${s.vergiNo ? ` · VKN ${s.vergiNo}` : ""}${s.aktif ? "" : " · Pasif"}`} />
+                <Firma id={s.id} ad={s.unvan} href={`/crm/cariler/${s.id}`} alt={`${s.kod}${s.vergiNo ? ` · VKN ${s.vergiNo}` : ""}${s.danisman ? ` · Danışman: ${s.danisman}` : ""}${s.aktif ? "" : " · Pasif"}`} />
                 <td>{s.yetkili ?? <span className="crm-soluk">—</span>}{(s.telefon || s.email) && <small>{s.telefon ?? s.email}</small>}</td>
                 <td>{s.standartlar.length ? s.standartlar.map((x) => <Std key={x} ad={x} />) : <span className="crm-soluk">—</span>}</td>
                 {musteri ? (
@@ -133,7 +136,7 @@ export function CariTablosu({ tip, satirlar }: { tip: "musteri" | "tedarikci"; s
                     <td>{s.eksikEvrak ? <span className="crm-etiket crm-etiket-uyari"><FileWarning size={13} /> {s.eksikEvrak} eksik</span> : <span className="crm-etiket crm-etiket-iyi"><FileCheck2 size={13} /> Tamam</span>}</td>
                   </>
                 ) : (
-                  <><td>{s.urunSayisi}</td><td>{s.isSayisi}</td></>
+                  <><td>{danisman ? s.musteriSayisi : s.urunSayisi}</td><td>{s.isSayisi}</td></>
                 )}
                 <td className="sayi"><Bakiye kurus={s.bakiye} /></td>
               </Satir>
@@ -189,7 +192,7 @@ export function IsTablosu({ satirlar, ilkDurum }: { satirlar: IsSatiri[]; ilkDur
       satirlar={satirlar}
       yerTutucu="Müşteri, iş kodu, belge no veya standart ara..."
       bos="Henüz iş yok. Yeni iş düğmesiyle başlayın."
-      metin={(s) => [s.kod, s.musteri, s.tedarikci, s.standart, s.akreditasyon, s.belgeNo]}
+      metin={(s) => [s.kod, s.musteri, s.fatura, s.tedarikci, s.standart, s.akreditasyon, s.belgeNo]}
       pano={(liste) => <Pano satirlar={liste} />}
       secimler={[
         { ad: "Durum", ilk: ilkDurum, secenekler: [["acik", "Belge bekleniyor"], ["belgelendi", "Belgelendi"], ["iptal", "İptal"]], uygun: (s, v) => s.durum === v },
@@ -216,7 +219,7 @@ export function IsSatirlari({ satirlar }: { satirlar: IsSatiri[] }) {
             <td>{s.tedarikci ?? <span className="crm-etiket crm-etiket-uyari"><UserRoundSearch size={13} /> Seçilmedi</span>}</td>
             <td>{s.belgeTarihi ? <>{s.belgeNo ?? "Belge no yok"}<small>{tarihYaz(s.belgeTarihi)} – {tarihYaz(s.gecerlilikTarihi)}</small></> : <span className="crm-soluk">—</span>}</td>
             <td>{s.sonrakiGozetim ? <Kalan tarih={s.sonrakiGozetim} /> : <span className="crm-soluk">—</span>}</td>
-            <td className="sayi">{paraTam(s.satis)}</td>
+            <td className="sayi">{paraTam(s.satis)}{s.fatura && <small>{s.komisyon ? "Komisyon" : `Fatura: ${s.fatura}`}</small>}</td>
             <td className={`sayi ${s.satis < s.alis ? "crm-borclu" : "crm-alacakli"}`}>{paraTam(s.satis - s.alis)}</td>
             <td><Durum kod={s.durum} /></td>
           </Satir>

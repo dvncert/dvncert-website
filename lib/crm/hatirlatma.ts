@@ -32,7 +32,9 @@ export async function gunlukHatirlatma() {
     if (yeni(g.ekipEsik, esik)) {
       ozet.push({ id: g.id, esik, musteri: musteri.unvan, standart: is.standart, ad: gozetimAdi(g), tarih: g.planlananTarih, kalan });
     }
-    if (otomatikGonderim && yeni(g.musteriEsik, esik) && (await gozetimBildir(g, is, musteri))) {
+    // Doğrudan tedarikçinin yürüttüğü işte müşteriye biz yazmayız.
+    const dogrudan = is.faturaCariId !== null && is.faturaCariId === is.tedarikciId;
+    if (otomatikGonderim && !dogrudan && yeni(g.musteriEsik, esik) && (await gozetimBildir(g, is, musteri))) {
       await db.update(crmGozetimler).set({ musteriEsik: esik }).where(eq(crmGozetimler.id, g.id));
       musteriye++;
     }
