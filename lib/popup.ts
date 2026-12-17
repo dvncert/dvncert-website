@@ -63,7 +63,7 @@ async function _popupGetir(): Promise<PopupVeri | null> {
 }
 
 /** Aktif pop-up kaydını önbellekli getirir (10 dk + 'popup' tag invalidation). */
-export const popupGetir = unstable_cache(_popupGetir, ["popup-v1"], {
+export const popupGetir = unstable_cache(_popupGetir, ["popup-v2"], {
   revalidate: 600,
   tags: ["popup"],
 });
