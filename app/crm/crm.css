@@ -601,3 +601,11 @@ textarea.crm-girdi { resize: vertical; }
 .bildirim .bildirim-ozet footer { grid-column:1/-1; padding:12px 18px; background:#edf5f6; color:#123847; }
 .crm-teklif.bildirim th { background:#123847; color:white; }
 .bildirim tbody .sayi { font-weight:700; color:#123847; }
+
+.crm-gozetim-pdf { max-width: 916px; margin: auto; }
+.crm-gozetim-pdf p { color: #123847 !important; }
+@media print {
+  .crm-gozetim-pdf div { overflow: visible !important; padding: 0 !important; }
+  .crm-gozetim-pdf canvas { margin: 0 !important; border-radius: 0 !important; box-shadow: none !important; break-inside: avoid; }
+  .crm-gozetim-pdf canvas + canvas { break-before: page; }
+}

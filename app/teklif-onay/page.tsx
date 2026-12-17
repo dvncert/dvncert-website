@@ -77,7 +77,7 @@ export default async function TeklifOnay({ searchParams }: { searchParams: Promi
           </section>
         </div>
       )}
-      <TeklifBelgesi t={t} musteri={musteri} />
+      <TeklifBelgesi dis t={t} musteri={musteri} />
       <div className="crm-yazdirma" style={{ marginTop: 16 }}>
         {durum === "gonderildi" && (
           <YanitFormu bilgi={mevcutBilgi(musteri, t.detay)} id={t.id} revizyon={t.revizyon} gozetim={t.tur === "gozetim"} />

@@ -1,4 +1,4 @@
-import { belgeTakvimi, bildirimOzeti } from "@/lib/crm/teklif";
+import DokumanCanvas from "../components/DokumanCanvas";
 import Image from "next/image";
 import { crmAyarlari } from "@/lib/crm/ayarlar";
 import { BANKA_BASLIGI, bankaSatirlari } from "@/lib/crm/banka";
@@ -31,29 +31,30 @@ function ProjePlani({ plan, baslangic }: { plan: PlanAsamasi[]; baslangic?: stri
 }
 
 /** Teklifin müşteriye giden hali. Alış fiyatı, tedarikçi ve kalem bazında fiyat burada hiçbir zaman yazılmaz; müşteri yalnızca toplamı görür. */
-export default async function TeklifBelgesi({ t, musteri }: { t: Teklif; musteri: Cari }) {
+export default async function TeklifBelgesi({ t, musteri, dis = false }: { t: Teklif; musteri: Cari; dis?: boolean }) {
   const tur = t.tur as TeklifTuru;
-  const ozet = tur === "gozetim" ? bildirimOzeti(t.kalemler, t.islenme ? t.tarih : undefined) : null;
+  if (tur === "gozetim") {
+    const yol = dis ? "/teklif-onay/pdf" : `/api/crm/teklif/${t.id}/pdf`;
+    const src = `${yol}?belge=${t.id}&v=${t.guncellenme.getTime()}`;
+    return <article aria-label={`Gözetim bildirimi ${t.no}`} className="crm-gozetim-pdf">
+      <DokumanCanvas key={src} src={src} />
+    </article>;
+  }
   const h = teklifHesapla(t);
   const d = t.detay;
   const [kase, ayar] = await Promise.all([kaseImza(), crmAyarlari()]);
   const banka = bankaSatirlari(ayar);
   const sartlar = (t.sartlar ?? "").split("\n").map((x) => x.trim()).filter(Boolean);
   return (
-    <article className={ozet ? "crm-teklif bildirim" : "crm-teklif"}>
+    <article className="crm-teklif">
       <header>
         <Image src="/logo.webp" alt="DVN Cert" width={180} height={99} priority style={{ height: 58, width: "auto" }} />
         <div>
-          <h1>{ozet?.baslik ?? teklifBasligi(tur)}</h1>
+          <h1>{teklifBasligi(tur)}</h1>
           <p>{t.no}{t.revizyon ? ` · Revizyon ${t.revizyon}` : ""}</p>
         </div>
       </header>
 
-      {ozet && <aside className="bildirim-ozet">
-        <div>{ozet.ad}<strong>{tarihYaz(ozet.tarih)}</strong>{ozet.kalan}</div>
-        <div><strong>Ödeme gecikirse ne olur?</strong>{ozet.surec}</div>
-        <footer>{ozet.eylem}</footer>
-      </aside>}
       <div className="taraflar">
         <div>
           <span>Müşteri</span>
@@ -68,7 +69,7 @@ export default async function TeklifBelgesi({ t, musteri }: { t: Teklif; musteri
         </div>
         <dl>
           <div><dt>Teklif tarihi</dt><dd>{tarihYaz(t.tarih)}</dd></div>
-          <div><dt>{ozet ? "Teklifin son günü" : "Geçerlilik"}</dt><dd>{tarihYaz(t.gecerlilik)}</dd></div>
+          <div><dt>Geçerlilik</dt><dd>{tarihYaz(t.gecerlilik)}</dd></div>
           {t.hazirlayan && <div><dt>Hazırlayan</dt><dd>{t.hazirlayan}</dd></div>}
         </dl>
       </div>
@@ -98,14 +99,13 @@ export default async function TeklifBelgesi({ t, musteri }: { t: Teklif; musteri
       {tur === "danismanlik" && d.plan && <section><h2>Proje planı</h2><ProjePlani plan={d.plan} baslangic={d.baslangic} /></section>}
 
       <section>
-        <h2>{ozet ? "İşlem takvimi ve toplam bedel" : "Hizmet ve bedel"}</h2>
+        <h2>Hizmet ve bedel</h2>
         <table>
           <thead>
             {tur === "sistem" && <tr><th>Standart</th><th>Akreditasyon</th></tr>}
             {tur === "urun" && <tr><th>Yönetmelik</th><th>Ürün</th></tr>}
             {tur === "egitim" && <tr><th>Eğitim</th><th className="sayi">Miktar</th></tr>}
             {(tur === "danismanlik" || tur === "denetim") && <tr><th>Hizmet</th></tr>}
-            {tur === "gozetim" && <tr><th>Belge</th><th>İşlem</th><th className="sayi">Planlanan tarih</th></tr>}
           </thead>
           <tbody>
             {t.kalemler.map((k, i) => (
@@ -113,7 +113,6 @@ export default async function TeklifBelgesi({ t, musteri }: { t: Teklif; musteri
                 <td><b>{k.ad}</b>{k.sure && <small>Süre: {k.sure}</small>}</td>
                 {tur === "sistem" && <td>{k.akreditasyon || AKREDITESIZ}</td>}
                 {tur === "urun" && <td>{k.urun}{(k.marka || k.tip) && <small>{[k.marka && `Marka: ${k.marka}`, k.tip && `Model / tip: ${k.tip}`].filter(Boolean).join(" · ")}</small>}</td>}
-                {tur === "gozetim" && <><td>{k.islem}{k.belgeBitis && <small>Geçerlilik sonu {tarihYaz(k.belgeBitis)} · {belgeTakvimi({ ...k, planlanan: undefined }, t.islenme ? t.tarih : undefined).kalan}</small>}</td><td className="sayi">{tarihYaz(k.planlanan)}</td></>}
                 {tur === "egitim" && <td className="sayi">{k.miktar} {BIRIMLER[k.birim]}</td>}
               </tr>
             ))}
