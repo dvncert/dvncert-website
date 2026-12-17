@@ -24,6 +24,9 @@ function resendClient(): Resend | null {
   return _resend;
 }
 
+/** Geçersiz adres yazılırsa Resend e-postayı reddeder; gönderi yine de bize ulaşsın. */
+const yanitAdresi = (e = "") => (/^[^\s@<>,;:"]+@[^\s@<>,;:"]+\.[^\s@<>,;:"]+$/.test(e.trim()) ? { replyTo: e.trim() } : {});
+
 export type IletisimEposta = {
   ad?: string;
   email?: string;
@@ -113,7 +116,7 @@ export async function iletisimEpostaGonder(p: IletisimEposta): Promise<boolean> 
       subject: `[${onek}] ${konu}`,
       html,
       text,
-      ...(p.email?.trim() ? { replyTo: p.email.trim() } : {}),
+      ...yanitAdresi(p.email),
     });
     if (error) {
       console.error("iletisimEpostaGonder Resend hatası:", error);
@@ -190,7 +193,7 @@ export async function kariyerEpostaGonder(
       subject: `[Kariyer] ${pozisyon}`,
       html,
       text,
-      ...(p.email?.trim() ? { replyTo: p.email.trim() } : {}),
+      ...yanitAdresi(p.email),
       // Resend SDK isteği JSON.stringify ile serialize ediyor; ham Buffer verilirse
       // {"type":"Buffer","data":[...]} olur ve API dosyayı tanımaz. base64 string ver.
       ...(dosya ? { attachments: [{ filename: dosya.ad, content: dosya.veri.toString("base64") }] } : {}),

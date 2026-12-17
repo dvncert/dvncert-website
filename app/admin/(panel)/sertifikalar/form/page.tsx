@@ -1,3 +1,4 @@
+import { panelOturumu } from "@/lib/crm/yetki";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { asc, eq } from "drizzle-orm";
@@ -14,6 +15,7 @@ const hucre: CSSProperties = { padding: "8px 12px", textAlign: "left", verticalA
 const linkBtn: CSSProperties = { background: "none", border: "none", padding: 0, cursor: "pointer", fontSize: 13, fontWeight: 500 };
 
 export default async function SertifikaGrubuForm({ searchParams }: { searchParams: Promise<{ id?: string; ok?: string }> }) {
+  await panelOturumu();
   const { id, ok } = await searchParams;
   const grup = id ? (await db.select().from(egitimSertifikaGruplari).where(eq(egitimSertifikaGruplari.id, Number(id))))[0] : null;
   const sertifikalar = grup

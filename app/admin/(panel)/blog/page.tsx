@@ -1,3 +1,4 @@
+import { panelOturumu } from "@/lib/crm/yetki";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { desc } from "drizzle-orm";
@@ -11,6 +12,7 @@ import { blogSil } from "../actions";
 const hucre: CSSProperties = { padding: "10px 12px", textAlign: "left", verticalAlign: "top" };
 
 export default async function BlogListe() {
+  await panelOturumu();
   const rows = await db.select().from(blogYazilari).orderBy(desc(blogYazilari.tarih));
 
   return (

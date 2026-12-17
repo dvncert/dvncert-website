@@ -5,6 +5,8 @@ import type { NextAuthConfig } from "next-auth";
  * DB sorgulu Credentials sağlayıcısı auth.ts'te (Node) tanımlıdır.
  */
 export const authConfig = {
+  // Kullanılmayan oturum 7 günde kapanır; panel kullanıldıkça süre yenilenir.
+  session: { strategy: "jwt", maxAge: 7 * 24 * 60 * 60 },
   pages: {
     signIn: "/admin/giris",
   },

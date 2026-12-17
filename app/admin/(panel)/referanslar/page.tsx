@@ -1,3 +1,4 @@
+import { panelOturumu } from "@/lib/crm/yetki";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { desc, sql } from "drizzle-orm";
@@ -10,6 +11,7 @@ import { referansSil } from "../actions";
 const hucre: CSSProperties = { padding: "10px 12px", textAlign: "left", verticalAlign: "middle" };
 
 export default async function ReferanslarListe() {
+  await panelOturumu();
   const rows = await db
     .select({
       id: referanslar.id,

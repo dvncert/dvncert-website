@@ -1,3 +1,4 @@
+import { panelOturumu } from "@/lib/crm/yetki";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { asc, sql } from "drizzle-orm";
@@ -11,6 +12,7 @@ import { ORG_USTYONETIM, ORG_KOMITELER, ORG_BIRIM_POZISYONLARI, ORG_POZISYONLARI
 const hucre: CSSProperties = { padding: "10px 12px", textAlign: "left", verticalAlign: "middle" };
 
 export default async function EkipYonetim({ searchParams }: { searchParams: Promise<{ id?: string }> }) {
+  await panelOturumu();
   const { id } = await searchParams;
   const rows = await db
     .select({

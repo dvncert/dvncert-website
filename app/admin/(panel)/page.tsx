@@ -1,3 +1,4 @@
+import { panelOturumu } from "@/lib/crm/yetki";
 import { Suspense } from "react";
 import Link from "next/link";
 import { sql } from "drizzle-orm";
@@ -113,6 +114,7 @@ const gruplar: { baslik: string; kartlar: Kart[] }[] = [
 ];
 
 export default async function Panel() {
+  await panelOturumu();
   const [d, b, e, y, r, g, sr] = await Promise.all([
     say(duyurular),
     say(blogYazilari),

@@ -1,3 +1,4 @@
+import { panelOturumu } from "@/lib/crm/yetki";
 import Link from "next/link";
 import { eq, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
@@ -13,6 +14,7 @@ function dt(d: Date | null): string {
 }
 
 export default async function EtkinlikForm({ searchParams }: { searchParams: Promise<{ id?: string }> }) {
+  await panelOturumu();
   const { id } = await searchParams;
   const mevcut = id
     ? (

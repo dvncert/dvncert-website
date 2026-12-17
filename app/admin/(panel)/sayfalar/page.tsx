@@ -1,3 +1,4 @@
+import { panelOturumu } from "@/lib/crm/yetki";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { desc } from "drizzle-orm";
@@ -11,6 +12,7 @@ import SilButonu from "../_SilButonu";
 const hucre: CSSProperties = { padding: "10px 12px", textAlign: "left", verticalAlign: "middle" };
 
 export default async function OzelSayfalarListe() {
+  await panelOturumu();
   const rows = await db.select().from(ozelSayfalar).orderBy(desc(ozelSayfalar.id));
 
   return (

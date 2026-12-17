@@ -1,3 +1,4 @@
+import { panelOturumu } from "@/lib/crm/yetki";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { asc, sql } from "drizzle-orm";
@@ -10,6 +11,7 @@ import SilButonu from "../_SilButonu";
 const hucre: CSSProperties = { padding: "10px 12px", textAlign: "left", verticalAlign: "middle" };
 
 export default async function LogoYonetim({ searchParams }: { searchParams: Promise<{ id?: string }> }) {
+  await panelOturumu();
   const { id } = await searchParams;
   const rows = await db
     .select({

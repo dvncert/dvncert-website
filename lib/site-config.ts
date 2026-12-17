@@ -82,7 +82,7 @@ export const siteConfig = {
     instagram: "https://www.instagram.com/dvncertification/",
   },
 
-  // Google İşletme Profili (yönetici: utkusaygi@gmail.com). CID ve Knowledge
+  // Google İşletme Profili. CID ve Knowledge
   // Graph kimliği Haritalar kaydından alınmıştır; schema sameAs/hasMap'te kullanılır.
   googleIsletme: {
     haritaUrl: "https://maps.google.com/?cid=721326908128488265",

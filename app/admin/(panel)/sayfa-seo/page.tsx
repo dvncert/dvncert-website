@@ -1,3 +1,4 @@
+import { panelOturumu } from "@/lib/crm/yetki";
 import { eq, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { sayfaSeo } from "@/lib/db/schema";
@@ -33,6 +34,7 @@ export default async function SayfaSeoYonetim({
 }: {
   searchParams: Promise<{ yol?: string; ok?: string }>;
 }) {
+  await panelOturumu();
   const sp = await searchParams;
   const yol = sp.yol ?? "/";
   const sayfa = SAYFA_LISTESI.find((s) => s.yol === yol);

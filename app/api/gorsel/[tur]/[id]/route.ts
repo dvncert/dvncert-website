@@ -20,7 +20,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ tur: st
     veri = (await db.select({ v: sayfaSeo.kapakVeri }).from(sayfaSeo).where(eq(sayfaSeo.yol, yol)).limit(1))[0]?.v;
   } else {
     const n = Number(id);
-    if (!Number.isFinite(n)) return new Response("Geçersiz id", { status: 400 });
+    if (!Number.isInteger(n) || n < 1 || n > 2_147_483_647) return new Response("Geçersiz id", { status: 400 });
 
     if (tur === "referans") {
       veri = (await db.select({ v: referanslar.logoVeri }).from(referanslar).where(eq(referanslar.id, n)).limit(1))[0]?.v;

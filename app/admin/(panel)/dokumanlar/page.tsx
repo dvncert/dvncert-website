@@ -1,3 +1,4 @@
+import { panelOturumu } from "@/lib/crm/yetki";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { asc, sql } from "drizzle-orm";
@@ -12,6 +13,7 @@ const hucre: CSSProperties = { padding: "10px 12px", textAlign: "left", vertical
 const KATEGORILER = ["Politikalar", "Talimatlar", "Prosedürler", "Formlar", "Diğer"];
 
 export default async function DokumanYonetim({ searchParams }: { searchParams: Promise<{ id?: string }> }) {
+  await panelOturumu();
   const { id } = await searchParams;
   const rows = await db
     .select({

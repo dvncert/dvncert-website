@@ -1,3 +1,4 @@
+import { panelOturumu } from "@/lib/crm/yetki";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { desc, eq, ilike, or, sql } from "drizzle-orm";
@@ -11,6 +12,7 @@ import { sertifikaGrubuSil } from "./actions";
 const hucre: CSSProperties = { padding: "10px 12px", textAlign: "left", verticalAlign: "top" };
 
 export default async function SertifikalarListe({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+  await panelOturumu();
   const { q = "" } = await searchParams;
   const arama = q.trim();
 

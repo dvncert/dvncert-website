@@ -1,3 +1,4 @@
+import { panelOturumu } from "@/lib/crm/yetki";
 import Link from "next/link";
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
@@ -11,6 +12,7 @@ export default async function OzelSayfaDuzenle({
 }: {
   searchParams: Promise<{ id?: string; sablon?: string }>;
 }) {
+  await panelOturumu();
   const sp = await searchParams;
 
   // Mevcut sayfa yükle (id varsa) veya yeni şablonu hazırla

@@ -1,3 +1,4 @@
+import { panelOturumu } from "@/lib/crm/yetki";
 import { inArray } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { siteAyarlari } from "@/lib/db/schema";
@@ -10,6 +11,7 @@ export default async function SiteAyarlariPage({
 }: {
   searchParams: Promise<{ ok?: string }>;
 }) {
+  await panelOturumu();
   const { ok } = await searchParams;
 
   const rows = await db

@@ -1,3 +1,4 @@
+import { panelOturumu } from "@/lib/crm/yetki";
 import { eq, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { sayfaBloklari, sayfaSeo } from "@/lib/db/schema";
@@ -10,6 +11,7 @@ export default async function SayfaIcerikYonetim({
 }: {
   searchParams: Promise<{ yol?: string; ok?: string; kapakok?: string; kapakhata?: string }>;
 }) {
+  await panelOturumu();
   const sp = await searchParams;
   const yollar = Object.keys(SAYFA_ICERIK);
   const yol = sp.yol && yollar.includes(sp.yol) ? sp.yol : yollar[0];

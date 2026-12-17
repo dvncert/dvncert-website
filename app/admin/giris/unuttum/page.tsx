@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
-import { sifreMailiGonder } from "@/lib/sifre";
+import { istekAdresi } from "@/lib/istemci";
+import { sifreIstegiSayilir, sifreMailiGonder } from "@/lib/sifre";
 import { Alan, AltBaglanti, Cerceve, Dugme, FORM, Kutu } from "../_Cerceve";
 
 export const metadata: Metadata = { title: "Şifremi Unuttum", robots: { index: false, follow: false } };
@@ -11,7 +12,8 @@ async function iste(fd: FormData) {
   const deger = fd.get("email");
   const email = typeof deger === "string" ? deger.trim().toLowerCase() : "";
   // Yanıttan sonra gönderilir: kayıtlı adres, yanıtın süresinden de anlaşılmaz.
-  if (email) after(() => sifreMailiGonder(email));
+  const ip = await istekAdresi();
+  if (email && email.length <= 255) after(async () => { if (await sifreIstegiSayilir(ip)) await sifreMailiGonder(email); });
   redirect("/admin/giris/unuttum?durum=istendi");
 }
 

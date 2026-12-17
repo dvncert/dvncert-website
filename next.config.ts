@@ -1,6 +1,27 @@
 import type { NextConfig } from "next";
 
+/**
+ * Yönetim alanı ve müşteriye özel sayfalar: dışarıdan betik yüklenemez, dışarıya veri gönderilemez.
+ * Google etiketi de burada çalışmaz; müşteri adları ve sayfa adresleri istatistiklere gitmez.
+ * (Next.js sayfa içi betik kullandığı için 'unsafe-inline' gerekir; 'unsafe-eval' yalnızca geliştirmede.)
+ */
+const OZEL_ALAN_CSP = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https://www.dvncert.com",
+  "font-src 'self' data:",
+  "connect-src 'self'",
+  // Paraşüt bağlantısı, form gönderiminden sonra Paraşüt'ün giriş sayfasına yönlenir.
+  "form-action 'self' https://id.parasut.com",
+  "base-uri 'self'",
+  "object-src 'none'",
+  "frame-ancestors 'self'",
+].join("; ");
+
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
+
   // Teklif PDF'i: pdfkit kendi veri dosyalarını okur; yazı tipi ve logo çalışma anında diskten alınır.
   serverExternalPackages: ["pdfkit"],
   outputFileTracingIncludes: { "/*": ["./lib/crm/yazi/*.ttf", "./public/logo.png"] },
@@ -29,6 +50,8 @@ const nextConfig: NextConfig = {
   // talimatı olarak /dokumanlar altında yayımlanıyor.
   async redirects() {
     return [
+      // Sitenin Vercel'deki ikinci adresi (arama motorunda kopya içerik, panele ikinci kapı). Zamanlanmış görevler hariç.
+      { source: "/:yol((?!api/gorev).*)", has: [{ type: "host", value: "dvncert-website.vercel.app" }], destination: "https://www.dvncert.com/:yol", permanent: true },
       { source: "/marka-ve-logo-kullanimi", destination: "/logolarimiz", permanent: true },
       { source: "/belgelendirme-kurallari", destination: "/dokumanlar", permanent: true },
       // Yeniden adlandırılan/kaldırılan eski duyuru URL'leri (GSC 404) — SEO değeri
@@ -68,6 +91,13 @@ const nextConfig: NextConfig = {
             key: "Content-Security-Policy",
             value: "base-uri 'self'; object-src 'none'; frame-ancestors 'self'",
           },
+        ],
+      },
+      {
+        source: "/:alan(admin|crm|teklif-onay|mutabakat)/:yol*",
+        headers: [
+          { key: "Content-Security-Policy", value: OZEL_ALAN_CSP },
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
         ],
       },
     ];

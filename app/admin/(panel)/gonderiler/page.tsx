@@ -1,3 +1,4 @@
+import { panelOturumu } from "@/lib/crm/yetki";
 import { desc, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { formGonderileri } from "@/lib/db/schema";
@@ -16,6 +17,7 @@ function tarihBicim(d: Date | string): string {
 }
 
 export default async function GonderilerListe() {
+  await panelOturumu();
   // bytea dosyaVeri'yi listeye çekmeyiz; yalnızca var/yok bilgisini alırız.
   const rows = await db
     .select({

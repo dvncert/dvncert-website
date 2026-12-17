@@ -1,3 +1,4 @@
+import { panelOturumu } from "@/lib/crm/yetki";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { asc } from "drizzle-orm";
@@ -10,6 +11,7 @@ import { egitimTanimiKaydet, egitimTanimiSil } from "../actions";
 const hucre: CSSProperties = { padding: "8px 12px", textAlign: "left", verticalAlign: "middle" };
 
 export default async function EgitimTanimlari({ searchParams }: { searchParams: Promise<{ hata?: string }> }) {
+  await panelOturumu();
   const { hata } = await searchParams;
   const tanimlar = await db.select().from(egitimTanimlari).orderBy(asc(egitimTanimlari.sira), asc(egitimTanimlari.ad));
   const sonrakiSira = (tanimlar.at(-1)?.sira ?? 0) + 10;

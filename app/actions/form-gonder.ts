@@ -5,6 +5,7 @@ import { and, eq, gte, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { formGonderileri } from "@/lib/db/schema";
 import { iletisimEpostaGonder, kariyerEpostaGonder } from "@/lib/email";
+import { istekAdresi } from "@/lib/istemci";
 import { sifrele } from "@/lib/kripto";
 
 export type FormGonderiPayload = {
@@ -21,12 +22,25 @@ export type FormGonderiPayload = {
   _ts?: number;
 };
 
-/** Vercel/Cloudflare ortamlarında istemci IP'sini header'lardan çıkarır. */
-async function istemciIp(): Promise<string | null> {
-  const h = await headers();
-  const f = h.get("x-forwarded-for");
-  if (f) return f.split(",")[0]?.trim() ?? null;
-  return h.get("x-real-ip") ?? h.get("cf-connecting-ip");
+const TIPLER = new Set<string>(["iletisim", "sikayet", "kariyer", "sertifika-dogrulama", "egitim-kayit", "bulten"] satisfies FormGonderiPayload["tip"][]);
+
+/** Bu uç dışarıya açıktır ve tarayıcı dışından da çağrılabilir: tür denetimi gövdede yapılır, uzunluklar sınırlanır. */
+function metin(v: unknown, enFazla: number): string {
+  return typeof v === "string" ? v.replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "").trim().slice(0, enFazla) : "";
+}
+const tekSatir = (v: unknown, enFazla: number) => metin(v, enFazla).replace(/\s+/g, " ");
+
+function ekVeriTemizle(v: unknown): Record<string, string> | null {
+  if (!v || typeof v !== "object" || Array.isArray(v)) return null;
+  const l = Object.entries(v).slice(0, 10).map(([k, d]) => [tekSatir(k, 40), metin(d, 500)]);
+  return l.length ? Object.fromEntries(l) : null;
+}
+
+/** Toplu gönderimde e-posta kotası tükenmesin: saatlik sınırdan sonra gönderiler yalnızca panele yazılır. */
+const SAATLIK_EPOSTA = 60;
+async function epostaSiniriDoldu(): Promise<boolean> {
+  const [r] = await db.select({ c: sql<number>`count(*)::int` }).from(formGonderileri).where(gte(formGonderileri.olusturulma, new Date(Date.now() - 3_600_000)));
+  return r.c > SAATLIK_EPOSTA;
 }
 
 /** Son N dakikada bu IP'den kaç gönderi yapıldığını sayar. */
@@ -51,8 +65,9 @@ const SPAM_OK = { ok: true as const }; // bot'un başarılı sanması için sess
  * Hata olursa { ok: false } döner.
  */
 export async function formGonderAction(payload: FormGonderiPayload): Promise<{ ok: boolean }> {
+  if (!payload || typeof payload !== "object" || !TIPLER.has(payload.tip)) return { ok: false };
   // 1) Honeypot: bot bu alanı doldurur, gerçek kullanıcı boş bırakır.
-  if (payload._honeypot && payload._honeypot.trim() !== "") {
+  if (metin(payload._honeypot, 10)) {
     return SPAM_OK;
   }
 
@@ -64,25 +79,30 @@ export async function formGonderAction(payload: FormGonderiPayload): Promise<{ o
   }
 
   // 3) IP rate limit
-  const ip = await istemciIp();
-  if (ip) {
-    const sayi = await ipGonderiSayisi(ip, 10);
-    if (sayi >= 5) return { ok: false }; // 10dk'da 5 gönderi limit
-  }
+  const ip = await istekAdresi();
+  if ((await ipGonderiSayisi(ip, 10)) >= 5) return { ok: false }; // 10dk'da 5 gönderi limit
 
-  const h = await headers();
-  const ua = h.get("user-agent");
+  const ua = (await headers()).get("user-agent")?.slice(0, 500);
+  const form = {
+    tip: payload.tip,
+    ad: tekSatir(payload.ad, 200),
+    email: tekSatir(payload.email, 255),
+    telefon: tekSatir(payload.telefon, 60),
+    konu: tekSatir(payload.konu, 300),
+    mesaj: metin(payload.mesaj, 5000),
+    ekVeri: ekVeriTemizle(payload.ekVeri),
+  };
 
   try {
     await db.insert(formGonderileri).values({
-      tip: payload.tip,
-      ad: payload.ad?.trim() || null,
-      email: payload.email?.trim() || null,
-      telefon: payload.telefon?.trim() || null,
-      konu: payload.konu?.trim() || null,
-      mesaj: payload.mesaj?.trim() || null,
-      ekVeri: payload.ekVeri ?? null,
-      ip: ip ?? null,
+      tip: form.tip,
+      ad: form.ad || null,
+      email: form.email || null,
+      telefon: form.telefon || null,
+      konu: form.konu || null,
+      mesaj: form.mesaj || null,
+      ekVeri: form.ekVeri,
+      ip,
       userAgent: ua ?? null,
     });
   } catch (e) {
@@ -92,15 +112,7 @@ export async function formGonderAction(payload: FormGonderiPayload): Promise<{ o
 
   // Tüm form türlerini info@dvncert.com'a e-posta olarak ilet.
   // E-posta başarısız olsa bile gönderi DB'ye yazıldığı için { ok: true } döneriz.
-  await iletisimEpostaGonder({
-    tip: payload.tip,
-    ad: payload.ad,
-    email: payload.email,
-    telefon: payload.telefon,
-    konu: payload.konu,
-    mesaj: payload.mesaj,
-    ekVeri: payload.ekVeri,
-  });
+  if (!(await epostaSiniriDoldu())) await iletisimEpostaGonder(form);
 
   return { ok: true };
 }
@@ -108,19 +120,18 @@ export async function formGonderAction(payload: FormGonderiPayload): Promise<{ o
 // ============ KARİYER BAŞVURUSU (dosya yüklemeli) ============
 
 const KARIYER_MAKS_BAYT = 4 * 1024 * 1024; // 4MB (Vercel serverless gövde limiti ~4.5MB)
-const KARIYER_IZINLI_MIME = new Set([
-  "application/pdf",
-  "application/msword",
-  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-  "application/vnd.ms-excel",
-  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-]);
-const KARIYER_IZINLI_UZANTI = new Set(["pdf", "doc", "docx", "xls", "xlsx"]);
+/** Uzantı → kaydedilecek tür ve dosyanın ilk baytları. Tarayıcının bildirdiği tür kullanılmaz: gönderen istediğini yazabilir. */
+const ZIP = (b: Buffer) => b.subarray(0, 2).toString("latin1") === "PK";
+const OLE = (b: Buffer) => b.subarray(0, 4).toString("hex") === "d0cf11e0";
+const KARIYER_TURLERI: Record<string, [string, (b: Buffer) => boolean]> = {
+  pdf: ["application/pdf", (b) => b.subarray(0, 1024).includes("%PDF-")],
+  doc: ["application/msword", (b) => OLE(b) || ZIP(b) || b.subarray(0, 5).toString("latin1") === "{\\rtf"],
+  docx: ["application/vnd.openxmlformats-officedocument.wordprocessingml.document", ZIP],
+  xls: ["application/vnd.ms-excel", (b) => OLE(b) || ZIP(b)],
+  xlsx: ["application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", ZIP],
+};
 
-function fdStr(fd: FormData, k: string): string {
-  const v = fd.get(k);
-  return typeof v === "string" ? v.trim() : "";
-}
+const fdStr = (fd: FormData, k: string, enFazla = 255) => tekSatir(fd.get(k), enFazla);
 
 /**
  * İdari pozisyon kariyer başvurusu — CV dosyası (PDF/DOCX/XLSX) yüklemeli.
@@ -143,10 +154,9 @@ export async function kariyerBasvuruGonderAction(
   }
 
   // 3) IP rate limit
-  const ip = await istemciIp();
-  if (ip) {
-    const sayi = await ipGonderiSayisi(ip, 10);
-    if (sayi >= 5) return { ok: false, hata: "Çok fazla deneme. Lütfen birkaç dakika sonra tekrar deneyin." };
+  const ip = await istekAdresi();
+  if ((await ipGonderiSayisi(ip, 10)) >= 5) {
+    return { ok: false, hata: "Çok fazla deneme. Lütfen birkaç dakika sonra tekrar deneyin." };
   }
 
   // 4) Dosya doğrulama (opsiyonel ama varsa geçerli olmalı)
@@ -157,25 +167,21 @@ export async function kariyerBasvuruGonderAction(
       return { ok: false, hata: "Dosya boyutu 4 MB'ı aşamaz." };
     }
     const uzanti = (dosyaEntry.name.split(".").pop() ?? "").toLowerCase();
-    const mime = dosyaEntry.type || "";
-    if (!KARIYER_IZINLI_MIME.has(mime) && !KARIYER_IZINLI_UZANTI.has(uzanti)) {
+    const tur = Object.hasOwn(KARIYER_TURLERI, uzanti) ? KARIYER_TURLERI[uzanti] : null;
+    const veri = Buffer.from(await dosyaEntry.arrayBuffer());
+    if (!tur || !tur[1](veri)) {
       return { ok: false, hata: "Yalnızca PDF, Word (.doc/.docx) veya Excel (.xls/.xlsx) dosyaları yüklenebilir." };
     }
-    dosya = {
-      veri: Buffer.from(await dosyaEntry.arrayBuffer()),
-      mime: mime || "application/octet-stream",
-      ad: dosyaEntry.name,
-    };
+    dosya = { veri, mime: tur[0], ad: dosyaEntry.name.replace(/[\\/"\u0000-\u001f]/g, "_").slice(-200) };
   }
 
   const pozisyon = fdStr(formData, "pozisyon");
   const ad = fdStr(formData, "ad");
   const email = fdStr(formData, "email");
-  const telefon = fdStr(formData, "telefon");
-  const mesaj = fdStr(formData, "mesaj");
+  const telefon = fdStr(formData, "telefon", 60);
+  const mesaj = metin(formData.get("mesaj"), 5000);
 
-  const h = await headers();
-  const ua = h.get("user-agent");
+  const ua = (await headers()).get("user-agent")?.slice(0, 500);
 
   try {
     await db.insert(formGonderileri).values({
@@ -191,7 +197,7 @@ export async function kariyerBasvuruGonderAction(
       dosyaVeri: dosya ? sifrele(dosya.veri) : null,
       dosyaMime: dosya?.mime ?? null,
       dosyaAdi: dosya?.ad ?? null,
-      ip: ip ?? null,
+      ip,
       userAgent: ua ?? null,
     });
   } catch (e) {
@@ -200,10 +206,9 @@ export async function kariyerBasvuruGonderAction(
   }
 
   // E-posta (Resend yoksa sessizce atlanır).
-  await kariyerEpostaGonder(
-    { ad, email, telefon, pozisyon, mesaj },
-    dosya ? { veri: dosya.veri, ad: dosya.ad } : undefined,
-  );
+  if (!(await epostaSiniriDoldu())) {
+    await kariyerEpostaGonder({ ad, email, telefon, pozisyon, mesaj }, dosya ? { veri: dosya.veri, ad: dosya.ad } : undefined);
+  }
 
   return { ok: true };
 }

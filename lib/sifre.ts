@@ -1,7 +1,7 @@
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import bcrypt from "bcryptjs";
-import { and, asc, eq, isNull, lt, or } from "drizzle-orm";
+import { and, asc, count, eq, gte, isNull, lt, or } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { db } from "@/lib/db";
 import { adminKullanicilar, girisDenemeleri } from "@/lib/db/schema";
@@ -28,6 +28,14 @@ function imza(k: Kullanici, bitis: number): string {
   const anahtar = process.env.AUTH_SECRET;
   if (!anahtar) throw new Error("AUTH_SECRET tanımlı değil");
   return createHmac("sha256", anahtar).update(JSON.stringify(["sifre-baglantisi", k.id, k.email, k.sifreHash, k.sifreDegisim?.getTime() ?? 0, bitis])).digest("base64url");
+}
+
+/** Bir adresten saatte en çok 5 şifre bağlantısı istenebilir. Kayıt, hatalı giriş sayılmasın diye "başarılı" yazılır. */
+const ISTEK_KAYDI = "(şifre isteği)", SAATLIK_ISTEK = 5;
+export async function sifreIstegiSayilir(ip: string): Promise<boolean> {
+  await db.insert(girisDenemeleri).values({ ip, email: ISTEK_KAYDI, basarili: true });
+  const [r] = await db.select({ n: count() }).from(girisDenemeleri).where(and(eq(girisDenemeleri.ip, ip), eq(girisDenemeleri.email, ISTEK_KAYDI), gte(girisDenemeleri.olusturulma, new Date(Date.now() - 3_600_000))));
+  return r.n <= SAATLIK_ISTEK;
 }
 
 /** "Şifremi unuttum": adres kayıtlıysa bağlantıyı gönderir. Sonuç ekrana yansıtılmaz, hangi adresin kayıtlı olduğu anlaşılmasın. */

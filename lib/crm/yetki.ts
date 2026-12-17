@@ -9,8 +9,14 @@ export async function yetkiKontrol() {
 }
 
 /** Sayfalar için: oturum yoksa girişe yönlendirir (proxy.ts'e ek ikinci kontrol). */
-export async function oturumGerekli() {
+export async function oturumGerekli(giris = "/admin/giris?hedef=/crm") {
   const oturum = await auth();
-  if (!oturum?.user) redirect("/admin/giris?hedef=/crm");
+  if (!oturum?.user) redirect(giris);
   return oturum.user;
 }
+
+/**
+ * Site paneli sayfaları için. Layout'taki kontrol yetmez: tarayıcı sayfalar arası geçişte yalnızca sayfayı ister,
+ * layout yeniden çalışmaz. Bu yüzden her sayfa kendi kontrolünü yapar.
+ */
+export const panelOturumu = () => oturumGerekli("/admin/giris");

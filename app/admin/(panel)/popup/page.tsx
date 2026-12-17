@@ -1,3 +1,4 @@
+import { panelOturumu } from "@/lib/crm/yetki";
 import { asc, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { popup } from "@/lib/db/schema";
@@ -9,6 +10,7 @@ export default async function PopupPage({
 }: {
   searchParams: Promise<{ ok?: string }>;
 }) {
+  await panelOturumu();
   const { ok } = await searchParams;
 
   const mevcut = (

@@ -1,3 +1,4 @@
+import { panelOturumu } from "@/lib/crm/yetki";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { asc } from "drizzle-orm";
@@ -10,6 +11,7 @@ import SilButonu from "../_SilButonu";
 const hucre: CSSProperties = { padding: "10px 12px", textAlign: "left", verticalAlign: "top" };
 
 export default async function MenuYonetim({ searchParams }: { searchParams: Promise<{ id?: string }> }) {
+  await panelOturumu();
   const { id } = await searchParams;
   const rows = await db.select().from(ekstraMenuOgeleri).orderBy(asc(ekstraMenuOgeleri.sira), asc(ekstraMenuOgeleri.id));
   const duzenlenen = id ? rows.find((r) => r.id === Number(id)) : null;

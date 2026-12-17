@@ -1,52 +1,53 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
-import { eq, and, gte, sql } from "drizzle-orm";
+import { and, eq, gte, lt, sql } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 import { authConfig } from "./auth.config";
 import { db } from "@/lib/db";
 import { adminKullanicilar, girisDenemeleri } from "@/lib/db/schema";
+import { istemciAdresi } from "@/lib/istemci";
+import { SIFRESIZ } from "@/lib/sifre";
 
-// Brute-force koruması: IP başına 15 dakikada bu kadar başarısız denemeden
-// sonra giriş geçici kilitlenir. Tüm DB erişimi try/catch ile korunur —
-// giris_denemeleri tablosu prod'da henüz yoksa koruma devre dışı kalır ama
-// giriş normal çalışmaya devam eder (kırılmaz).
-const GIRIS_LIMIT = 8;
-const GIRIS_PENCERE_DK = 15;
+// Şifre deneme koruması (15 dakikalık pencere). Denemeler iki ayrı sınırla sayılır:
+// aynı adresten 8, aynı hesaba bütün adreslerden toplam 30 hatalı deneme.
+const PENCERE_DK = 15;
+const ADRES_SINIRI = 8;
+const HESAP_SINIRI = 30;
+/** Hesap sınırı dolduğunda, son 90 günde bu hesaba girmiş adresler yine deneyebilir: saldırı gerçek kullanıcıyı dışarıda bırakmasın. */
+const TANINMA_GUN = 90;
+const gunOnce = (n: number) => new Date(Date.now() - n * 86_400_000);
 
-/** İstekten istemci IP'sini çıkarır (Vercel/Cloudflare header'ları). */
-function girisIp(request: Request | undefined): string | null {
-  const h = request?.headers;
-  if (!h) return null;
-  const f = h.get("x-forwarded-for");
-  if (f) return f.split(",")[0]?.trim() ?? null;
-  return h.get("x-real-ip") ?? h.get("cf-connecting-ip");
-}
+/** Kayıtlı olmayan adreste de aynı süre harcansın diye karşılaştırılan özet; hiçbir şifrenin karşılığı değildir. */
+const BOS_OZET = "$2b$12$C6UzMDM.H6dfI/f/IKcEeO7ZVfFh4KxHhQeXwq9J1r5nq9r3m8l2S";
+const OZET_MALIYETI = 12;
 
-/** Son penceredeki başarısız deneme sayısı. Hata olursa 0 (koruma pasif). */
-async function basarisizDenemeSayisi(ip: string): Promise<number> {
-  const eski = new Date(Date.now() - GIRIS_PENCERE_DK * 60_000);
-  try {
-    const r = await db
-      .select({ c: sql<number>`count(*)` })
+/** Denemeyi şifreye bakılmadan önce kaydeder; aynı anda gelen istekler sınırı aşamaz. Sınır dolduysa null, değilse kaydın numarası. */
+async function denemeAc(ip: string, email: string): Promise<number | null> {
+  const [{ id }] = await db.insert(girisDenemeleri).values({ ip, email, basarili: false }).returning({ id: girisDenemeleri.id });
+  const [n] = await db
+    .select({
+      adres: sql<number>`(count(*) filter (where ${girisDenemeleri.ip} = ${ip}))::int`,
+      hesap: sql<number>`(count(*) filter (where ${girisDenemeleri.email} = ${email}))::int`,
+    })
+    .from(girisDenemeleri)
+    .where(and(eq(girisDenemeleri.basarili, false), gte(girisDenemeleri.olusturulma, new Date(Date.now() - PENCERE_DK * 60_000))));
+  let izin = n.adres <= ADRES_SINIRI;
+  if (izin && n.hesap > HESAP_SINIRI) {
+    const tanidik = await db
+      .select({ id: girisDenemeleri.id })
       .from(girisDenemeleri)
-      .where(and(eq(girisDenemeleri.ip, ip), eq(girisDenemeleri.basarili, false), gte(girisDenemeleri.olusturulma, eski)));
-    return Number(r[0]?.c ?? 0);
-  } catch {
-    return 0;
+      .where(and(eq(girisDenemeleri.ip, ip), eq(girisDenemeleri.email, email), eq(girisDenemeleri.basarili, true), gte(girisDenemeleri.olusturulma, gunOnce(TANINMA_GUN))))
+      .limit(1);
+    izin = tanidik.length > 0;
   }
-}
-
-async function girisDenemeKaydet(ip: string | null, email: string, basarili: boolean): Promise<void> {
-  try {
-    await db.insert(girisDenemeleri).values({ ip, email, basarili });
-  } catch {
-    // tablo yoksa sessizce geç — giriş akışını bozma
-  }
+  if (izin) return id;
+  // Reddedilen deneme sayılmaz; kilit, bekleyen kullanıcı yeniden denedikçe uzamasın.
+  await db.delete(girisDenemeleri).where(eq(girisDenemeleri.id, id));
+  return null;
 }
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
-  session: { strategy: "jwt" },
   callbacks: {
     ...authConfig.callbacks,
     /** Her kontrolde veritabanına bakılır: silinen kullanıcının ve şifresi değişenin açık oturumları kapanır. */
@@ -71,33 +72,22 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       authorize: async (creds, request) => {
         const email = typeof creds?.email === "string" ? creds.email.trim().toLowerCase() : "";
         const password = typeof creds?.password === "string" ? creds.password : "";
-        if (!email || !password) return null;
+        if (!email || !password || email.length > 255 || password.length > 200) return null;
 
-        const ip = girisIp(request as Request | undefined);
+        const deneme = await denemeAc(istemciAdresi((request as Request | undefined)?.headers), email);
+        if (deneme === null) return null;
 
-        // Brute-force kilidi: eşik aşıldıysa şifreyi kontrol etmeden reddet.
-        if (ip && (await basarisizDenemeSayisi(ip)) >= GIRIS_LIMIT) {
-          return null;
+        const [kullanici] = await db.select().from(adminKullanicilar).where(eq(adminKullanicilar.email, email)).limit(1);
+        const ozet = kullanici && kullanici.sifreHash !== SIFRESIZ ? kullanici.sifreHash : null;
+        const dogru = await bcrypt.compare(password, ozet ?? BOS_OZET);
+        if (!kullanici || !ozet || !dogru) return null;
+
+        await db.update(girisDenemeleri).set({ basarili: true }).where(eq(girisDenemeleri.id, deneme));
+        await db.delete(girisDenemeleri).where(lt(girisDenemeleri.olusturulma, gunOnce(2 * TANINMA_GUN)));
+        // Eski, daha zayıf özet ilk girişte güncellenir; şifre ve açık oturumlar değişmez.
+        if (bcrypt.getRounds(ozet) < OZET_MALIYETI) {
+          await db.update(adminKullanicilar).set({ sifreHash: await bcrypt.hash(password, OZET_MALIYETI) }).where(and(eq(adminKullanicilar.id, kullanici.id), eq(adminKullanicilar.sifreHash, ozet)));
         }
-
-        const rows = await db
-          .select()
-          .from(adminKullanicilar)
-          .where(eq(adminKullanicilar.email, email))
-          .limit(1);
-        const kullanici = rows[0];
-        if (!kullanici) {
-          await girisDenemeKaydet(ip, email, false);
-          return null;
-        }
-
-        const sifreDogru = bcrypt.compareSync(password, kullanici.sifreHash);
-        if (!sifreDogru) {
-          await girisDenemeKaydet(ip, email, false);
-          return null;
-        }
-
-        await girisDenemeKaydet(ip, email, true);
         return { id: String(kullanici.id), email: kullanici.email, name: kullanici.ad ?? null };
       },
     }),

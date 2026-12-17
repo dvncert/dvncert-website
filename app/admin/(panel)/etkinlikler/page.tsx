@@ -1,3 +1,4 @@
+import { panelOturumu } from "@/lib/crm/yetki";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { desc } from "drizzle-orm";
@@ -14,6 +15,7 @@ function bicim(d: Date): string {
 }
 
 export default async function EtkinliklerListe() {
+  await panelOturumu();
   const rows = await db.select().from(egitimEtkinlikleri).orderBy(desc(egitimEtkinlikleri.baslangic));
   const simdi = new Date();
 

@@ -1,3 +1,4 @@
+import { panelOturumu } from "@/lib/crm/yetki";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { desc } from "drizzle-orm";
@@ -11,6 +12,7 @@ import { duyuruSil } from "../actions";
 const hucre: CSSProperties = { padding: "10px 12px", textAlign: "left", verticalAlign: "top" };
 
 export default async function DuyurularListe() {
+  await panelOturumu();
   const rows = await db.select().from(duyurular).orderBy(desc(duyurular.tarih));
 
   return (

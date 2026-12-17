@@ -1,3 +1,4 @@
+import { panelOturumu } from "@/lib/crm/yetki";
 import Link from "next/link";
 import { eq, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
@@ -6,6 +7,7 @@ import { referansKaydet } from "../../actions";
 import { Alan, adminInput, btnBirincil, btnIkincil, SayfaBaslik } from "../../_ui";
 
 export default async function ReferansForm({ searchParams }: { searchParams: Promise<{ id?: string }> }) {
+  await panelOturumu();
   const { id } = await searchParams;
   const mevcut = id
     ? (
