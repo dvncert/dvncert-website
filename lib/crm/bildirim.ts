@@ -224,7 +224,7 @@ export async function teklifBildir(t: Teklif, musteri: Cari, p: Gonderim): Promi
     paragraflar: paragraflaraBol(p.metin),
     ...(bilgi ? {} : {
       satirlar: teklifOzeti(t, musteri.unvan),
-      buton: { ad: t.tur === "gozetim" ? GOZETIM_DUGMESI : TEKLIF_EPOSTA_DUGMESI, url: teklifUrl(p.deneme && t.tur === "gozetim" ? denemeKodu(t) : t.token) },
+      buton: { ad: t.tur === "gozetim" ? GOZETIM_DUGMESI : TEKLIF_EPOSTA_DUGMESI, url: teklifUrl(p.deneme && t.tur === "gozetim" ? await denemeKodu(t) : t.token) },
       altParagraflar: [t.tur === "gozetim" ? GOZETIM_NOTU : TEKLIF_EPOSTA_NOTU],
       banka: await bankamiz(),
       ekler: [{ ad: teklifPdfAdi(t), veri: await teklifPdf(t, musteri) }],
