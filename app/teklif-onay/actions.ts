@@ -14,17 +14,18 @@ import { cerezTeklifi, teklifEvraklari } from "@/lib/crm/teklif-veri";
 /** Müşteri yanıtı. Yalnızca ekranda gördüğü revizyon, süresi içinde ve bir kez yanıtlanabilir. */
 export async function teklifYanitla(fd: FormData) {
   const k = await cerezTeklifi();
+  const yol = k?.t.tur === "gozetim" ? "/gozetim-onay" : "/teklif-onay";
   const yanit = fd.get("yanit");
-  if (!k || k.t.id !== Number(fd.get("id")) || (yanit !== "onay" && yanit !== "red")) redirect("/teklif-onay");
+  if (!k || k.t.id !== Number(fd.get("id")) || (yanit !== "onay" && yanit !== "red")) redirect(yol);
   const oku = (ad: string, en: number) => String(fd.get(ad) ?? "").trim().slice(0, en);
   const yanitlayan = oku("adSoyad", 160);
   const yanitGorev = oku("gorev", 160);
-  if (!yanitlayan || !yanitGorev) redirect("/teklif-onay?hata=ad");
+  if (!yanitlayan || !yanitGorev) redirect(yol + "?hata=ad");
   const once = mevcutBilgi(k.musteri, k.t.detay);
   const sonra = fd.has("degisti") ? { unvan: oku("unvan", 300), merkez: oku("merkez", 3000), adresler: oku("adresler", 3000) } : once;
   const teyit = { once, sonra };
   if (yanit === "onay" && fd.has("degisti") && (!sonra.unvan || (once.merkez && !sonra.merkez) ||
-      (once.adresler && !sonra.adresler) || !farklar(teyit).length)) redirect("/teklif-onay?hata=bilgi");
+      (once.adresler && !sonra.adresler) || !farklar(teyit).length)) redirect(yol + "?hata=bilgi");
   const durum = yanit === "red" ? "reddedildi" : gerekenler(k.t.tur === "gozetim", teyit).length ? "evrak" : "onaylandi";
   const neden = yanit === "red" ? RET_NEDENLERI.find(x => x === fd.get("neden")) : undefined;
   const yanitNotu = [neden, oku("not", 1000)].filter(Boolean).join(" · ") || null;
@@ -37,15 +38,16 @@ export async function teklifYanitla(fd: FormData) {
     if (y && durum !== "evrak") await gozetimlereYansit(tx, y, durum, yanitNotu);
     return y;
   });
-  if (!t) redirect("/teklif-onay?hata=degisti");
+  if (!t) redirect(yol + "?hata=degisti");
   if (durum !== "evrak") await teklifYanitBildir(t, k.musteri);
-  redirect("/teklif-onay");
+  redirect(yol);
 }
 
 /** Müşteri yüklemeyi bitirdiğinde ekibe haber verir. Yeni evrak yoksa ya da çift tıklanırsa ikinci e-posta çıkmaz. */
 export async function evraklariIlet(fd: FormData) {
   const k = await cerezTeklifi();
-  if (!k || k.t.id !== Number(fd.get("id")) || !["evrak", "onaylandi"].includes(k.t.durum)) redirect("/teklif-onay");
+  const yol = k?.t.tur === "gozetim" ? "/gozetim-onay" : "/teklif-onay";
+  if (!k || k.t.id !== Number(fd.get("id")) || !["evrak", "onaylandi"].includes(k.t.durum)) redirect(yol);
   const { t, musteri } = k;
   const gerekli = gerekenler(t.tur === "gozetim", t.detay.teyit);
   if (t.durum === "evrak") {
@@ -64,13 +66,13 @@ export async function evraklariIlet(fd: FormData) {
 
       return onay;
     });
-    if (sonuc === "eksik") redirect("/teklif-onay?hata=eksik");
+    if (sonuc === "eksik") redirect(yol + "?hata=eksik");
     if (sonuc) await teklifEvrakBildir(sonuc, musteri, gerekli.map(([, ad]) => ad), []);
-    redirect("/teklif-onay?m=evrak");
+    redirect(yol + "?m=evrak");
   }
   const evraklar = await teklifEvraklari(t.id, musteri.id);
   const yeni = evraklar.filter((e) => e.teklifId === t.id && (!t.evrakBildirimi || e.olusturulma > t.evrakBildirimi));
-  if (!yeni.length) redirect("/teklif-onay");
+  if (!yeni.length) redirect(yol);
   const [ok] = await db
     .update(crmTeklifler)
     .set({ evrakBildirimi: new Date() })
@@ -80,5 +82,5 @@ export async function evraklariIlet(fd: FormData) {
     const var_ = new Set(evraklar.map((e) => e.tur));
     await teklifEvrakBildir(t, musteri, yeni.map((e) => `${e.ad} (${e.dosyaAdi})`), gerekli.filter(([tur]) => !var_.has(tur)).map(([, ad]) => ad));
   }
-  redirect("/teklif-onay?m=evrak");
+  redirect(yol + "?m=evrak");
 }

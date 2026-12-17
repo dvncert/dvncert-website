@@ -1,4 +1,5 @@
-import { ODEME_SURECI } from "./teklif";
+
+import { GOZETIM_DUGMESI, GOZETIM_NOTU } from "./gozetim-eposta";
 import { EKSTRE_DUGMESI, EKSTRE_NOTU } from "./ekstre";
 import { dbKurus, paraYaz, tarihYaz } from "./hesap";
 import { TEKLIF_EPOSTA_DUGMESI, TEKLIF_EPOSTA_NOTU } from "./teklif";
@@ -20,6 +21,8 @@ export const ALANLAR = {
   teklifTuru: ["Teklif türü", "Sistem Belgelendirme"],
   gecerlilik: ["Teklifin son günü", "15.01.2027"],
   standart: ["Standart (birden çoksa virgülle)", "ISO 9001:2015"],
+  bildirimKonusu: ["Bildirim konusu", "Gözetim Bildirimi ve Belgelendirme Sürecinin Devamı"],
+  bildirimGirisi: ["Alıcıya göre giriş", "Firmanız adına düzenlenen sertifikaların güncel takvimini aşağıda bilgilerinize sunarız."],
   belgeTakvimi: ["Belge tarihleri ve kalan gün", "ISO 9001 · Geçerlilik sonu 15.12.2027 · 60 gün kaldı"],
   odemeRicasi: ["Ödeme hatırlatması", "Ödemenizi geçerlilik süresi dolmadan tamamlamanızı rica ederiz."],
   gozetimTarihi: ["En yakın gözetim ya da yenileme tarihi", "15.12.2027"],
@@ -49,8 +52,8 @@ const TEKLIF = {
   satirlar: [["Teklif no", "TKF-2026-0001"], FIRMA, ["Konu", "ISO 9001:2015 · UAF\nISO 14001:2015 · UAF"], ["Toplam", "35.000,00 TL + KDV"], ["Geçerlilik", "15.01.2027"]],
 } satisfies Partial<Tanim>;
 const GOZETIM = {
-  kime: "musteri", alanlar: ["yetkili", "firma", "standart", "belgeTakvimi", "odemeRicasi", "gozetimTarihi", "teklifNo", "gecerlilik"], dugme: TEKLIF_EPOSTA_DUGMESI, dipnot: TEKLIF_EPOSTA_NOTU, ek: "Fiyatlı bildirimin PDF'i", kutu: "teklif", banka: true, baslik: "Gözetim ve yenileme yazısı",
-  satirlar: [["Teklif no", "TKF-2026-0001"], FIRMA, ["Konu", "ISO 9001:2015 · UAF · 1. gözetim 15.12.2027\nISO 14001:2015 · UAF · 1. gözetim 15.12.2027"], ["Toplam", "20.000,00 TL + KDV"], ["Geçerlilik", "15.01.2027"]],
+  kime: "musteri", alanlar: ["yetkili", "firma", "standart", "bildirimKonusu", "bildirimGirisi", "belgeTakvimi", "odemeRicasi", "gozetimTarihi", "teklifNo", "gecerlilik"], dugme: GOZETIM_DUGMESI, dipnot: GOZETIM_NOTU, ek: "Fiyatlı bildirimin PDF'i", kutu: "teklif", banka: true, baslik: "Gözetim ve yenileme yazısı",
+  satirlar: [["Bildirim no", "GZT-26-001"], FIRMA, ["Konu", "ISO 9001:2015 · 1. gözetim 15.12.2027"], ["Toplam", "20.000,00 TL + KDV"], ["Geçerlilik", "15.01.2027"]],
 } satisfies Partial<Tanim>;
 
 export const YAZILAR = {
@@ -119,15 +122,15 @@ export const YAZILAR = {
     ...GOZETIM,
     ad: "Gözetim bildirimi",
     zaman: "Gözetime 60 günden az kalınca hazırladığınız fiyatlı bildirimi gönderdiğinizde",
-    konu: "Sertifikanızın gözetim takvimi - {firma}",
-    metin: "Sayın {yetkili},\n\nSertifika takviminizi sizin için takip ediyoruz. İşlemlerinizi rahatça planlayabilmeniz için tarihleri paylaşmak istedik.\n\n{belgeTakvimi}\n\n{odemeRicasi}\n\n" + ODEME_SURECI + "\n\nÖdeme bilgilerinizi ekteki yazıda bulabilirsiniz. Sorularınız için bu e-postayı yanıtlamanız yeterli.\n\nBizi tercih ettiğiniz için teşekkür ederiz.\nDVN CERT Belgelendirme",
+    konu: "{bildirimKonusu} | {firma}",
+    metin: "Sayın {yetkili},\n\n{bildirimGirisi}\n\n{belgeTakvimi}\n\n{odemeRicasi}\n\nSaygılarımızla,\nDVN CERT Belgelendirme",
   },
   yenileme: {
     ...GOZETIM,
     ad: "Belge yenileme bildirimi",
     zaman: "Gözetim bildirimi gibi; seçilen belgelerin tamamı yenilemedeyse",
-    konu: "Belge yenileme bildirimi - {firma}",
-    metin: "Sayın {yetkili},\n\nSertifika takviminizi sizin için takip ediyoruz. İşlemlerinizi rahatça planlayabilmeniz için tarihleri paylaşmak istedik.\n\n{belgeTakvimi}\n\n{odemeRicasi}\n\n" + ODEME_SURECI + "\n\nÖdeme bilgilerinizi ekteki yazıda bulabilirsiniz. Sorularınız için bu e-postayı yanıtlamanız yeterli.\n\nBizi tercih ettiğiniz için teşekkür ederiz.\nDVN CERT Belgelendirme",
+    konu: "{bildirimKonusu} | {firma}",
+    metin: "Sayın {yetkili},\n\n{bildirimGirisi}\n\n{belgeTakvimi}\n\n{odemeRicasi}\n\nSaygılarımızla,\nDVN CERT Belgelendirme",
   },
   basim: {
     ad: "Belge basım talebi",

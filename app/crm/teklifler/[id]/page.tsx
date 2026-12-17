@@ -23,6 +23,7 @@ import { Durum, Ikon, TeklifIkon } from "../../_parcalar";
 import Pencere from "../../_Pencere";
 import Sil from "../../_Sil";
 import TeklifBelgesi from "../../_TeklifBelgesi";
+import { sadeceBilgi } from "@/lib/crm/gozetim-eposta";
 import TeklifGonder from "../../_TeklifGonder";
 import WhatsAppFormu from "../../_WhatsApp";
 import Yazdir from "../../_Yazdir";
@@ -50,6 +51,7 @@ export default async function TeklifSayfasi({ params }: Props) {
   const kar = karOrani(h.matrah, h.alis);
   const eksikMaliyet = t.kalemler.filter((k) => k.alis === undefined).length;
   const dusuk = kar !== null && kar < EN_DUSUK_KAR;
+  const bilgi = sadeceBilgi(t);
   const acik = t.durum === "taslak" || t.durum === "gonderildi";
   const epostalar = await db.select().from(crmBildirimler).where(eq(crmBildirimler.teklifId, t.id)).orderBy(desc(crmBildirimler.id));
   const mevcut = tur === "sistem" && t.durum === "onaylandi" && !t.islenme ? mevcutIsler(t.kalemler, await db.select().from(crmIsler).where(eq(crmIsler.musteriId, t.musteriId)).orderBy(crmIsler.id)).filter((i) => i !== null) : [];
@@ -61,7 +63,7 @@ export default async function TeklifSayfasi({ params }: Props) {
     <WhatsAppFormu hemen action={teklifWhatsApp} gizli={{ id: t.id, ...(hatirlatma ? { hatirlatma: 1 } : {}) }} numara={kime.whatsapp} danisman={kime.danisman?.unvan ?? null} metin={hatirlatma ? waHatirlatma : waMetni} />
   );
   const gonderim = (hatirlatma: boolean) => (
-    <TeklifGonder id={t.id} alici={kime.email} danisman={kime.danisman?.unvan ?? null} yazi={hatirlatma ? hatirlatmaYazisi : yazi} baslik={teklifBasligi(tur)} ozet={teklifOzeti(t, musteri.unvan)} denemeAdresi={ayar.denemeEposta} banka={bankaSatirlari(ayar)} pdfAdi={teklifPdfAdi(t)} />
+    <TeklifGonder bilgi={bilgi} gozetim={tur === "gozetim"} id={t.id} alici={kime.email} danisman={kime.danisman?.unvan ?? null} yazi={hatirlatma ? hatirlatmaYazisi : yazi} baslik={teklifBasligi(tur)} ozet={teklifOzeti(t, musteri.unvan)} denemeAdresi={ayar.denemeEposta} banka={bankaSatirlari(ayar)} pdfAdi={teklifPdfAdi(t)} />
   );
   const kimlik = <input type="hidden" name="id" value={t.id} />;
   return (
@@ -82,16 +84,16 @@ export default async function TeklifSayfasi({ params }: Props) {
               {t.durum !== "onaylandi" && t.durum !== "evrak" && t.durum !== "inceleme" && <Link href={`/crm/teklifler/${t.id}/duzenle`} className="crm-btn"><Pencil size={15} /> Düzenle</Link>}
               {tur !== "gozetim" && <form action={teklifKopyala}>{kimlik}<button type="submit" className="crm-btn"><Copy size={15} /> Kopyala</button></form>}
               {acik && (
-                <Pencere baslik={`Teklifi ${kime.danisman ? "danışmana" : "müşteriye"} gönder`} sinif="crm-btn crm-btn-ana" dugme={<><Send size={15} /> {t.durum === "taslak" ? "Gönder" : "Yeniden gönder"}</>}>
+                <Pencere baslik={`${tur === "gozetim" ? "Gözetim bildirimini" : "Teklifi"} ${kime.danisman ? "danışmana" : "müşteriye"} gönder`} sinif="crm-btn crm-btn-ana" dugme={<><Send size={15} /> {t.durum === "taslak" ? "Gönder" : "Yeniden gönder"}</>}>
                   {gonderim(false)}
-                  <form action={teklifGonder} style={{ borderTop: "1px solid var(--cizgi)", marginTop: 18, paddingTop: 16 }}>
+                  {!bilgi && <form action={teklifGonder} style={{ borderTop: "1px solid var(--cizgi)", marginTop: 18, paddingTop: 16 }}>
                     {kimlik}<input type="hidden" name="paylas" value="1" />
                     <p className="crm-not">E-posta göndermeden müşteri bağlantısını açabilir, istediğiniz kanaldan paylaşabilirsiniz.</p>
                     <button type="submit" className="crm-btn"><Link2 size={15} /> Yalnızca bağlantıyı aç</button>
-                  </form>
+                  </form>}
                 </Pencere>
               )}
-              {acik && teklifDurumu(t) !== "suredoldu" && <Pencere baslik="Teklifi WhatsApp'tan gönder" sinif="crm-btn crm-btn-wa" dugme={<><MessageCircle size={15} /> WhatsApp</>}>{whatsapp(false)}</Pencere>}
+              {acik && !bilgi && teklifDurumu(t) !== "suredoldu" && <Pencere baslik={tur === "gozetim" ? "Gözetim bildirimini WhatsApp’tan gönder" : "Teklifi WhatsApp’tan gönder"} sinif="crm-btn crm-btn-wa" dugme={<><MessageCircle size={15} /> WhatsApp</>}>{whatsapp(false)}</Pencere>}
             </div>
           </div>
           <div className="crm-kayit-ozet">
@@ -106,7 +108,7 @@ export default async function TeklifSayfasi({ params }: Props) {
             <div><b>Müşteri bağlantısı</b><code>{teklifUrl(t.token)}</code><small style={{ display: "block", marginTop: 4 }}>{t.goruntulenme ? `Bağlantı ilk kez ${zaman(t.goruntulenme)} tarihinde açıldı` : "Bağlantı henüz açılmadı"}</small></div>
             <Kopyala metin={teklifUrl(t.token)} />
             {teklifDurumu(t) === "gonderildi" && <Pencere baslik="Müşteriye hatırlat" sinif="crm-btn crm-btn-kucuk" dugme={<><BellRing size={14} /> Hatırlat</>}>{gonderim(true)}</Pencere>}
-            {teklifDurumu(t) === "gonderildi" && <Pencere baslik="Müşteriye WhatsApp'tan hatırlat" sinif="crm-btn crm-btn-kucuk crm-btn-wa" dugme={<><MessageCircle size={14} /> WhatsApp&apos;tan hatırlat</>}>{whatsapp(true)}</Pencere>}
+            {!bilgi && teklifDurumu(t) === "gonderildi" && <Pencere baslik="Müşteriye WhatsApp'tan hatırlat" sinif="crm-btn crm-btn-kucuk crm-btn-wa" dugme={<><MessageCircle size={14} /> WhatsApp&apos;tan hatırlat</>}>{whatsapp(true)}</Pencere>}
             <form action={teklifYanitiIsle} className="crm-dugmeler">
               {kimlik}
               <button name="durum" value="onaylandi" className="crm-btn crm-btn-kucuk"><ThumbsUp size={14} /> {tur === "gozetim" ? "Değişiklik yok, onayı kaydet" : "Onayı kaydet ve evrak bekle"}</button>

@@ -6,12 +6,13 @@ import { teklifYanitla } from "./actions";
 import { alanlar, alanAdlari, type Kurulus } from "@/lib/crm/kurulus";
 import { RET_NEDENLERI } from "./nedenler";
 
-export default function YanitFormu({ id, revizyon, gozetim, bilgi }: { bilgi: Kurulus; id: number; revizyon: number; gozetim: boolean }) {
+export default function YanitFormu({ id, revizyon, gozetim, bilgi, deneme }: { deneme?: boolean; bilgi: Kurulus; id: number; revizyon: number; gozetim: boolean }) {
+  const [sonuc, sonucuYaz] = useState("");
   const [degisti, degistir] = useState(false);
   const [ret, setRet] = useState(false);
   const [nedenSecimi, sec] = useState("");
   return (
-    <form action={teklifYanitla} className="crm-kart">
+    <form action={deneme ? (fd) => sonucuYaz(fd.get("yanit") === "red" ? "Ret" : "Onay") : teklifYanitla} className="crm-kart">
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="revizyon" value={revizyon} />
       <div className="crm-kart-ust"><h2>{gozetim ? "Gözetim bildiriminiz" : "Teklifiniz"} için yanıtınız</h2></div>
@@ -44,6 +45,7 @@ export default function YanitFormu({ id, revizyon, gozetim, bilgi }: { bilgi: Ku
           <label className="crm-tam">{ret ? "Eklemek istediğiniz bir şey var mı?" : "Notunuz"} (isteğe bağlı)<textarea name="not" rows={2} maxLength={1000} className="crm-girdi" /></label>
         </div>
         {!ret && <p className="crm-not">{gozetim ? "Bilgileriniz değişmediyse yeniden evrak yüklemeniz gerekmez." : "Onayınızın ardından resmî evraklarınızı yükleyin. Ekibimiz unvan ve adres bilgilerinizi kontrol edecektir."}</p>}
+        {sonuc && <p role="status" className="crm-mesaj">{sonuc} denemesi tamamlandı. Müşteri kaydı değişmedi.</p>}
         <div className="crm-dugmeler">
           {ret ? <>
             <button name="yanit" value="red" className="crm-btn crm-btn-ana"><ThumbsDown size={17} /> Ret yanıtımı gönder</button>

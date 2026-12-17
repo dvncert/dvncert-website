@@ -94,7 +94,7 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        source: "/:alan(admin|crm|teklif-onay|mutabakat)/:yol*",
+        source: "/:alan(admin|crm|teklif-onay|gozetim-onay|mutabakat)/:yol*",
         headers: [
           { key: "Content-Security-Policy", value: OZEL_ALAN_CSP },
           { key: "X-Robots-Tag", value: "noindex, nofollow" },

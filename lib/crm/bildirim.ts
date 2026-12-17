@@ -1,4 +1,6 @@
 import "server-only";
+import { denemeKodu } from "./gozetim-deneme";
+import { GOZETIM_DUGMESI, GOZETIM_NOTU, gozetimMetni, sadeceBilgi } from "./gozetim-eposta";
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { crmBildirimler, crmCariler, crmEvraklar, crmFaturalar, crmIsler, crmMutabakatlar, crmTeklifler } from "@/lib/db/schema";
@@ -193,8 +195,18 @@ const teklifDegerleri = (t: Teklif, musteri: Cari, m: Muhatap): Degerler => {
 };
 
 /** Gönderim penceresinde önerilen konu ve metin; kullanıcı göndermeden önce değiştirebilir. */
-export const teklifYazisi = async (t: Teklif, musteri: Cari, m: Muhatap, hatirlatma = false): Promise<Yazi> =>
-  yaziDoldur(await yaziSablonu(teklifKodu(t, hatirlatma)), teklifDegerleri(t, musteri, m), Boolean(m.danisman));
+export const teklifYazisi = async (t: Teklif, musteri: Cari, m: Muhatap, hatirlatma = false): Promise<Yazi> => {
+  const gozetim = t.tur === "gozetim";
+  const sablon = await yaziSablonu(teklifKodu(t, !gozetim && hatirlatma));
+  const d = teklifDegerleri(t, musteri, m);
+  if (gozetim) Object.assign(d, gozetimMetni(t, musteri.unvan, Boolean(m.danisman)));
+  const y = yaziDoldur(sablon, d, Boolean(m.danisman) && !sablon.metin.includes("{bildirimGirisi}"));
+  if (gozetim) {
+    const konu = (hatirlatma ? "Hatırlatma | " : "") + y.konu;
+    y.konu = konu.length > 200 ? konu.slice(0, 199).replace(/\s+\S*$/, "") + "…" : konu;
+  }
+  return y;
+};
 
 /** Aynı teklifin WhatsApp mesajı. */
 export const teklifWaMetni = async (t: Teklif, musteri: Cari, m: Muhatap, hatirlatma = false): Promise<string> =>
@@ -202,6 +214,7 @@ export const teklifWaMetni = async (t: Teklif, musteri: Cari, m: Muhatap, hatirl
 
 /** Teklif e-postası: özet, müşteri bağlantısı ve PDF eki. Deneme gönderimi teklifin durumunu etkilemez. */
 export async function teklifBildir(t: Teklif, musteri: Cari, p: Gonderim): Promise<boolean> {
+  const bilgi = sadeceBilgi(t);
   return gonderVeKaydet(p.deneme ? "deneme" : "teklif", null, {
     alici: p.alici,
     cc: p.cc,
@@ -209,11 +222,13 @@ export async function teklifBildir(t: Teklif, musteri: Cari, p: Gonderim): Promi
     gonderenKutu: "teklif",
     baslik: teklifBasligi(t.tur),
     paragraflar: paragraflaraBol(p.metin),
-    satirlar: teklifOzeti(t, musteri.unvan),
-    buton: { ad: TEKLIF_EPOSTA_DUGMESI, url: teklifUrl(t.token) },
-    altParagraflar: [t.tur === "gozetim" ? "Bilgileriniz değişmediyse evrak yüklemeniz gerekmez. Unvan veya adres değişikliğini doğrulayan güncel belgeyi size özel bağlantıdan iletebilirsiniz." : TEKLIF_EPOSTA_NOTU],
-    banka: await bankamiz(),
-    ekler: [{ ad: teklifPdfAdi(t), veri: await teklifPdf(t, musteri) }],
+    ...(bilgi ? {} : {
+      satirlar: teklifOzeti(t, musteri.unvan),
+      buton: { ad: t.tur === "gozetim" ? GOZETIM_DUGMESI : TEKLIF_EPOSTA_DUGMESI, url: teklifUrl(p.deneme && t.tur === "gozetim" ? denemeKodu(t) : t.token) },
+      altParagraflar: [t.tur === "gozetim" ? GOZETIM_NOTU : TEKLIF_EPOSTA_NOTU],
+      banka: await bankamiz(),
+      ekler: [{ ad: teklifPdfAdi(t), veri: await teklifPdf(t, musteri) }],
+    }),
   }, t.id);
 }
 

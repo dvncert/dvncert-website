@@ -16,7 +16,7 @@ export type TeklifTuru = keyof typeof TEKLIF_TURLERI;
 export const turMu = (x: unknown): x is TeklifTuru => typeof x === "string" && Object.hasOwn(TEKLIF_TURLERI, x);
 
 /** Belgenin ve e-postanın başlığı. */
-export const teklifBasligi = (tur: string) => (tur === "gozetim" ? "Gözetim ve yenileme yazısı" : `${TEKLIF_TURLERI[tur as TeklifTuru].ad} Teklifi`);
+export const teklifBasligi = (tur: string) => (tur === "gozetim" ? "Gözetim Bildirimi" : `${TEKLIF_TURLERI[tur as TeklifTuru].ad} Teklifi`);
 
 /** Onaylanınca iş açılan türler. */
 export const isAcilir = (tur: string) => tur === "sistem" || tur === "urun";
@@ -99,7 +99,7 @@ export function teklifHesapla(t: { kalemler: TeklifKalemi[]; kdvOrani: number })
 export function teklifOzeti(t: { tur: string; no: string; revizyon: number; kalemler: TeklifKalemi[]; kdvOrani: number; gecerlilik: string }, unvan: string): [string, string][] {
   const h = teklifHesapla(t);
   return [
-    ["Teklif no", t.no + (t.revizyon ? ` Rev.${t.revizyon}` : "")],
+    [t.tur === "gozetim" ? "Bildirim no" : "Teklif no", t.no + (t.revizyon ? ` Rev.${t.revizyon}` : "")],
     ["Firma", unvan],
     ["Konu", t.kalemler.map((k) => [k.ad, t.tur === "gozetim" ? undefined : k.akreditasyon, k.islem && `${k.islem} ${tarihYaz(k.planlanan)}`].filter(Boolean).join(" · ")).join("\n")],
     ["Toplam", `${paraYaz(h.matrah)} + KDV`],

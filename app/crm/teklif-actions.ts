@@ -8,6 +8,7 @@ import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { gerekenler, mevcutBilgi, farklar } from "@/lib/crm/kurulus";
 import { crmEvraklar, crmCariHareketleri, crmCariler, crmIsler, crmTeklifler } from "@/lib/db/schema";
+import { sadeceBilgi } from "@/lib/crm/gozetim-eposta";
 import { teklifBildir, teklifFaturaBildir } from "@/lib/crm/bildirim";
 import { crmAyarlari } from "@/lib/crm/ayarlar";
 import { gonderimOku } from "@/lib/crm/gonderim";
@@ -129,13 +130,16 @@ export async function teklifGonder(fd: FormData) {
   const k = await getir(fd);
   if (!k || !["taslak", "gonderildi"].includes(k.t.durum)) return;
   const geri = yolu(k.t.id);
-  if (k.t.gecerlilik < bugun()) don(geri, "teklifsure");
+  const bilgi = sadeceBilgi(k.t);
+  if (!bilgi && k.t.gecerlilik < bugun()) don(geri, "teklifsure");
   const paylas = fd.get("paylas") === "1";
+  if (bilgi && paylas) return;
   if (!paylas) {
     const g = gonderimOku(fd, (await crmAyarlari()).denemeEposta);
     if (typeof g === "string") don(geri, g);
     if (!(await teklifBildir(k.t, k.musteri, g))) don(geri, "gonderilemedi");
     if (g.deneme) don(geri, "deneme");
+    if (bilgi) don(geri, "gonderildi");
   }
   await teklifiGonderildiYap(k.t);
   don(geri, paylas ? "baglanti" : "gonderildi");

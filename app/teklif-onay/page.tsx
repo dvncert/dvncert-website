@@ -3,7 +3,8 @@ import { CalendarX, CircleCheck, Clock, Download, Send, ThumbsDown, TriangleAler
 import { gerekenler, mevcutBilgi } from "@/lib/crm/kurulus";
 import { tarihYaz } from "@/lib/crm/hesap";
 import { teklifDurumu } from "@/lib/crm/teklif";
-import { cerezTeklifi, teklifEvraklari } from "@/lib/crm/teklif-veri";
+import { belgeGosterimi } from "@/lib/crm/gozetim-deneme";
+import { teklifEvraklari } from "@/lib/crm/teklif-veri";
 import { siteConfig } from "@/lib/site-config";
 import MusteriEvraklari from "../crm/_MusteriEvraklari";
 import { Bos } from "../crm/_parcalar";
@@ -15,8 +16,8 @@ import { evraklariIlet } from "./actions";
 import "../crm/crm.css";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const k = await cerezTeklifi();
-  return { title: k && k.t.durum !== "taslak" ? `${k.t.no} DVN Cert teklifi` : "Teklif", robots: { index: false, follow: false } };
+  const k = await belgeGosterimi();
+  return { title: k?.t.tur === "gozetim" ? "Gözetim Bildirimi" : k && k.t.durum !== "taslak" ? `${k.t.no} DVN Cert teklifi` : "Teklif", robots: { index: false, follow: false } };
 }
 
 const HATA: Record<string, string> = {
@@ -27,22 +28,22 @@ const HATA: Record<string, string> = {
 };
 
 export default async function TeklifOnay({ searchParams }: { searchParams: Promise<{ hata?: string; m?: string }> }) {
-  const k = await cerezTeklifi();
+  const k = await belgeGosterimi();
   const iletisim = `${siteConfig.telefonGorunen} numarasından bize ulaşabilirsiniz.`;
-  if (!k || k.t.durum === "taslak") {
+  if (!k || (!k.deneme && k.t.durum === "taslak")) {
     return (
       <div className={`crm-kap ${inter.className}`}><main className="crm-dis"><section className="crm-kart">
         <Bos ikon={k ? Clock : TriangleAlert}>
-          <h1 style={{ fontSize: 20, fontWeight: 700, margin: "0 0 6px" }}>{k ? "Teklifiniz güncelleniyor" : "Bağlantı açılamadı"}</h1>
-          {k ? "Güncel teklif hazır olduğunda size yeniden iletilecektir." : `Lütfen size iletilen bağlantıya yeniden tıklayın. Sorun sürerse ${iletisim}`}
+          <h1 style={{ fontSize: 20, fontWeight: 700, margin: "0 0 6px" }}>{k ? k.t.tur === "gozetim" ? "Gözetim bildiriminiz güncelleniyor" : "Teklifiniz güncelleniyor" : "Bağlantı açılamadı"}</h1>
+          {k ? k.t.tur === "gozetim" ? "Güncel gözetim bildiriminiz hazır olduğunda size iletilecektir." : "Güncel teklif hazır olduğunda size yeniden iletilecektir." : `Lütfen size iletilen bağlantıya yeniden tıklayın. Sorun sürerse ${iletisim}`}
         </Bos>
       </section></main></div>
     );
   }
   const { t, musteri } = k;
-  const durum = teklifDurumu(t);
+  const durum = k.deneme ? "gonderildi" : teklifDurumu(t);
   const { hata: hataKodu, m } = await searchParams;
-  const hata = HATA[hataKodu ?? ""];
+  const hata = t.tur === "gozetim" && hataKodu === "degisti" ? "Gözetim bildirimi güncellendi veya yanıt süresi doldu. Lütfen güncel bildirimi inceleyin." : HATA[hataKodu ?? ""];
   const bekliyor = t.durum === "evrak";
   const evraklar = bekliyor || t.durum === "onaylandi" ? await teklifEvraklari(t.id, musteri.id) : [];
   const yuklenen = evraklar.filter((e) => e.teklifId === t.id);
@@ -52,6 +53,7 @@ export default async function TeklifOnay({ searchParams }: { searchParams: Promi
   const iletilecek = yuklenen.some((e) => !t.evrakBildirimi || e.olusturulma > t.evrakBildirimi);
   return (
     <div className={`crm-kap ${inter.className}`}><main className="crm-dis">
+      {k.deneme && <p className="crm-mesaj crm-yazdirma">Test önizlemesi · Onay ve ret işlemleri kaydedilmez. Bu bağlantı 24 saat geçerlidir.</p>}
       <div className="crm-yazdirma crm-dugmeler" style={{ justifyContent: "flex-end", marginBottom: 12 }}><a href="/teklif-onay/pdf" download className="crm-btn"><Download size={15} /> PDF indir</a><Yazdir /></div>
       {hata && <p role="alert" className="crm-mesaj crm-mesaj-hata crm-yazdirma" style={{ margin: "0 0 12px" }}><TriangleAlert size={18} /> {hata}</p>}
       {t.durum === "inceleme" && <p className="crm-mesaj">Evraklarınız bize ulaştı. Ekibimiz unvan ve adres bilgilerinizi kontrol ediyor.</p>}
@@ -80,9 +82,9 @@ export default async function TeklifOnay({ searchParams }: { searchParams: Promi
       <TeklifBelgesi dis t={t} musteri={musteri} />
       <div className="crm-yazdirma" style={{ marginTop: 16 }}>
         {durum === "gonderildi" && (
-          <YanitFormu bilgi={mevcutBilgi(musteri, t.detay)} id={t.id} revizyon={t.revizyon} gozetim={t.tur === "gozetim"} />
+          <YanitFormu deneme={k.deneme} bilgi={mevcutBilgi(musteri, t.detay)} id={t.id} revizyon={t.revizyon} gozetim={t.tur === "gozetim"} />
         )}
-        {durum === "suredoldu" && <section className="crm-kart"><Bos ikon={CalendarX}>Bu teklifin süresi {tarihYaz(t.gecerlilik)} tarihinde doldu. Güncel teklif için {iletisim}</Bos></section>}
+        {durum === "suredoldu" && <section className="crm-kart"><Bos ikon={CalendarX}>{t.tur === "gozetim" ? "Gözetim bildiriminin yanıt süresi" : "Teklifin yanıt süresi"} {tarihYaz(t.gecerlilik)} tarihinde doldu. Yeni bir bağlantı için {iletisim}</Bos></section>}
         {durum === "reddedildi" && <section className="crm-kart"><Bos ikon={ThumbsDown}>Yanıtınızı aldık. Zaman ayırdığınız için teşekkür ederiz. Kararınız değişirse {iletisim}</Bos></section>}
       </div>
     </main></div>

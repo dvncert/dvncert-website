@@ -8,6 +8,6 @@ import { usePathname } from "next/navigation";
  */
 export default function ChromeGate({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  if (pathname?.startsWith("/admin") || pathname === "/crm" || pathname?.startsWith("/crm/") || pathname === "/teklif-onay" || pathname === "/mutabakat") return null;
+  if (pathname?.startsWith("/admin") || pathname === "/crm" || pathname?.startsWith("/crm/") || pathname === "/teklif-onay" || pathname === "/gozetim-onay" || pathname === "/mutabakat") return null;
   return <>{children}</>;
 }
