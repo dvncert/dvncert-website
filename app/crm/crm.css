@@ -478,6 +478,7 @@ textarea.crm-girdi { resize: vertical; }
 .crm-teklif td b { font-weight: 600; }
 .crm-teklif td small { display: block; font-size: 12px; color: var(--soluk); }
 .crm-teklif tr, .crm-teklif .program, .crm-teklif .imza, .crm-teklif .toplam, .crm-teklif .surec { break-inside: avoid; }
+.crm-teklif section:has(+ .imza) { break-inside: avoid; break-after: avoid; }
 .crm-teklif .sayi { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .crm-teklif .tek { white-space: nowrap; }
 .crm-teklif .toplam { break-before: avoid; margin: 10px 0 12px auto; width: min(100%, 320px); }
@@ -529,6 +530,14 @@ textarea.crm-girdi { resize: vertical; }
   .crm-kabuk, .crm-sag { display: block; min-height: 0; }
   .crm-icerik, .crm-dis { padding: 0; max-width: none; }
   .crm-teklif { border: 0; border-radius: 0; box-shadow: none; padding: 0; max-width: none; font-size: 11.5px; }
+  .crm-teklif .taraflar { padding-top: 14px; }
+  .crm-teklif section { padding-top: 13px; }
+  .crm-teklif h2 { margin-bottom: 6px; }
+  .crm-teklif td { padding: 6px 12px; }
+  .crm-teklif .bilgi div { padding: 4px 0; }
+  .crm-teklif .imza { margin-top: 14px; }
+  .crm-teklif .imza > div { min-height: 96px; padding: 9px 12px; }
+  .crm-teklif .imza img { height: 96px; }
 }
 
 /* Paraşüt */

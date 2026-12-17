@@ -23,13 +23,23 @@ type Hucre = { metin: string; alt?: string };
 /**
  * Teklifin PDF hali. İçerik app/crm/_TeklifBelgesi.tsx ile aynıdır; maliyet, tedarikçi ve
  * kalem bazında fiyat burada da yazılmaz.
+ * Şartlar ve kaşe-imza ayrı sayfalara düşmesin: önce boşluklar kademeli daraltılır,
+ * yine sığmazsa şartlar (yoksa ödeme bilgileri) imzayla birlikte sonraki sayfaya geçer.
  */
 export async function teklifPdf(t: Teklif, musteri: Cari): Promise<Buffer> {
-  const tur = t.tur as TeklifTuru, h = teklifHesapla(t), d = t.detay, [kase, ayar] = await Promise.all([kaseImza(), crmAyarlari()]), banka = bankaSatirlari(ayar);
+  const [kase, ayar] = await Promise.all([kaseImza(), crmAyarlari()]);
+  for (const sik of [1, 0.75, 0.5]) {
+    const c = ciz(t, musteri, kase, ayar, sik, false);
+    if (!c.kopuk) return c.pdf();
+  }
+  return ciz(t, musteri, kase, ayar, 1, true).pdf();
+}
+
+/** sik: boşluk çarpanı (1 = normal). tasi: son bölüm imzayla aynı sayfada kalsın. */
+function ciz(t: Teklif, musteri: Cari, kase: Awaited<ReturnType<typeof kaseImza>>, ayar: Awaited<ReturnType<typeof crmAyarlari>>, sik: number, tasi: boolean) {
+  const tur = t.tur as TeklifTuru, h = teklifHesapla(t), d = t.detay, banka = bankaSatirlari(ayar);
   const N = dosya("lib/crm/yazi/Inter-Regular.ttf"), K = dosya("lib/crm/yazi/Inter-SemiBold.ttf");
   const doc = new PDFDocument({ size: "A4", margins: { top: 46, bottom: 0, left: SOL, right: SOL }, bufferPages: true, font: N, info: { Title: `${t.no} ${teklifBasligi(tur)}`, Author: siteConfig.ticariUnvan } });
-  const parcalar: Buffer[] = [];
-  const bitti = new Promise<Buffer>((ok, hata) => doc.on("data", (x: Buffer) => parcalar.push(x)).on("end", () => ok(Buffer.concat(parcalar))).on("error", hata));
   let y = 46;
 
   const bicim = (yazi: string, boy: number, renk: string) => doc.font(yazi).fontSize(boy).fillColor(renk);
@@ -40,8 +50,8 @@ export async function teklifPdf(t: Teklif, musteri: Cari): Promise<Buffer> {
   };
   const yer = (n: number) => { if (y + n > ALT) { doc.addPage(); y = 46; } };
   const cizgi = (yy: number, renk = CIZGI, kalin = 0.7) => doc.moveTo(SOL, yy).lineTo(SOL + GENIS, yy).lineWidth(kalin).strokeColor(renk).stroke();
-  const bolum = (ad: string, altYer = 40) => { yer(30 + altYer); y += 16; y += yaz(K, 11.5, TEAL, ad, SOL, y, GENIS) + 6; };
-  const paragraf = (m: string, girinti = 0) => { const n = boy(N, 9.5, m, GENIS - girinti); yer(n); yaz(N, 9.5, ORTA, m, SOL + girinti, y, GENIS - girinti); y += n + 4; };
+  const bolum = (ad: string, altYer = 40) => { yer(30 + altYer); y += 16 * sik; y += yaz(K, 11.5, TEAL, ad, SOL, y, GENIS) + 6 * sik; };
+  const paragraf = (m: string, girinti = 0) => { const n = boy(N, 9.5, m, GENIS - girinti); yer(n); yaz(N, 9.5, ORTA, m, SOL + girinti, y, GENIS - girinti); y += n + 4 * sik; };
   const bilgi = (satirlar: [string, string | undefined][]) => {
     for (const [ad, deger] of satirlar) {
       if (!deger) continue;
@@ -49,7 +59,7 @@ export async function teklifPdf(t: Teklif, musteri: Cari): Promise<Buffer> {
       yer(n + 5);
       yaz(N, 9.5, SOLUK, ad, SOL, y, 104);
       yaz(N, 9.5, KOYU, deger, SOL + 110, y, GENIS - 110);
-      y += n + 5;
+      y += n + 5 * sik;
     }
   };
   const tablo = (kolonlar: Kolon[], satirlar: Hucre[][]) => {
@@ -61,13 +71,13 @@ export async function teklifPdf(t: Teklif, musteri: Cari): Promise<Buffer> {
     };
     yer(50); basliklar();
     for (const s of satirlar) {
-      const n = Math.max(...s.map((c, i) => boy(i ? N : K, 9.5, c.metin || " ", kolonlar[i].en - 16) + (c.alt ? boy(N, 8.5, c.alt, kolonlar[i].en - 16) + 1 : 0))) + 12;
+      const n = Math.max(...s.map((c, i) => boy(i ? N : K, 9.5, c.metin || " ", kolonlar[i].en - 16) + (c.alt ? boy(N, 8.5, c.alt, kolonlar[i].en - 16) + 1 : 0))) + 12 * sik;
       if (y + n > ALT) { doc.addPage(); y = 46; basliklar(); }
       let x = SOL;
       s.forEach((c, i) => {
         const en = kolonlar[i].en - 16, hiza = kolonlar[i].sag ? "right" as const : "left" as const;
-        const ust = c.metin ? yaz(i ? N : K, 9.5, KOYU, c.metin, x + 8, y + 6, en, hiza) : 0;
-        if (c.alt) yaz(N, 8.5, SOLUK, c.alt, x + 8, y + 7 + ust, en, hiza);
+        const ust = c.metin ? yaz(i ? N : K, 9.5, KOYU, c.metin, x + 8, y + 6 * sik, en, hiza) : 0;
+        if (c.alt) yaz(N, 8.5, SOLUK, c.alt, x + 8, y + 6 * sik + 1 + ust, en, hiza);
         x += kolonlar[i].en;
       });
       y += n; cizgi(y);
@@ -142,13 +152,27 @@ export async function teklifPdf(t: Teklif, musteri: Cari): Promise<Buffer> {
     for (const k of programlar) { yer(34); y += yaz(K, 9.5, KOYU, k.ad, SOL, y, GENIS) + 4; for (const x of k.konular!) paragraf(`• ${x}`, 8); y += 4; }
   }
   if (t.odeme) { bolum("Ödeme koşulu", 20); paragraf(t.odeme); }
-  if (banka.length) { bolum(BANKA_BASLIGI, 80); bilgi(banka); }
   const sartlar = (t.sartlar ?? "").split("\n").map((x) => x.trim()).filter(Boolean);
-  if (sartlar.length) { bolum("Şartlar", 20); sartlar.forEach((x, i) => paragraf(`${i + 1}. ${x}`)); }
+  const kutu = (GENIS - 14) / 2, kutuBoy = kase ? (sik < 1 ? 112 : 136) : 84;
+  const sayfa = () => doc.bufferedPageRange().count;
+  let sonBolumSayfasi = sayfa();
+  const imzaylaKalsin = (satirlar: string[], en: number) => {
+    const n = 40 + satirlar.reduce((a, x) => a + boy(N, 9.5, x, en) + 5, 0) + kutuBoy + 20;
+    if (tasi && n <= ALT - 46) yer(n);
+    sonBolumSayfasi = sayfa();
+  };
+  if (banka.length && !sartlar.length) imzaylaKalsin(banka.map(([, x]) => x), GENIS - 110);
+  if (banka.length) { bolum(BANKA_BASLIGI, 80); bilgi(banka); }
+  if (sartlar.length) {
+    imzaylaKalsin(sartlar.map((x, i) => `${i + 1}. ${x}`), GENIS);
+    bolum("Şartlar", 20);
+    sartlar.forEach((x, i) => paragraf(`${i + 1}. ${x}`));
+  }
 
   // ---- İmza
-  const kutu = (GENIS - 14) / 2, kutuBoy = kase ? 136 : 84;
-  yer(kutuBoy + 20); y += 18;
+  if (y + kutuBoy + 18 * sik > ALT) { doc.addPage(); y = 46; }
+  const kopuk = sayfa() !== sonBolumSayfasi;
+  y += 18 * sik;
   const onay = t.durum === "onaylandi" && t.yanitTarihi
     ? `${t.yanitlayan ? `${[t.yanitlayan, t.yanitGorev].filter(Boolean).join(", ")} tarafından ` : ""}${new Intl.DateTimeFormat("tr-TR", { dateStyle: "long", timeStyle: "short", timeZone: "Europe/Istanbul" }).format(t.yanitTarihi)} tarihinde ${t.yanitlayan ? "elektronik ortamda onaylandı." : "onaylandı."}`
     : "Ad soyad, tarih, kaşe ve imza";
@@ -169,8 +193,12 @@ export async function teklifPdf(t: Teklif, musteri: Cari): Promise<Buffer> {
     yaz(N, 8, SOLUK, `${siteConfig.ticariUnvan} · ${siteConfig.telefonGorunen} · ${siteConfig.email}`, SOL, 841.89 - 36, GENIS - 80);
     yaz(N, 8, SOLUK, `${t.no} · ${i + 1} / ${count}`, SOL + GENIS - 140, 841.89 - 36, 140, "right");
   }
-  doc.end();
-  return bitti;
+  const pdf = () => new Promise<Buffer>((ok, hata) => {
+    const parcalar: Buffer[] = [];
+    doc.on("data", (x: Buffer) => parcalar.push(x)).on("end", () => ok(Buffer.concat(parcalar))).on("error", hata);
+    doc.end();
+  });
+  return { kopuk, pdf };
 }
 
 export const pdfYaniti = (veri: Buffer, ad: string, indir: boolean) =>
