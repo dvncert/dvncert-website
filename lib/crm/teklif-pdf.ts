@@ -12,7 +12,6 @@ import { gunEkle } from "./veri";
 
 // Dosyalar pakete next.config.ts > outputFileTracingIncludes ile girer; iz sürme bütün projeyi eklemesin.
 const dosya = (...p: string[]) => path.join(/*turbopackIgnore: true*/ process.cwd(), ...p);
-const SOL = 46, GENIS = 595.28 - 2 * SOL, ALT = 841.89 - 62;
 const TEAL = "#155e6b", KOYU = "#14252d", ORTA = "#33414a", SOLUK = "#64757e", CIZGI = "#dfe7ea";
 
 export const teklifPdfAdi = (t: { no: string; revizyon: number; tur: string }) => `${t.no}${t.revizyon ? `-Rev${t.revizyon}` : ""}-${t.tur === "gozetim" ? "Gozetim-Bildirimi" : "Teklif"}.pdf`;
@@ -28,27 +27,33 @@ type Hucre = { metin: string; alt?: string };
  */
 export async function teklifPdf(t: Teklif, musteri: Cari): Promise<Buffer> {
   const [kase, ayar] = await Promise.all([kaseImza(), crmAyarlari()]);
-  for (const sik of [1, 0.75, 0.5]) {
+  for (const sik of (t.tur === "gozetim" ? [1, 0.75, 0.5, 0.35] : [1, 0.75, 0.5])) {
     const c = ciz(t, musteri, kase, ayar, sik, false);
     if (!c.kopuk) return c.pdf();
   }
-  return ciz(t, musteri, kase, ayar, 1, true).pdf();
+  return ciz(t, musteri, kase, ayar, t.tur === "gozetim" ? 0.5 : 1, true).pdf();
 }
 
 /** sik: boşluk çarpanı (1 = normal). tasi: son bölüm imzayla aynı sayfada kalsın. */
 function ciz(t: Teklif, musteri: Cari, kase: Awaited<ReturnType<typeof kaseImza>>, ayar: Awaited<ReturnType<typeof crmAyarlari>>, sik: number, tasi: boolean) {
   const tur = t.tur as TeklifTuru, h = teklifHesapla(t), d = t.detay, banka = bankaSatirlari(ayar);
+  const bildirim = tur === "gozetim";
+  const UST = bildirim ? 22 : 46, SOL = bildirim ? 32 : 46;
+  const GENIS = 595.28 - 2 * SOL;
+  const altCizgi = 841.89 - (bildirim ? 28 : 44);
+  const ALT = altCizgi - 18;
   const N = dosya("lib/crm/yazi/Inter-Regular.ttf"), K = dosya("lib/crm/yazi/Inter-SemiBold.ttf");
-  const doc = new PDFDocument({ size: "A4", margins: { top: 46, bottom: 0, left: SOL, right: SOL }, bufferPages: true, font: N, info: { Title: `${t.no} ${teklifBasligi(tur)}`, Author: siteConfig.ticariUnvan } });
-  let y = 46;
+  const doc = new PDFDocument({ size: "A4", margins: { top: UST, bottom: 0, left: SOL, right: SOL }, bufferPages: true, font: N, info: { Title: `${t.no} ${teklifBasligi(tur)}`, Author: siteConfig.ticariUnvan } });
+  let y = UST;
 
   const bicim = (yazi: string, boy: number, renk: string) => doc.font(yazi).fontSize(boy).fillColor(renk);
-  const boy = (yazi: string, punto: number, m: string, en: number) => doc.font(yazi).fontSize(punto).heightOfString(m, { width: en, lineGap: 1.5 });
+  const lineGap = bildirim && sik <= 0.5 ? 0.3 : 1.5;
+  const boy = (yazi: string, punto: number, m: string, en: number) => doc.font(yazi).fontSize(punto).heightOfString(m, { width: en, lineGap });
   const yaz = (yazi: string, punto: number, renk: string, m: string, x: number, yy: number, en: number, align: "left" | "right" = "left") => {
-    bicim(yazi, punto, renk).text(m, x, yy, { width: en, lineGap: 1.5, align });
+    bicim(yazi, punto, renk).text(m, x, yy, { width: en, lineGap, align });
     return boy(yazi, punto, m, en);
   };
-  const yer = (n: number) => { if (y + n > ALT) { doc.addPage(); y = 46; } };
+  const yer = (n: number) => { if (y + n > ALT) { doc.addPage(); y = UST; } };
   const cizgi = (yy: number, renk = CIZGI, kalin = 0.7) => doc.moveTo(SOL, yy).lineTo(SOL + GENIS, yy).lineWidth(kalin).strokeColor(renk).stroke();
   const bolum = (ad: string, altYer = 40) => { yer(30 + altYer); y += 16 * sik; y += yaz(K, 11.5, TEAL, ad, SOL, y, GENIS) + 6 * sik; };
   const paragraf = (m: string, girinti = 0) => { const n = boy(N, 9.5, m, GENIS - girinti); yer(n); yaz(N, 9.5, ORTA, m, SOL + girinti, y, GENIS - girinti); y += n + 4 * sik; };
@@ -72,7 +77,7 @@ function ciz(t: Teklif, musteri: Cari, kase: Awaited<ReturnType<typeof kaseImza>
     yer(50); basliklar();
     for (const s of satirlar) {
       const n = Math.max(...s.map((c, i) => boy(i ? N : K, 9.5, c.metin || " ", kolonlar[i].en - 16) + (c.alt ? boy(N, 8.5, c.alt, kolonlar[i].en - 16) + 1 : 0))) + 12 * sik;
-      if (y + n > ALT) { doc.addPage(); y = 46; basliklar(); }
+      if (y + n > ALT) { doc.addPage(); y = UST; basliklar(); }
       let x = SOL;
       s.forEach((c, i) => {
         const en = kolonlar[i].en - 16, hiza = kolonlar[i].sag ? "right" as const : "left" as const;
@@ -92,9 +97,9 @@ function ciz(t: Teklif, musteri: Cari, kase: Awaited<ReturnType<typeof kaseImza>
     const { count } = doc.bufferedPageRange();
     for (let i = 0; i < count; i++) {
       doc.switchToPage(i);
-      cizgi(841.89 - 44);
-      yaz(N, 8, SOLUK, `${siteConfig.ticariUnvan} · ${siteConfig.telefonGorunen} · ${siteConfig.email}`, SOL, 841.89 - 36, GENIS - 80);
-      yaz(N, 8, SOLUK, `${t.no} · ${i + 1} / ${count}`, SOL + GENIS - 140, 841.89 - 36, 140, "right");
+      cizgi(altCizgi);
+      yaz(N, 8, SOLUK, `${siteConfig.ticariUnvan} · ${siteConfig.telefonGorunen} · ${siteConfig.email}`, SOL, altCizgi + 8, GENIS - 80);
+      yaz(N, 8, SOLUK, `${t.no} · ${i + 1} / ${count}`, SOL + GENIS - 140, altCizgi + 8, 140, "right");
     }
     const pdf = () => new Promise<Buffer>((ok, hata) => {
       const parcalar: Buffer[] = [];
@@ -126,10 +131,10 @@ function ciz(t: Teklif, musteri: Cari, kase: Awaited<ReturnType<typeof kaseImza>
     };
     doc.image(dosya("public/logo.png"), SOL, y, { height: 42 });
     yaz(K, 10, lacivert, tarihYaz(tarih), SOL + 320, y + 12, GENIS - 320, "right");
-    y += 51;
+    y += 47;
     cizgi(y, lacivert, 1.4);
     doc.rect(SOL, y - 1, 78, 2).fill(turuncu);
-    y += 13;
+    y += 9;
     for (const [ad, metin] of [["SAYI", t.no + (t.revizyon ? " / Rev. " + t.revizyon : "")], ["KONU", yenileme ? konu.toLocaleUpperCase("tr-TR") : konu]]) {
       yaz(K, 9, SOLUK, ad, SOL, y + 1, 44);
       y += yaz(K, 10, lacivert, ":  " + metin, SOL + 45, y, GENIS - 45) + 3;
@@ -178,7 +183,7 @@ function ciz(t: Teklif, musteri: Cari, kase: Awaited<ReturnType<typeof kaseImza>
     const notlar = (t.sartlar ?? "").split("\n").map(x => x.trim()).filter(x => x && !ESKI_GOZETIM_NOTLARI.includes(x));
     const imza = t.durum === "onaylandi" ? onay : "Ad soyad, tarih, kaşe ve imza";
     const kaseBoy = 65;
-    const son = Math.max(20 + boy(K, 9, ayar.unvan, 260) + (kase ? kaseBoy : 36), 35 + boy(N, 8.5, imza, 215));
+    const son = Math.max(34 + boy(K, 9, ayar.unvan, 260) + (kase ? kaseBoy : 36), 35 + boy(N, 8.5, imza, 215));
     const gruplar = new Map<string, { adlar: string[]; islem?: string; dongu: NonNullable<typeof k.dongu> }>();
     for (const kalem of t.kalemler) {
       const dongu = kalem.dongu ?? [{ ad: kalem.islem || "İşlem", tarih: kalem.planlanan ?? null, plan: true }];
@@ -188,8 +193,7 @@ function ciz(t: Teklif, musteri: Cari, kase: Awaited<ReturnType<typeof kaseImza>
       gruplar.set(key, grup);
     }
     const kalan = son + 102 * gruplar.size + notlar.reduce((a,x) => a + boy(N, 9, x, GENIS) + 3, 0);
-    if (tasi && kalan < ALT - 46) yer(kalan);
-    const sayfa = doc.bufferedPageRange().count;
+    if (tasi && kalan < ALT - UST) yer(kalan);
     for (const x of notlar) satir(x, N, 9, ORTA, 3);
     let sira = 0;
     for (const grup of gruplar.values()) {
@@ -222,15 +226,15 @@ function ciz(t: Teklif, musteri: Cari, kase: Awaited<ReturnType<typeof kaseImza>
       }
       sira++;
     }
-    if (kase) y = Math.max(y, ALT - son);
+    y += 4;
     yaz(K, 10, lacivert, "Saygılarımızla,", SOL, y, 260);
     yaz(K, 10, lacivert, "Müşteri onayı", SOL + 288, y, 215);
     yaz(N, 8.5, SOLUK, imza, SOL + 288, y + 16, 215);
     y += 16;
     y += yaz(K, 9, KOYU, ayar.unvan, SOL, y, 260);
     // Sayfa akışını değiştirmeden kaşenin çevresindeki boşluğu kullan.
-    if (kase) doc.image(kase, SOL, ALT - kaseBoy - 8, { fit: [175, kaseBoy + 16], valign: "bottom" });
-    return bitir(sayfa !== doc.bufferedPageRange().count);
+    if (kase) doc.image(kase, SOL, y, { fit: [175, kaseBoy + 16], valign: "bottom" });
+    return bitir(doc.bufferedPageRange().count > 1);
   }
   // ---- Başlık ve taraflar
   doc.image(dosya("public/logo.png"), SOL, y, { height: 48 });
@@ -307,7 +311,7 @@ function ciz(t: Teklif, musteri: Cari, kase: Awaited<ReturnType<typeof kaseImza>
   let sonBolumSayfasi = sayfa();
   const imzaylaKalsin = (satirlar: string[], en: number) => {
     const n = 40 + satirlar.reduce((a, x) => a + boy(N, 9.5, x, en) + 5, 0) + kutuBoy + 20;
-    if (tasi && n <= ALT - 46) yer(n);
+    if (tasi && n <= ALT - UST) yer(n);
     sonBolumSayfasi = sayfa();
   };
   if (banka.length && !sartlar.length) imzaylaKalsin(banka.map(([, x]) => x), GENIS - 110);
@@ -319,7 +323,7 @@ function ciz(t: Teklif, musteri: Cari, kase: Awaited<ReturnType<typeof kaseImza>
   }
 
   // ---- İmza
-  if (y + kutuBoy + 18 * sik > ALT) { doc.addPage(); y = 46; }
+  if (y + kutuBoy + 18 * sik > ALT) { doc.addPage(); y = UST; }
   const kopuk = sayfa() !== sonBolumSayfasi;
   y += 18 * sik;
   ([["Teklifi veren", ayar.unvan, ""], ["Müşteri onayı", musteri.unvan, onay]] as const).forEach(([a, b, c], i) => {
