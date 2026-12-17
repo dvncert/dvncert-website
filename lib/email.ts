@@ -41,6 +41,7 @@ export type IletisimEposta = {
 
 /** Form türü → [konu öneki, e-posta başlığı, sayfa]. */
 const FORM_TURLERI: Record<string, [string, string, string]> = {
+  basvuru: ["Başvuru", "Yeni Hizmet Başvurusu", "hizmet başvuru formundan"],
   iletisim: ["İletişim", "Yeni İletişim Formu Mesajı", "iletişim formundan"],
   "sertifika-dogrulama": ["Sertifika Doğrulama", "Yeni Sertifika Doğrulama Talebi", "sertifika sorgulama sayfasından"],
   "egitim-kayit": ["Eğitim Kaydı", "Yeni Eğitim Kayıt Talebi", "eğitim kayıt formundan"],
@@ -51,7 +52,9 @@ const FORM_TURLERI: Record<string, [string, string, string]> = {
 /** ekVeri anahtarlarının okunur karşılıkları. */
 const EK_ETIKETLER: Record<string, string> = {
   sertifikaNo: "Sertifika No",
-  firma: "Firma",
+  egitimBeklentisi: "Eğitimden beklentiler",
+  saha: "Denetlenecek kuruluşlar ve yerler", nokta: "Nokta sayısı", siklik: "Denetim sıklığı", kriter: "Denetim konuları", beklenti: "Denetimden beklentiler", donem: "Tercih edilen dönem",
+  dokuman: "Teknik dokümanlar", sektor: "Sektörler", faaliyet: "Faaliyetler", tur: "Hizmet", ayrinti: "Hizmet ayrıntısı", akreditasyon: "Akreditasyon tercihi", firma: "Firma", merkez: "Merkez adresi", sube: "Şube adresleri", yer: "Belgelendirilecek yer", calisan: "Çalışan / katılımcı sayısı", kapsam: "Faaliyet kapsamı",
   egitim: "Eğitim",
   slug: "Eğitim Sayfası",
   tercih: "Tercih",
@@ -70,9 +73,11 @@ export async function iletisimEpostaGonder(p: IletisimEposta): Promise<boolean> 
   if (!resend || !from) return false;
 
   const alici = process.env.ILETISIM_ALICI || siteConfig.email;
+  const basvuru = p.tip === "basvuru";
+  const panel = siteConfig.url + (basvuru ? "/crm/basvurular" : "/admin/gonderiler");
   const [onek, baslik, kaynak] = FORM_TURLERI[p.tip ?? "iletisim"] ?? FORM_TURLERI.iletisim;
   const konu = p.konu?.trim() || baslik;
-  const ekler = Object.entries(p.ekVeri ?? {})
+  const ekler = Object.entries(p.ekVeri ?? {}).filter(([k]) => k !== "egitimKodlari")
     .filter(([k, v]) => v != null && String(v).trim() !== "" && !(k === "firma" && v === p.ad))
     .map(([k, v]) => [EK_ETIKETLER[k] ?? k, String(v)] as const);
 
@@ -95,7 +100,7 @@ export async function iletisimEpostaGonder(p: IletisimEposta): Promise<boolean> 
         ${satir("Mesaj", p.mesaj)}
       </table>
       <p style="font-size:12px;color:#888;margin-top:20px">
-        Bu mesaj ${esc(siteConfig.url)} ${esc(kaynak)} gönderildi. Tüm gönderiler panelde: ${esc(siteConfig.url)}/admin/gonderiler
+        Bu mesaj ${esc(siteConfig.url)} ${esc(kaynak)} gönderildi. <a href="${esc(panel)}">${basvuru ? "CRM’de başvuruları görüntüle" : "Tüm gönderileri görüntüle"}</a>
       </p>
     </div>`;
 
@@ -107,13 +112,14 @@ export async function iletisimEpostaGonder(p: IletisimEposta): Promise<boolean> 
     `Konu: ${p.konu ?? ""}`,
     "",
     p.mesaj ?? "",
+    panel,
   ].join("\n");
 
   try {
     const { error } = await resend.emails.send({
       from,
-      to: alici,
-      subject: `[${onek}] ${konu}`,
+      to: basvuru && alici.trim().toLowerCase() !== "utku@dvncert.com" ? [alici, "utku@dvncert.com"] : alici,
+      subject: `[${onek}] ${konu.slice(0, 180)}`,
       html,
       text,
       ...yanitAdresi(p.email),

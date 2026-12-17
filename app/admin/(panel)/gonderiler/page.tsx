@@ -7,6 +7,7 @@ import SilButonu from "../_SilButonu";
 import { gonderiDurum, gonderiSil } from "../actions";
 
 const tipEtiket: Record<string, string> = {
+  basvuru: "Hizmet başvurusu",
   iletisim: "İletişim",
   sikayet: "Şikayet / Görüş",
   kariyer: "Kariyer Başvurusu",

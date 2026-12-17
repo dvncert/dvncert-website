@@ -1,7 +1,7 @@
 import "server-only";
 import { and, eq, gte, inArray, isNull, lt, lte } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { crmCariler, crmEvraklar, crmGozetimler, crmTeklifler } from "@/lib/db/schema";
+import { basvuruDosyalari, crmCariler, crmEvraklar, crmGozetimler, crmTeklifler } from "@/lib/db/schema";
 import { odemeOzetBildir, ozetBildir, teklifSuresiBildir } from "./bildirim";
 import { bildirimVar, odemesiGecikenler, sonCuma } from "./gonderim";
 import { bugun, esikBul, gozetimAdi, gunFarki } from "./hesap";
@@ -15,6 +15,7 @@ export async function gunlukHatirlatma() {
   // Yarım kalmış evrak yüklemelerini temizle
   await db.delete(crmEvraklar).where(and(eq(crmEvraklar.tamam, false), lt(crmEvraklar.olusturulma, new Date(Date.now() - 86_400_000))));
 
+  await db.delete(basvuruDosyalari).where(and(isNull(basvuruDosyalari.basvuruId), lt(basvuruDosyalari.tarih, new Date(Date.now() - 86_400_000))));
   const bugunku = bugun();
   // Geçerliliğine üç gün kalan yanıtsız teklifler bir kez bildirilir; müşteriye kendiliğinden yazılmaz.
   const teklifler = await db

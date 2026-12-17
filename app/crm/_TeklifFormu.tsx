@@ -18,6 +18,7 @@ const BASLIK = {
   sistem: ["Standartlar", "Standart ve akreditasyon seçin, maliyet fiyat listesinden gelir", "Standart ekle"],
   urun: ["Yönetmelikler ve ürünler", "Her satır bir yönetmelik ve bir üründür", "Yönetmelik ekle"],
   egitim: ["Eğitimler", "Süre ve eğitim programı web sitemizden gelir", "Eğitim ekle"],
+  denetim: ["Denetim hizmetleri", "Denetim türü ve kapsamını kontrol edin", "Denetim ekle"],
   danismanlik: ["", "", ""],
   gozetim: ["", "", ""],
 } as const;
@@ -125,7 +126,7 @@ export default function TeklifFormu({ ilk, musteriler, alislar, egitimler, gozet
               onChange={(e) => {
                 const m = musteriler.find((x) => x.id === Number(e.target.value));
                 yaz({ musteriId: m?.id ?? 0 });
-                if (tur === "sistem") detay({ adresler: m?.adresler ?? "" });
+                if (tur === "sistem") detay({ adresler: g.yeni.belgeAdresleri || m?.adresler || "" });
               }}
             >
               <option value={0}>{g.id ? "Seçin" : "Yeni müşteri (bilgilerini aşağıya yazın)"}</option>
@@ -138,6 +139,7 @@ export default function TeklifFormu({ ilk, musteriler, alislar, egitimler, gozet
               <input name={a} type={a === "email" ? "email" : "text"} className="crm-girdi" value={g.yeni[a]} onChange={(e) => yaz({ yeni: { ...g.yeni, [a]: e.target.value } })} />
             </label>
           ))}
+          {!g.musteriId && !g.id && <label className="crm-tam">Merkez adresi<input className="crm-girdi" maxLength={500} value={g.yeni.adres ?? ""} onChange={e => yaz({ yeni: { ...g.yeni, adres: e.target.value } })} /></label>}
           <label>Teklif tarihi<input type="date" name="tarih" required className="crm-girdi" value={g.tarih} onChange={(e) => yaz({ tarih: e.target.value })} /></label>
           <label>Geçerlilik tarihi<input type="date" name="gecerlilik" required className="crm-girdi" value={g.gecerlilik} onChange={(e) => yaz({ gecerlilik: e.target.value })} /></label>
         </div>
@@ -203,6 +205,10 @@ export default function TeklifFormu({ ilk, musteriler, alislar, egitimler, gozet
                     {secildi && !a && maliyetGirdisi(i)}
                   </>
                 )}
+                {tur === "denetim" && <>
+                  <label>Denetim türü<input required maxLength={200} className="crm-girdi" value={k.ad} onChange={e => kalem(i, { ad: e.target.value })} /></label>
+                  {i === 0 && <label className="crm-tam">Denetim kapsamı ve saha bilgileri<textarea className="crm-girdi" rows={5} maxLength={3000} value={g.detay.kapsam ?? ""} onChange={e => detay({ kapsam: e.target.value })} /></label>}
+                </>}
                 {tur === "urun" && (
                   <>
                     <div className="crm-tam"><Sec etiket="Yönetmelik" deger={k.ad} secenekler={YONETMELIKLER} degis={(ad) => kalem(i, { ad })} /></div>

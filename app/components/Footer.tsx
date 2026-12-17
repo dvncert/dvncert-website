@@ -18,7 +18,7 @@ export default function Footer() {
             </h2>
             <p style={{ color: "#cbd5e1", fontSize: 13.5, margin: 0 }}>Online başvuru sistemimiz ile dakikalar içinde başvurunuzu oluşturun.</p>
           </div>
-          <Link href="https://dbys.dvncert.com/basvuru" target="_blank" className="dvn-btn-primary" style={{ padding: "13px 26px", fontSize: 14 }}>
+          <Link href="/basvuru" className="dvn-btn-primary" style={{ padding: "13px 26px", fontSize: 14 }}>
             Hemen başvur →
           </Link>
         </div>
@@ -85,7 +85,7 @@ export default function Footer() {
             <p style={{ fontSize: 12, color: "var(--dvn-altin-acik)", fontWeight: 500, margin: "0 0 12px" }}>İLETİŞİM</p>
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
               <Link href="/iletisim" style={{ fontSize: 12, color: "#94a3b8" }}>Bize Ulaşın</Link>
-              <Link href="https://dbys.dvncert.com/basvuru" target="_blank" style={{ fontSize: 12, color: "#94a3b8" }}>Başvuru Yap</Link>
+              <Link href="/basvuru" style={{ fontSize: 12, color: "#94a3b8" }}>Başvuru Yap</Link>
               <Link href="/sertifika-sorgula" style={{ fontSize: 12, color: "#94a3b8" }}>Sertifika Sorgula</Link>
               <Link href="/sikayet-ve-gorusler" style={{ fontSize: 12, color: "#94a3b8" }}>Şikayet ve Görüşler</Link>
               <Link href="/itiraz-ve-sikayet" style={{ fontSize: 12, color: "#94a3b8" }}>İtiraz ve Şikayet Süreci</Link>

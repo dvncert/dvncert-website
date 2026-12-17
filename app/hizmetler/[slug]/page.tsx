@@ -526,8 +526,7 @@ export default async function HizmetDetaySayfasi({ params }: Params) {
           </div>
           <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
             <Link
-              href="https://dbys.dvncert.com/basvuru"
-              target="_blank"
+              href={["ikinci-taraf-denetim", "tedarikci-denetimi", "sube-denetimi", "bayi-denetimi"].includes(slug) ? "/basvuru?tur=denetim" : "/basvuru"}
               style={{
                 background: "var(--dvn-gradient-turuncu)",
                 color: "white",

@@ -1,10 +1,11 @@
 import "server-only";
+import { alias } from "drizzle-orm/pg-core";
 import { cookies } from "next/headers";
-import { and, desc, eq, inArray, or, type SQL } from "drizzle-orm";
+import { and, desc, eq, inArray, type SQL } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { crmGozetimler, crmIsler, crmCariler, crmEvraklar, crmTedarikciUrunleri, crmTeklifler } from "@/lib/db/schema";
 import { egitimler } from "@/lib/egitimler";
-import { dbKurus, ZORUNLU_EVRAKLAR } from "./hesap";
+import { gozetimAdi, dbKurus } from "./hesap";
 import { type Alis, listeMaliyetleri, teklifDurumu, teklifHesapla, type TeklifKalemi, type TeklifTuru } from "./teklif";
 
 export type Teklif = typeof crmTeklifler.$inferSelect;
@@ -17,14 +18,26 @@ async function tekKayit(kosul: SQL) {
   const [kayit] = await sorgu(kosul);
   if (!kayit) return null;
   const { t } = kayit;
-  if (t.tur !== "gozetim" || t.islenme) return kayit;
-  const ids = t.kalemler.flatMap(k => k.gozetimId && k.belgeBitis === undefined ? [k.gozetimId] : []);
-  if (ids.length) {
-    const r = await db.select({ id: crmGozetimler.id, bitis: crmIsler.gecerlilikTarihi })
-      .from(crmGozetimler).innerJoin(crmIsler, eq(crmIsler.id, crmGozetimler.isId))
-      .where(and(inArray(crmGozetimler.id, ids), eq(crmIsler.musteriId, t.musteriId)));
-    const tarihler = new Map(r.map(x => [x.id, x.bitis]));
-    for (const k of t.kalemler) if (k.gozetimId && k.belgeBitis === undefined) k.belgeBitis = tarihler.get(k.gozetimId);
+  if (t.tur !== "gozetim") return kayit;
+  const ids = t.kalemler.flatMap(k => k.gozetimId ? [k.gozetimId] : []);
+  if (!ids.length) return kayit;
+  const g = alias(crmGozetimler, "dongu");
+  const rows = await db.select({
+    id: crmGozetimler.id, baslangic: crmIsler.belgeTarihi, bitis: crmIsler.gecerlilikTarihi,
+    tur: g.tur, sira: g.sira, plan: g.planlananTarih, tamam: g.tamamlanmaTarihi,
+  }).from(crmGozetimler)
+    .innerJoin(crmIsler, eq(crmIsler.id, crmGozetimler.isId))
+    .innerJoin(g, eq(g.isId, crmIsler.id))
+    .where(and(inArray(crmGozetimler.id, ids), eq(crmIsler.musteriId, t.musteriId)))
+    .orderBy(g.sira);
+  for (const k of t.kalemler) {
+    const liste = rows.filter(r => r.id === k.gozetimId);
+    if (!liste.length) continue;
+    if (!t.islenme && k.belgeBitis === undefined) k.belgeBitis = liste[0].bitis;
+    k.dongu = [
+      { ad: "İlk belgelendirme", tarih: liste[0].baslangic, plan: false },
+      ...liste.map(r => ({ ad: gozetimAdi(r), tarih: r.tamam || r.plan, plan: !r.tamam })),
+    ];
   }
   return kayit;
 }
@@ -79,12 +92,12 @@ export async function kalemleriTamamla(tur: string, kalemler: TeklifKalemi[]): P
   });
 }
 
-/** Müşteri kartındaki zorunlu evraklar ile bu teklif bağlantısından yüklenenler. */
+/** Yalnızca bu bağlantıdan ilgili müşteri adına yüklenen tamamlanmış dosyalar. */
 export async function teklifEvraklari(teklifId: number, cariId: number) {
   return db
     .select({ id: crmEvraklar.id, tur: crmEvraklar.tur, ad: crmEvraklar.ad, dosyaAdi: crmEvraklar.dosyaAdi, teklifId: crmEvraklar.teklifId, olusturulma: crmEvraklar.olusturulma })
     .from(crmEvraklar)
-    .where(and(eq(crmEvraklar.cariId, cariId), eq(crmEvraklar.tamam, true), or(eq(crmEvraklar.teklifId, teklifId), inArray(crmEvraklar.tur, ZORUNLU_EVRAKLAR.map(([tur]) => tur)))))
+    .where(and(eq(crmEvraklar.cariId, cariId), eq(crmEvraklar.tamam, true), eq(crmEvraklar.teklifId, teklifId)))
     .orderBy(desc(crmEvraklar.id));
 }
 

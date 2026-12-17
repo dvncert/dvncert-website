@@ -94,6 +94,7 @@ export default async function TeklifBelgesi({ t, musteri }: { t: Teklif; musteri
           </dl>
         </section>
       )}
+      {tur === "denetim" && d.kapsam && <section><h2>Denetim kapsamı</h2><p style={{ whiteSpace: "pre-line" }}>{d.kapsam}</p></section>}
       {tur === "danismanlik" && d.plan && <section><h2>Proje planı</h2><ProjePlani plan={d.plan} baslangic={d.baslangic} /></section>}
 
       <section>
@@ -103,13 +104,13 @@ export default async function TeklifBelgesi({ t, musteri }: { t: Teklif; musteri
             {tur === "sistem" && <tr><th>Standart</th><th>Akreditasyon</th></tr>}
             {tur === "urun" && <tr><th>Yönetmelik</th><th>Ürün</th></tr>}
             {tur === "egitim" && <tr><th>Eğitim</th><th className="sayi">Miktar</th></tr>}
-            {tur === "danismanlik" && <tr><th>Hizmet</th></tr>}
+            {(tur === "danismanlik" || tur === "denetim") && <tr><th>Hizmet</th></tr>}
             {tur === "gozetim" && <tr><th>Belge</th><th>İşlem</th><th className="sayi">Planlanan tarih</th></tr>}
           </thead>
           <tbody>
             {t.kalemler.map((k, i) => (
               <tr key={i}>
-                <td><b>{k.ad}</b>{k.sure && <small>Süre: {k.sure}</small>}{tur === "gozetim" && k.akreditasyon && <small>{k.akreditasyon}</small>}</td>
+                <td><b>{k.ad}</b>{k.sure && <small>Süre: {k.sure}</small>}</td>
                 {tur === "sistem" && <td>{k.akreditasyon || AKREDITESIZ}</td>}
                 {tur === "urun" && <td>{k.urun}{(k.marka || k.tip) && <small>{[k.marka && `Marka: ${k.marka}`, k.tip && `Model / tip: ${k.tip}`].filter(Boolean).join(" · ")}</small>}</td>}
                 {tur === "gozetim" && <><td>{k.islem}{k.belgeBitis && <small>Geçerlilik sonu {tarihYaz(k.belgeBitis)} · {belgeTakvimi({ ...k, planlanan: undefined }, t.islenme ? t.tarih : undefined).kalan}</small>}</td><td className="sayi">{tarihYaz(k.planlanan)}</td></>}

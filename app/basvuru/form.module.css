@@ -1,0 +1,51 @@
+.alan { display:grid;grid-template-columns:minmax(0,2fr) minmax(260px,1fr);gap:48px;align-items:start;max-width:1100px;margin:auto;padding:52px 24px 84px;color:#183556;line-height:1.6 }
+.alan fieldset {border:0;border-bottom:1px solid #dde5ed;margin:0 0 26px;padding:0 0 26px;min-width:0}
+.alan legend,.alan h2 {font-weight:700;font-size:21px;letter-spacing:-.4px}
+.alan label {display:grid;gap:6px;margin:16px 0 0;font-size:14px;font-weight:600}
+.alan input:not([type=checkbox]),.alan select,.alan textarea {background:white;min-width:0;width:100%;padding:12px;border:1px solid #b9cad9;border-radius:8px;color:#152e46;font-size:16px;font-weight:400;line-height:1.5}
+.alan textarea {min-height:88px;resize:vertical}
+.alan aside {background:#f1f6fa;padding:28px;border-top:4px solid #f08027;border-radius:8px}
+.alan p {margin:16px 0; font-size:15px}
+.alan b {display:block;margin-bottom:3px}
+.iki {display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.alan .onay {display:flex;gap:10px;margin-bottom:22px}
+.onay a {text-decoration:underline}
+.alan [role=alert] {color:#a32222}
+@media(max-width:760px){.alan,.iki{grid-template-columns:1fr;gap:0}.alan{padding:28px 18px}.alan aside{margin-top:32px}}
+
+.secimler {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:10px;margin-top:16px}
+.alan .secimler label,.alan .akreditasyon label {display:flex;align-items:center;gap:8px;cursor:pointer;margin:0}
+.secimler label {padding:16px;border:1px solid #c7d5e0;border-radius:10px}
+.secimler label:has(:checked) {background:#eef5fc;border-color:#244975}
+.alan input[type=radio] {width:18px;height:18px;padding:0;accent-color:#21416e}
+.akreditasyon {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ipucu {position:relative;margin-right:15px}
+.ipucu button {border:1px solid #b34a00;border-radius:50%;color:#a44200;font-weight:700;width:25px;height:25px;cursor:pointer}
+.ipucu span {display:none;position:absolute;bottom:calc(100% + 8px);left:-90px;width:min(270px,78vw);padding:12px 15px;border-radius:8px;font-size:14px;background:#162e53;color:white;z-index:2}
+.ipucu span[data-acik=true]{display:block}
+
+.alan .standartlar {margin:24px 0 0;padding:0;border:0}
+.standartlar legend {font-size:16px;letter-spacing:0}
+.standartlar small {color:#516681}
+.standartlar input {width:18px;height:18px;flex:none;accent-color:#21416e}
+.standartlar span {font-size:13px;font-weight:400}
+.standartlar b {font-size:15px}
+
+.alan .govde {border:0;padding:0;margin:0}
+.dosyalar {padding:18px;border:1px dashed #8fa8c3;background:#f5f9fc;border-radius:12px;overflow-wrap:anywhere}
+.alan .dosyalar label {margin:0 0 8px}
+.alan .dosyaSec {position:relative;display:inline-flex;background:#203968;color:white;padding:10px 16px;border-radius:7px;cursor:pointer;margin:8px 12px 10px 0}
+.dosyaSec:focus-within {outline:3px solid #ed842b;outline-offset:3px}
+.alan .dosyaSec input[type=file] {position:absolute;width:1px;height:1px;clip-path:inset(50%);padding:0;border:0;overflow:hidden}
+.dosyalar small:last-of-type {display:block}
+.dosya {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;border-top:1px solid #d5e0e9;padding:12px 0;font-size:14px}
+.dosya input {grid-column:1/-1}
+.dosya button {cursor:pointer;color:#9c3619;text-decoration:underline}
+
+.grup {margin-top:12px;border:1px solid #c7d5e0;border-radius:10px;overflow:hidden}
+.grup > button {display:flex;width:100%;align-items:center;justify-content:space-between;text-align:left;background:#f5f9fc;color:#183556;padding:14px 16px;font-weight:650;cursor:pointer;gap:8px}
+.grup > button:focus-visible {outline:2px solid #df741e;outline-offset:-3px}
+.grup > button[aria-expanded=true] {background:#e8f1fa}
+.grup > button > span:last-child {font-size:21px}
+.grup .secimler {margin:0;padding:12px}
+.grup .secimler label {padding:12px}

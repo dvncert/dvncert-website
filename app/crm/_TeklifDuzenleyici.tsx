@@ -23,7 +23,7 @@ export default async function TeklifDuzenleyici({ ilk }: { ilk: TeklifGirdisi })
   const secili = liste.find((m) => m.id === ilk.musteriId);
   return (
     <TeklifFormu
-      ilk={{ ...ilk, musteriId: secili?.id ?? 0, detay: { ...ilk.detay, adresler: ilk.id ? ilk.detay.adresler : (secili?.adresler ?? "") } }}
+      ilk={{ ...ilk, musteriId: secili?.id ?? 0, detay: { ...ilk.detay, adresler: ilk.id ? ilk.detay.adresler : (ilk.detay.adresler || secili?.adresler || "") } }}
       musteriler={liste}
       alislar={alislar}
       gozetimler={gozetimler}

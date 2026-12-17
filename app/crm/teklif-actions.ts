@@ -6,7 +6,8 @@ import { redirect } from "next/navigation";
 import { and, eq, isNull, ne, sql } from "drizzle-orm";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
-import { crmCariHareketleri, crmCariler, crmIsler, crmTeklifler } from "@/lib/db/schema";
+import { gerekenler, mevcutBilgi, farklar } from "@/lib/crm/kurulus";
+import { crmEvraklar, crmCariHareketleri, crmCariler, crmIsler, crmTeklifler } from "@/lib/db/schema";
 import { teklifBildir, teklifFaturaBildir } from "@/lib/crm/bildirim";
 import { crmAyarlari } from "@/lib/crm/ayarlar";
 import { gonderimOku } from "@/lib/crm/gonderim";
@@ -80,7 +81,7 @@ export async function teklifKaydet(g: TeklifGirdisi): Promise<{ hata: string }> 
       const [y] = await tx
         .update(crmTeklifler)
         .set({ ...temel, musteriId, ...(gitmis ? { durum: "taslak", revizyon: eski.t.revizyon + 1, gonderimTarihi: null, goruntulenme: null, hatirlatma: null, yanitTarihi: null, yanitlayan: null, yanitGorev: null, yanitNotu: null } : {}) })
-        .where(and(eq(crmTeklifler.id, eski.t.id), eq(crmTeklifler.durum, eski.t.durum), eq(crmTeklifler.revizyon, eski.t.revizyon), ne(crmTeklifler.durum, "onaylandi")))
+        .where(and(eq(crmTeklifler.id, eski.t.id), eq(crmTeklifler.durum, eski.t.durum), eq(crmTeklifler.revizyon, eski.t.revizyon), ne(crmTeklifler.durum, "onaylandi"), ne(crmTeklifler.durum, "evrak"), ne(crmTeklifler.durum, "inceleme")))
         .returning({ id: crmTeklifler.id });
       // Yeni revizyon henüz gönderilmedi; çıkarılan belgeler de yeniden bildirim bekler.
       if (y && gitmis) await gozetimlereYansit(tx, eski.t, "bekliyor");
@@ -92,7 +93,7 @@ export async function teklifKaydet(g: TeklifGirdisi): Promise<{ hata: string }> 
 
   const hazirlayan = (await auth())?.user?.name?.slice(0, 160) ?? null;
   const id = await db.transaction(async (tx) => {
-    const mId = musteriId || (await tx.insert(crmCariler).values({ tip: "musteri", unvan: yeni.unvan, yetkili: yeni.yetkili || null, email: yeni.email || null, telefon: yeni.telefon || null }).returning({ id: crmCariler.id }))[0].id;
+    const mId = musteriId || (await tx.insert(crmCariler).values({ tip: "musteri", adres: yeni.adres || null, belgeAdresleri: (g.tur === "sistem" ? o.detay.adresler : yeni.belgeAdresleri) || null, unvan: yeni.unvan, yetkili: yeni.yetkili || null, email: yeni.email || null, telefon: yeni.telefon || null }).returning({ id: crmCariler.id }))[0].id;
     return teklifEkle(tx, { ...temel, tur: g.tur, musteriId: mId, kdvOrani: KDV_ORANI, hazirlayan });
   });
   don(yolu(id), "kaydedildi");
@@ -144,8 +145,9 @@ export async function teklifGonder(fd: FormData) {
 export async function teklifYanitiIsle(fd: FormData) {
   await yetkiKontrol();
   const k = await getir(fd);
-  const durum = String(fd.get("durum"));
-  if (!k || (durum !== "onaylandi" && durum !== "reddedildi")) return;
+  const secim = String(fd.get("durum"));
+  const durum = secim === "onaylandi" ? (k?.t.tur === "gozetim" ? "onaylandi" : "evrak") : "reddedildi";
+  if (!k || !["taslak", "gonderildi"].includes(k.t.durum) || !["onaylandi", "reddedildi"].includes(secim)) return;
   const yanitNotu = "Yanıt ekip tarafından işlendi";
   await db.transaction(async (tx) => {
     const [y] = await tx
@@ -153,7 +155,7 @@ export async function teklifYanitiIsle(fd: FormData) {
       .set({ durum, yanitTarihi: new Date(), yanitlayan: null, yanitGorev: null, yanitNotu })
       .where(and(eq(crmTeklifler.id, k.t.id), eq(crmTeklifler.durum, k.t.durum), eq(crmTeklifler.revizyon, k.t.revizyon), isNull(crmTeklifler.islenme)))
       .returning({ id: crmTeklifler.id });
-    if (y) await gozetimlereYansit(tx, k.t, durum, yanitNotu);
+    if (y) await gozetimlereYansit(tx, k.t, durum === "evrak" ? "bildirildi" : durum, yanitNotu);
   });
   don(yolu(k.t.id), "kaydedildi");
 }
@@ -246,4 +248,47 @@ export async function teklifGozetimleriniTamamla(fd: FormData) {
     if (r && "mesaj" in r && r.mesaj !== "kaydedildi") mesaj = r.mesaj;
   }
   don(yolu(k.t.id), mesaj);
+}
+
+
+/** Ekip, evrakları beyanla karşılaştırdıktan sonra onayı tamamlar. */
+export async function evrakKontrol(fd: FormData) {
+  await yetkiKontrol();
+  const kayit = await getir(fd);
+  if (!kayit || kayit.t.durum !== "inceleme") return;
+  const { t, musteri } = kayit;
+  const kabul = fd.get("sonuc") === "uygun";
+  const kontrolNotu = String(fd.get("not") ?? "").trim().slice(0, 500);
+  if (kabul ? fd.get("dogrulandi") !== "on" : fd.get("sonuc") !== "eksik" || !kontrolNotu) return;
+  const teyit = t.detay.teyit;
+  const gerekli = gerekenler(t.tur === "gozetim", teyit);
+  const sonuc = await db.transaction(async tx => {
+    const [kilit] = await tx.select({ id: crmTeklifler.id }).from(crmTeklifler)
+      .where(and(eq(crmTeklifler.id, t.id), eq(crmTeklifler.durum, "inceleme"), eq(crmTeklifler.revizyon, t.revizyon))).for("update");
+    if (!kilit) return;
+    if (kabul) {
+      const dosyalar = await tx.select({ tur: crmEvraklar.tur }).from(crmEvraklar)
+        .where(and(eq(crmEvraklar.teklifId, t.id), eq(crmEvraklar.cariId, musteri.id), eq(crmEvraklar.tamam, true))).for("share");
+      if (!gerekli.every(([tur]) => dosyalar.some(e => e.tur === tur))) return;
+      if (teyit && farklar(teyit).length) {
+        const [m] = await tx.select().from(crmCariler).where(eq(crmCariler.id, musteri.id)).for("update");
+        const simdi = mevcutBilgi(m, t.detay);
+        if (farklar({ once: teyit.once, sonra: simdi }).some(k => simdi[k] !== teyit.sonra[k])) return;
+        const degisen = farklar(teyit);
+        await tx.update(crmCariler).set({
+          ...(degisen.includes("unvan") && { unvan: teyit.sonra.unvan }),
+          ...(degisen.includes("merkez") && { adres: teyit.sonra.merkez }),
+          ...(degisen.includes("adresler") && { belgeAdresleri: teyit.sonra.adresler }),
+        }).where(eq(crmCariler.id, musteri.id));
+      }
+    }
+    const [y] = await tx.update(crmTeklifler).set({
+      durum: kabul ? "onaylandi" : "evrak",
+      detay: { ...t.detay, kontrolNotu: kabul ? undefined : kontrolNotu,
+        ...(kabul && teyit && farklar(teyit).includes("adresler") ? { adresler: teyit.sonra.adresler } : {}) },
+    }).where(eq(crmTeklifler.id, t.id)).returning();
+    if (kabul) await gozetimlereYansit(tx, y, "onaylandi", y.yanitNotu);
+    return y;
+  });
+  don(yolu(t.id), sonuc ? "kaydedildi" : "evrakkontrol");
 }

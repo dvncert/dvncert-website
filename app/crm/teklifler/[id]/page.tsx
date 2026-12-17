@@ -1,3 +1,5 @@
+import { evrakKontrol } from "../../teklif-actions";
+import { alanlar, alanAdlari, mevcutBilgi } from "@/lib/crm/kurulus";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -52,7 +54,7 @@ export default async function TeklifSayfasi({ params }: Props) {
   const epostalar = await db.select().from(crmBildirimler).where(eq(crmBildirimler.teklifId, t.id)).orderBy(desc(crmBildirimler.id));
   const mevcut = tur === "sistem" && t.durum === "onaylandi" && !t.islenme ? mevcutIsler(t.kalemler, await db.select().from(crmIsler).where(eq(crmIsler.musteriId, t.musteriId)).orderBy(crmIsler.id)).filter((i) => i !== null) : [];
   const yeniIs = t.kalemler.length - mevcut.length;
-  const yuklenen = t.durum === "onaylandi" ? await db.select({ id: crmEvraklar.id, ad: crmEvraklar.ad, tur: crmEvraklar.tur, dosyaAdi: crmEvraklar.dosyaAdi, olusturulma: crmEvraklar.olusturulma }).from(crmEvraklar).where(and(eq(crmEvraklar.teklifId, t.id), eq(crmEvraklar.tamam, true))).orderBy(desc(crmEvraklar.id)) : [];
+  const yuklenen = t.durum === "inceleme" || t.durum === "evrak" || t.durum === "onaylandi" ? await db.select({ id: crmEvraklar.id, ad: crmEvraklar.ad, tur: crmEvraklar.tur, dosyaAdi: crmEvraklar.dosyaAdi, olusturulma: crmEvraklar.olusturulma }).from(crmEvraklar).where(and(eq(crmEvraklar.teklifId, t.id), eq(crmEvraklar.tamam, true))).orderBy(desc(crmEvraklar.id)) : [];
   const gozetimler = await teklifGozetimleri(t.kalemler);
   const [ayar, yazi, hatirlatmaYazisi, waMetni, waHatirlatma] = await Promise.all([crmAyarlari(), teklifYazisi(t, musteri, kime), teklifYazisi(t, musteri, kime, true), teklifWaMetni(t, musteri, kime), teklifWaMetni(t, musteri, kime, true)]);
   const whatsapp = (hatirlatma: boolean) => (
@@ -77,7 +79,7 @@ export default async function TeklifSayfasi({ params }: Props) {
             <div className="crm-dugmeler">
               <Yazdir />
               <a href={`/api/crm/teklif/${t.id}/pdf?indir=1`} className="crm-btn"><Download size={15} /> PDF indir</a>
-              {t.durum !== "onaylandi" && <Link href={`/crm/teklifler/${t.id}/duzenle`} className="crm-btn"><Pencil size={15} /> Düzenle</Link>}
+              {t.durum !== "onaylandi" && t.durum !== "evrak" && t.durum !== "inceleme" && <Link href={`/crm/teklifler/${t.id}/duzenle`} className="crm-btn"><Pencil size={15} /> Düzenle</Link>}
               {tur !== "gozetim" && <form action={teklifKopyala}>{kimlik}<button type="submit" className="crm-btn"><Copy size={15} /> Kopyala</button></form>}
               {acik && (
                 <Pencere baslik={`Teklifi ${kime.danisman ? "danışmana" : "müşteriye"} gönder`} sinif="crm-btn crm-btn-ana" dugme={<><Send size={15} /> {t.durum === "taslak" ? "Gönder" : "Yeniden gönder"}</>}>
@@ -107,15 +109,15 @@ export default async function TeklifSayfasi({ params }: Props) {
             {teklifDurumu(t) === "gonderildi" && <Pencere baslik="Müşteriye WhatsApp'tan hatırlat" sinif="crm-btn crm-btn-kucuk crm-btn-wa" dugme={<><MessageCircle size={14} /> WhatsApp&apos;tan hatırlat</>}>{whatsapp(true)}</Pencere>}
             <form action={teklifYanitiIsle} className="crm-dugmeler">
               {kimlik}
-              <button name="durum" value="onaylandi" className="crm-btn crm-btn-kucuk"><ThumbsUp size={14} /> Onaylandı olarak işle</button>
+              <button name="durum" value="onaylandi" className="crm-btn crm-btn-kucuk"><ThumbsUp size={14} /> {tur === "gozetim" ? "Değişiklik yok, onayı kaydet" : "Onayı kaydet ve evrak bekle"}</button>
               <button name="durum" value="reddedildi" className="crm-btn crm-btn-kucuk"><ThumbsDown size={14} /> Onaylanmadı</button>
             </form>
           </section>
         )}
         {t.durum === "taslak" && (
           <section className="crm-kart crm-kart-ic crm-teklif-serit">
-            <div><b>Teklif taslak durumunda</b><small>Müşteriye gönderin ya da müşteriyle anlaştıysanız doğrudan onaylayın.</small></div>
-            <form action={teklifYanitiIsle}>{kimlik}<button name="durum" value="onaylandi" className="crm-btn crm-btn-kucuk"><ThumbsUp size={14} /> Onaylandı olarak işle</button></form>
+            <div><b>Teklif taslak durumunda</b><small>Müşteriye gönderin ya da müşteriyle anlaştıysanız onayı kaydedip evrak yükleme bağlantısını paylaşın.</small></div>
+            <form action={teklifYanitiIsle}>{kimlik}<button name="durum" value="onaylandi" className="crm-btn crm-btn-kucuk"><ThumbsUp size={14} /> {tur === "gozetim" ? "Değişiklik yok, onayı kaydet" : "Onayı kaydet ve evrak bekle"}</button></form>
           </section>
         )}
         {(t.durum === "onaylandi" || t.durum === "reddedildi") && (
@@ -143,16 +145,37 @@ export default async function TeklifSayfasi({ params }: Props) {
         )}
       </div>
 
-      {t.durum === "onaylandi" && (
+      {(t.durum === "inceleme" || t.durum === "evrak" || t.durum === "onaylandi") && (
         <section className="crm-kart crm-yazdirma">
           <div className="crm-kart-ust"><h2>Müşterinin yüklediği evraklar<small>{yuklenen.length}</small></h2></div>
           <div className="crm-kart-ic crm-teklif-serit">
-            <div><b>Evrak yükleme bağlantısı</b><code>{teklifUrl(t.token)}</code><small style={{ display: "block", marginTop: 4 }}>Müşteri onaydan sonra aynı bağlantıdan evraklarını yükler.{t.evrakBildirimi && ` Son iletim: ${zaman(t.evrakBildirimi)}`}</small></div>
+            <div>{t.durum === "evrak" && <p>{[t.yanitlayan, t.yanitGorev, t.yanitNotu].filter(Boolean).join(" · ")}</p>}<b>Evrak yükleme bağlantısı</b><code>{teklifUrl(t.token)}</code><small style={{ display: "block", marginTop: 4 }}>{t.durum === "evrak" ? "Onay yanıtı kaydedildi. Gerekli evraklar bekleniyor." : t.durum === "inceleme" ? "Evraklar incelenmeyi bekliyor." : tur === "gozetim" && !yuklenen.length ? "Değişiklik bildirilmedi. Yeni evrak gerekmiyor." : "Müşteri aynı bağlantıdan ek evrak yükleyebilir."}{t.evrakBildirimi && ` Son iletim: ${zaman(t.evrakBildirimi)}`}</small></div>
             <Kopyala metin={teklifUrl(t.token)} />
+          </div>
+          <div className="crm-kart-ic">
+            <b>Unvan ve adres kontrolü</b>
+            <p className="crm-not">Vergi levhasını merkez adresiyle, şube belgelerini ilgili faaliyet adresiyle karşılaştırın. Şube adresinin merkezden farklı olması tek başına değişiklik değildir.</p>
+            {alanlar.map(alan => {
+              const eski = (t.detay.teyit?.once ?? mevcutBilgi(musteri, t.detay))[alan];
+              const yeni = t.detay.teyit?.sonra[alan];
+              return <p key={alan} style={{ whiteSpace: "pre-line" }}><b>{alanAdlari[alan]}</b> · {eski || "—"}{yeni && yeni !== eski && <strong> → {yeni}</strong>}</p>;
+            })}
+            {t.detay.kontrolNotu && <p>{t.detay.kontrolNotu}</p>}
           </div>
           {yuklenen.map((e) => (
             <div key={e.id} className="crm-olay"><Ikon ikon={FileText} renk="teal" /><div><a href={`/api/crm/evrak/${e.id}`} target="_blank" className="crm-bag"><b>{e.ad}</b></a><small>{e.dosyaAdi} · {zaman(e.olusturulma)}</small></div></div>
           ))}
+          {t.durum === "inceleme" && <div className="crm-kart-ic">
+            <form action={evrakKontrol}>{kimlik}
+              <label><input type="checkbox" name="dogrulandi" required /> Güncel belgeleri, unvanı ve her adresi doğruladım. Bildirilen değişiklikleri müşteri kartına uygula.</label>
+              <button className="crm-btn crm-btn-ana" name="sonuc" value="uygun">Kontrolü tamamla</button>
+            </form>
+            <form action={evrakKontrol} style={{ marginTop: 14 }}>{kimlik}
+              <label>Güncel belge talebi<input name="not" className="crm-girdi" maxLength={500} required placeholder="Örneğin şube adresini gösteren güncel faaliyet belgesi" /></label>
+              <button className="crm-btn" name="sonuc" value="eksik">Yüklemeyi yeniden aç</button>
+              <p className="crm-not">Not müşterinin mevcut bağlantısında görünür. Bağlantıyı müşteriye tekrar iletin.</p>
+            </form>
+          </div>}
         </section>
       )}
 

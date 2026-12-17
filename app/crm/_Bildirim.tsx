@@ -61,6 +61,7 @@ const HATA: Record<string, string> = {
   talepeposta: "Tedarikçi kartında e-posta adresi yok. Önce adresi ekleyin.",
   talepboyut: "Seçilen ekler 25 MB sınırını aşıyor. Bazı dosyaların seçimini kaldırın.",
   teklifsure: "Teklifin geçerlilik tarihi geçmiş. Önce tarihi güncelleyin.",
+  evrakkontrol: "Müşteri bilgileri veya evraklar değişti. Güncel kayıtları kontrol edip tekrar deneyin.",
   teklifislendi: "İşleme alınmış teklif silinemez.",
   parasuttahsilat: "Bu müşterinin tahsilatları Paraşüt'ten geliyor. Tahsilatı Paraşüt'e girin.",
   parasutret: "Paraşüt bağlantısı onaylanmadı. Yeniden deneyin.",

@@ -59,7 +59,7 @@ export const YAZILAR = {
     ad: "Teklif",
     zaman: "Teklif sayfasında Gönder düğmesine bastığınızda",
     konu: "{teklifTuru} Teklifi - {teklifNo}",
-    metin: "Sayın {yetkili},\n\nTalebiniz doğrultusunda hazırladığımız teklifi bilgilerinize sunarız. Teklifi ekteki PDF'ten inceleyebilir, aşağıdaki bağlantıdan çevrim içi onaylayabilirsiniz.\n\nSorularınız için bu e-postayı yanıtlayabilir ya da bizi arayabilirsiniz.",
+    metin: "Sayın {yetkili},\n\nTalebiniz doğrultusunda hazırladığımız teklifi bilgilerinize sunarız. Teklifi ekteki PDF'ten inceleyebilir, aşağıdaki bağlantıdan onaylayabilir veya reddedebilirsiniz.\n\nSorularınız için bu e-postayı yanıtlayabilir ya da bizi arayabilirsiniz.",
   },
   teklifHatirlatma: {
     ...TEKLIF,

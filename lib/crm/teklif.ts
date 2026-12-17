@@ -8,6 +8,7 @@ export const TEKLIF_TURLERI = {
   sistem: { ad: "Sistem Belgelendirme", alt: "Standart ve akreditasyon seçilir" },
   urun: { ad: "Ürün Belgelendirme", alt: "Yönetmelik seçilir, ürün bilgisi girilir" },
   egitim: { ad: "Eğitim", alt: "Web sitemizdeki eğitimlerden seçilir" },
+  denetim: { ad: "2. Taraf Denetimi", alt: "Kuruluş adına saha denetimi ve raporlama" },
   danismanlik: { ad: "Danışmanlık", alt: "Yönetim sistemi danışmanlığı proje planı" },
   gozetim: { ad: "Gözetim", alt: "Gözetimi ya da yenilemesi gelen belgeler için fiyatlı bildirim" },
 } as const;
@@ -20,7 +21,7 @@ export const teklifBasligi = (tur: string) => (tur === "gozetim" ? "Gözetim ve 
 /** Onaylanınca iş açılan türler. */
 export const isAcilir = (tur: string) => tur === "sistem" || tur === "urun";
 /** Hizmet tamamlanınca teklif tutarı doğrudan cariye işlenen türler. Gözetim teklifinin tutarı gözetim kayıtlarından işlenir. */
-export const cariyeIslenir = (tur: string) => tur === "egitim" || tur === "danismanlik";
+export const cariyeIslenir = (tur: string) => tur === "egitim" || tur === "danismanlik" || tur === "denetim";
 
 export const STANDARTLAR = [
   "ISO 9001:2015", "ISO 9001:2026", "ISO 14001:2015", "ISO 14001:2026", "ISO 45001:2018", "ISO 10002:2018", "ISO 27001:2022", "ISO 22000:2018",
@@ -68,11 +69,14 @@ export type TeklifKalemi = {
   /** Gözetim teklifinde: kalemin gözetim kaydı, işlemin adı (1. gözetim, belge yenileme) ve planlanan tarihi. */
   gozetimId?: number;
   belgeBitis?: string | null;
+  dongu?: { ad: string; tarih: string | null; plan: boolean }[];
   islem?: string;
   planlanan?: string;
 };
 export type PlanAsamasi = { asama: string; faaliyet: string; bas: number; sure: number };
 export type TeklifDetayi = {
+  teyit?: import("./kurulus").Teyit;
+  kontrolNotu?: string;
   adresler?: string;
   calisan?: string;
   kapsam?: string;
@@ -92,17 +96,17 @@ export function teklifHesapla(t: { kalemler: TeklifKalemi[]; kdvOrani: number })
 }
 
 /** Teklif e-postasındaki özet tablo. Kalem bazında fiyat ve maliyet yazmaz. */
-export function teklifOzeti(t: { no: string; revizyon: number; kalemler: TeklifKalemi[]; kdvOrani: number; gecerlilik: string }, unvan: string): [string, string][] {
+export function teklifOzeti(t: { tur: string; no: string; revizyon: number; kalemler: TeklifKalemi[]; kdvOrani: number; gecerlilik: string }, unvan: string): [string, string][] {
   const h = teklifHesapla(t);
   return [
     ["Teklif no", t.no + (t.revizyon ? ` Rev.${t.revizyon}` : "")],
     ["Firma", unvan],
-    ["Konu", t.kalemler.map((k) => [k.ad, k.akreditasyon, k.islem && `${k.islem} ${tarihYaz(k.planlanan)}`].filter(Boolean).join(" · ")).join("\n")],
+    ["Konu", t.kalemler.map((k) => [k.ad, t.tur === "gozetim" ? undefined : k.akreditasyon, k.islem && `${k.islem} ${tarihYaz(k.planlanan)}`].filter(Boolean).join(" · ")).join("\n")],
     ["Toplam", `${paraYaz(h.matrah)} + KDV`],
     ["Geçerlilik", tarihYaz(t.gecerlilik)],
   ];
 }
-export const TEKLIF_EPOSTA_NOTU = "Bağlantı firmanıza özeldir, lütfen yetkili olmayan kişilerle paylaşmayınız. Teklifin PDF hali ektedir.";
+export const TEKLIF_EPOSTA_NOTU = "Onay süreci, güncel resmî evraklarınızı yükleyip ilettiğinizde başlar. Bağlantı firmanıza özeldir, lütfen yetkili olmayan kişilerle paylaşmayınız. Teklifin PDF hali ektedir.";
 export const TEKLIF_EPOSTA_DUGMESI = "Teklifi incele ve yanıtla";
 
 /** Maliyet üzerinden en düşük kâr (%). Teklif tutarı buna göre önerilir; altına elle inilebilir. */
@@ -167,6 +171,8 @@ export function teklifDurumu(t: { durum: string; gecerlilik: string; islenme: Da
 export const TEKLIF_DURUMLARI: Record<string, string> = {
   taslak: "Taslak",
   gonderildi: "Yanıt bekleniyor",
+  evrak: "Evrak bekleniyor",
+  inceleme: "Evrak incelemede",
   suredoldu: "Süresi doldu",
   onaylandi: "Müşteri onayladı",
   reddedildi: "Müşteri onaylamadı",
@@ -189,15 +195,15 @@ export const VARSAYILAN_SARTLAR: Record<TeklifTuru, string[]> = {
     "Eğitimi tamamlayan katılımcılara DVN Cert katılım belgesi verilir.",
     "Eğitim tarihi, teklifin onaylanmasının ardından birlikte kesinleştirilir.",
   ],
+  denetim: ["Denetim kriterleri ve ziyaret takvimi tarafların mutabakatıyla kesinleştirilir.", "Denetim bulguları, hizmeti talep eden kuruluşa rapor olarak sunulur."],
   danismanlik: [
     "Danışmanlık, yönetim sisteminin kurulması ve uygulanmasına destek hizmetidir. Belgelendirme kararı bağımsız belgelendirme kuruluşuna aittir; belge garantisi verilmez.",
     "Belgelendirme bedeli bu teklife dahil değildir.",
     "Proje planındaki süreler, gerekli bilgi ve belgelerin zamanında iletilmesine bağlıdır.",
   ],
   gozetim: [
-    "Ödemenizi yaptıysanız tekrar ödeme yapmanıza gerek yoktur. Dekontunuzu paylaşmanız kaydınızı kontrol etmemize yardımcı olur.",
-    "Gözetim ve yenileme için gerekli incelemeleri birlikte planlayalım. Belge durumuna ilişkin kararı belgeyi düzenleyen kuruluş verir.",
-    "Adres, kapsam veya çalışan sayısı değiştiyse onaydan önce bildirilmelidir; teklif yeniden düzenlenebilir.",
+    "Ödemenizi daha önce gerçekleştirdiyseniz teşekkür ederiz.",
+
   ],
 };
 
@@ -225,7 +231,7 @@ export type TeklifGirdisi = {
   tur: TeklifTuru;
   /** 0: yeni müşteri kartı açılır. */
   musteriId: number;
-  yeni: { unvan: string; yetkili: string; email: string; telefon: string };
+  yeni: { adres?: string; belgeAdresleri?: string; unvan: string; yetkili: string; email: string; telefon: string };
   tarih: string;
   gecerlilik: string;
   /** KDV hariç teklif tutarı; boşsa maliyetten hesaplanır. */
@@ -242,13 +248,13 @@ const tam = (x: unknown, en: number) => (/^\d{1,9}$/.test(String(x ?? "").trim()
 
 type Sonuc = {
   tarih: string; gecerlilik: string; tutar: number | null; odeme: string; sartlar: string; detay: TeklifDetayi; kalemler: TeklifKalemi[];
-  yeni: { unvan: string; yetkili: string; email: string; telefon: string };
+  yeni: { adres?: string; belgeAdresleri?: string; unvan: string; yetkili: string; email: string; telefon: string };
 };
 
 /** Tarayıcıdan gelen formu denetler. Dönen metin ekranda gösterilecek hatadır. */
 export function teklifOku(g: TeklifGirdisi): string | Sonuc {
   if (!g || !turMu(g.tur) || !Array.isArray(g.kalemler) || !g.detay) return "Form okunamadı, sayfayı yenileyin.";
-  const yeni = { unvan: tek(g.yeni?.unvan, 300), yetkili: tek(g.yeni?.yetkili, 160), email: tek(g.yeni?.email, 255).toLowerCase(), telefon: tek(g.yeni?.telefon, 40) };
+  const yeni = { adres: tek(g.yeni?.adres, 500), belgeAdresleri: metin(g.yeni?.belgeAdresleri, 3000), unvan: tek(g.yeni?.unvan, 300), yetkili: tek(g.yeni?.yetkili, 160), email: tek(g.yeni?.email, 255).toLowerCase(), telefon: tek(g.yeni?.telefon, 40) };
   if (!g.musteriId) {
     if (g.tur === "gozetim") return "Müşteri bulunamadı, sayfayı yenileyin.";
     if (!yeni.unvan) return "Müşteri seçin veya yeni müşterinin ünvanını yazın.";
@@ -258,12 +264,12 @@ export function teklifOku(g: TeklifGirdisi): string | Sonuc {
   if (!tarihGecerli(tarih) || !tarihGecerli(gecerlilik) || gecerlilik < tarih) return "Teklif tarihi ile ondan sonraki bir geçerlilik tarihi girin.";
   const tutar = metin(g.tutar, 20) ? kurusOku(g.tutar) : null;
   if (metin(g.tutar, 20) && !tutar) return "Teklif tutarı okunamadı. Örnek: 25.000";
-  if (!g.kalemler.length || g.kalemler.length > 40) return { sistem: "En az bir standart seçin.", urun: "En az bir yönetmelik seçin.", egitim: "En az bir eğitim seçin.", danismanlik: "Danışmanlık konusunu yazın.", gozetim: "En az bir belge seçin." }[g.tur];
+  if (!g.kalemler.length || g.kalemler.length > 40) return { sistem: "En az bir standart seçin.", urun: "En az bir yönetmelik seçin.", egitim: "En az bir eğitim seçin.", denetim: "Denetim türünü yazın.", danismanlik: "Danışmanlık konusunu yazın.", gozetim: "En az bir belge seçin." }[g.tur];
 
   const kalemler: TeklifKalemi[] = [];
   for (const k of g.kalemler) {
     const ad = tek(k.ad, 200);
-    if (!ad) return { sistem: "Her satırda standart seçin.", urun: "Her satırda yönetmelik seçin.", egitim: "Her satırda eğitim seçin.", danismanlik: "Danışmanlık konusunu yazın.", gozetim: "En az bir belge seçin." }[g.tur];
+    if (!ad) return { sistem: "Her satırda standart seçin.", urun: "Her satırda yönetmelik seçin.", egitim: "Her satırda eğitim seçin.", denetim: "Denetim türünü yazın.", danismanlik: "Danışmanlık konusunu yazın.", gozetim: "En az bir belge seçin." }[g.tur];
     const akreditasyon = tek(k.akreditasyon, 80);
     if (g.tur === "sistem" && !akreditasyon) return `${ad} için akreditasyon seçin.`;
     if (g.tur === "gozetim" && !tam(k.gozetimId, 2 ** 31)) return "Form okunamadı, sayfayı yenileyin.";
@@ -302,6 +308,7 @@ export function teklifOku(g: TeklifGirdisi): string | Sonuc {
     detay.yer = tek(d.yer, 300);
     detay.egitimTarihi = tek(d.egitimTarihi, 200);
   }
+  if (g.tur === "denetim") detay.kapsam = metin(d.kapsam, 3000);
   if (g.tur === "danismanlik") {
     const bas = metin(d.baslangic, 10);
     if (bas && !tarihGecerli(bas)) return "Geçerli bir başlangıç tarihi girin.";
@@ -319,7 +326,12 @@ export function teklifOku(g: TeklifGirdisi): string | Sonuc {
 }
 
 
-export const ODEME_SURECI = "Ödeme süresinde yapılmazsa sertifikanız üç ay askıda kalır. Bu sürede ödeme yaparsanız yeni dönem, önceki geçerlilik süresinin bittiği tarihten başlar. Geç ödeme süreyi uzatmaz. Üç ay sonunda ödeme hâlâ yapılmamışsa sertifika iptal edilir. Müşterileriniz belge sorgulamasında “Askıda” veya “İptal” durumunu görebilir.";
+export const ESKI_GOZETIM_NOTLARI = [
+    "Belgenin geçerliliğine ilişkin nihai karar, gerekli incelemelerin ardından belgelendirme kuruluşu tarafından verilir.",
+    "Adres, kapsam veya çalışan sayısındaki değişiklikleri onay öncesinde bildirmenizi rica ederiz. Bu değişiklikler hizmet bedelini etkileyebilir.",
+];
+
+export const ODEME_SURECI = "Geçerlilik süresi sona erdiğinde ödeme hâlâ yapılmamışsa sertifikanız üç ay askıda kalır. Bu sürede ödeme yaparsanız yeni dönem, önceki geçerlilik süresinin bittiği tarihten başlar. Geç ödeme süreyi uzatmaz. Üç ay sonunda ödeme hâlâ yapılmamışsa sertifika iptal edilir. Müşterileriniz belge sorgulamasında “Askıda” veya “İptal” durumunu görebilir.";
 
 export function belgeTakvimi(k: TeklifKalemi, gun = bugun()) {
   const bitis = k.belgeBitis;
@@ -343,6 +355,6 @@ export function bildirimOzeti(kalemler: TeklifKalemi[], gun = bugun()) {
     surec: ODEME_SURECI,
     eylem: ilk?.tarih && ilk.tarih <= gun
       ? "Ödeme yaptıysanız teşekkür ederiz. Belgenizin güncel durumunu birlikte kontrol etmek için bizimle iletişime geçebilirsiniz."
-      : "Sertifikanızı kesintisiz kullanabilmeniz için ödemenizi belirtilen tarihten önce tamamlamanızı rica ederiz. Her adımda yanınızdayız.",
+      : "Belgelendirmenizin kesintisiz devamı için ödemenizi sertifikanızın geçerlilik süresi dolmadan en az 30 gün önce tamamlamanızı rica ederiz.",
   };
 }

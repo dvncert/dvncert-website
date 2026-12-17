@@ -211,7 +211,7 @@ export async function teklifBildir(t: Teklif, musteri: Cari, p: Gonderim): Promi
     paragraflar: paragraflaraBol(p.metin),
     satirlar: teklifOzeti(t, musteri.unvan),
     buton: { ad: TEKLIF_EPOSTA_DUGMESI, url: teklifUrl(t.token) },
-    altParagraflar: [TEKLIF_EPOSTA_NOTU],
+    altParagraflar: [t.tur === "gozetim" ? "Bilgileriniz değişmediyse evrak yüklemeniz gerekmez. Unvan veya adres değişikliğini doğrulayan güncel belgeyi size özel bağlantıdan iletebilirsiniz." : TEKLIF_EPOSTA_NOTU],
     banka: await bankamiz(),
     ekler: [{ ad: teklifPdfAdi(t), veri: await teklifPdf(t, musteri) }],
   }, t.id);
@@ -225,7 +225,7 @@ export async function teklifEvrakBildir(t: Teklif, musteri: Cari, yuklenen: stri
     ...(await hazirYazi("teklifEvrak", { firma: musteri.unvan, teklifNo: t.no })),
     baslik: YAZILAR.teklifEvrak.baslik,
     satirlar: [["Yüklenen", yuklenen.join("\n")], ["Eksik", eksik.join("\n") || "Yok"]],
-    buton: { ad: "Evrakları CRM'de aç", url: `${siteConfig.url}/crm/cariler/${musteri.id}?sekme=evraklar` },
+    buton: { ad: "Evrakları incele", url: `${siteConfig.url}/crm/teklifler/${t.id}` },
   }, t.id);
 }
 
@@ -266,6 +266,7 @@ export async function teklifYanitBildir(t: Teklif, musteri: Cari): Promise<boole
       ["Teklif", teklifAdi(t)],
       ["Tutar", `${paraYaz(teklifHesapla(t).matrah)} + KDV`],
       ["Müşteri notu", t.yanitNotu ?? ""],
+      ...(onay && t.evrakBildirimi ? [["Resmî evraklar", "Müşteri kartına yüklendi"] as [string, string]] : []),
     ],
     buton: { ad: "Teklifi CRM'de aç", url: `${siteConfig.url}/crm/teklifler/${t.id}` },
   }, t.id);

@@ -21,7 +21,7 @@ const slaytlar: Slayt[] = [
     baslikSon: " ve ölçülü yönetin",
     aciklama:
       "DVN Cert, yönetim sistemi belgelendirme süreçlerinde tarafsız değerlendirme, net kayıt yönetimi ve sahaya uygulanabilir denetim yaklaşımı sunar.",
-    cta: { etiket: "Başvuru Yap", href: "https://dbys.dvncert.com/basvuru", disHref: true },
+    cta: { etiket: "Başvuru Yap", href: "/basvuru", disHref: false },
   },
   {
     eyebrow: "Tedarikçi ve şube denetimleri",

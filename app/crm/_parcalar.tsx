@@ -1,6 +1,6 @@
 import Link from "next/link";
 import {
-  Award, BadgeCheck, BellRing, CalendarClock, CalendarX, CircleCheck, CircleX, Cpu, GraduationCap, HardHat, Hourglass, Leaf, LockKeyhole, PackageCheck, PencilLine, Route, ThumbsDown, ThumbsUp,
+  Award, BadgeCheck, BellRing, CalendarClock, CalendarX, CircleCheck, CircleX, FileClock, Cpu, GraduationCap, HardHat, Hourglass, Leaf, LockKeyhole, PackageCheck, PencilLine, Route, ThumbsDown, ThumbsUp,
   Utensils, Zap, type LucideIcon,
 } from "lucide-react";
 import { bakiyeAciklama, bugun, GOZETIM_DURUMLARI, gunFarki, IS_DURUMLARI, paraYaz } from "@/lib/crm/hesap";
@@ -15,6 +15,8 @@ const DURUM: Record<string, [string, LucideIcon]> = {
   onaylandi: ["iyi", ThumbsUp],
   reddedildi: ["kotu", ThumbsDown],
   tamamlandi: ["iyi", CircleCheck],
+  inceleme: ["bilgi", FileClock],
+  evrak: ["uyari", Hourglass],
   taslak: ["", PencilLine],
   gonderildi: ["bilgi", Hourglass],
   suredoldu: ["uyari", CalendarX],
@@ -60,7 +62,7 @@ export function Ikon({ ikon: I, renk = "teal" }: { ikon: LucideIcon; renk?: stri
   return <span className={`crm-ikon crm-t-${renk}`} aria-hidden><I size={20} strokeWidth={1.75} /></span>;
 }
 
-const TEKLIF_IKONLARI: Record<TeklifTuru, [LucideIcon, string]> = { sistem: [Award, "teal"], urun: [PackageCheck, "mavi"], egitim: [GraduationCap, "mor"], danismanlik: [Route, "turuncu"], gozetim: [CalendarClock, "sari"] };
+const TEKLIF_IKONLARI: Record<TeklifTuru, [LucideIcon, string]> = { sistem: [Award, "teal"], urun: [PackageCheck, "mavi"], egitim: [GraduationCap, "mor"], denetim: [BadgeCheck, "teal"], danismanlik: [Route, "turuncu"], gozetim: [CalendarClock, "sari"] };
 export function TeklifIkon({ tur, buyuk }: { tur: TeklifTuru; buyuk?: boolean }) {
   const [I, renk] = TEKLIF_IKONLARI[tur];
   return <span className={`crm-ikon crm-t-${renk} ${buyuk ? "buyuk" : ""}`} aria-hidden><I size={buyuk ? 30 : 20} strokeWidth={1.75} /></span>;

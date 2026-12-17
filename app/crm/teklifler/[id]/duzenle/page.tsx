@@ -15,7 +15,7 @@ export default async function TeklifDuzenle({ params }: { params: Promise<{ id: 
   const k = await teklifGetir(Number((await params).id));
   if (!k) notFound();
   const { t } = k;
-  if (t.durum === "onaylandi") redirect(`/crm/teklifler/${t.id}`);
+  if (t.durum === "onaylandi" || t.durum === "evrak" || t.durum === "inceleme") redirect(`/crm/teklifler/${t.id}`);
   const tur = t.tur as TeklifTuru;
   const d = t.detay;
   const h = teklifHesapla(t);

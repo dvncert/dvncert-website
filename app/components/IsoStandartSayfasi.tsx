@@ -136,7 +136,7 @@ export default async function IsoStandartSayfasi({ slug }: { slug: string }) {
     },
     {
       soru: `${stdAd} belgelendirmesi için başvuru nasıl yapılır?`,
-      cevap: `Başvuru, DVN Cert'in online başvuru sistemi (DBYS) üzerinden dijital olarak yapılır. Başvuruda kuruluşunuzun faaliyet alanı, çalışan sayısı ve belgelendirme kapsamı netleştirilir; bu bilgilere göre denetim planı ve teklif hazırlanır, karşılıklı mutabakat sonrası sözleşme imzalanır.`,
+      cevap: `Başvuru, DVN Cert'in başvuru formu üzerinden dijital olarak yapılır. Başvuruda kuruluşunuzun faaliyet alanı, çalışan sayısı ve belgelendirme kapsamı netleştirilir; bu bilgilere göre denetim planı ve teklif hazırlanır, karşılıklı mutabakat sonrası sözleşme imzalanır.`,
     },
     {
       soru: `${stdAd} belgesi almak için danışmanlık hizmeti almamız zorunlu mu?`,
@@ -205,7 +205,7 @@ export default async function IsoStandartSayfasi({ slug }: { slug: string }) {
         kartBaslik="Belgelendirme akışı"
         surecHref="#nasil-alinir"
         adimlar={[
-          { baslik: "Başvuru ve Sözleşme", aciklama: "Kapsam netleşir, teklif ve sözleşme DBYS üzerinden online yürür." },
+          { baslik: "Başvuru ve Sözleşme", aciklama: "Kapsam netleşir, teklifiniz incelemeniz için size iletilir." },
           { baslik: "Aşama 1 Tetkiki", aciklama: `${sistem.nin.charAt(0).toLocaleUpperCase("tr-TR")}${sistem.nin.slice(1)} hazırlık durumu ve dokümantasyonu değerlendirilir.` },
           { baslik: "Aşama 2 Tetkiki", aciklama: `${stdKod} şartlarının uygulanması yerinde ve kapsamlı olarak denetlenir.` },
           { baslik: "Karar ve Sertifika", aciklama: `Tetkik ekibinden bağımsız karar sonrası ${stdKod} sertifikası düzenlenir.` },
@@ -318,10 +318,10 @@ export default async function IsoStandartSayfasi({ slug }: { slug: string }) {
                 </p>
                 <p style={{ ...P, margin: 0 }}>
                   {`DVN Cert'te bu süreç, `}
-                  <Link href="https://dbys.dvncert.com/basvuru" target="_blank" rel="noopener noreferrer" style={ilkLink}>
+                  <Link href="/basvuru" style={ilkLink}>
                     online başvuru sistemi
                   </Link>
-                  {` (DBYS) üzerinden dijital olarak yürütülür ve başvuru sahibi her aşamada kendi panelinden süreci takip edebilir.`}
+                  {` üzerinden başlatılır. Teklif onayından sonra güncel evraklarınızı yükleyebilirsiniz.`}
                 </p>
               </SurecKart>
 
@@ -599,8 +599,7 @@ export default async function IsoStandartSayfasi({ slug }: { slug: string }) {
           </div>
           <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
             <Link
-              href="https://dbys.dvncert.com/basvuru"
-              target="_blank"
+              href="/basvuru"
               style={{
                 background: "var(--dvn-gradient-turuncu)",
                 color: "white",

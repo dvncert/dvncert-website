@@ -29,7 +29,7 @@ export const WA_YAZILAR = {
     ad: "Teklif",
     zaman: "Teklif sayfasındaki WhatsApp düğmesi",
     alanlar: TEKLIF,
-    metin: "Sayın {yetkili},\n\nTalebiniz doğrultusunda hazırladığımız {teklifNo} numaralı teklifimizi bilgilerinize sunarız.\n\nToplam: {tutar}\nGeçerlilik: {gecerlilik}\n\nTeklifi inceleyip çevrim içi onaylamak için:\n{baglanti}\n\nDVN CERT Belgelendirme",
+    metin: "Sayın {yetkili},\n\nTalebiniz doğrultusunda hazırladığımız {teklifNo} numaralı teklifimizi bilgilerinize sunarız.\n\nToplam: {tutar}\nGeçerlilik: {gecerlilik}\n\nTeklifi inceleyip onaylayabilir veya reddedebilirsiniz. Onay süreci, güncel resmî evraklarınızı ilettiğinizde başlar.\n{baglanti}\n\nDVN CERT Belgelendirme",
   },
   teklifHatirlatma: {
     ad: "Teklif hatırlatma",
@@ -41,13 +41,13 @@ export const WA_YAZILAR = {
     ad: "Gözetim bildirimi",
     zaman: "Gözetim bildirimi sayfasındaki WhatsApp düğmesi",
     alanlar: GOZETIM,
-    metin: "Sayın {yetkili},\n\nSertifika takviminizi sizin için takip ediyoruz. İşlemlerinizi rahatça planlayabilmeniz için tarihleri paylaşmak istedik.\n\n{belgeTakvimi}\n\n{odemeRicasi}\n\n" + ODEME_SURECI + "\n\nToplam tutar: {tutar}\nYazınızı incelemek için {baglanti}\n\nBizi tercih ettiğiniz için teşekkür ederiz.\nDVN CERT Belgelendirme",
+    metin: "Sayın {yetkili},\n\nSertifika takviminizi sizin için takip ediyoruz. İşlemlerinizi rahatça planlayabilmeniz için tarihleri paylaşmak istedik.\n\n{belgeTakvimi}\n\n{odemeRicasi}\n\n" + ODEME_SURECI + "\n\nToplam tutar: {tutar}\nBildirimi inceleyip onaylayabilir veya reddedebilirsiniz. Yalnızca unvan veya adres değiştiyse güncel belge yüklemeniz gerekir.\n{baglanti}\n\nBizi tercih ettiğiniz için teşekkür ederiz.\nDVN CERT Belgelendirme",
   },
   yenileme: {
     ad: "Belge yenileme bildirimi",
     zaman: "Aynı düğme; seçilen belgelerin tamamı yenilemedeyse",
     alanlar: GOZETIM,
-    metin: "Sayın {yetkili},\n\nSertifika takviminizi sizin için takip ediyoruz. İşlemlerinizi rahatça planlayabilmeniz için tarihleri paylaşmak istedik.\n\n{belgeTakvimi}\n\n{odemeRicasi}\n\n" + ODEME_SURECI + "\n\nToplam tutar: {tutar}\nYazınızı incelemek için {baglanti}\n\nBizi tercih ettiğiniz için teşekkür ederiz.\nDVN CERT Belgelendirme",
+    metin: "Sayın {yetkili},\n\nSertifika takviminizi sizin için takip ediyoruz. İşlemlerinizi rahatça planlayabilmeniz için tarihleri paylaşmak istedik.\n\n{belgeTakvimi}\n\n{odemeRicasi}\n\n" + ODEME_SURECI + "\n\nToplam tutar: {tutar}\nBildirimi inceleyip onaylayabilir veya reddedebilirsiniz. Yalnızca unvan veya adres değiştiyse güncel belge yüklemeniz gerekir.\n{baglanti}\n\nBizi tercih ettiğiniz için teşekkür ederiz.\nDVN CERT Belgelendirme",
   },
   fatura: {
     ad: "Fatura",

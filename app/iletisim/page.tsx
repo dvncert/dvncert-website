@@ -163,9 +163,7 @@ export default function IletisimSayfasi() {
                   Online başvuru sistemimiz ile dakikalar içinde başvurunuzu oluşturabilirsiniz.
                 </p>
                 <a
-                  href={`${siteConfig.dbysUrl}/basvuru`}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href="/basvuru"
                   className="dvn-btn-primary"
                   style={{ padding: "10px 20px", fontSize: 13 }}
                 >

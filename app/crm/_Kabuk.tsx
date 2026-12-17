@@ -12,7 +12,7 @@ import {
 type Oge = { href: string; ad: string; ikon: LucideIcon; sayi?: "gozetim" | "acik" | "teklif" | "yazi" };
 const MENU: { baslik?: string; ogeler: Oge[] }[] = [
   { ogeler: [{ href: "/crm", ad: "Ana Sayfa", ikon: LayoutDashboard }] },
-  { baslik: "Satış", ogeler: [{ href: "/crm/teklifler", ad: "Teklifler", ikon: FileSignature, sayi: "teklif" }, { href: "/crm/gozetim-yazilari", ad: "Gözetim Yazıları", ikon: AlarmClock, sayi: "yazi" }] },
+  { baslik: "Satış", ogeler: [{ href: "/crm/basvurular", ad: "Web Başvuruları", ikon: Building2 }, { href: "/crm/teklifler", ad: "Teklifler", ikon: FileSignature, sayi: "teklif" }, { href: "/crm/gozetim-yazilari", ad: "Gözetim Yazıları", ikon: AlarmClock, sayi: "yazi" }] },
   {
     baslik: "Kayıtlar",
     ogeler: [

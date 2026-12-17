@@ -19,7 +19,7 @@ const hata = (mesaj: string, status = 400) => Response.json({ hata: mesaj }, { s
 async function yukleyen(req: Request) {
   if (new URL(req.url).searchParams.has("musteri")) {
     const k = await cerezTeklifi();
-    return k?.t.durum === "onaylandi" ? { tip: "musteri" as const, cariId: k.musteri.id, teklifId: k.t.id } : null;
+    return k && k.t.id === Number(new URL(req.url).searchParams.get("teklifId")) && (k.t.durum === "evrak" || k.t.durum === "onaylandi") ? { tip: "musteri" as const, cariId: k.musteri.id, teklifId: k.t.id } : null;
   }
   const oturum = await auth();
   return oturum?.user ? { tip: "ekip" as const } : null;

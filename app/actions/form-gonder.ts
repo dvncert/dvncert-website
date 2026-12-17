@@ -1,15 +1,25 @@
 "use server";
 
+import { FAALIYETLER, SEKTORLER, gecerliSecim } from "@/lib/basvuru-kapsami";
+import { secilenStandartlar } from "@/lib/basvuru-standartlari";
+import { createHash } from "node:crypto";
+import { DOSYA_ADEDI, TOPLAM_LIMIT, type TeknikEk } from "@/lib/teknik-dosya";
+import { danismanlikKonusu } from "@/lib/basvuru-danismanlik";
+import { denetimGecerli } from "@/lib/basvuru-denetim";
+import { EGITIM_BEKLENTILERI } from "@/lib/basvuru-egitim";
+import { egitimler } from "@/lib/egitimler";
 import { headers } from "next/headers";
-import { and, eq, gte, sql } from "drizzle-orm";
+import { and, eq, gte, isNull, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { formGonderileri } from "@/lib/db/schema";
+import { basvuruDosyalari as dosya, formGonderileri } from "@/lib/db/schema";
 import { iletisimEpostaGonder, kariyerEpostaGonder } from "@/lib/email";
 import { istekAdresi } from "@/lib/istemci";
 import { sifrele } from "@/lib/kripto";
 
 export type FormGonderiPayload = {
-  tip: "iletisim" | "sikayet" | "kariyer" | "sertifika-dogrulama" | "egitim-kayit" | "bulten";
+  tip: "basvuru" | "iletisim" | "sikayet" | "kariyer" | "sertifika-dogrulama" | "egitim-kayit" | "bulten";
+  teknikEkler?: TeknikEk[];
+  egitimler?: string[];
   ad?: string;
   email?: string;
   telefon?: string;
@@ -22,7 +32,7 @@ export type FormGonderiPayload = {
   _ts?: number;
 };
 
-const TIPLER = new Set<string>(["iletisim", "sikayet", "kariyer", "sertifika-dogrulama", "egitim-kayit", "bulten"] satisfies FormGonderiPayload["tip"][]);
+const TIPLER = new Set<string>(["basvuru", "iletisim", "sikayet", "kariyer", "sertifika-dogrulama", "egitim-kayit", "bulten"] satisfies FormGonderiPayload["tip"][]);
 
 /** Bu uç dışarıya açıktır ve tarayıcı dışından da çağrılabilir: tür denetimi gövdede yapılır, uzunluklar sınırlanır. */
 function metin(v: unknown, enFazla: number): string {
@@ -32,7 +42,7 @@ const tekSatir = (v: unknown, enFazla: number) => metin(v, enFazla).replace(/\s+
 
 function ekVeriTemizle(v: unknown): Record<string, string> | null {
   if (!v || typeof v !== "object" || Array.isArray(v)) return null;
-  const l = Object.entries(v).slice(0, 10).map(([k, d]) => [tekSatir(k, 40), metin(d, 500)]);
+  const l = Object.entries(v).slice(0, 11).map(([k, d]) => [tekSatir(k, 40), metin(d, 500)]);
   return l.length ? Object.fromEntries(l) : null;
 }
 
@@ -93,8 +103,43 @@ export async function formGonderAction(payload: FormGonderiPayload): Promise<{ o
     ekVeri: ekVeriTemizle(payload.ekVeri),
   };
 
+  const ekler = payload.teknikEkler ?? [];
+  if (!Array.isArray(ekler) || ekler.length > DOSYA_ADEDI ||
+      (ekler.length && (form.tip !== "basvuru" || form.ekVeri?.tur !== "urun")) ||
+      ekler.some(x => !x || typeof x.anahtar !== "string" || !/^[a-f0-9]{64}$/.test(x.anahtar)) ||
+      new Set(ekler.map(x => x.anahtar)).size !== ekler.length) return { ok: false };
+
+  if (form.tip === "basvuru") {
+    const e = form.ekVeri;
+    if (e?.tur === "egitim") {
+      const beklentiler = e.egitimBeklentisi ? e.egitimBeklentisi.split(", ") : [];
+      if (beklentiler.some(ad => !EGITIM_BEKLENTILERI.includes(ad)) || new Set(beklentiler).size !== beklentiler.length) return { ok: false };
+      const secilen = payload.egitimler;
+      if (!Array.isArray(secilen) || !secilen.length || secilen.length > 40 || Number(e.calisan) > 10000 ||
+          !["Yüz yüze", "Canlı çevrim içi", "Birlikte belirleyelim"].includes(e.ayrinti)) return { ok: false };
+      const liste = egitimler.filter(x => secilen.includes(x.slug));
+      if (liste.length !== secilen.length) return { ok: false };
+      form.konu = liste.map(x => x.baslik).join(" · ");
+      e.egitimKodlari = liste.map(x => x.slug).join("|");
+    }
+    if (e?.tur === "danismanlik") {
+      const konu = tekSatir(payload.konu, 2000);
+      if (!danismanlikKonusu(konu) || (konu.split(", ").includes("Diğer") && !e.kapsam)) return { ok: false };
+      form.konu = konu;
+    }
+    if (e?.tur === "sistem" && secilenStandartlar(form.konu).join(", ") !== form.konu) return { ok: false };
+    if (e?.tur === "denetim" && !denetimGecerli(form.konu, e)) return { ok: false };
+    if (!e?.firma || !e.merkez || (!e.kapsam && e.tur !== "egitim" && e.tur !== "denetim" && e.tur !== "danismanlik" && !ekler.length) || !form.konu || !form.ad ||
+        !/^\S+@\S+\.\S+$/.test(form.email) || form.telefon.replace(/\D/g, "").length < 10 ||
+        !["sistem", "urun", "danismanlik", "egitim", "denetim"].includes(e.tur) ||
+        (e.tur === "sistem" ? !gecerliSecim(e.sektor, SEKTORLER) || !gecerliSecim(e.faaliyet, FAALIYETLER) : !e.ayrinti) ||
+        (["sistem","urun"].includes(e.tur) && !["TÜRKAK", "Yurt Dışı"].includes(e.akreditasyon)) ||
+        (e.tur !== "denetim" && ((e.tur !== "urun" && !/^[1-9]\d{0,4}$/.test(e.calisan)) || !["Merkez", "Şube", "Merkez ve şube"].includes(e.yer) ||
+        (e.yer !== "Merkez" && !e.sube))) || e.kvkk !== "Okudum") return { ok: false };
+  }
+
   try {
-    await db.insert(formGonderileri).values({
+    const kayit = {
       tip: form.tip,
       ad: form.ad || null,
       email: form.email || null,
@@ -104,15 +149,37 @@ export async function formGonderAction(payload: FormGonderiPayload): Promise<{ o
       ekVeri: form.ekVeri,
       ip,
       userAgent: ua ?? null,
-    });
-  } catch (e) {
-    console.error("formGonderAction DB hatası:", e);
+    };
+    if (!ekler.length) {
+      await db.insert(formGonderileri).values(kayit);
+    } else {
+      await db.transaction(async tx => {
+        const [r] = await tx.insert(formGonderileri).values(kayit).returning({ id: formGonderileri.id });
+        let toplam = 0;
+        for (const ek of ekler) {
+          const [satir] = await tx.update(dosya).set({ basvuruId: r.id, anahtar: null, urun: tekSatir(ek.urun, 120) || null })
+            .where(and(eq(dosya.anahtar, createHash("sha256").update(ek.anahtar).digest("hex")),
+              isNull(dosya.basvuruId), gte(dosya.tarih, new Date(Date.now() - 86400000))))
+            .returning({ boyut: dosya.boyut });
+          if (!satir) throw new Error("Geçersiz teknik ek");
+          toplam += satir.boyut;
+          if (toplam > TOPLAM_LIMIT) throw new Error("Dosya sınırı aşıldı");
+        }
+      });
+      if (form.ekVeri) form.ekVeri.dokuman = ekler.length + " teknik doküman CRM’de görüntülenebilir.";
+    }
+  } catch {
+    console.error("formGonderAction kaydedilemedi.");
     return { ok: false };
   }
 
   // Tüm form türlerini info@dvncert.com'a e-posta olarak ilet.
   // E-posta başarısız olsa bile gönderi DB'ye yazıldığı için { ok: true } döneriz.
-  if (!(await epostaSiniriDoldu())) await iletisimEpostaGonder(form);
+  try {
+    if (!(await epostaSiniriDoldu())) await iletisimEpostaGonder(form);
+  } catch {
+    console.error("Form kaydedildi ancak bildirim e-postası gönderilemedi.");
+  }
 
   return { ok: true };
 }

@@ -47,7 +47,7 @@ export function evrakListesi(cariId: number) {
     .select()
     .from(crmEvraklar)
     .where(and(eq(crmEvraklar.cariId, cariId), eq(crmEvraklar.tamam, true), ne(crmEvraklar.tur, "fatura")))
-    .orderBy(desc(crmEvraklar.id));
+    .orderBy(desc(crmEvraklar.olusturulma), desc(crmEvraklar.id));
 }
 
 /** Evrakın çözülmüş içeriği (e-posta eki için). */

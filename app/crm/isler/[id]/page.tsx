@@ -60,7 +60,7 @@ function BelgeOmru({ bas, bit: gecerlilik, gozetimler }: { bas: string; bit: str
   );
 }
 
-function GozetimKarti({ g, musteriId, teklif, siradaki, kdvOrani, kime, komisyon, satisFaturali, belgeli }: { g: Gozetim; musteriId: number; teklif?: { id: number; no: string }; siradaki: boolean; belgeli: boolean; kdvOrani: number; kime: { email: string | null; danisman: { unvan: string } | null }; komisyon: boolean; satisFaturali: boolean }) {
+function GozetimKarti({ g, musteriId, teklif, siradaki, kdvOrani, kime, komisyon, satisFaturali, belgeli }: { g: Gozetim; musteriId: number; teklif?: { id: number; no: string; durum: string }; siradaki: boolean; belgeli: boolean; kdvOrani: number; kime: { email: string | null; danisman: { unvan: string } | null }; komisyon: boolean; satisFaturali: boolean }) {
   const ad = gozetimAdi(g);
   const bitti = g.durum === "tamamlandi";
   const yenileme = g.tur === "yenileme";
@@ -102,7 +102,7 @@ function GozetimKarti({ g, musteriId, teklif, siradaki, kdvOrani, kime, komisyon
                 <button className="crm-btn">{d === "onaylandi" ? <><ThumbsUp size={15} /> Onayladı</> : <><ThumbsDown size={15} /> Onaylamadı</>}</button>
               </form>
             ))}
-            <Pencere baslik={`${ad}: ${bitir.toLocaleLowerCase("tr-TR")}`} sinif={`crm-btn ${g.durum === "onaylandi" ? "crm-btn-ana" : ""}`} dugme={<><Check size={15} /> {bitir}</>}>
+            {(!teklif || teklif.durum === "onaylandi") && <Pencere baslik={`${ad}: ${bitir.toLocaleLowerCase("tr-TR")}`} sinif={`crm-btn ${g.durum === "onaylandi" ? "crm-btn-ana" : ""}`} dugme={<><Check size={15} /> {bitir}</>}>
               <form action={gozetimTamamla}>
                 <input type="hidden" name="id" value={g.id} />
                 <p className="crm-not">{yenileme ? "Aynı bilgilerle yeni bir iş açılır; tutarlar yeni işten yürür." : "Tutarlar cariye işlenir; fatura kesilecekse fatura bekleyenlere eklenir."}</p>
@@ -131,7 +131,7 @@ function GozetimKarti({ g, musteriId, teklif, siradaki, kdvOrani, kime, komisyon
                 </div>
                 <button className="crm-btn crm-btn-ana">{yenileme ? "Yeni iş aç" : "Gözetimi tamamla"}</button>
               </form>
-            </Pencere>
+            </Pencere>}
             <Pencere baslik={`${ad}: planlanan tarih`} dugme={<><CalendarDays size={15} /> Tarihi değiştir</>}>
               <form action={gozetimTarihiDegistir}>
                 <input type="hidden" name="id" value={g.id} />

@@ -160,7 +160,7 @@ export default function BelgelendirmeSureciSayfasi() {
             <p style={{ color: "#cbd5e1", fontSize: 13.5, margin: 0 }}>Online başvuru sistemimizle dakikalar içinde başvurunuzu oluşturun.</p>
           </div>
           <div style={{ display: "flex", gap: 12, flexWrap: "wrap", position: "relative", zIndex: 1 }}>
-            <Link href="https://dbys.dvncert.com/basvuru" target="_blank" className="dvn-btn-primary" style={{ padding: "13px 24px", fontSize: 14, whiteSpace: "nowrap" }}>
+            <Link href="/basvuru" className="dvn-btn-primary" style={{ padding: "13px 24px", fontSize: 14, whiteSpace: "nowrap" }}>
               Başvuru Yap →
             </Link>
             <Link href="/iletisim" style={{ background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.28)", color: "white", padding: "13px 24px", borderRadius: "var(--dvn-radius-md)", fontWeight: 500, fontSize: 14, whiteSpace: "nowrap", backdropFilter: "blur(10px)" }}>

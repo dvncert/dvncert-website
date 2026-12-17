@@ -6,7 +6,7 @@ import { crmAyarlari } from "./ayarlar";
 import { BANKA_BASLIGI, bankaSatirlari } from "./banka";
 import { paraYaz, tarihYaz } from "./hesap";
 import { kaseImza } from "./kase";
-import { belgeTakvimi, bildirimOzeti, AKREDITESIZ, BIRIMLER, SUREC, teklifBasligi, teklifHesapla, type TeklifTuru } from "./teklif";
+import { ESKI_GOZETIM_NOTLARI, belgeTakvimi, AKREDITESIZ, BIRIMLER, SUREC, teklifBasligi, teklifHesapla, type TeklifTuru } from "./teklif";
 import type { Cari, Teklif } from "./teklif-veri";
 import { gunEkle } from "./veri";
 
@@ -84,34 +84,165 @@ function ciz(t: Teklif, musteri: Cari, kase: Awaited<ReturnType<typeof kaseImza>
     }
   };
 
-  const ozet = tur === "gozetim" ? bildirimOzeti(t.kalemler, t.islenme ? t.tarih : undefined) : null;
+  const onay = t.durum === "onaylandi" && t.yanitTarihi
+    ? `${t.yanitlayan ? `${[t.yanitlayan, t.yanitGorev].filter(Boolean).join(", ")} tarafından ` : ""}${new Intl.DateTimeFormat("tr-TR", { dateStyle: "long", timeStyle: "short", timeZone: "Europe/Istanbul" }).format(t.yanitTarihi)} tarihinde ${t.yanitlayan ? "elektronik ortamda onaylandı." : "onaylandı."}`
+    : "Ad soyad, tarih, kaşe ve imza";
+  function bitir(kopuk: boolean) {
+    // ---- Alt bilgi
+    const { count } = doc.bufferedPageRange();
+    for (let i = 0; i < count; i++) {
+      doc.switchToPage(i);
+      cizgi(841.89 - 44);
+      yaz(N, 8, SOLUK, `${siteConfig.ticariUnvan} · ${siteConfig.telefonGorunen} · ${siteConfig.email}`, SOL, 841.89 - 36, GENIS - 80);
+      yaz(N, 8, SOLUK, `${t.no} · ${i + 1} / ${count}`, SOL + GENIS - 140, 841.89 - 36, 140, "right");
+    }
+    const pdf = () => new Promise<Buffer>((ok, hata) => {
+      const parcalar: Buffer[] = [];
+      doc.on("data", (x: Buffer) => parcalar.push(x)).on("end", () => ok(Buffer.concat(parcalar))).on("error", hata);
+      doc.end();
+    });
+    return { kopuk, pdf };
+  }
+
+  if (tur === "gozetim") {
+    const lacivert = "#203968", turuncu = "#e87822";
+    // Yazının daha sonra indirilen nüshasında da kalan gün sayısı düzenleme tarihine aittir.
+    const tarih = t.tarih;
+    const adres = musteri.adres || musteri.belgeAdresleri?.split("\n")[0];
+    const yenileme = t.kalemler.some(k => k.islem === "Belge yenileme");
+    const gozetim = t.kalemler.some(k => k.islem !== "Belge yenileme");
+    const konu = yenileme ? gozetim ? "Gözetim denetimi ve belge yenileme bildirimi" : "Belge yenileme bildirimi" : "Gözetim Bildirimi";
+    const satir = (m: string, font = N, punto = 10, renk = ORTA, ara = 5) => {
+      const n = boy(font, punto, m, GENIS);
+      yer(n);
+      y += yaz(font, punto, renk, m, SOL, y, GENIS) + ara * sik;
+    };
+    const madde = (no: number, ad: string, m: string) => {
+      const en = GENIS - 24;
+      yer(20 + boy(N, 10, m, en));
+      yaz(K, 10, turuncu, String(no) + ".", SOL, y, 22);
+      y += yaz(K, 10.5, lacivert, ad, SOL + 24, y, en) + 2;
+      y += yaz(N, 10, ORTA, m, SOL + 24, y, en) + 10 * sik;
+    };
+    doc.image(dosya("public/logo.png"), SOL, y, { height: 42 });
+    yaz(K, 10, lacivert, tarihYaz(tarih), SOL + 320, y + 12, GENIS - 320, "right");
+    y += 51;
+    cizgi(y, lacivert, 1.4);
+    doc.rect(SOL, y - 1, 78, 2).fill(turuncu);
+    y += 13;
+    for (const [ad, metin] of [["SAYI", t.no + (t.revizyon ? " / Rev. " + t.revizyon : "")], ["KONU", yenileme ? konu.toLocaleUpperCase("tr-TR") : konu]]) {
+      yaz(K, 9, SOLUK, ad, SOL, y + 1, 44);
+      y += yaz(K, 10, lacivert, ":  " + metin, SOL + 45, y, GENIS - 45) + 3;
+    }
+    y += 10 * sik;
+    satir(musteri.unvan.toLocaleUpperCase("tr-TR"), K, 10.5, KOYU, 2);
+    if (adres) satir(adres, N, 9.5, ORTA, 4);
+    y += 9 * sik;
+    satir("Sayın Yetkili,", K, 10.5, KOYU, 6);
+    const k = t.kalemler[0];
+    const giris = t.kalemler.length === 1 && k.belgeBitis && k.belgeBitis > tarih
+      ? "Firmamız aracılığıyla almış olduğunuz " + k.ad + " sertifikasının geçerlilik süresi " + tarihYaz(k.belgeBitis) + " tarihinde sona erecektir."
+      : "Firmamız aracılığıyla almış olduğunuz sertifikalara ilişkin işlem takvimini aşağıda bilgilerinize sunarız.";
+    satir(giris + " " + (gozetim && !yenileme
+      ? "Belgelendirmenizin kesintisiz devamı için yıllık gözetimin süresi içinde gerçekleştirilmesi gerekmektedir."
+      : "Belgelendirmenizin kesintisiz devamı için aşağıdaki işlemlerin süresi içinde tamamlanması gerekmektedir."), N, 10, ORTA, 9);
+    tablo([
+      { baslik: "Sertifika", en: GENIS - 342 }, { baslik: "İşlem", en: 100 },
+      { baslik: "Planlanan tarih", en: 99 }, { baslik: "Geçerlilik sonu", en: 143, sag: true },
+    ], t.kalemler.map(x => [
+      { metin: x.ad }, { metin: x.islem ?? "" }, { metin: tarihYaz(x.planlanan) },
+      { metin: tarihYaz(x.belgeBitis), alt: x.belgeBitis ? belgeTakvimi({ ...x, planlanan: undefined }, tarih).kalan : undefined },
+    ]));
+    y += 12 * sik;
+    const vadeler = [...new Set(t.kalemler.map(x => x.belgeBitis))];
+    const vade = vadeler.length === 1 && vadeler[0] ? gunEkle(vadeler[0], -30) : null;
+    const ret = !["evrak", "inceleme", "onaylandi", "reddedildi"].includes(t.durum)
+      ? " Belgelendirme sürecine devam etmek istemiyorsanız çevrim içi yanıt formunda “Reddet” seçeneğini kullanarak kararınızı bize iletebilirsiniz."
+      : "";
+    madde(1, "Geçerliliğin Devam Etmesi", "Mali yükümlülüklerinizi sertifikanızın geçerlilik süresi dolmadan en az 30 gün önce yerine getirmeniz gerekmektedir." + ret);
+    const tutar = "Hizmet bedeli " + paraYaz(h.matrah) + ", %" + t.kdvOrani + " KDV tutarı " + paraYaz(h.kdv) + " olup ödenecek toplam tutar " + paraYaz(h.toplam) + "’dir.";
+    madde(2, "Ödeme bilgileri" + (vade ? "   /   Son ödeme tarihi " + tarihYaz(vade) : ""), tutar + " " + (t.odeme || "Ödemenizin ardından dekontunuzu tarafımıza iletmenizi rica ederiz."));
+
+    if (banka.length) {
+      const n = banka.reduce((a, [,v]) => a + boy(K, 9, v, GENIS - 112) + 3, 12);
+      yer(n);
+      doc.rect(SOL, y, GENIS, n).fill("#f1f5f9");
+      y += 6;
+      for (const [ad, v] of banka) {
+        yaz(N, 9, SOLUK, ad, SOL + 12, y, 85);
+        y += yaz(K, 9, lacivert, v, SOL + 100, y, GENIS - 112) + 3;
+      }
+      y += 6 + 10 * sik;
+    }
+    madde(3, "Sertifikanın geçerliliği", "Geçerlilik süresi sona erdiğinde ödeme hâlâ yapılmamışsa sertifika üç ay süreyle askıya alınır. Bu süre içinde ödeme yapılırsa yeni dönem, önceki geçerlilik süresinin sona erdiği tarihten itibaren hesaplanır. Üç ayın sonunda ödeme yapılmamışsa sertifika iptal edilir. Belge sorgulamalarında ilgili dönemde “Askıda” veya “İptal” durumu görüntülenir.");
+    const notlar = (t.sartlar ?? "").split("\n").map(x => x.trim()).filter(x => x && !ESKI_GOZETIM_NOTLARI.includes(x));
+    const imza = t.durum === "onaylandi" ? onay : "Ad soyad, tarih, kaşe ve imza";
+    const kaseBoy = 65;
+    const son = Math.max(20 + boy(K, 9, ayar.unvan, 260) + (kase ? kaseBoy : 36), 35 + boy(N, 8.5, imza, 215));
+    const gruplar = new Map<string, { adlar: string[]; islem?: string; dongu: NonNullable<typeof k.dongu> }>();
+    for (const kalem of t.kalemler) {
+      const dongu = kalem.dongu ?? [{ ad: kalem.islem || "İşlem", tarih: kalem.planlanan ?? null, plan: true }];
+      const key = JSON.stringify([kalem.islem, dongu]);
+      const grup = gruplar.get(key) ?? { adlar: [] as string[], islem: kalem.islem, dongu };
+      grup.adlar.push(kalem.ad);
+      gruplar.set(key, grup);
+    }
+    const kalan = son + 102 * gruplar.size + notlar.reduce((a,x) => a + boy(N, 9, x, GENIS) + 3, 0);
+    if (tasi && kalan < ALT - 46) yer(kalan);
+    const sayfa = doc.bufferedPageRange().count;
+    for (const x of notlar) satir(x, N, 9, ORTA, 3);
+    let sira = 0;
+    for (const grup of gruplar.values()) {
+      const baslik = "Belgelendirme döngüsü" + (gruplar.size > 1 ? "  ·  " + grup.adlar.join(", ") : "");
+      for (let j = 0; j < grup.dongu.length; j += 4) {
+        const adimlar = grup.dongu.slice(j, j + 4);
+        const en = GENIS / adimlar.length;
+        const sonGrup = sira === gruplar.size - 1 && j + 4 >= grup.dongu.length;
+        yer(85 + boy(K, 10, baslik, GENIS) + (sonGrup ? son : 0));
+        y += 6;
+        y += yaz(K, 10, lacivert, baslik, SOL, y, GENIS) + 14;
+        doc.moveTo(SOL + en / 2, y).lineTo(SOL + GENIS - en / 2, y).lineWidth(1.2).strokeColor("#b7cadc").stroke();
+        adimlar.forEach(({ ad, tarih, plan }, i) => {
+          const x = SOL + en * (i + 0.5);
+          const aktif = grup.islem === ad;
+          doc.circle(x, y, aktif ? 6 : 4).fill(aktif ? turuncu : lacivert);
+          if (i < adimlar.length - 1) {
+            const orta = x + en / 2;
+            doc.moveTo(orta - 3, y - 3).lineTo(orta + 1, y).lineTo(orta - 3, y + 3).strokeColor(lacivert).stroke();
+          }
+          const ortala = (m: string, font: string, punto: number, renk: string, dy: number) => {
+            const w = doc.font(font).fontSize(punto).widthOfString(m);
+            yaz(font, punto, renk, m, x - w / 2, y + dy, en);
+          };
+          ortala(ad === "Belge yenileme" ? "Yeniden belgelendirme" : ad, aktif ? K : N, 9, lacivert, 10);
+          ortala(tarihYaz(tarih), K, 9.5, KOYU, 24);
+          ortala(!tarih ? "Tarih bekleniyor" : plan ? "Planlanan" : "Gerçekleşen", N, 8, SOLUK, 38);
+        });
+        y += 60;
+      }
+      sira++;
+    }
+    if (kase) y = Math.max(y, ALT - son);
+    yaz(K, 10, lacivert, "Saygılarımızla,", SOL, y, 260);
+    yaz(K, 10, lacivert, "Müşteri onayı", SOL + 288, y, 215);
+    yaz(N, 8.5, SOLUK, imza, SOL + 288, y + 16, 215);
+    y += 16;
+    y += yaz(K, 9, KOYU, ayar.unvan, SOL, y, 260);
+    // Sayfa akışını değiştirmeden kaşenin çevresindeki boşluğu kullan.
+    if (kase) doc.image(kase, SOL, ALT - kaseBoy - 8, { fit: [175, kaseBoy + 16], valign: "bottom" });
+    return bitir(sayfa !== doc.bufferedPageRange().count);
+  }
   // ---- Başlık ve taraflar
   doc.image(dosya("public/logo.png"), SOL, y, { height: 48 });
-  yaz(K, 16, TEAL, ozet?.baslik ?? teklifBasligi(tur), SOL + 130, y + 6, GENIS - 130, "right");
+  yaz(K, 16, TEAL, teklifBasligi(tur), SOL + 130, y + 6, GENIS - 130, "right");
   yaz(N, 9.5, SOLUK, `${t.no}${t.revizyon ? ` · Revizyon ${t.revizyon}` : ""}`, SOL + 130, y + 29, GENIS - 130, "right");
   y += 60; cizgi(y, TEAL, 1.6); y += 14;
-  if (ozet) {
-    const en = GENIS - 160;
-    const n = Math.max(72, boy(N, 9.5, ozet.surec, en) + 32);
-    doc.rect(SOL, y, 136, n).fill("#123847");
-    doc.rect(SOL + 136, y, GENIS - 136, n).fill("#f1f7f8");
-    yaz(N, 9, "#ffffff", ozet.ad, SOL + 12, y + 10, 112);
-    yaz(K, 16, "#ffffff", tarihYaz(ozet.tarih), SOL + 12, y + 25, 112);
-    yaz(N, 10, "#ffffff", ozet.kalan, SOL + 12, y + 49, 112);
-    yaz(K, 10, "#155e6b", "Ödeme gecikirse ne olur?", SOL + 148, y + 7, en);
-    yaz(N, 9.5, ORTA, ozet.surec, SOL + 148, y + 23, en);
-    y += n;
-    const alt = boy(N, 9, ozet.eylem, GENIS - 24) + 14;
-    doc.rect(SOL, y, GENIS, alt).fill("#edf5f6");
-    yaz(N, 9, KOYU, ozet.eylem, SOL + 12, y + 7, GENIS - 24);
-    y += alt + 12;
-  }
   const sutun = (x: number, en: number, satirlar: [string, number, string, string][]) => satirlar.reduce((yy, [f, p, r, m]) => yy + yaz(f, p, r, m, x, yy, en) + 2, y);
   const adres = musteri.adres || musteri.belgeAdresleri?.split("\n")[0];
   const en1 = 186, en2 = 176, x3 = SOL + en1 + en2 + 24, en3 = GENIS - en1 - en2 - 24;
   const alt1 = sutun(SOL, en1, [[N, 8.5, SOLUK, "Müşteri"], [K, 9.5, KOYU, musteri.unvan], ...[musteri.yetkili, adres, [musteri.telefon, musteri.email].filter(Boolean).join(" · ")].flatMap((x): [string, number, string, string][] => (x ? [[N, 8.5, ORTA, x]] : []))]);
   const alt2 = sutun(SOL + en1 + 12, en2, [[N, 8.5, SOLUK, "Teklifi veren"], [K, 9.5, KOYU, ayar.unvan], [N, 8.5, ORTA, siteConfig.adresTamMetin], [N, 8.5, ORTA, `${siteConfig.telefonGorunen} · ${siteConfig.email}`]]);
-  const alt3 = sutun(x3, en3, ([["Teklif tarihi", tarihYaz(t.tarih)], [ozet ? "Teklifin son günü" : "Geçerlilik", tarihYaz(t.gecerlilik)], ["Hazırlayan", t.hazirlayan]] as const).flatMap(([a, b]): [string, number, string, string][] => (b ? [[N, 8.5, SOLUK, a], [K, 9.5, KOYU, b]] : [])));
+  const alt3 = sutun(x3, en3, ([["Teklif tarihi", tarihYaz(t.tarih)], ["Geçerlilik", tarihYaz(t.gecerlilik)], ["Hazırlayan", t.hazirlayan]] as const).flatMap(([a, b]): [string, number, string, string][] => (b ? [[N, 8.5, SOLUK, a], [K, 9.5, KOYU, b]] : [])));
   y = Math.max(alt1, alt2, alt3);
 
   // ---- Türe özel bilgiler
@@ -123,6 +254,7 @@ function ciz(t: Teklif, musteri: Cari, kase: Awaited<ReturnType<typeof kaseImza>
     bolum("Eğitim düzeni");
     bilgi([["Yöntem", d.yontem], ["Yer", d.yer], ["Planlanan tarih", d.egitimTarihi]]);
   }
+  if (tur === "denetim" && d.kapsam) { bolum("Denetim kapsamı"); paragraf(d.kapsam); }
   if (tur === "danismanlik" && d.plan) {
     const hafta = Math.max(...d.plan.map((a) => a.bas + a.sure - 1));
     bolum("Proje planı", 70);
@@ -135,12 +267,13 @@ function ciz(t: Teklif, musteri: Cari, kase: Awaited<ReturnType<typeof kaseImza>
   }
 
   // ---- Hizmet ve bedel
-  bolum(ozet ? "İşlem takvimi ve toplam bedel" : "Hizmet ve bedel", 60);
+  bolum("Hizmet ve bedel", 60);
   const yari = GENIS / 2;
   const kolonlar: Record<TeklifTuru, Kolon[]> = {
     sistem: [{ baslik: "Standart", en: yari }, { baslik: "Akreditasyon", en: yari }],
     urun: [{ baslik: "Yönetmelik", en: yari }, { baslik: "Ürün", en: yari }],
     egitim: [{ baslik: "Eğitim", en: GENIS - 100 }, { baslik: "Miktar", en: 100, sag: true }],
+    denetim: [{ baslik: "Denetim hizmeti", en: GENIS }],
     danismanlik: [{ baslik: "Hizmet", en: GENIS }],
     gozetim: [{ baslik: "Belge", en: GENIS * 0.46 }, { baslik: "İşlem", en: GENIS * 0.3 }, { baslik: "Planlanan tarih", en: GENIS * 0.24, sag: true }],
   };
@@ -148,7 +281,6 @@ function ciz(t: Teklif, musteri: Cari, kase: Awaited<ReturnType<typeof kaseImza>
     const ilk = { metin: k.ad, alt: k.sure && `Süre: ${k.sure}` };
     if (tur === "sistem") return [ilk, { metin: k.akreditasyon || AKREDITESIZ }];
     if (tur === "urun") return [ilk, { metin: k.urun ?? "", alt: [k.marka && `Marka: ${k.marka}`, k.tip && `Model / tip: ${k.tip}`].filter(Boolean).join(" · ") }];
-    if (tur === "gozetim") return [{ metin: k.ad, alt: k.akreditasyon }, { metin: k.islem ?? "", alt: k.belgeBitis ? "Geçerlilik sonu " + tarihYaz(k.belgeBitis) + " · " + belgeTakvimi({ ...k, planlanan: undefined }, t.islenme ? t.tarih : undefined).kalan : undefined }, { metin: tarihYaz(k.planlanan) }];
     return tur === "egitim" ? [ilk, { metin: `${k.miktar} ${BIRIMLER[k.birim]}` }] : [ilk];
   }));
   yer(80); y += 10;
@@ -190,9 +322,6 @@ function ciz(t: Teklif, musteri: Cari, kase: Awaited<ReturnType<typeof kaseImza>
   if (y + kutuBoy + 18 * sik > ALT) { doc.addPage(); y = 46; }
   const kopuk = sayfa() !== sonBolumSayfasi;
   y += 18 * sik;
-  const onay = t.durum === "onaylandi" && t.yanitTarihi
-    ? `${t.yanitlayan ? `${[t.yanitlayan, t.yanitGorev].filter(Boolean).join(", ")} tarafından ` : ""}${new Intl.DateTimeFormat("tr-TR", { dateStyle: "long", timeStyle: "short", timeZone: "Europe/Istanbul" }).format(t.yanitTarihi)} tarihinde ${t.yanitlayan ? "elektronik ortamda onaylandı." : "onaylandı."}`
-    : "Ad soyad, tarih, kaşe ve imza";
   ([["Teklifi veren", ayar.unvan, ""], ["Müşteri onayı", musteri.unvan, onay]] as const).forEach(([a, b, c], i) => {
     const x = SOL + i * (kutu + 14);
     doc.roundedRect(x, y, kutu, kutuBoy, 6).lineWidth(0.7).strokeColor(CIZGI).stroke();
@@ -202,20 +331,7 @@ function ciz(t: Teklif, musteri: Cari, kase: Awaited<ReturnType<typeof kaseImza>
     if (!i && kase) doc.image(kase, x + 10, y + 22 + n, { fit: [kutu - 20, kutuBoy - 26 - n], align: "center", valign: "center" });
   });
 
-  // ---- Alt bilgi
-  const { count } = doc.bufferedPageRange();
-  for (let i = 0; i < count; i++) {
-    doc.switchToPage(i);
-    cizgi(841.89 - 44);
-    yaz(N, 8, SOLUK, `${siteConfig.ticariUnvan} · ${siteConfig.telefonGorunen} · ${siteConfig.email}`, SOL, 841.89 - 36, GENIS - 80);
-    yaz(N, 8, SOLUK, `${t.no} · ${i + 1} / ${count}`, SOL + GENIS - 140, 841.89 - 36, 140, "right");
-  }
-  const pdf = () => new Promise<Buffer>((ok, hata) => {
-    const parcalar: Buffer[] = [];
-    doc.on("data", (x: Buffer) => parcalar.push(x)).on("end", () => ok(Buffer.concat(parcalar))).on("error", hata);
-    doc.end();
-  });
-  return { kopuk, pdf };
+  return bitir(kopuk);
 }
 
 export const pdfYaniti = (veri: Buffer, ad: string, indir: boolean) =>

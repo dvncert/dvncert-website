@@ -103,7 +103,7 @@ const hizmetlerMenu: {
   { baslik: "Eğitimler", href: "/egitimler", ikon: "egitim", alt: [] },
 ];
 
-// "İletişim" açılır menü öğeleri (Başvuru Talebi dış DBYS sistemine gider)
+// "İletişim" açılır menü öğeleri
 const iletisimMenu: { baslik: string; href: string; dis?: boolean; icon: React.ReactNode }[] = [
   {
     baslik: "Bize Ulaşın",
@@ -134,8 +134,7 @@ const iletisimMenu: { baslik: string; href: string; dis?: boolean; icon: React.R
   },
   {
     baslik: "Başvuru Talebi",
-    href: "https://dbys.dvncert.com/basvuru",
-    dis: true,
+    href: "/basvuru", dis: false,
     icon: (
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
         <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
@@ -449,8 +448,7 @@ export default function Header({ ekstraOgeler = [] }: { ekstraOgeler?: EkstraOge
             </div>
 
             <Link
-              href="https://dbys.dvncert.com/basvuru"
-              target="_blank"
+              href="/basvuru"
               className="dvn-btn-primary dvn-cta"
               style={{ padding: "9px 18px" }}
             >
@@ -690,8 +688,7 @@ export default function Header({ ekstraOgeler = [] }: { ekstraOgeler?: EkstraOge
           </div>
 
           <Link
-            href="https://dbys.dvncert.com/basvuru"
-            target="_blank"
+            href="/basvuru"
             onClick={() => setMobilMenuAcik(false)}
             style={{
               background: "var(--dvn-turuncu)",

@@ -142,7 +142,7 @@ export const ZORUNLU_EVRAKLAR = [
   ["imza_sirkusu", "İmza Sirküsü"],
   ["ticaret_sicil", "Ticaret Sicil Kaydı"],
 ] as const;
-export const EVRAK_ADLARI: Record<string, string> = { ...Object.fromEntries(ZORUNLU_EVRAKLAR), belge: "Belge (sertifika)", ek: "Ek doküman" };
+export const EVRAK_ADLARI: Record<string, string> = { ...Object.fromEntries(ZORUNLU_EVRAKLAR), belge: "Belge (sertifika)", ek: "Ek doküman", degisiklik: "Değişikliği doğrulayan güncel belge" };
 
 /** "ISO 9001:2015" → "ISO 9001" */
 export const standartNo = (standart: string) => standart.replace(/\s*:\s*\d{4}.*$/, "").trim();

@@ -13,6 +13,7 @@ export default function EvrakYukle({
   cariId,
   isId,
   musteriKipi = false,
+  teklifId,
   adSor = false,
   etiket = "Yükle",
 }: {
@@ -21,6 +22,7 @@ export default function EvrakYukle({
   isId?: number;
   /** Müşteri sayfasında dosya, açık teklif bağlantısına yüklenir. */
   musteriKipi?: boolean;
+  teklifId?: number;
   adSor?: boolean;
   etiket?: string;
 }) {
@@ -31,7 +33,7 @@ export default function EvrakYukle({
   const [hata, setHata] = useState("");
 
   async function istek(yontem: string, sorgu: string, govde?: BodyInit) {
-    const r = await fetch(`/api/crm/evrak?${sorgu}${musteriKipi ? `&musteri=teklif` : ""}`, { method: yontem, body: govde });
+    const r = await fetch(`/api/crm/evrak?${sorgu}${musteriKipi ? `&musteri=teklif&teklifId=${teklifId}` : ""}`, { method: yontem, body: govde });
     const j = (await r.json().catch(() => ({}))) as { id?: number; hata?: string };
     if (!r.ok) throw new Error(j.hata || "Yükleme başarısız oldu, tekrar deneyin.");
     return j;

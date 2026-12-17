@@ -730,3 +730,16 @@ export const crmBildirimler = pgTable("crm_bildirimler", {
   teslimTarihi: timestamp("teslim_tarihi", { withTimezone: true }),
   olusturulma: timestamp("olusturulma", { withTimezone: true }).defaultNow().notNull(),
 });
+
+/** Ürün başvurusu gönderilene kadar yalnızca rastgele yükleme anahtarıyla ilişkilidir. */
+export const basvuruDosyalari = pgTable("basvuru_dosyalari", {
+  id: serial("id").primaryKey(),
+  basvuruId: integer("basvuru_id").references(() => formGonderileri.id, { onDelete: "cascade" }),
+  anahtar: varchar("anahtar", { length: 64 }).unique(),
+  ad: text("ad").notNull(),
+  urun: text("urun"),
+  boyut: integer("boyut").notNull(),
+  veri: bytea("veri").notNull(),
+  ip: varchar("ip", { length: 45 }).notNull(),
+  tarih: timestamp("tarih", { withTimezone: true }).defaultNow().notNull(),
+}, t => [index("basvuru_dosya_form_idx").on(t.basvuruId), index("basvuru_dosya_ip_idx").on(t.ip, t.tarih)]);

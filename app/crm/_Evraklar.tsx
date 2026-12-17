@@ -29,6 +29,17 @@ export function EvrakSatiri({ e }: { e: Evrak }) {
 
 /** Yasal evraklar sabit kartlarda, ek dokümanlar elle yazılan adla. Yeni yükleme eskisini silmez. */
 export default function Evraklar({ cariId, evraklar, zorunlu }: { cariId: number; evraklar: Evrak[]; zorunlu: boolean }) {
+  // Liste en yeniden eskiye sıralı. Her resmî evrakın son nüshasını üstte tut.
+  const guncel = new Set(ZORUNLU_EVRAKLAR.map(([tur]) => evraklar.find(e => e.tur === tur)?.id));
+  const arsiv = new Map<string, Evrak[]>();
+  const yil = new Intl.DateTimeFormat("tr-TR", { year: "numeric", timeZone: "Europe/Istanbul" });
+  for (const e of evraklar) {
+    if (guncel.has(e.id) || !ZORUNLU_EVRAKLAR.some(([tur]) => tur === e.tur)) continue;
+    const donem = yil.format(e.olusturulma);
+    const grup = arsiv.get(donem) ?? [];
+    grup.push(e);
+    arsiv.set(donem, grup);
+  }
   const ekler = evraklar.filter((e) => !ZORUNLU_EVRAKLAR.some(([t]) => t === e.tur));
   const turler = zorunlu ? ZORUNLU_EVRAKLAR : ZORUNLU_EVRAKLAR.filter(([t]) => evraklar.some((e) => e.tur === t));
   const tam = ZORUNLU_EVRAKLAR.filter(([t]) => evraklar.some((e) => e.tur === t)).length;
@@ -45,7 +56,7 @@ export default function Evraklar({ cariId, evraklar, zorunlu }: { cariId: number
       )}
       <div className="crm-evraklar">
         {turler.map(([tur, ad]) => {
-          const dosyalar = evraklar.filter((e) => e.tur === tur);
+          const dosyalar = evraklar.filter((e) => e.tur === tur && guncel.has(e.id));
           return (
             <article key={tur} className={`crm-evrak ${dosyalar.length ? "" : "eksik"}`}>
               <header>
@@ -68,6 +79,13 @@ export default function Evraklar({ cariId, evraklar, zorunlu }: { cariId: number
           <EvrakYukle tur="ek" cariId={cariId} adSor etiket="Dosya seç" />
         </article>
       </div>
+      {arsiv.size > 0 && <section style={{ marginTop: 24 }}>
+        <h3>Önceki evraklar</h3>
+        {Array.from(arsiv, ([donem, dosyalar]) => <details key={donem} className="crm-kart" style={{ padding: 14, marginTop: 8 }}>
+          <summary style={{ cursor: "pointer" }}>{donem} · {dosyalar.length} dosya</summary>
+          {dosyalar.map(e => <div key={e.id} style={{ marginTop: 12 }}><b>{e.ad}</b><EvrakSatiri e={e} /></div>)}
+        </details>)}
+      </section>}
     </>
   );
 }
