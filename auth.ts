@@ -47,6 +47,21 @@ async function girisDenemeKaydet(ip: string | null, email: string, basarili: boo
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
   session: { strategy: "jwt" },
+  callbacks: {
+    ...authConfig.callbacks,
+    /** Her kontrolde veritabanına bakılır: silinen kullanıcının ve şifresi değişenin açık oturumları kapanır. */
+    jwt: async ({ token, user }) => {
+      if (user) token.sub = user.id;
+      const id = Number(token.sub);
+      if (!Number.isInteger(id)) return null;
+      const [k] = await db.select({ degisim: adminKullanicilar.sifreDegisim }).from(adminKullanicilar).where(eq(adminKullanicilar.id, id)).limit(1);
+      if (!k) return null;
+      const damga = k.degisim?.getTime() ?? 0;
+      if (user) token.damga = damga;
+      // Damgasız oturumlar bu kontrolden önce açılmıştır; şifre o günden beri değişmediyse geçerlidir.
+      return (token.damga ?? 0) === damga ? token : null;
+    },
+  },
   providers: [
     Credentials({
       credentials: {

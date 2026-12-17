@@ -176,6 +176,13 @@
       "when": 1797441634430,
       "tag": "0024_mean_venom",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1797486194408,
+      "tag": "0025_heavy_valkyrie",
+      "breakpoints": true
     }
   ]
 }

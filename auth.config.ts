@@ -13,8 +13,8 @@ export const authConfig = {
       const girisYapildi = Boolean(auth?.user);
       const { pathname } = request.nextUrl;
       const adminBolgesi = pathname.startsWith("/admin");
-      const girisSayfasi = pathname === "/admin/giris";
-      // Giriş sayfası hariç tüm /admin alanı koruma altında
+      const girisSayfasi = pathname === "/admin/giris" || pathname.startsWith("/admin/giris/");
+      // Giriş ve şifre belirleme sayfaları hariç tüm /admin alanı koruma altında
       if (adminBolgesi && !girisSayfasi) return girisYapildi;
       // CRM'den gelen, girişten sonra CRM'e dönsün (bkz. /admin/giris "hedef").
       if ((pathname === "/crm" || pathname.startsWith("/crm/")) && !girisYapildi) {

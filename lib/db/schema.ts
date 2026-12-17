@@ -21,6 +21,10 @@ export const adminKullanicilar = pgTable("admin_kullanicilar", {
   email: varchar("email", { length: 255 }).notNull().unique(),
   sifreHash: text("sifre_hash").notNull(),
   ad: varchar("ad", { length: 120 }),
+  /** Şifrenin son değişme anı. Oturumlar buna bağlıdır: şifre değişince eski oturumlar kapanır (auth.ts). */
+  sifreDegisim: timestamp("sifre_degisim", { withTimezone: true }),
+  /** Son "Şifremi unuttum" maili; art arda mail gönderilmesini önler. */
+  sifreIstek: timestamp("sifre_istek", { withTimezone: true }),
   olusturulma: timestamp("olusturulma", { withTimezone: true }).defaultNow().notNull(),
 });
 

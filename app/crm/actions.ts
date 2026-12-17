@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { and, eq, inArray, isNull, ne, or } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { crmCariHareketleri, crmCariler, crmEvraklar, crmGozetimler, crmIsler, crmTedarikciUrunleri, crmTeklifler } from "@/lib/db/schema";
+import { adminKullanicilar, crmCariHareketleri, crmCariler, crmEvraklar, crmGozetimler, crmIsler, crmTedarikciUrunleri, crmTeklifler } from "@/lib/db/schema";
 import { crmAyarlari, crmAyarYaz } from "@/lib/crm/ayarlar";
 import { ibanGecerli, ibanSade } from "@/lib/crm/banka";
 import { basimTalebiBildir, faturaBildir } from "@/lib/crm/bildirim";
@@ -17,6 +17,8 @@ import { dbKurus, gozetimTakvimi, danismanMi, HAREKETLER, KART_TURLERI, kartTuru
 import { evrakIcerigi, faturasizSatisVar, isiCariyeIsle, parasutaBagli } from "@/lib/crm/veri";
 import { waNumara, waYaz } from "@/lib/crm/whatsapp";
 import { yetkiKontrol } from "@/lib/crm/yetki";
+import { SIFRESIZ } from "@/lib/sifre";
+import { auth } from "@/auth";
 
 const EPOSTA = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -427,4 +429,27 @@ export async function kaseKaydet(fd: FormData) {
   if (!veri || !kaseUygun(veri)) don("/crm/ayarlar", "kase");
   await kaseImzaYaz(veri);
   don("/crm/ayarlar", "kaydedildi");
+}
+
+// ============ KULLANICILAR ============
+/** Şifre burada girilmez: kullanıcı giriş sayfasındaki "Şifremi unuttum" ile kendisi belirler. */
+export async function kullaniciEkle(fd: FormData) {
+  await yetkiKontrol();
+  const ad = s(fd, "ad").slice(0, 120), email = s(fd, "email").toLowerCase();
+  if (!ad) don("/crm/ayarlar", "kullaniciad");
+  if (!EPOSTA.test(email) || email.length > 255) don("/crm/ayarlar", "eposta");
+  const eklenen = await db.insert(adminKullanicilar).values({ ad, email, sifreHash: SIFRESIZ }).onConflictDoNothing({ target: adminKullanicilar.email }).returning({ id: adminKullanicilar.id });
+  don("/crm/ayarlar", eklenen.length ? "kullanicieklendi" : "kullanicivar");
+}
+
+/** Silinen kullanıcının açık oturumu da kapanır (auth.ts). */
+export async function kullaniciSil(fd: FormData) {
+  await yetkiKontrol();
+  const id = no(fd, "id"), ben = (await auth())?.user?.email;
+  if (!ben) throw new Error("Yetkisiz erişim");
+  if (!id) don("/crm/ayarlar", "silindi");
+  const [k] = await db.select({ email: adminKullanicilar.email }).from(adminKullanicilar).where(eq(adminKullanicilar.id, id));
+  if (k?.email === ben) don("/crm/ayarlar", "kullanicikendi");
+  await db.delete(adminKullanicilar).where(eq(adminKullanicilar.id, id));
+  don("/crm/ayarlar", "silindi");
 }

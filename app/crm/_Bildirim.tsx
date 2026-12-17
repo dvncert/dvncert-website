@@ -7,6 +7,7 @@ import { CircleAlert, CircleCheck, X } from "lucide-react";
 const IYI: Record<string, string> = {
   kaydedildi: "Kaydedildi.",
   silindi: "Silindi.",
+  kullanicieklendi: "Kullanıcı eklendi. Giriş sayfasındaki \"Şifremi unuttum\" bağlantısıyla şifresini belirleyebilir.",
   gonderildi: "E-posta gönderildi.",
   deneme: "Test maili gönderildi. Teklifin durumu değişmedi.",
   denemegitti: "Test maili gönderildi. Kayıtlar değişmedi.",
@@ -34,6 +35,9 @@ const HATA: Record<string, string> = {
   unvan: "Ünvan zorunludur.",
   wanumara: "WhatsApp numarası okunamadı. Örnek: 0532 123 45 67",
   wametin: "WhatsApp mesajının metnini yazın.",
+  kullaniciad: "Ad soyad yazın.",
+  kullanicivar: "Bu e-posta adresiyle kayıtlı bir kullanıcı zaten var.",
+  kullanicikendi: "Kendi kullanıcınızı silemezsiniz.",
   eposta: "Geçerli bir e-posta adresi girin.",
   iban: "IBAN hatalı. TR ile başlayan 26 haneli numarayı kontrol edin.",
   kase: "Kaşe-imza için en fazla 1 MB boyutunda, geçmeli (interlaced) olmayan bir PNG dosyası seçin.",

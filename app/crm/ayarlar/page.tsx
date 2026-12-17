@@ -1,13 +1,15 @@
-import { AlarmClock, Award, CalendarClock, FilePenLine, Landmark, Pencil, ReceiptText, Settings2, SlidersHorizontal, Stamp, type LucideIcon, Wallet } from "lucide-react";
+import { AlarmClock, Award, CalendarClock, FilePenLine, Landmark, Pencil, ReceiptText, Settings2, SlidersHorizontal, Stamp, type LucideIcon, Users, Wallet } from "lucide-react";
 import { crmAyarlari, waSablonu, yaziSablonu } from "@/lib/crm/ayarlar";
 import { bankaSatirlari, ibanYaz } from "@/lib/crm/banka";
 import { kaseImza, kaseUrl } from "@/lib/crm/kase";
 import { WA_YAZILAR, type WaKodu } from "@/lib/crm/whatsapp";
 import { type Kim, KIMLER, type YaziKodu, YAZILAR, yaziTanimi } from "@/lib/crm/yazilar";
 import { oturumGerekli } from "@/lib/crm/yetki";
-import { ayarlariKaydet, kaseKaydet } from "../actions";
+import { kullanicilar } from "@/lib/sifre";
+import { ayarlariKaydet, kaseKaydet, kullaniciEkle, kullaniciSil } from "../actions";
 import { Ikon } from "../_parcalar";
 import Pencere, { FormKoru } from "../_Pencere";
+import Sil from "../_Sil";
 import { WhatsAppYazisi } from "../_WhatsApp";
 import YaziFormu from "../_YaziFormu";
 
@@ -25,10 +27,11 @@ const MODULLER: Modul[] = [
 ];
 
 export default async function Ayarlar() {
-  await oturumGerekli();
-  const [a, kase, yazilar, mesajlar] = await Promise.all([
+  const ben = await oturumGerekli();
+  const [a, kase, kisiler, yazilar, mesajlar] = await Promise.all([
     crmAyarlari(),
     kaseImza(),
+    kullanicilar(),
     Promise.all((Object.keys(YAZILAR) as YaziKodu[]).map(async (kod) => [kod, await yaziSablonu(kod)] as const)).then((l) => new Map(l)),
     Promise.all((Object.keys(WA_YAZILAR) as WaKodu[]).map(async (kod) => [kod, await waSablonu(kod)] as const)).then((l) => new Map(l)),
   ]);
@@ -88,6 +91,23 @@ export default async function Ayarlar() {
             })}
           </section>
         ))}
+        <section className="crm-kart" aria-label="Kullanıcılar">
+          <header className="crm-ayar-ust"><Ikon ikon={Users} renk="mavi" /><h2>Kullanıcılar<small>CRM&apos;e ve site yönetim paneline giriş yapabilenler</small></h2></header>
+          {kisiler.map((k) => (
+            <div key={k.id} className="crm-olay">
+              <div><b>{k.ad || k.email}{!k.sifreli && <em>Şifresini henüz belirlemedi</em>}</b><small>{k.ad ? k.email : ""}{k.email === ben.email && " · Siz"}</small></div>
+              {k.email !== ben.email && <Sil id={k.id} action={kullaniciSil} />}
+            </div>
+          ))}
+          <FormKoru anahtar="ayar:kullanici"><form action={kullaniciEkle} className="crm-ayar-form">
+            <div className="crm-izgara" style={{ marginTop: 0 }}>
+              <label>Ad soyad<input name="ad" required maxLength={120} autoComplete="off" className="crm-girdi" /></label>
+              <label>E-posta<input type="email" name="email" required maxLength={255} autoComplete="off" className="crm-girdi" /></label>
+              <p className="crm-not crm-tam" style={{ margin: 0 }}>Eklenen kişi, giriş sayfasındaki &quot;Şifremi unuttum&quot; bağlantısıyla şifresini kendisi belirler. Her kullanıcı tüm modüllere erişir.</p>
+            </div>
+            <button type="submit" className="crm-btn crm-btn-ana">Kullanıcı ekle</button>
+          </form></FormKoru>
+        </section>
         <section className="crm-kart" aria-label="Kaşe ve imza">
           <header className="crm-ayar-ust"><Ikon ikon={Stamp} renk="mavi" /><h2>Kaşe ve imza<small>Tekliflerde ve cari ekstre PDF&apos;inde görünür</small></h2></header>
           <form action={kaseKaydet} className="crm-ayar-form">
