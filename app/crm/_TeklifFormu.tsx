@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { Building2, CalendarClock, CircleAlert, FileText, Gift, LoaderCircle, Plus, Route, RotateCcw, Save, Trash2, TriangleAlert, Wallet } from "lucide-react";
 import type { UygunGozetim } from "@/lib/crm/gozetim";
-import { gunFarki, bugun, kdvHesapla, kurusOku, paraYaz, tarihYaz } from "@/lib/crm/hesap";
+import { gozetimVadesi, gunFarki, bugun, kdvHesapla, kurusOku, paraYaz, tarihYaz } from "@/lib/crm/hesap";
 import { AKREDITASYONLAR, AKREDITESIZ, type Alis, BIRIMLER, EGITIM_YONTEMLERI, EN_DUSUK_KAR, karOrani, listeMaliyetleri, otomatikTutar, STANDARTLAR, type KalemGirdisi, type PlanGirdisi, type TeklifGirdisi, YONETMELIKLER } from "@/lib/crm/teklif";
 import { Ikon, TeklifIkon } from "./_parcalar";
 import { teklifKaydet } from "./teklif-actions";
@@ -140,8 +140,9 @@ export default function TeklifFormu({ ilk, musteriler, alislar, egitimler, gozet
             </label>
           ))}
           {!g.musteriId && !g.id && <label className="crm-tam">Merkez adresi<input className="crm-girdi" maxLength={500} value={g.yeni.adres ?? ""} onChange={e => yaz({ yeni: { ...g.yeni, adres: e.target.value } })} /></label>}
-          <label>Teklif tarihi<input type="date" name="tarih" required className="crm-girdi" value={g.tarih} onChange={(e) => yaz({ tarih: e.target.value })} /></label>
-          <label>Geçerlilik tarihi<input type="date" name="gecerlilik" required className="crm-girdi" value={g.gecerlilik} onChange={(e) => yaz({ gecerlilik: e.target.value })} /></label>
+          <label>{tur === "gozetim" ? "Bildirim tarihi" : "Teklif tarihi"}<input type="date" name="tarih" required className="crm-girdi" value={g.tarih} onChange={(e) => yaz({ tarih: e.target.value })} /></label>
+          {tur === "gozetim" && <label>Son ödeme tarihi<input className="crm-girdi" readOnly value={g.tarih ? tarihYaz(gozetimVadesi(g.tarih)) : ""} /></label>}
+          <label>{tur === "gozetim" ? "Yanıt için son tarih" : "Geçerlilik tarihi"}<input type="date" name="gecerlilik" required className="crm-girdi" value={g.gecerlilik} onChange={(e) => yaz({ gecerlilik: e.target.value })} /></label>
         </div>
       </section>
 

@@ -2,7 +2,7 @@
  * CRM teklif modülü - türler, seçim listeleri, tutar hesabı ve form doğrulaması
  * (saf fonksiyonlar; istemcide de kullanılır). Tutarlar kuruştur.
  */
-import { bugun, gunFarki, kdvHesapla, kurusOku, paraYaz, tarihGecerli, tarihYaz } from "./hesap";
+import { gozetimOdemeMetni, bugun, gunFarki, kdvHesapla, kurusOku, paraYaz, tarihGecerli, tarihYaz } from "./hesap";
 
 export const TEKLIF_TURLERI = {
   sistem: { ad: "Sistem Belgelendirme", alt: "Standart ve akreditasyon seçilir" },
@@ -343,7 +343,7 @@ export function belgeTakvimi(k: TeklifKalemi, gun = bugun()) {
   return { tarih, ad, kalan };
 }
 
-export function bildirimOzeti(kalemler: TeklifKalemi[], gun = bugun()) {
+export function bildirimOzeti(kalemler: TeklifKalemi[], bildirim: string, gun = bugun()) {
   const yenileme = kalemler.some(k => k.islem === "Belge yenileme");
   const gozetim = kalemler.some(k => k.islem !== "Belge yenileme");
   const takvim = kalemler.map(k => belgeTakvimi(k, gun));
@@ -353,8 +353,6 @@ export function bildirimOzeti(kalemler: TeklifKalemi[], gun = bugun()) {
     satirlar: takvim.map((x,i) => kalemler[i].ad + " · " + x.ad + " " + tarihYaz(x.tarih) + " · " + x.kalan + (kalemler[i].belgeBitis && kalemler[i].belgeBitis !== x.tarih ? " · Geçerlilik sonu " + tarihYaz(kalemler[i].belgeBitis) + " (" + belgeTakvimi({ ...kalemler[i], planlanan: undefined }, gun).kalan + ")" : "")).join("\n"),
     baslik: yenileme ? gozetim ? "Gözetim ve yenileme bildirimi" : "Belge yenileme bildirimi" : "Yıllık gözetim bildirimi",
     surec: ODEME_SURECI,
-    eylem: ilk?.tarih && ilk.tarih <= gun
-      ? "Ödeme yaptıysanız teşekkür ederiz. Belgenizin güncel durumunu birlikte kontrol etmek için bizimle iletişime geçebilirsiniz."
-      : "Belgelendirmenizin kesintisiz devamı için ödemenizi sertifikanızın geçerlilik süresi dolmadan en az 30 gün önce tamamlamanızı rica ederiz.",
+    eylem: gozetimOdemeMetni(bildirim, gun),
   };
 }

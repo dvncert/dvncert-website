@@ -4,7 +4,7 @@ import PDFDocument from "pdfkit";
 import { siteConfig } from "@/lib/site-config";
 import { crmAyarlari } from "./ayarlar";
 import { BANKA_BASLIGI, bankaSatirlari } from "./banka";
-import { paraYaz, tarihYaz } from "./hesap";
+import { gozetimVadesi, paraYaz, tarihYaz } from "./hesap";
 import { kaseImza } from "./kase";
 import { ESKI_GOZETIM_NOTLARI, belgeTakvimi, AKREDITESIZ, BIRIMLER, SUREC, teklifBasligi, teklifHesapla, type TeklifTuru } from "./teklif";
 import type { Cari, Teklif } from "./teklif-veri";
@@ -159,14 +159,13 @@ function ciz(t: Teklif, musteri: Cari, kase: Awaited<ReturnType<typeof kaseImza>
       { metin: tarihYaz(x.belgeBitis), alt: x.belgeBitis ? belgeTakvimi({ ...x, planlanan: undefined }, tarih).kalan : undefined },
     ]));
     y += 12 * sik;
-    const vadeler = [...new Set(t.kalemler.map(x => x.belgeBitis))];
-    const vade = vadeler.length === 1 && vadeler[0] ? gunEkle(vadeler[0], -30) : null;
+    const vade = gozetimVadesi(tarih);
     const ret = !["evrak", "inceleme", "onaylandi", "reddedildi"].includes(t.durum)
       ? " Belgelendirme sürecine devam etmek istemiyorsanız çevrim içi yanıt formunda “Reddet” seçeneğini kullanarak kararınızı bize iletebilirsiniz."
       : "";
-    madde(1, "Geçerliliğin Devam Etmesi", "Mali yükümlülüklerinizi sertifikanızın geçerlilik süresi dolmadan en az 30 gün önce yerine getirmeniz gerekmektedir." + ret);
+    madde(1, "Geçerliliğin Devam Etmesi", "Ödemenizi bu bildirimin tarihinden itibaren 15 takvim günü içinde yapmanız gerekmektedir." + ret);
     const tutar = "Hizmet bedeli " + paraYaz(h.matrah) + ", %" + t.kdvOrani + " KDV tutarı " + paraYaz(h.kdv) + " olup ödenecek toplam tutar " + paraYaz(h.toplam) + "’dir.";
-    madde(2, "Ödeme bilgileri" + (vade ? "   /   Son ödeme tarihi " + tarihYaz(vade) : ""), tutar + " " + (t.odeme || "Ödemenizin ardından dekontunuzu tarafımıza iletmenizi rica ederiz."));
+    madde(2, "Ödeme bilgileri   /   Son ödeme tarihi " + tarihYaz(vade), tutar + " " + (t.odeme || "Ödemenizin ardından dekontunuzu tarafımıza iletmenizi rica ederiz."));
 
     if (banka.length) {
       const n = banka.reduce((a, [,v]) => a + boy(K, 9, v, GENIS - 112) + 3, 12);

@@ -81,6 +81,19 @@ export function yilEkle(t: string, yil: number): string {
 }
 
 /** a'dan b'ye gün sayısı. */
+export function gunEkle(t: string, gun: number): string {
+  return new Date(Date.parse(`${t}T00:00:00Z`) + gun * 86_400_000).toISOString().slice(0, 10);
+}
+
+export const gozetimVadesi = (bildirim: string) => gunEkle(bildirim, 15);
+
+export function gozetimOdemeMetni(bildirim: string, gun = bugun()) {
+  const vade = gozetimVadesi(bildirim);
+  return gun > vade
+    ? "Bildirim tarihinden itibaren 15 günlük ödeme süresi " + tarihYaz(vade) + " tarihinde dolmuştur. Ödeme henüz yapılmadıysa lütfen bizimle iletişime geçin."
+    : "Ödemenin bildirim tarihinden itibaren 15 takvim günü içinde, en geç " + tarihYaz(vade) + " tarihinde yapılması gerekmektedir.";
+}
+
 export function gunFarki(a: string, b: string): number {
   return Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
 }

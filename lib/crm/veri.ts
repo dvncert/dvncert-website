@@ -4,7 +4,7 @@ import { alias } from "drizzle-orm/pg-core";
 import { db } from "@/lib/db";
 import { crmCariHareketleri as h, crmCariler, crmEvrakParcalari, crmEvraklar, crmGozetimler, crmIsler, crmTedarikciUrunleri, crmTeklifler } from "@/lib/db/schema";
 import { coz } from "@/lib/kripto";
-import { ayEkle, BORC_TURLERI, bugun, dbKurus, isKodu, danismanMi, kartKodu, type KartTuru, kartTuru, kdvHesapla, kurusDb, ZORUNLU_EVRAKLAR } from "./hesap";
+import { gunEkle, ayEkle, BORC_TURLERI, bugun, dbKurus, isKodu, danismanMi, kartKodu, type KartTuru, kartTuru, kdvHesapla, kurusDb, ZORUNLU_EVRAKLAR } from "./hesap";
 import { cepMi, waNumara } from "./whatsapp";
 
 const bakiyeSql = sql<string>`coalesce(sum(case when ${inArray(h.tur, BORC_TURLERI)} then ${h.toplam} else -${h.toplam} end), 0)`;
@@ -142,9 +142,7 @@ export async function muhatap(musteri: typeof crmCariler.$inferSelect) {
 }
 
 // ---------- Ekran listeleri ----------
-export function gunEkle(t: string, gun: number): string {
-  return new Date(Date.parse(`${t}T00:00:00Z`) + gun * 86_400_000).toISOString().slice(0, 10);
-}
+export { gunEkle };
 
 const acikGozetim = and(eq(crmIsler.durum, "belgelendi"), ne(crmGozetimler.durum, "tamamlandi"));
 

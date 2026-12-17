@@ -187,7 +187,7 @@ const teklifAdi = (t: Teklif) => `${TEKLIF_TURLERI[t.tur as TeklifTuru].ad} tekl
 type Muhatap = Awaited<ReturnType<typeof muhatap>>;
 const teklifKodu = (t: Teklif, hatirlatma: boolean) => (hatirlatma ? "teklifHatirlatma" : t.tur !== "gozetim" ? "teklif" : t.kalemler.every((k) => k.islem === YENILEME_ADI) ? "yenileme" : "gozetim");
 const teklifDegerleri = (t: Teklif, musteri: Cari, m: Muhatap): Degerler => {
-  const ozet = t.tur === "gozetim" ? bildirimOzeti(t.kalemler) : null;
+  const ozet = t.tur === "gozetim" ? bildirimOzeti(t.kalemler, t.tarih) : null;
   return {
   firma: musteri.unvan, yetkili: m.yetkili, teklifNo: `${t.no}${t.revizyon ? ` Rev.${t.revizyon}` : ""}`, teklifTuru: TEKLIF_TURLERI[t.tur as TeklifTuru].ad, gecerlilik: tarihYaz(t.gecerlilik),
   ...(ozet ? { belgeTakvimi: ozet.satirlar, odemeRicasi: ozet.eylem, standart: [...new Set(t.kalemler.map((k) => k.ad))].join(", "), gozetimTarihi: tarihYaz(t.kalemler.map((k) => k.planlanan!).sort()[0]) } : {}),

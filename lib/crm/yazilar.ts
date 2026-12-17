@@ -24,7 +24,7 @@ export const ALANLAR = {
   bildirimKonusu: ["Bildirim konusu", "Gözetim Bildirimi ve Belgelendirme Sürecinin Devamı"],
   bildirimGirisi: ["Alıcıya göre giriş", "Firmanız adına düzenlenen sertifikaların güncel takvimini aşağıda bilgilerinize sunarız."],
   belgeTakvimi: ["Belge tarihleri ve kalan gün", "ISO 9001 · Geçerlilik sonu 15.12.2027 · 60 gün kaldı"],
-  odemeRicasi: ["Ödeme hatırlatması", "Ödemenizi geçerlilik süresi dolmadan tamamlamanızı rica ederiz."],
+  odemeRicasi: ["Ödeme hatırlatması", "Ödemenizi bildirim tarihinden itibaren 15 takvim günü içinde tamamlamanızı rica ederiz."],
   gozetimTarihi: ["En yakın gözetim ya da yenileme tarihi", "15.12.2027"],
   hizmet: ["Hizmet", "ISO 9001:2015 UAF belgelendirme"],
   sonuc: ["Yanıtın sonucu", "onaylandı"],

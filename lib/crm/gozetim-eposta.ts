@@ -1,4 +1,4 @@
-import { ayEkle, bugun, gunFarki, tarihYaz } from "./hesap";
+import { gozetimOdemeMetni, ayEkle, bugun, gunFarki, tarihYaz } from "./hesap";
 import type { TeklifKalemi } from "./teklif";
 
 type Belge = Pick<TeklifKalemi, "ad" | "belgeBitis" | "islem">;
@@ -19,7 +19,7 @@ export function sadeceBilgi(t: Kayit, gun = bugun()) {
 export const GOZETIM_DUGMESI = "Gözetim bildirimini incele ve yanıtla";
 export const GOZETIM_NOTU = "Bilgileriniz değişmediyse evrak yüklemeniz gerekmez. Unvan veya adres değişikliğini doğrulayan güncel belgeyi size özel bağlantıdan iletebilirsiniz.";
 
-export function gozetimMetni(t: Kayit, firma: string, danisman: boolean, gun = bugun()) {
+export function gozetimMetni(t: Kayit & { tarih: string }, firma: string, danisman: boolean, gun = bugun()) {
   const gruplar = new Map<string, string[]>();
   for (const k of t.kalemler) {
     const bitis = k.belgeBitis || "";
@@ -41,24 +41,19 @@ export function gozetimMetni(t: Kayit, firma: string, danisman: boolean, gun = b
       continue;
     }
     const son = askiSonu(bitis);
-    const vade = new Date(bitis + "T00:00:00Z");
-    vade.setUTCDate(vade.getUTCDate() - 30);
-    const odeme = vade.toISOString().slice(0, 10);
     const giris = ad + "\nGeçerlilik sonu " + tarihYaz(bitis) + "\n\n";
     if (gun > son) {
       bolumler.push(giris + "Üç aylık askı süresi " + tarihYaz(son) + " tarihinde tamamlanmıştır. Belgelendirme süreci sona ermiş olup belge sorgulama sisteminde ilgili kayıtlar “Geçerliliğini Yitirmiştir” olarak görünmektedir. Sürece yeniden başlamak için yeniden belgelendirme başvurusu yapılması gerekmektedir.");
     } else if (gun > bitis) {
       const kalan = gunFarki(gun, son);
       bolumler.push(giris + "Üç aylık askı süresi " + tarihYaz(son) + " tarihinde sona erecektir. " + (kalan ? "Sürenin dolmasına " + kalan + " gün kaldı." : "Bugün son gündür.") +
-        " En geç " + tarihYaz(son) + " tarihine kadar ödeme yapılır ve gerekli " + islem + " işlemleri tamamlanırsa belgelendirme süreci " + tarihYaz(bitis) + " tarihinden itibaren mevcut döngü korunarak devam edecektir.\n\nAskı süresince belge sorgulamalarında “Askıda” durumu görülebilir. Bu süre içinde işlemler tamamlanmazsa ilgili belgeler geçerliliğini yitirecektir.");
+        " Ödeme süresinde yapılır ve askı süresi sona ermeden gerekli " + islem + " işlemleri tamamlanırsa belgelendirme süreci " + tarihYaz(bitis) + " tarihinden itibaren mevcut döngü korunarak devam edecektir.\n\nAskı süresince belge sorgulamalarında “Askıda” durumu görülebilir. Bu süre içinde işlemler tamamlanmazsa ilgili belgeler geçerliliğini yitirecektir.");
     } else {
-      bolumler.push(giris + (gun <= odeme
-        ? "Belgelendirmenin kesintisiz devamı için ödemenin en geç " + tarihYaz(odeme) + " tarihinde, geçerlilik süresinin bitiminden 30 gün önce yapılması gerekmektedir."
-        : "Ödeme için belirlenen " + tarihYaz(odeme) + " tarihi geçmiştir. Ödeme henüz yapılmadıysa lütfen en kısa sürede bizimle iletişime geçin.") +
-        " Ödeme yapılıp gerekli " + islem + " işlemleri süresinde tamamlandığında belgelendirme kesintisiz devam edecektir.");
+      bolumler.push(giris + "Ödeme yapılıp gerekli " + islem + " işlemleri süresinde tamamlandığında belgelendirme kesintisiz devam edecektir.");
     }
   }
   const kapanis = [
+    bilgi ? "" : gozetimOdemeMetni(t.tarih, gun),
     bilgi ? "" : "Hizmet bedeli ve ödeme bilgileri ekteki bildirim yazısında yer almaktadır. Ödeme yapıldıysa teşekkür ederiz.",
     danisman ? "İlgili kuruluşu bilgilendirmenizi rica eder, iş birliğiniz için teşekkür ederiz." : kapali ? "Yeniden belgelendirme talebinizi bu e-postayı yanıtlayarak iletebilirsiniz." : "Sürece ilişkin sorularınız için bu e-postayı yanıtlayabilirsiniz.",
   ].filter(Boolean).join("\n\n");
