@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { and, eq, inArray, isNull, ne, or } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { adminKullanicilar, crmCariHareketleri, crmCariler, crmEvraklar, crmGozetimler, crmIsler, crmTedarikciUrunleri, crmTeklifler } from "@/lib/db/schema";
+import { formGonderileri, adminKullanicilar, crmCariHareketleri, crmCariler, crmEvraklar, crmGozetimler, crmIsler, crmTedarikciUrunleri, crmTeklifler } from "@/lib/db/schema";
 import { crmAyarlari, crmAyarYaz } from "@/lib/crm/ayarlar";
 import { ibanGecerli, ibanSade } from "@/lib/crm/banka";
 import { basimTalebiBildir, faturaBildir } from "@/lib/crm/bildirim";
@@ -99,6 +99,15 @@ export async function cariKaydet(fd: FormData) {
 }
 
 /** Yalnızca işi ve cari hareketi olmayan kart silinebilir (veritabanı kısıtı engeller). */
+export async function basvuruSil(fd: FormData) {
+  await yetkiKontrol();
+  const id = Number(s(fd, "id"));
+  if (!Number.isSafeInteger(id) || id <= 0) return;
+  await db.delete(formGonderileri).where(and(eq(formGonderileri.id, id), eq(formGonderileri.tip, "basvuru")));
+  revalidatePath("/crm/basvurular");
+  revalidatePath("/admin/gonderiler");
+}
+
 export async function cariSil(fd: FormData) {
   await yetkiKontrol();
   const id = no(fd, "id");
