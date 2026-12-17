@@ -1,4 +1,5 @@
 import "server-only";
+import { gozetimHatirlatmalari } from "./gozetim-hatirlatma";
 import { and, eq, gte, inArray, isNull, lt, lte } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { basvuruDosyalari, crmCariler, crmEvraklar, crmGozetimler, crmTeklifler } from "@/lib/db/schema";
@@ -17,7 +18,7 @@ export async function gunlukHatirlatma() {
 
   await db.delete(basvuruDosyalari).where(and(isNull(basvuruDosyalari.basvuruId), lt(basvuruDosyalari.tarih, new Date(Date.now() - 86_400_000))));
   const bugunku = bugun();
-  // Geçerliliğine üç gün kalan yanıtsız teklifler bir kez bildirilir; müşteriye kendiliğinden yazılmaz.
+  // Geçerliliğin son üç günündeki ekip uyarısı, gözetim müşterisinin hatırlatmasından bağımsızdır.
   const teklifler = await db
     .select({ t: crmTeklifler, musteri: crmCariler })
     .from(crmTeklifler)
@@ -49,5 +50,6 @@ export async function gunlukHatirlatma() {
   // Cuma sabahı ekibe haber verilir; firmalara e-posta yalnızca ekip onaylayıp gönderince çıkar.
   const geciken = sonCuma(bugunku).gecen === 0 && !(await bildirimVar("odemeozet", bugunku)) ? await odemesiGecikenler() : [];
   const odeme = geciken.length > 0 && (await odemeOzetBildir(geciken)) ? geciken.length : 0;
-  return { odeme, incelenen: satirlar.length, ozette: ozetGitti ? ozet.length : 0, teklif: teklifGitti ? teklifler.length : 0 };
+  const gozetimHatirlatma = await gozetimHatirlatmalari();
+  return { gozetimHatirlatma, odeme, incelenen: satirlar.length, ozette: ozetGitti ? ozet.length : 0, teklif: teklifGitti ? teklifler.length : 0 };
 }

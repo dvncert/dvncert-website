@@ -23,11 +23,12 @@ import { Durum, Ikon, TeklifIkon } from "../../_parcalar";
 import Pencere from "../../_Pencere";
 import Sil from "../../_Sil";
 import TeklifBelgesi from "../../_TeklifBelgesi";
+import { takipPlani } from "@/lib/crm/gozetim-hatirlatma";
 import { sadeceBilgi } from "@/lib/crm/gozetim-eposta";
 import TeklifGonder from "../../_TeklifGonder";
 import WhatsAppFormu from "../../_WhatsApp";
 import Yazdir from "../../_Yazdir";
-import { teklifGonder, teklifGozetimleriniTamamla, teklifiCariyeIsle, teklifKopyala, tekliftenIsAc, teklifSil, teklifYanitiIsle } from "../../teklif-actions";
+import { gozetimHatirlatmaDurdur, teklifGonder, teklifGozetimleriniTamamla, teklifiCariyeIsle, teklifKopyala, tekliftenIsAc, teklifSil, teklifYanitiIsle } from "../../teklif-actions";
 import { teklifWhatsApp } from "../../whatsapp-actions";
 
 type Props = { params: Promise<{ id: string }> };
@@ -52,6 +53,7 @@ export default async function TeklifSayfasi({ params }: Props) {
   const eksikMaliyet = t.kalemler.filter((k) => k.alis === undefined).length;
   const dusuk = kar !== null && kar < EN_DUSUK_KAR;
   const bilgi = sadeceBilgi(t);
+  const takip = await takipPlani(t, musteri);
   const acik = t.durum === "taslak" || t.durum === "gonderildi";
   const epostalar = await db.select().from(crmBildirimler).where(eq(crmBildirimler.teklifId, t.id)).orderBy(desc(crmBildirimler.id));
   const mevcut = tur === "sistem" && t.durum === "onaylandi" && !t.islenme ? mevcutIsler(t.kalemler, await db.select().from(crmIsler).where(eq(crmIsler.musteriId, t.musteriId)).orderBy(crmIsler.id)).filter((i) => i !== null) : [];
@@ -103,6 +105,22 @@ export default async function TeklifSayfasi({ params }: Props) {
           </div>
         </section>
 
+        {tur === "gozetim" && t.durum === "gonderildi" && (
+          <section className="crm-kart crm-kart-ic crm-teklif-serit">
+            <div><b>Otomatik hatırlatma</b>
+              <p className="crm-not">{takip?.tarih
+                ? tarihYaz(takip.tarih) + " · 09.00 · " + takip.alici + " — Yanıt veya işlem olmazsa bir kez gönderilir. Telefonla ya da e-postayla yanıt aldıysanız durdurun."
+                : takip?.durum === "gitti" ? "Hatırlatma e-postası gönderildi."
+                : takip?.durum === "gonderiliyor" ? "Gönderim işleniyor."
+                : takip?.durum === "hata" ? "Gönderim doğrulanamadı. Yeniden göndermeden önce bildirim geçmişini kontrol edin."
+                : takip?.durum === "durdu" ? "Bu bildirim için durduruldu." : "Planlanmış bir hatırlatma yok."}</p>
+            </div>
+            {takip?.tarih && <form action={gozetimHatirlatmaDurdur}>{kimlik}
+              <input type="hidden" name="revizyon" value={t.revizyon} />
+              <button className="crm-btn crm-btn-kucuk">Hatırlatmayı durdur</button>
+            </form>}
+          </section>
+        )}
         {t.durum === "gonderildi" && (
           <section className="crm-kart crm-kart-ic crm-teklif-serit">
             <div><b>Müşteri bağlantısı</b><code>{teklifUrl(t.token)}</code><small style={{ display: "block", marginTop: 4 }}>{t.goruntulenme ? `Bağlantı ilk kez ${zaman(t.goruntulenme)} tarihinde açıldı` : "Bağlantı henüz açılmadı"}</small></div>
