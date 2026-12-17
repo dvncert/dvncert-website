@@ -1,4 +1,5 @@
 import "server-only";
+import { createHash } from "node:crypto";
 import { and, asc, desc, eq, inArray, isNotNull, isNull, like, lt, or, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import {
@@ -97,6 +98,12 @@ function cariCevir(k: Kaynak): ParasutCari {
   };
 }
 
+// CRM'den kalıcı olarak çıkarılan kartları sonraki eşitlemede geri getirme.
+// Eşleştirme için ad, iletişim bilgisi veya açık cari numarası saklanmaz.
+const haricOnek = "crm.parasut-haric.";
+export const aktarimAnahtari = (id: string) =>
+  haricOnek + createHash("sha256").update("crm-parasut-contact:" + id).digest("hex");
+
 /** Tüm satış faturalarını okur, kayıtları günceller, kesin eşleşenleri bağlar ve cariyi yeniler. */
 export async function faturalariAl(): Promise<number> {
   // Okuma sürerken CRM'den kesilen fatura listede yoktur; silinmiş sanılmasın diye önceki kayıtlar baştan alınır.
@@ -121,6 +128,11 @@ export async function faturalariAl(): Promise<number> {
 
   await db.transaction(async (t) => {
     await t.execute(sql`select pg_advisory_xact_lock(7302601)`);
+    const haric = new Set((await t.select({ anahtar: siteAyarlari.anahtar }).from(siteAyarlari)
+      .where(like(siteAyarlari.anahtar, haricOnek + "%"))).map(x => x.anahtar));
+    for (const [id, f] of faturalar) {
+      if (haric.has(aktarimAnahtari(f.parasutCariId))) faturalar.delete(id);
+    }
     const kullanilan = new Set([...faturalar.values()].map((f) => f.parasutCariId));
     for (const c of cariler.values()) {
       if (kullanilan.has(c.parasutId)) await t.insert(crmParasutCariler).values(c).onConflictDoUpdate({ target: crmParasutCariler.parasutId, set: c });
@@ -148,6 +160,8 @@ export async function faturayiKaydet(y: Yanit, t: Islem | typeof db = db): Promi
   const f = faturaCevir(y.data, new Map((y.included ?? []).map((k) => [`${k.type}:${k.id}`, k])));
   const cari = (y.included ?? []).find((k) => k.type === "contacts" && k.id === f?.parasutCariId);
   if (!f || !cari) return null;
+  if ((await t.select({ anahtar: siteAyarlari.anahtar }).from(siteAyarlari)
+    .where(eq(siteAyarlari.anahtar, aktarimAnahtari(f.parasutCariId)))).length) return null;
   const c = cariCevir(cari);
   await t.insert(crmParasutCariler).values(c).onConflictDoUpdate({ target: crmParasutCariler.parasutId, set: c });
   await t.insert(crmFaturalar).values(f).onConflictDoUpdate({ target: crmFaturalar.parasutId, set: f });

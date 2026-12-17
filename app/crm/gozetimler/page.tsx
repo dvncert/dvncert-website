@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BellRing, CalendarClock, CircleCheck, Hourglass, Send, ThumbsUp } from "lucide-react";
 import { bugun, GOZETIM_BILDIRIM, gozetimAdi, gunFarki, isKodu } from "@/lib/crm/hesap";
+import { dogrudanTedarikci, gozetimTeklifleri } from "@/lib/crm/gozetim";
 import { gozetimListesi } from "@/lib/crm/veri";
 import { oturumGerekli } from "@/lib/crm/yetki";
 import { GozetimTablosu } from "../_Listeler";
@@ -8,21 +9,33 @@ import { Ikon, Kpi } from "../_parcalar";
 
 export default async function Gozetimler() {
   await oturumGerekli();
-  const liste = await gozetimListesi();
-  const say = (d: string) => liste.filter((x) => x.g.durum === d).length;
-  const yakin = liste.filter((x) => x.g.durum === "bekliyor" && gunFarki(bugun(), x.g.planlananTarih) <= GOZETIM_BILDIRIM).length;
+  const [liste, yazilar] = await Promise.all([gozetimListesi(), gozetimTeklifleri()]);
+  const gun = bugun();
+  const say = (durum: string, yakin = false) => new Set(liste
+    .filter(({ g }) => g.durum === durum && (!yakin || gunFarki(gun, g.planlananTarih) <= GOZETIM_BILDIRIM))
+    .map(({ musteri }) => musteri.id)).size;
+  // Tarih sıralı listede her belgenin yalnızca ilk açık işlemi yazıya alınabilir.
+  const gorulen = new Set<number>();
+  const satirlar = liste.map(({ g, is, musteri }) => {
+    const sirada = g.durum !== "tamamlandi" && !gorulen.has(is.id);
+    if (sirada) gorulen.add(is.id);
+    const yazi = yazilar.get(g.id);
+    return {
+      id: g.id, isId: is.id, isKod: isKodu(is.id), musteriId: musteri.id, musteri: musteri.unvan,
+      standart: is.standart, akreditasyon: is.akreditasyon, islem: gozetimAdi(g), tarih: g.planlananTarih,
+      durum: g.durum, yazi, hazirla: sirada && !yazi && !dogrudanTedarikci(is) && g.durum === "bekliyor",
+    };
+  });
   return (
     <>
-      <div className="crm-baslik"><div><Ikon ikon={CalendarClock} renk="turuncu" /><div><h1>Gözetim takibi</h1><p>Yıllık gözetimler ve belge yenilemeleri</p></div></div><Link href="/crm/teklifler/yeni?tur=gozetim" className="crm-btn crm-btn-ana"><Send size={15} /> Fiyatlı bildirim hazırla</Link></div>
+      <div className="crm-baslik"><div><Ikon ikon={CalendarClock} renk="turuncu" /><div><h1>Gözetim takibi</h1><p>Firma bazında yıllık gözetimler ve belge yenilemeleri</p></div></div><Link href="/crm/teklifler/yeni?tur=gozetim" className="crm-btn crm-btn-ana"><Send size={15} /> Gözetim yazısı hazırla</Link></div>
       <div className="crm-kpi">
-        <Kpi ad={`Bildirilecek (${GOZETIM_BILDIRIM} gün)`} deger={yakin} ikon={BellRing} renk="turuncu" />
+        <Kpi ad={`Bildirilecek (${GOZETIM_BILDIRIM} gün)`} deger={say("bekliyor", true)} ikon={BellRing} renk="turuncu" />
         <Kpi ad="Yanıt bekleyen" deger={say("bildirildi")} ikon={Hourglass} renk="sari" />
         <Kpi ad="Müşteri onayladı" deger={say("onaylandi")} ikon={ThumbsUp} renk="yesil" />
         <Kpi ad="Tamamlanan" deger={say("tamamlandi")} ikon={CircleCheck} renk="teal" />
       </div>
-      <GozetimTablosu
-        satirlar={liste.map(({ g, is, musteri }) => ({ id: g.id, isId: is.id, isKod: isKodu(is.id), musteriId: musteri.id, musteri: musteri.unvan, standart: is.standart, akreditasyon: is.akreditasyon, islem: gozetimAdi(g), tarih: g.planlananTarih, durum: g.durum }))}
-      />
+      <GozetimTablosu satirlar={satirlar} />
     </>
   );
 }
