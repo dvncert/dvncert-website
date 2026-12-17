@@ -77,7 +77,7 @@ export default async function CrmPanel() {
       alt: `${x.unvan} · ${x.standartlar.join(", ")}`, ikon: bekliyor ? Hourglass : gonder ? BellRing : CalendarClock, renk: bekliyor ? "sari" : !gonder ? "mavi" : x.kalan <= 30 ? "kirmizi" : "turuncu",
     };
   };
-  const bekleyen = teklifler.filter((t) => t.durum === "gonderildi");
+  const bekleyen = teklifler.filter((t) => t.tur !== "gozetim" && t.durum === "gonderildi");
   const gorevler: Gorev[] = [
     ...teklifler.filter((t) => t.durum === "onaylandi").map((t) => ({ href: `/crm/teklifler/${t.id}`, ad: t.tur === "gozetim" ? "Gözetim onaylandı, yapılınca faturalandırın" : "Teklif onaylandı, işleme alın", alt: `${t.musteri} · ${TEKLIF_TURLERI[t.tur].ad}`, ikon: FileSignature, renk: "yesil" })),
     ...itiraz.map(({ m, cari }) => ({ href: `/crm/cariler/${cari.id}?sekme=cari`, ad: "Mutabık olunmadı, inceleyin", alt: `${cari.unvan} · ${m.yanitNotu ?? ""}`, ikon: Scale, renk: "kirmizi" })),

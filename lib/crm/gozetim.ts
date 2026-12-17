@@ -25,7 +25,7 @@ export async function gozetimTeklifleri(): Promise<Map<number, { id: number; no:
   return new Map(r.flatMap((t) => t.kalemler.flatMap((k) => (k.gozetimId ? [[k.gozetimId, { id: t.id, no: t.no, durum: teklifDurumu(t) }] as const] : []))));
 }
 
-export type UygunGozetim = { id: number; standart: string; akreditasyon: string; islem: string; tarih: string; alis: number; satis: number; anlasilan: string; tedarikciId: number | null };
+export type UygunGozetim = { id: number; bitis: string | null; standart: string; akreditasyon: string; islem: string; tarih: string; alis: number; satis: number; anlasilan: string; tedarikciId: number | null };
 
 /** Müşterinin teklife girebilecek gözetimleri: her belgenin sıradaki işlemi, başka bir açık teklifte değilse. */
 export async function uygunGozetimler(musteriId: number, teklifId?: number): Promise<UygunGozetim[]> {
@@ -35,7 +35,7 @@ export async function uygunGozetimler(musteriId: number, teklifId?: number): Pro
     .filter(({ is }) => !gorulen.has(is.id) && gorulen.add(is.id))
     .filter(({ g, is }) => !dogrudanTedarikci(is) && g.durum !== "onaylandi" && (teklifler.get(g.id)?.id ?? teklifId) === teklifId)
     .map(({ g, is }) => ({
-      id: g.id, standart: is.standart, akreditasyon: is.akreditasyon, islem: gozetimAdi(g), tarih: g.planlananTarih, tedarikciId: is.tedarikciId,
+      id: g.id, bitis: is.gecerlilikTarihi, standart: is.standart, akreditasyon: is.akreditasyon, islem: gozetimAdi(g), tarih: g.planlananTarih, tedarikciId: is.tedarikciId,
       alis: dbKurus(is.alisFiyati), satis: dbKurus(is.satisFiyati),
       anlasilan: /toplam yıllık gözetim bedeli: (.+)/.exec(is.notlar ?? "")?.[1].trim() ?? "",
     }));
@@ -48,7 +48,7 @@ export async function gozetimKalemleri(kalemler: TeklifKalemi[], musteriId: numb
   return kalemler
     .map((k) => {
       const x = uygun.get(k.gozetimId!)!;
-      return { ...k, ad: x.standart, akreditasyon: x.akreditasyon, islem: x.islem, planlanan: x.tarih, tedarikciId: x.tedarikciId };
+      return { ...k, ad: x.standart, akreditasyon: x.akreditasyon, islem: x.islem, planlanan: x.tarih, belgeBitis: x.bitis, tedarikciId: x.tedarikciId };
     })
     .sort((a, b) => a.planlanan.localeCompare(b.planlanan));
 }

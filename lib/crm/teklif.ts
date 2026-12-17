@@ -2,7 +2,7 @@
  * CRM teklif modülü - türler, seçim listeleri, tutar hesabı ve form doğrulaması
  * (saf fonksiyonlar; istemcide de kullanılır). Tutarlar kuruştur.
  */
-import { bugun, kdvHesapla, kurusOku, paraYaz, tarihGecerli, tarihYaz } from "./hesap";
+import { bugun, gunFarki, kdvHesapla, kurusOku, paraYaz, tarihGecerli, tarihYaz } from "./hesap";
 
 export const TEKLIF_TURLERI = {
   sistem: { ad: "Sistem Belgelendirme", alt: "Standart ve akreditasyon seçilir" },
@@ -15,7 +15,7 @@ export type TeklifTuru = keyof typeof TEKLIF_TURLERI;
 export const turMu = (x: unknown): x is TeklifTuru => typeof x === "string" && Object.hasOwn(TEKLIF_TURLERI, x);
 
 /** Belgenin ve e-postanın başlığı. */
-export const teklifBasligi = (tur: string) => (tur === "gozetim" ? "Gözetim Bildirimi ve Teklifi" : `${TEKLIF_TURLERI[tur as TeklifTuru].ad} Teklifi`);
+export const teklifBasligi = (tur: string) => (tur === "gozetim" ? "Gözetim ve yenileme yazısı" : `${TEKLIF_TURLERI[tur as TeklifTuru].ad} Teklifi`);
 
 /** Onaylanınca iş açılan türler. */
 export const isAcilir = (tur: string) => tur === "sistem" || tur === "urun";
@@ -67,6 +67,7 @@ export type TeklifKalemi = {
   tedarikciId?: number | null;
   /** Gözetim teklifinde: kalemin gözetim kaydı, işlemin adı (1. gözetim, belge yenileme) ve planlanan tarihi. */
   gozetimId?: number;
+  belgeBitis?: string | null;
   islem?: string;
   planlanan?: string;
 };
@@ -194,8 +195,8 @@ export const VARSAYILAN_SARTLAR: Record<TeklifTuru, string[]> = {
     "Proje planındaki süreler, gerekli bilgi ve belgelerin zamanında iletilmesine bağlıdır.",
   ],
   gozetim: [
-    "Gözetim ve yenileme, belgeyi düzenleyen belgelendirme kuruluşu tarafından yürütülür; karar bu kuruluşa aittir.",
-    "Belgelerin geçerliliğini sürdürebilmesi için işlemlerin planlanan tarihe kadar tamamlanması gerekir.",
+    "Ödemenizi yaptıysanız tekrar ödeme yapmanıza gerek yoktur. Dekontunuzu paylaşmanız kaydınızı kontrol etmemize yardımcı olur.",
+    "Gözetim ve yenileme için gerekli incelemeleri birlikte planlayalım. Belge durumuna ilişkin kararı belgeyi düzenleyen kuruluş verir.",
     "Adres, kapsam veya çalışan sayısı değiştiyse onaydan önce bildirilmelidir; teklif yeniden düzenlenebilir.",
   ],
 };
@@ -315,4 +316,33 @@ export function teklifOku(g: TeklifGirdisi): string | Sonuc {
     }
   }
   return { tarih, gecerlilik, tutar, odeme: metin(g.odeme, 2000), sartlar: metin(g.sartlar, 6000), detay, kalemler, yeni };
+}
+
+
+export const ODEME_SURECI = "Ödeme süresinde yapılmazsa sertifikanız üç ay askıda kalır. Bu sürede ödeme yaparsanız yeni dönem, önceki geçerlilik süresinin bittiği tarihten başlar. Geç ödeme süreyi uzatmaz. Üç ay sonunda ödeme hâlâ yapılmamışsa sertifika iptal edilir. Müşterileriniz belge sorgulamasında “Askıda” veya “İptal” durumunu görebilir.";
+
+export function belgeTakvimi(k: TeklifKalemi, gun = bugun()) {
+  const bitis = k.belgeBitis;
+  const tarih = bitis && (!k.planlanan || bitis <= k.planlanan) ? bitis : k.planlanan;
+  const ad = bitis && tarih === bitis ? "Geçerlilik sonu" : "Planlanan işlem";
+  if (!tarih) return { tarih, ad, kalan: "Tarih için bize ulaşın" };
+  const n = gunFarki(gun, tarih);
+  const kalan = n > 0 ? n + " gün kaldı" : n === 0 ? "Bugün" : -n + " gün geçti";
+  return { tarih, ad, kalan };
+}
+
+export function bildirimOzeti(kalemler: TeklifKalemi[], gun = bugun()) {
+  const yenileme = kalemler.some(k => k.islem === "Belge yenileme");
+  const gozetim = kalemler.some(k => k.islem !== "Belge yenileme");
+  const takvim = kalemler.map(k => belgeTakvimi(k, gun));
+  const ilk = takvim.filter(x => x.tarih).sort((a,b) => a.tarih!.localeCompare(b.tarih!))[0];
+  return {
+    tarih: ilk?.tarih, ad: ilk?.ad ?? "Planlanan işlem", kalan: ilk?.kalan ?? "",
+    satirlar: takvim.map((x,i) => kalemler[i].ad + " · " + x.ad + " " + tarihYaz(x.tarih) + " · " + x.kalan + (kalemler[i].belgeBitis && kalemler[i].belgeBitis !== x.tarih ? " · Geçerlilik sonu " + tarihYaz(kalemler[i].belgeBitis) + " (" + belgeTakvimi({ ...kalemler[i], planlanan: undefined }, gun).kalan + ")" : "")).join("\n"),
+    baslik: yenileme ? gozetim ? "Gözetim ve yenileme bildirimi" : "Belge yenileme bildirimi" : "Yıllık gözetim bildirimi",
+    surec: ODEME_SURECI,
+    eylem: ilk?.tarih && ilk.tarih <= gun
+      ? "Ödeme yaptıysanız teşekkür ederiz. Belgenizin güncel durumunu birlikte kontrol etmek için bizimle iletişime geçebilirsiniz."
+      : "Sertifikanızı kesintisiz kullanabilmeniz için ödemenizi belirtilen tarihten önce tamamlamanızı rica ederiz. Her adımda yanınızdayız.",
+  };
 }

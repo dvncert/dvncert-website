@@ -2,7 +2,7 @@ import "server-only";
 import { cookies } from "next/headers";
 import { and, desc, eq, inArray, or, type SQL } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { crmCariler, crmEvraklar, crmTedarikciUrunleri, crmTeklifler } from "@/lib/db/schema";
+import { crmGozetimler, crmIsler, crmCariler, crmEvraklar, crmTedarikciUrunleri, crmTeklifler } from "@/lib/db/schema";
 import { egitimler } from "@/lib/egitimler";
 import { dbKurus, ZORUNLU_EVRAKLAR } from "./hesap";
 import { type Alis, listeMaliyetleri, teklifDurumu, teklifHesapla, type TeklifKalemi, type TeklifTuru } from "./teklif";
@@ -13,8 +13,24 @@ export type Cari = typeof crmCariler.$inferSelect;
 const sorgu = (kosul?: SQL) =>
   db.select({ t: crmTeklifler, musteri: crmCariler }).from(crmTeklifler).innerJoin(crmCariler, eq(crmTeklifler.musteriId, crmCariler.id)).where(kosul).orderBy(desc(crmTeklifler.id));
 
+async function tekKayit(kosul: SQL) {
+  const [kayit] = await sorgu(kosul);
+  if (!kayit) return null;
+  const { t } = kayit;
+  if (t.tur !== "gozetim" || t.islenme) return kayit;
+  const ids = t.kalemler.flatMap(k => k.gozetimId && k.belgeBitis === undefined ? [k.gozetimId] : []);
+  if (ids.length) {
+    const r = await db.select({ id: crmGozetimler.id, bitis: crmIsler.gecerlilikTarihi })
+      .from(crmGozetimler).innerJoin(crmIsler, eq(crmIsler.id, crmGozetimler.isId))
+      .where(and(inArray(crmGozetimler.id, ids), eq(crmIsler.musteriId, t.musteriId)));
+    const tarihler = new Map(r.map(x => [x.id, x.bitis]));
+    for (const k of t.kalemler) if (k.gozetimId && k.belgeBitis === undefined) k.belgeBitis = tarihler.get(k.gozetimId);
+  }
+  return kayit;
+}
+
 export async function teklifGetir(id: number) {
-  return Number.isInteger(id) && id > 0 && id < 2 ** 31 ? ((await sorgu(eq(crmTeklifler.id, id)))[0] ?? null) : null;
+  return Number.isInteger(id) && id > 0 && id < 2 ** 31 ? tekKayit(eq(crmTeklifler.id, id)) : null;
 }
 
 export async function teklifSatirlari(kosul?: SQL) {
@@ -77,7 +93,7 @@ export const TEKLIF_CEREZI = "dvn-teklif";
 
 export async function tokenTeklifi(token: string | undefined) {
   if (!token || !/^[a-f0-9]{48}$/.test(token)) return null;
-  return (await sorgu(eq(crmTeklifler.token, token)))[0] ?? null;
+  return tekKayit(eq(crmTeklifler.token, token));
 }
 export async function cerezTeklifi() {
   return tokenTeklifi((await cookies()).get(TEKLIF_CEREZI)?.value);

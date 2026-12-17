@@ -1,3 +1,4 @@
+import { ODEME_SURECI } from "./teklif";
 import { type Alan, type Degerler, ornekDegerler, yaziDoldur } from "./yazilar";
 
 /**
@@ -20,7 +21,7 @@ export const waBaglantisi = (numara: string, metin: string) => `https://wa.me/${
 
 type Tanim = { ad: string; zaman: string; alanlar: Alan[]; metin: string };
 const TEKLIF: Alan[] = ["yetkili", "firma", "teklifNo", "teklifTuru", "tutar", "gecerlilik", "baglanti"];
-const GOZETIM: Alan[] = [...TEKLIF, "standart", "gozetimTarihi"];
+const GOZETIM: Alan[] = [...TEKLIF, "standart", "belgeTakvimi", "odemeRicasi", "gozetimTarihi"];
 
 /** Ayarlar'dan değiştirilebilen mesajlar. */
 export const WA_YAZILAR = {
@@ -40,13 +41,13 @@ export const WA_YAZILAR = {
     ad: "Gözetim bildirimi",
     zaman: "Gözetim bildirimi sayfasındaki WhatsApp düğmesi",
     alanlar: GOZETIM,
-    metin: "Sayın {yetkili},\n\n{standart} kapsamındaki belgelendirmenizin yıllık gözetim tarihi {gozetimTarihi} olarak planlanmıştır. Belgenizin geçerliliğini sürdürebilmesi için gözetimin bu tarihe kadar tamamlanması gerekir.\n\nGözetim bedeli: {tutar}\n\nTeklifimizi inceleyip çevrim içi onaylamak için:\n{baglanti}\n\nDVN CERT Belgelendirme",
+    metin: "Sayın {yetkili},\n\nSertifika takviminizi sizin için takip ediyoruz. İşlemlerinizi rahatça planlayabilmeniz için tarihleri paylaşmak istedik.\n\n{belgeTakvimi}\n\n{odemeRicasi}\n\n" + ODEME_SURECI + "\n\nToplam tutar: {tutar}\nYazınızı incelemek için {baglanti}\n\nBizi tercih ettiğiniz için teşekkür ederiz.\nDVN CERT Belgelendirme",
   },
   yenileme: {
     ad: "Belge yenileme bildirimi",
     zaman: "Aynı düğme; seçilen belgelerin tamamı yenilemedeyse",
     alanlar: GOZETIM,
-    metin: "Sayın {yetkili},\n\n{standart} kapsamındaki belgelendirmenizin süresi {gozetimTarihi} tarihinde dolmaktadır. Belgenizin kesintisiz devam edebilmesi için yenilemenin bu tarihten önce tamamlanması gerekir.\n\nYenileme bedeli: {tutar}\n\nTeklifimizi inceleyip çevrim içi onaylamak için:\n{baglanti}\n\nDVN CERT Belgelendirme",
+    metin: "Sayın {yetkili},\n\nSertifika takviminizi sizin için takip ediyoruz. İşlemlerinizi rahatça planlayabilmeniz için tarihleri paylaşmak istedik.\n\n{belgeTakvimi}\n\n{odemeRicasi}\n\n" + ODEME_SURECI + "\n\nToplam tutar: {tutar}\nYazınızı incelemek için {baglanti}\n\nBizi tercih ettiğiniz için teşekkür ederiz.\nDVN CERT Belgelendirme",
   },
   fatura: {
     ad: "Fatura",

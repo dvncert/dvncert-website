@@ -3,7 +3,7 @@
 import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { and, eq, isNull, ne } from "drizzle-orm";
+import { and, eq, isNull, ne, sql } from "drizzle-orm";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { crmCariHareketleri, crmCariler, crmIsler, crmTeklifler } from "@/lib/db/schema";
@@ -31,7 +31,17 @@ type Islem = Parameters<Parameters<typeof db.transaction>[0]>[0];
 async function teklifEkle(tx: Islem, t: Yeni): Promise<number> {
   const token = yeniToken();
   const [y] = await tx.insert(crmTeklifler).values({ ...t, token, no: token.slice(0, 30) }).returning({ id: crmTeklifler.id });
-  await tx.update(crmTeklifler).set({ no: `TKF-${bugun().slice(0, 4)}-${String(y.id).padStart(4, "0")}` }).where(eq(crmTeklifler.id, y.id));
+  const yil = bugun().slice(0, 4);
+  let no = "TKF-" + yil + "-" + String(y.id).padStart(4, "0");
+  if (t.tur === "gozetim") {
+    const seri = "GZT-" + yil.slice(-2) + "-";
+    // Aynı yıl içinde eşzamanlı iki yazı aynı sıra numarasını almasın.
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${seri}))`);
+    const [son] = await tx.select({ n: sql<number>`coalesce(max(split_part(${crmTeklifler.no}, '-', 3)::integer), 0)` })
+      .from(crmTeklifler).where(sql`${crmTeklifler.no} ~ ${"^" + seri + "[0-9]+$"}`);
+    no = seri + String(Number(son.n) + 1).padStart(3, "0");
+  }
+  await tx.update(crmTeklifler).set({ no }).where(eq(crmTeklifler.id, y.id));
   return y.id;
 }
 
@@ -109,7 +119,7 @@ export async function teklifSil(fd: FormData) {
     return y;
   });
   if (!s) don(yolu(k.t.id), "teklifislendi");
-  don("/crm/teklifler", "silindi");
+  don(k.t.tur === "gozetim" ? "/crm/gozetim-yazilari" : "/crm/teklifler", "silindi");
 }
 
 /** E-postayla gönderir ya da (paylas=1) yalnızca müşteri bağlantısını açar. */

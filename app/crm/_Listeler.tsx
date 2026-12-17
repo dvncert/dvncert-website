@@ -502,17 +502,17 @@ export function TeklifSatirlari({ satirlar }: { satirlar: TeklifSatiri[] }) {
   );
 }
 
-export function TeklifTablosu({ satirlar, ilkDurum }: { satirlar: TeklifSatiri[]; ilkDurum?: string }) {
+export function TeklifTablosu({ satirlar, ilkDurum, bildirim = false }: { bildirim?: boolean; satirlar: TeklifSatiri[]; ilkDurum?: string }) {
   return (
     <Liste
-      baslik="Teklifler"
+      baslik={bildirim ? "Gözetim Yazıları" : "Teklifler"}
       satirlar={satirlar}
-      yerTutucu="Müşteri, teklif no veya konu ara..."
-      bos="Henüz teklif yok. Yeni teklif düğmesiyle başlayın."
+      yerTutucu={bildirim ? "Müşteri, yazı no veya belge ara..." : "Müşteri, teklif no veya konu ara..."}
+      bos={bildirim ? "Henüz gözetim yazısı yok." : "Henüz teklif yok. Yeni teklif düğmesiyle başlayın."}
       metin={(s) => [s.musteri, s.no, ...s.konular]}
       secimler={[
         { ad: "Durum", ilk: ilkDurum, secenekler: Object.entries(TEKLIF_DURUMLARI), uygun: (s, v) => s.durum === v },
-        { ad: "Tür", secenekler: Object.entries(TEKLIF_TURLERI).map(([k, v]): [string, string] => [k, v.ad]), uygun: (s, v) => s.tur === v },
+        { ad: "Tür", secenekler: Object.entries(TEKLIF_TURLERI).filter(([k]) => (k === "gozetim") === bildirim).map(([k, v]): [string, string] => [k, v.ad]), uygun: (s, v) => s.tur === v },
       ]}
     >
       {(liste) => <TeklifSatirlari satirlar={liste} />}

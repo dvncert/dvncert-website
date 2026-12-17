@@ -590,3 +590,14 @@ textarea.crm-girdi { resize: vertical; }
 .crm-mail-bilgi > div { display: flex; gap: 12px; padding: 7px 0; }
 .crm-mail-bilgi dt { flex: 0 0 110px; color: var(--soluk); }
 .crm-mail-bilgi dd { margin: 0; font-weight: 500; }
+
+.crm-teklif.bildirim { border-radius: 4px; border-top: 6px solid #123847; }
+.bildirim > header { border-bottom: none; }
+.bildirim .bildirim-ozet { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr)); background:#f1f7f8; color:#254554; break-inside:avoid; }
+.bildirim-ozet > div { padding:18px; }
+.bildirim-ozet > div:first-child { background:#123847; color:white; display:flex; flex-direction:column; justify-content:center; }
+.bildirim-ozet strong { display:block; font-size:15px; margin-bottom:4px; }
+.bildirim-ozet > div:first-child strong { font-size:26px; font-variant-numeric:tabular-nums; }
+.bildirim .bildirim-ozet footer { grid-column:1/-1; padding:12px 18px; background:#edf5f6; color:#123847; }
+.crm-teklif.bildirim th { background:#123847; color:white; }
+.bildirim tbody .sayi { font-weight:700; color:#123847; }

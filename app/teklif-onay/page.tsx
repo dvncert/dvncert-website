@@ -70,7 +70,7 @@ export default async function TeklifOnay({ searchParams }: { searchParams: Promi
         {durum === "gonderildi" && (
           <form action={teklifYanitla} className="crm-kart">
             <input type="hidden" name="revizyon" value={t.revizyon} />
-            <div className="crm-kart-ust"><h2 style={{ fontSize: 16 }}>{t.tur === "gozetim" ? "Gözetimin bu teklifle yapılmasını onaylıyor musunuz?" : "Teklifi onaylıyor musunuz?"}</h2></div>
+            <div className="crm-kart-ust"><h2 style={{ fontSize: 16 }}>{t.tur === "gozetim" ? "Bildirilen işlemler için teklifi onaylıyor musunuz?" : "Teklifi onaylıyor musunuz?"}</h2></div>
             <div className="crm-kart-ic">
               <div className="crm-izgara">
                 <label>Adınız soyadınız<input name="adSoyad" required maxLength={160} autoComplete="name" className="crm-girdi" /></label>

@@ -150,16 +150,17 @@ const acikGozetim = and(eq(crmIsler.durum, "belgelendi"), ne(crmGozetimler.durum
 
 /** Menüdeki sayaçlar: onaylanıp işleme alınmamış teklif, belgesi beklenen iş ve 90 gün içinde tarihi gelen gözetim. */
 export async function menuSayilari() {
-  const [acik, teklif, gozetim] = await Promise.all([
+  const [acik, teklif, yazi, gozetim] = await Promise.all([
     db.$count(crmIsler, eq(crmIsler.durum, "acik")),
-    db.$count(crmTeklifler, and(eq(crmTeklifler.durum, "onaylandi"), isNull(crmTeklifler.islenme))),
+    db.$count(crmTeklifler, and(ne(crmTeklifler.tur, "gozetim"), eq(crmTeklifler.durum, "onaylandi"), isNull(crmTeklifler.islenme))),
+    db.$count(crmTeklifler, and(eq(crmTeklifler.tur, "gozetim"), eq(crmTeklifler.durum, "onaylandi"), isNull(crmTeklifler.islenme))),
     db
       .select({ n: sql<number>`count(*)::int` })
       .from(crmGozetimler)
       .innerJoin(crmIsler, eq(crmGozetimler.isId, crmIsler.id))
       .where(and(acikGozetim, lte(crmGozetimler.planlananTarih, gunEkle(bugun(), 90)))),
   ]);
-  return { acik, teklif, gozetim: gozetim[0].n };
+  return { acik, teklif, yazi, gozetim: gozetim[0].n };
 }
 
 /** İş id → tamamlanmamış en yakın gözetim tarihi. */

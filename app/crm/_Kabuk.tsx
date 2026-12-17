@@ -9,10 +9,10 @@ import {
   LogOut, Menu as MenuIkon, ReceiptText, RefreshCw, Search, Settings2, Tags, UserRoundCheck, Wallet, type LucideIcon,
 } from "lucide-react";
 
-type Oge = { href: string; ad: string; ikon: LucideIcon; sayi?: "gozetim" | "acik" | "teklif" };
+type Oge = { href: string; ad: string; ikon: LucideIcon; sayi?: "gozetim" | "acik" | "teklif" | "yazi" };
 const MENU: { baslik?: string; ogeler: Oge[] }[] = [
   { ogeler: [{ href: "/crm", ad: "Ana Sayfa", ikon: LayoutDashboard }] },
-  { baslik: "Satış", ogeler: [{ href: "/crm/teklifler", ad: "Teklifler", ikon: FileSignature, sayi: "teklif" }] },
+  { baslik: "Satış", ogeler: [{ href: "/crm/teklifler", ad: "Teklifler", ikon: FileSignature, sayi: "teklif" }, { href: "/crm/gozetim-yazilari", ad: "Gözetim Yazıları", ikon: AlarmClock, sayi: "yazi" }] },
   {
     baslik: "Kayıtlar",
     ogeler: [
@@ -105,7 +105,7 @@ export default function Kabuk({
   email: string;
   selam: string;
   tarih: string;
-  sayilar: { gozetim: number; acik: number; teklif: number };
+  sayilar: { gozetim: number; acik: number; teklif: number; yazi: number };
   cikis: () => Promise<void>;
   children: React.ReactNode;
 }) {

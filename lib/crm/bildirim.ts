@@ -11,7 +11,7 @@ import { EKSTRE_DUGMESI, EKSTRE_NOTU, ekstreOzeti } from "./ekstre";
 import { ekstrePdf, ekstrePdfAdi } from "./ekstre-pdf";
 import { evrakIcerigi, muhatap } from "./veri";
 import { type AcikFatura, basimMetni, basimOzeti, type Degerler, faturaOzeti, odemeOzeti, ornekDegerler, type Yazi, yaziDoldur, type YaziKodu, YAZILAR, yaziTanimi } from "./yazilar";
-import { TEKLIF_EPOSTA_DUGMESI, TEKLIF_EPOSTA_NOTU, TEKLIF_TURLERI, teklifBasligi, teklifHesapla, teklifOzeti, type TeklifTuru } from "./teklif";
+import { bildirimOzeti, TEKLIF_EPOSTA_DUGMESI, TEKLIF_EPOSTA_NOTU, TEKLIF_TURLERI, teklifBasligi, teklifHesapla, teklifOzeti, type TeklifTuru } from "./teklif";
 import { waDoldur } from "./whatsapp";
 import { teklifPdf, teklifPdfAdi } from "./teklif-pdf";
 import { bakiyeAciklama, GOZETIM_BILDIRIM, gozetimAdi, kdvHesapla, paraYaz, tarihYaz } from "./hesap";
@@ -184,10 +184,13 @@ const teklifAdi = (t: Teklif) => `${TEKLIF_TURLERI[t.tur as TeklifTuru].ad} tekl
 
 type Muhatap = Awaited<ReturnType<typeof muhatap>>;
 const teklifKodu = (t: Teklif, hatirlatma: boolean) => (hatirlatma ? "teklifHatirlatma" : t.tur !== "gozetim" ? "teklif" : t.kalemler.every((k) => k.islem === YENILEME_ADI) ? "yenileme" : "gozetim");
-const teklifDegerleri = (t: Teklif, musteri: Cari, m: Muhatap): Degerler => ({
+const teklifDegerleri = (t: Teklif, musteri: Cari, m: Muhatap): Degerler => {
+  const ozet = t.tur === "gozetim" ? bildirimOzeti(t.kalemler) : null;
+  return {
   firma: musteri.unvan, yetkili: m.yetkili, teklifNo: `${t.no}${t.revizyon ? ` Rev.${t.revizyon}` : ""}`, teklifTuru: TEKLIF_TURLERI[t.tur as TeklifTuru].ad, gecerlilik: tarihYaz(t.gecerlilik),
-  ...(t.tur === "gozetim" ? { standart: [...new Set(t.kalemler.map((k) => k.ad))].join(", "), gozetimTarihi: tarihYaz(t.kalemler.map((k) => k.planlanan!).sort()[0]) } : {}),
-});
+  ...(ozet ? { belgeTakvimi: ozet.satirlar, odemeRicasi: ozet.eylem, standart: [...new Set(t.kalemler.map((k) => k.ad))].join(", "), gozetimTarihi: tarihYaz(t.kalemler.map((k) => k.planlanan!).sort()[0]) } : {}),
+  };
+};
 
 /** Gönderim penceresinde önerilen konu ve metin; kullanıcı göndermeden önce değiştirebilir. */
 export const teklifYazisi = async (t: Teklif, musteri: Cari, m: Muhatap, hatirlatma = false): Promise<Yazi> =>

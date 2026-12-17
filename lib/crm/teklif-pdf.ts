@@ -6,7 +6,7 @@ import { crmAyarlari } from "./ayarlar";
 import { BANKA_BASLIGI, bankaSatirlari } from "./banka";
 import { paraYaz, tarihYaz } from "./hesap";
 import { kaseImza } from "./kase";
-import { AKREDITESIZ, BIRIMLER, SUREC, teklifBasligi, teklifHesapla, type TeklifTuru } from "./teklif";
+import { belgeTakvimi, bildirimOzeti, AKREDITESIZ, BIRIMLER, SUREC, teklifBasligi, teklifHesapla, type TeklifTuru } from "./teklif";
 import type { Cari, Teklif } from "./teklif-veri";
 import { gunEkle } from "./veri";
 
@@ -84,17 +84,34 @@ function ciz(t: Teklif, musteri: Cari, kase: Awaited<ReturnType<typeof kaseImza>
     }
   };
 
+  const ozet = tur === "gozetim" ? bildirimOzeti(t.kalemler, t.islenme ? t.tarih : undefined) : null;
   // ---- Başlık ve taraflar
   doc.image(dosya("public/logo.png"), SOL, y, { height: 48 });
-  yaz(K, 16, TEAL, teklifBasligi(tur), SOL + 130, y + 6, GENIS - 130, "right");
+  yaz(K, 16, TEAL, ozet?.baslik ?? teklifBasligi(tur), SOL + 130, y + 6, GENIS - 130, "right");
   yaz(N, 9.5, SOLUK, `${t.no}${t.revizyon ? ` · Revizyon ${t.revizyon}` : ""}`, SOL + 130, y + 29, GENIS - 130, "right");
   y += 60; cizgi(y, TEAL, 1.6); y += 14;
+  if (ozet) {
+    const en = GENIS - 160;
+    const n = Math.max(72, boy(N, 9.5, ozet.surec, en) + 32);
+    doc.rect(SOL, y, 136, n).fill("#123847");
+    doc.rect(SOL + 136, y, GENIS - 136, n).fill("#f1f7f8");
+    yaz(N, 9, "#ffffff", ozet.ad, SOL + 12, y + 10, 112);
+    yaz(K, 16, "#ffffff", tarihYaz(ozet.tarih), SOL + 12, y + 25, 112);
+    yaz(N, 10, "#ffffff", ozet.kalan, SOL + 12, y + 49, 112);
+    yaz(K, 10, "#155e6b", "Ödeme gecikirse ne olur?", SOL + 148, y + 7, en);
+    yaz(N, 9.5, ORTA, ozet.surec, SOL + 148, y + 23, en);
+    y += n;
+    const alt = boy(N, 9, ozet.eylem, GENIS - 24) + 14;
+    doc.rect(SOL, y, GENIS, alt).fill("#edf5f6");
+    yaz(N, 9, KOYU, ozet.eylem, SOL + 12, y + 7, GENIS - 24);
+    y += alt + 12;
+  }
   const sutun = (x: number, en: number, satirlar: [string, number, string, string][]) => satirlar.reduce((yy, [f, p, r, m]) => yy + yaz(f, p, r, m, x, yy, en) + 2, y);
   const adres = musteri.adres || musteri.belgeAdresleri?.split("\n")[0];
   const en1 = 186, en2 = 176, x3 = SOL + en1 + en2 + 24, en3 = GENIS - en1 - en2 - 24;
   const alt1 = sutun(SOL, en1, [[N, 8.5, SOLUK, "Müşteri"], [K, 9.5, KOYU, musteri.unvan], ...[musteri.yetkili, adres, [musteri.telefon, musteri.email].filter(Boolean).join(" · ")].flatMap((x): [string, number, string, string][] => (x ? [[N, 8.5, ORTA, x]] : []))]);
   const alt2 = sutun(SOL + en1 + 12, en2, [[N, 8.5, SOLUK, "Teklifi veren"], [K, 9.5, KOYU, ayar.unvan], [N, 8.5, ORTA, siteConfig.adresTamMetin], [N, 8.5, ORTA, `${siteConfig.telefonGorunen} · ${siteConfig.email}`]]);
-  const alt3 = sutun(x3, en3, ([["Teklif tarihi", tarihYaz(t.tarih)], ["Geçerlilik", tarihYaz(t.gecerlilik)], ["Hazırlayan", t.hazirlayan]] as const).flatMap(([a, b]): [string, number, string, string][] => (b ? [[N, 8.5, SOLUK, a], [K, 9.5, KOYU, b]] : [])));
+  const alt3 = sutun(x3, en3, ([["Teklif tarihi", tarihYaz(t.tarih)], [ozet ? "Teklifin son günü" : "Geçerlilik", tarihYaz(t.gecerlilik)], ["Hazırlayan", t.hazirlayan]] as const).flatMap(([a, b]): [string, number, string, string][] => (b ? [[N, 8.5, SOLUK, a], [K, 9.5, KOYU, b]] : [])));
   y = Math.max(alt1, alt2, alt3);
 
   // ---- Türe özel bilgiler
@@ -118,7 +135,7 @@ function ciz(t: Teklif, musteri: Cari, kase: Awaited<ReturnType<typeof kaseImza>
   }
 
   // ---- Hizmet ve bedel
-  bolum("Hizmet ve bedel", 60);
+  bolum(ozet ? "İşlem takvimi ve toplam bedel" : "Hizmet ve bedel", 60);
   const yari = GENIS / 2;
   const kolonlar: Record<TeklifTuru, Kolon[]> = {
     sistem: [{ baslik: "Standart", en: yari }, { baslik: "Akreditasyon", en: yari }],
@@ -131,7 +148,7 @@ function ciz(t: Teklif, musteri: Cari, kase: Awaited<ReturnType<typeof kaseImza>
     const ilk = { metin: k.ad, alt: k.sure && `Süre: ${k.sure}` };
     if (tur === "sistem") return [ilk, { metin: k.akreditasyon || AKREDITESIZ }];
     if (tur === "urun") return [ilk, { metin: k.urun ?? "", alt: [k.marka && `Marka: ${k.marka}`, k.tip && `Model / tip: ${k.tip}`].filter(Boolean).join(" · ") }];
-    if (tur === "gozetim") return [{ metin: k.ad, alt: k.akreditasyon }, { metin: k.islem ?? "" }, { metin: tarihYaz(k.planlanan) }];
+    if (tur === "gozetim") return [{ metin: k.ad, alt: k.akreditasyon }, { metin: k.islem ?? "", alt: k.belgeBitis ? "Geçerlilik sonu " + tarihYaz(k.belgeBitis) + " · " + belgeTakvimi({ ...k, planlanan: undefined }, t.islenme ? t.tarih : undefined).kalan : undefined }, { metin: tarihYaz(k.planlanan) }];
     return tur === "egitim" ? [ilk, { metin: `${k.miktar} ${BIRIMLER[k.birim]}` }] : [ilk];
   }));
   yer(80); y += 10;

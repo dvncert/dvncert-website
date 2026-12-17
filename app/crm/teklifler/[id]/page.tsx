@@ -65,7 +65,7 @@ export default async function TeklifSayfasi({ params }: Props) {
   return (
     <>
       <div className="crm-yazdirma">
-        <Link href="/crm/teklifler" className="crm-geri"><ChevronLeft size={15} /> Teklifler</Link>
+        <Link href={tur === "gozetim" ? "/crm/gozetim-yazilari" : "/crm/teklifler"} className="crm-geri"><ChevronLeft size={15} /> {tur === "gozetim" ? "Gözetim Yazıları" : "Teklifler"}</Link>
         <section className="crm-kart">
           <div className="crm-kayit">
             <TeklifIkon tur={tur} buyuk />
