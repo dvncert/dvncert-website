@@ -22,7 +22,7 @@ const MODULLER: Modul[] = [
   { kod: "gozetim", ad: "Gözetim ayarları", alt: "Yıllık gözetim ve belge yenileme", ikon: CalendarClock, renk: "teal", mailler: ["gozetim", "yenileme", "gozetimOzet"], whatsapp: ["gozetim", "yenileme"] },
   { kod: "sertifika", ad: "Sertifika ve tedarikçi ayarları", alt: "Belge basımı ve sertifika gönderimi", ikon: Award, renk: "yesil", mailler: ["basim", "sertifika"] },
   { kod: "fatura", ad: "Fatura ayarları", alt: "Fatura gönderimi ve muhasebe", ikon: ReceiptText, renk: "mor", mailler: ["fatura", "faturaKes"], whatsapp: ["fatura"] },
-  { kod: "odeme", ad: "Ödeme hatırlatma ayarları", alt: "Vadesi geçmiş faturalar", ikon: AlarmClock, renk: "turuncu", mailler: ["odeme", "odemeOzet"], whatsapp: ["odeme"] },
+  { kod: "odeme", ad: "Ödeme hatırlatma ayarları", alt: "Vadesi geçmiş faturalar için hatırlatma ve ihtar", ikon: AlarmClock, renk: "turuncu", mailler: ["odeme", "ihtar", "odemeOzet"], whatsapp: ["odeme"] },
   { kod: "cari", ad: "Cari hesap ayarları", alt: "Ekstre ve mutabakat", ikon: Wallet, renk: "teal", mailler: ["ekstre", "mutabakatYanit"] },
 ];
 

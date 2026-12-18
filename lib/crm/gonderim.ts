@@ -1,6 +1,6 @@
 import "server-only";
 import { cookies } from "next/headers";
-import { and, asc, desc, eq, gt, gte, inArray, isNotNull, isNull, lt, max, ne, or, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, gt, gte, inArray, isNotNull, isNull, lt, ne, or, sql, type SQL } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { crmBildirimler, crmCariHareketleri, crmCariler, crmEvraklar, crmFaturaKesimleri, crmFaturalar, crmIsler, crmMutabakatlar } from "@/lib/db/schema";
 import { yaziSablonu } from "./ayarlar";
@@ -98,7 +98,10 @@ export async function cerezMutabakati() {
 
 // ---------- Ödeme hatırlatma ----------
 export const HATIRLATMA_ARASI = 6;
-export type Geciken = { cari: Cari; faturalar: AcikFatura[]; toplam: number; son: Date | null };
+/** İhtarda ödeme için önerilen süre (gün); gönderirken değiştirilebilir. */
+export const IHTAR_SURESI = 7;
+/** son: son hatırlatma. ihtar: son ihtarın kaydı (teslim durumuyla). */
+export type Geciken = { cari: Cari; faturalar: AcikFatura[]; toplam: number; son: Date | null; ihtar: typeof crmBildirimler.$inferSelect | null };
 
 /** Resmileşmiş, vadesi geçmiş ve ödenmemiş faturası olan firmalar, tutara göre büyükten küçüğe. */
 export async function odemesiGecikenler(idler?: number[]): Promise<Geciken[]> {
@@ -108,15 +111,38 @@ export async function odemesiGecikenler(idler?: number[]): Promise<Geciken[]> {
     .innerJoin(crmCariler, eq(crmCariler.parasutId, crmFaturalar.parasutCariId))
     .where(and(gt(crmFaturalar.kalan, "0"), lt(crmFaturalar.vade, bugun()), isNotNull(crmFaturalar.eBelge), idler && inArray(crmCariler.id, idler)))
     .orderBy(asc(crmFaturalar.vade));
-  const sonlar = await db.select({ id: crmBildirimler.cariId, t: max(crmBildirimler.olusturulma) }).from(crmBildirimler).where(and(eq(crmBildirimler.tur, "odeme"), eq(crmBildirimler.basarili, true))).groupBy(crmBildirimler.cariId);
+  const yazilar = await db.select().from(crmBildirimler).where(and(inArray(crmBildirimler.tur, ["odeme", "ihtar"]), eq(crmBildirimler.basarili, true))).orderBy(desc(crmBildirimler.id));
+  const sonYazi = (tur: string, id: number) => yazilar.find((b) => b.tur === tur && b.cariId === id) ?? null;
   const m = new Map<number, Geciken>();
   for (const { f, cari } of r) {
-    const k = m.get(cari.id) ?? { cari, faturalar: [], toplam: 0, son: sonlar.find((s) => s.id === cari.id)?.t ?? null };
+    const k = m.get(cari.id) ?? { cari, faturalar: [], toplam: 0, son: sonYazi("odeme", cari.id)?.olusturulma ?? null, ihtar: sonYazi("ihtar", cari.id) };
     k.faturalar.push({ no: f.no, vade: f.vade!, kalan: dbKurus(f.kalan), paraBirimi: f.paraBirimi });
     k.toplam += dbKurus(f.kalan);
     m.set(cari.id, k);
   }
   return [...m.values()].sort((a, b) => b.toplam - a.toplam);
+}
+
+/**
+ * Faturası verilen kartlara kesilen geçerli sertifikalar. Başka firmanın belgesiyse (danışmana kesilen fatura)
+ * belge sahibi de yazılır. Faturasız satılan işler ihtarın konusu değildir.
+ */
+export async function gecerliSertifikalar(cariIdler: number[]): Promise<Map<number, string[]>> {
+  const m = new Map<number, string[]>();
+  if (!cariIdler.length) return m;
+  const faturaCari = sql<number>`coalesce(${crmIsler.faturaCariId}, ${crmIsler.musteriId})`;
+  const r = await db
+    .select({ id: faturaCari.mapWith(Number), musteriId: crmIsler.musteriId, unvan: crmCariler.unvan, standart: crmIsler.standart })
+    .from(crmIsler)
+    .innerJoin(crmCariler, eq(crmIsler.musteriId, crmCariler.id))
+    .where(and(inArray(faturaCari, cariIdler), eq(crmIsler.durum, "belgelendi"), eq(crmIsler.satisFaturali, true), gte(crmIsler.gecerlilikTarihi, bugun()), or(isNull(crmIsler.tedarikciId), ne(faturaCari, crmIsler.tedarikciId))))
+    .orderBy(asc(crmCariler.unvan), asc(crmIsler.standart));
+  for (const x of r) {
+    const ad = x.id === x.musteriId ? x.standart : `${x.unvan}: ${x.standart}`, l = m.get(x.id) ?? [];
+    if (!l.includes(ad)) l.push(ad);
+    m.set(x.id, l);
+  }
+  return m;
 }
 
 /** İstanbul gününün başlangıcı. */

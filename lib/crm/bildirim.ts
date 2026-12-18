@@ -12,7 +12,7 @@ import { bankaSatirlari } from "./banka";
 import { EKSTRE_DUGMESI, EKSTRE_NOTU, ekstreOzeti } from "./ekstre";
 import { ekstrePdf, ekstrePdfAdi } from "./ekstre-pdf";
 import { evrakIcerigi, muhatap } from "./veri";
-import { type AcikFatura, basimMetni, basimOzeti, type Degerler, faturaOzeti, odemeOzeti, ornekDegerler, type Yazi, yaziDoldur, type YaziKodu, YAZILAR, yaziTanimi } from "./yazilar";
+import { type AcikFatura, basimMetni, basimOzeti, type Degerler, faturaOzeti, ihtarOzeti, odemeOzeti, ornekDegerler, type Yazi, yaziDoldur, type YaziKodu, YAZILAR, yaziTanimi } from "./yazilar";
 import { bildirimOzeti, TEKLIF_EPOSTA_DUGMESI, TEKLIF_EPOSTA_NOTU, TEKLIF_TURLERI, teklifBasligi, teklifHesapla, teklifOzeti, type TeklifTuru } from "./teklif";
 import { waDoldur } from "./whatsapp";
 import { teklifPdf, teklifPdfAdi } from "./teklif-pdf";
@@ -108,6 +108,8 @@ export async function ekstreGonder(m: Mutabakat, cari: Cari, p: Gonderim): Promi
 }
 
 export const odemeHatirlat = async (cari: Cari, faturalar: AcikFatura[], p: Gonderim) => yaziGonder("odeme", cari, p, { baslik: YAZILAR.odeme.baslik, satirlar: odemeOzeti(faturalar), banka: await bankamiz() });
+
+export const ihtarGonder = async (cari: Cari, faturalar: AcikFatura[], sonTarih: string, sertifikalar: string[], p: Gonderim) => yaziGonder("ihtar", cari, p, { baslik: YAZILAR.ihtar.baslik, satirlar: ihtarOzeti(faturalar, sonTarih, sertifikalar), banka: await bankamiz() });
 
 /** Cuma sabahı ekibe: hatırlatmalar hazır, gönderim onay bekliyor. */
 export async function odemeOzetBildir(liste: { cari: Cari; faturalar: AcikFatura[]; toplam: number }[]): Promise<boolean> {

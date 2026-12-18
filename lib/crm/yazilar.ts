@@ -15,6 +15,7 @@ export const ALANLAR = {
   tutar: ["Tutar", "42.000,00 TL"],
   vade: ["Vade tarihi", "16.12.2026"],
   faturaSayisi: ["Vadesi geçen fatura sayısı", "2"],
+  sonTarih: ["Ödeme için verilen son gün", "25.12.2026"],
   tarih: ["Ekstre tarihi", "16.12.2026"],
   bakiye: ["Bakiye", "42.000,00 TL (firmanızın borcu)"],
   teklifNo: ["Teklif numarası", "TKF-2026-0001"],
@@ -117,6 +118,17 @@ export const YAZILAR = {
     satirlar: [["DV02026000000001", "30.000,00 TL\nVade 10.11.2026"], ["DV02026000000002", "12.000,00 TL\nVade 01.12.2026"]],
     konu: "Finansal Yükümlülüklerinizin Yerine Getirilmesi Hakkında - {firma}",
     metin: "Sayın {yetkili},\n\n{firma} adına düzenlenen ve vadesi geçen {faturaSayisi} faturanın toplam {tutar} tutarındaki kalanı kayıtlarımızda ödenmemiş görünmektedir. Fatura bilgileri aşağıda yer almaktadır.\n\nFinansal yükümlülüklerinizin yerine getirilmesi kapsamında ödemenin en kısa sürede yapılmasını ve dekontun tarafımıza iletilmesini rica ederiz.\n\nÖdemeyi yaptıysanız kayıtlarımızı güncelleyebilmemiz için dekontu paylaşmanız yeterlidir.",
+  },
+  ihtar: {
+    ad: "Ödeme ihtarı",
+    baslik: "Ödeme İhtarı",
+    banka: true,
+    kime: "musteri",
+    zaman: "Ödeme Hatırlatma sayfasının İhtar bildirimi sekmesinden siz gönderirsiniz",
+    alanlar: ["yetkili", "firma", "tutar", "faturaSayisi", "sonTarih"],
+    satirlar: [["DV02026000000001", "30.000,00 TL\nVade 10.11.2026"], ["DV02026000000002", "12.000,00 TL\nVade 01.12.2026"], ["Toplam borç", "42.000,00 TL"], ["Son ödeme tarihi", "25.12.2026"], ["Sertifikalar", "ISO 9001:2015\nISO 14001:2015"]],
+    konu: "Ödeme İhtarı: Sertifikaların Askıya Alınması Hakkında - {firma}",
+    metin: "Sayın {yetkili},\n\n{firma} adına düzenlenen ve vadesi geçen {faturaSayisi} faturaya ait toplam {tutar} tutarındaki borç, kayıtlarımıza göre bugüne kadar ödenmemiştir. Fatura bilgileri aşağıda yer almaktadır.\n\nSöz konusu borcun en geç {sonTarih} tarihine kadar ödenmesi ve dekontun tarafımıza iletilmesi gerekmektedir.\n\nÖdemenin bu tarihe kadar yapılmaması hâlinde, finansal yükümlülüklerin yerine getirilmemesi sebebiyle hizmet kapsamındaki sertifikalar askıya alınacak ve belge sorgulamalarında \"Askıya alınmıştır\" ibaresi görüntülenecektir. Askı süresince sertifikalara ve belgelendirme markasına atıf yapılmaması gerekir.\n\nÖdemeyi yaptıysanız kayıtlarımızı güncelleyebilmemiz için dekontu paylaşmanız yeterlidir. Konuya ilişkin görüşlerinizi bu e-postayı yanıtlayarak iletebilirsiniz.\n\nBilgilerinize sunar, gereğini rica ederiz.",
   },
   gozetim: {
     ...GOZETIM,
@@ -277,6 +289,14 @@ export type AcikFatura = { no: string | null; vade: string; kalan: number; paraB
 export const odemeOzeti = (l: AcikFatura[]): [string, string][] =>
   l.map((f) => [f.no ?? "Numarasız fatura", `${paraYaz(f.kalan)}${f.paraBirimi === "TRL" ? "" : ` (${f.paraBirimi} faturanın fatura kuruyla karşılığı)`}\nVade ${tarihYaz(f.vade)}`]);
 export const odemeDegerleri = (l: AcikFatura[], firma: string, yetkili: string): Degerler => ({ firma, yetkili, faturaSayisi: String(l.length), tutar: paraYaz(l.reduce((t, f) => t + f.kalan, 0)) });
+
+/** İhtarın tablosu: geciken faturalar, toplam borç, verilen süre ve askıya alınacak sertifikalar. */
+export const ihtarOzeti = (l: AcikFatura[], sonTarih: string, sertifikalar: string[]): [string, string][] => [
+  ...odemeOzeti(l),
+  ["Toplam borç", paraYaz(l.reduce((t, f) => t + f.kalan, 0))],
+  ["Son ödeme tarihi", tarihYaz(sonTarih)],
+  ["Sertifikalar", sertifikalar.join("\n")],
+];
 
 /** WhatsApp mesajındaki fatura satırları. */
 export const faturaListesi = (l: AcikFatura[]) => l.map((f) => `${f.no ?? "Numarasız fatura"}: ${paraYaz(f.kalan)}, vade ${tarihYaz(f.vade)}`).join("\n");

@@ -8,9 +8,9 @@ import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { crmBildirimler, crmEvraklar, crmIsler, crmMutabakatlar } from "@/lib/db/schema";
 import { crmAyarlari, yaziSablonuYaz } from "@/lib/crm/ayarlar";
-import { ekstreGonder, type Gonderim, odemeHatirlat, sertifikaMusteriyeGonder, yaziTestGonder } from "@/lib/crm/bildirim";
-import { cariEkstresi, cariGetir, gonderimOku, gunBasi, odemesiGecikenler, sertifikalar } from "@/lib/crm/gonderim";
-import { bugun, epostaListesi, tarihGecerli } from "@/lib/crm/hesap";
+import { ekstreGonder, type Gonderim, ihtarGonder, odemeHatirlat, sertifikaMusteriyeGonder, yaziTestGonder } from "@/lib/crm/bildirim";
+import { cariEkstresi, cariGetir, gecerliSertifikalar, gonderimOku, gunBasi, odemesiGecikenler, sertifikalar } from "@/lib/crm/gonderim";
+import { bugun, epostaListesi, tarihGecerli, tarihYaz } from "@/lib/crm/hesap";
 import { muhatap } from "@/lib/crm/veri";
 import { bilinmeyenAlanlar, odemeDegerleri, YAZILAR, yaziDoldur, type YaziKodu } from "@/lib/crm/yazilar";
 import { yetkiKontrol } from "@/lib/crm/yetki";
@@ -81,14 +81,17 @@ export async function mutabakatIncelendi(fd: FormData) {
   if (m) don(`/crm/cariler/${m.cariId}?sekme=cari`, "kaydedildi");
 }
 
-// ============ ÖDEME HATIRLATMA ============
-/** Seçilen her firmaya kendi faturalarıyla ayrı e-posta gider. Aynı gün aynı firmaya ikinci kez gönderilmez. */
+// ============ ÖDEME HATIRLATMA VE İHTAR ============
+/** Seçilen her firmaya kendi faturalarıyla ayrı e-posta gider. Aynı yazı aynı gün aynı firmaya ikinci kez gönderilmez. */
 export async function odemeHatirlatmalariGonder(fd: FormData) {
   await yetkiKontrol();
-  const geri = "/crm/odemeler";
+  const kod = fd.get("yazi") === "ihtar" ? "ihtar" : "odeme", ihtar = kod === "ihtar";
+  const geri = ihtar ? "/crm/odemeler?sekme=ihtar" : "/crm/odemeler";
   const konu = s(fd, "konu").slice(0, 200).replace(/\s+/g, " "), metin = s(fd, "metin").slice(0, 4000);
   if (!konu || !metin) don(geri, "epostametin");
-  if (bilinmeyenAlanlar("odeme", { konu, metin }).length) don(geri, "yazialan");
+  if (bilinmeyenAlanlar(kod, { konu, metin }).length) don(geri, "yazialan");
+  const sonTarih = s(fd, "sonTarih");
+  if (ihtar && (!tarihGecerli(sonTarih) || sonTarih <= bugun())) don(geri, "ihtartarih");
   const deneme = fd.get("deneme") === "1";
   const idler = deneme ? [Number(fd.get("onizlenen"))] : secilenIdler(fd, "cari");
   const liste = idler.length ? await odemesiGecikenler(idler) : [];
@@ -96,18 +99,20 @@ export async function odemeHatirlatmalariGonder(fd: FormData) {
   const { denemeEposta } = await crmAyarlari();
   const gidecek = liste.map((x) => ({ ...x, alici: epostaListesi(deneme ? denemeEposta : s(fd, `alici-${x.cari.id}`)) }));
   if (gidecek.some((x) => x.alici?.length !== 1)) don(geri, "odemealici");
-  const bugunkuler = deneme ? [] : await db.select({ id: crmBildirimler.cariId }).from(crmBildirimler).where(and(eq(crmBildirimler.tur, "odeme"), eq(crmBildirimler.kanal, "eposta"), eq(crmBildirimler.basarili, true), gte(crmBildirimler.olusturulma, gunBasi(bugun()))));
+  const bugunkuler = deneme ? [] : await db.select({ id: crmBildirimler.cariId }).from(crmBildirimler).where(and(eq(crmBildirimler.tur, kod), eq(crmBildirimler.kanal, "eposta"), eq(crmBildirimler.basarili, true), gte(crmBildirimler.olusturulma, gunBasi(bugun()))));
   const kalan = gidecek.filter((x) => !bugunkuler.some((b) => b.id === x.cari.id));
   if (!kalan.length) don(geri, "odemebugun");
+  const belgeler = ihtar ? await gecerliSertifikalar(kalan.map((x) => x.cari.id)) : null;
   let giden = 0;
   for (const [i, x] of kalan.entries()) {
     // Resend saniyede iki isteğe izin verir.
     if (i) await new Promise((r) => setTimeout(r, 600));
     const m = await muhatap(x.cari);
-    const y = yaziDoldur({ konu, metin }, odemeDegerleri(x.faturalar, x.cari.unvan, m.yetkili), Boolean(m.danisman));
-    if (await odemeHatirlat(x.cari, x.faturalar, { alici: x.alici![0], cc: [], ...y, deneme })) giden++;
+    const y = yaziDoldur({ konu, metin }, { ...odemeDegerleri(x.faturalar, x.cari.unvan, m.yetkili), ...(ihtar && { sonTarih: tarihYaz(sonTarih) }) }, Boolean(m.danisman));
+    const g = { alici: x.alici![0], cc: [], ...y, deneme };
+    if (await (belgeler ? ihtarGonder(x.cari, x.faturalar, sonTarih, belgeler.get(x.cari.id) ?? [], g) : odemeHatirlat(x.cari, x.faturalar, g))) giden++;
   }
-  don(geri, !giden ? "gonderilemedi" : giden < kalan.length ? "odemekismi" : deneme ? "denemegitti" : "odemegitti");
+  don(geri, !giden ? "gonderilemedi" : giden < kalan.length ? "odemekismi" : deneme ? "denemegitti" : ihtar ? "ihtargitti" : "odemegitti");
 }
 
 // ============ E-POSTA YAZILARI ============

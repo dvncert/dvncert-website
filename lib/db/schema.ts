@@ -716,7 +716,7 @@ export const crmBildirimler = pgTable("crm_bildirimler", {
   isId: integer("is_id").references(() => crmIsler.id, { onDelete: "set null" }),
   teklifId: integer("teklif_id").references(() => crmTeklifler.id, { onDelete: "set null" }),
   cariId: integer("cari_id").references(() => crmCariler.id, { onDelete: "set null" }),
-  /** gozetim | fatura (muhasebeye) | efatura (müşteriye) | sertifika | mutabakat | odeme | odemeozet | yanit | ozet | basim | teklif | deneme | ulasmadi */
+  /** gozetim | fatura (muhasebeye) | efatura (müşteriye) | sertifika | mutabakat | odeme | ihtar | odemeozet | yanit | ozet | basim | teklif | deneme | ulasmadi */
   tur: varchar("tur", { length: 12 }).notNull(),
   /** eposta | whatsapp */
   kanal: varchar("kanal", { length: 10 }).notNull().default("eposta"),
