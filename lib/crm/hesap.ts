@@ -163,6 +163,12 @@ export const standartNo = (standart: string) => standart.replace(/\s*:\s*\d{4}.*
 // ---------- E-posta teslimi ----------
 export const TESLIM_DURUMLARI = { gecikti: "Gecikiyor", iletildi: "İletildi", acildi: "Açıldı", tiklandi: "Bağlantı açıldı", ulasmadi: "Ulaşmadı", spam: "Spam olarak bildirildi" } as const;
 export type TeslimDurumu = keyof typeof TESLIM_DURUMLARI;
+/** Gönderim kaydının ekranda görünen son durumu. */
+export function teslimMetni(b: { basarili: boolean; kanal: string; teslim: string | null }): { ad: string; hata: boolean } {
+  if (!b.basarili) return { ad: "Gönderilemedi", hata: true };
+  if (b.teslim) return { ad: TESLIM_DURUMLARI[b.teslim as TeslimDurumu] ?? b.teslim, hata: b.teslim === "ulasmadi" || b.teslim === "spam" };
+  return { ad: b.kanal === "whatsapp" ? "WhatsApp" : "Gönderildi", hata: false };
+}
 /** Olaylar sırasız gelebilir; durum yalnızca ileri gider. */
 export function teslimIlerler(eski: string | null, yeni: TeslimDurumu): boolean {
   const sira = Object.keys(TESLIM_DURUMLARI);

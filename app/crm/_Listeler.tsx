@@ -274,7 +274,7 @@ export function SertifikaTablosu({ cariId, satirlar, dosyalar }: { cariId: numbe
   );
 }
 
-export type GozetimSatiri = { id: number; isId: number; isKod: string; musteriId: number; musteri: string; standart: string; akreditasyon: string; islem: string; tarih: string; durum: string; hazirla: boolean; yazi?: { id: number; no: string } };
+export type GozetimSatiri = { id: number; isId: number; isKod: string; musteriId: number; musteri: string; standart: string; akreditasyon: string; islem: string; tarih: string; durum: string; hazirla: boolean; yazi?: { id: number; no: string; teslim?: { ad: string; hata: boolean } } };
 
 const firmaSayisi = (liste: GozetimSatiri[]) => new Set(liste.map(s => s.musteriId)).size;
 
@@ -296,7 +296,7 @@ function FirmaGozetimi({ grup }: { grup: GozetimSatiri[] }) {
   const ilk = grup[0];
   const standartlar = [...new Set(grup.map(s => s.standart))];
   const belgeler = new Set(grup.map(s => s.isId)).size;
-  const yazilar = new Map(grup.flatMap(s => s.yazi ? [[s.yazi.id, s.yazi.no] as const] : []));
+  const yazilar = new Map(grup.flatMap(s => s.yazi ? [[s.yazi.id, s.yazi] as const] : []));
   const hazirla = grup.find(s => s.hazirla);
   const durumlar = [...new Set(grup.filter(s => s.tarih === ilk.tarih).map(s => s.durum))];
   return <>
@@ -306,7 +306,7 @@ function FirmaGozetimi({ grup }: { grup: GozetimSatiri[] }) {
       <td><b>{tarihYaz(ilk.tarih)}</b>{ilk.durum !== "tamamlandi" && <Kalan tarih={ilk.tarih} />}</td>
       <td>{durumlar.map(kod => <Durum key={kod} kod={kod} />)}</td>
       <td>
-        {[...yazilar].map(([id, no]) => <div key={id}><Link className="crm-bag" href={`/crm/teklifler/${id}`}>{no}</Link></div>)}
+        {[...yazilar].map(([id, y]) => <div key={id}><Link className="crm-bag" href={`/crm/teklifler/${id}`}>{y.no}</Link>{y.teslim && <small className={y.teslim.hata ? "crm-borclu" : undefined}>{y.teslim.ad}</small>}</div>)}
         {hazirla && <Link className="crm-btn crm-btn-kucuk" href={`/crm/teklifler/yeni?tur=gozetim&musteri=${ilk.musteriId}&gozetim=${hazirla.id}`}>Yazı hazırla</Link>}
         {!hazirla && !yazilar.size && "—"}
       </td>

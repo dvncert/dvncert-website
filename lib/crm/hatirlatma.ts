@@ -6,6 +6,7 @@ import { basvuruDosyalari, crmCariler, crmEvraklar, crmGozetimler, crmTeklifler 
 import { odemeOzetBildir, ozetBildir, teklifSuresiBildir } from "./bildirim";
 import { bildirimVar, odemesiGecikenler, sonCuma } from "./gonderim";
 import { bugun, esikBul, gozetimAdi, gunFarki } from "./hesap";
+import { teslimleriYenile } from "./teslim";
 import { gozetimListesi, gunEkle } from "./veri";
 
 /**
@@ -17,6 +18,8 @@ export async function gunlukHatirlatma() {
   await db.delete(crmEvraklar).where(and(eq(crmEvraklar.tamam, false), lt(crmEvraklar.olusturulma, new Date(Date.now() - 86_400_000))));
 
   await db.delete(basvuruDosyalari).where(and(isNull(basvuruDosyalari.basvuruId), lt(basvuruDosyalari.tarih, new Date(Date.now() - 86_400_000))));
+  // Ulaşmayan e-postanın uyarısı gider, gözetim hatırlatması da o adrese yeniden yazmaz.
+  await teslimleriYenile();
   const bugunku = bugun();
   // Geçerliliğin son üç günündeki ekip uyarısı, gözetim müşterisinin hatırlatmasından bağımsızdır.
   const teklifler = await db

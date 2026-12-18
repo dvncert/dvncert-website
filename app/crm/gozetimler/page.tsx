@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { BellRing, CalendarClock, CircleCheck, Hourglass, Send, ThumbsUp } from "lucide-react";
-import { bugun, GOZETIM_BILDIRIM, gozetimAdi, gunFarki, isKodu } from "@/lib/crm/hesap";
+import { bugun, GOZETIM_BILDIRIM, gozetimAdi, gunFarki, isKodu, teslimMetni } from "@/lib/crm/hesap";
 import { dogrudanTedarikci, gozetimTeklifleri } from "@/lib/crm/gozetim";
+import { sonGonderimler, teslimleriYenile } from "@/lib/crm/teslim";
 import { gozetimListesi } from "@/lib/crm/veri";
 import { oturumGerekli } from "@/lib/crm/yetki";
 import { GozetimTablosu } from "../_Listeler";
@@ -9,7 +10,8 @@ import { Ikon, Kpi } from "../_parcalar";
 
 export default async function Gozetimler() {
   await oturumGerekli();
-  const [liste, yazilar] = await Promise.all([gozetimListesi(), gozetimTeklifleri()]);
+  const [liste, yazilar] = await Promise.all([gozetimListesi(), gozetimTeklifleri(), teslimleriYenile()]);
+  const gonderimler = await sonGonderimler([...new Set([...yazilar.values()].map((y) => y.id))]);
   const gun = bugun();
   const say = (durum: string, yakin = false) => new Set(liste
     .filter(({ g }) => g.durum === durum && (!yakin || gunFarki(gun, g.planlananTarih) <= GOZETIM_BILDIRIM))
@@ -19,7 +21,8 @@ export default async function Gozetimler() {
   const satirlar = liste.map(({ g, is, musteri }) => {
     const sirada = g.durum !== "tamamlandi" && !gorulen.has(is.id);
     if (sirada) gorulen.add(is.id);
-    const yazi = yazilar.get(g.id);
+    const y = yazilar.get(g.id), gonderim = y && gonderimler.get(y.id);
+    const yazi = y && { id: y.id, no: y.no, teslim: gonderim && teslimMetni(gonderim) };
     return {
       id: g.id, isId: is.id, isKod: isKodu(is.id), musteriId: musteri.id, musteri: musteri.unvan,
       standart: is.standart, akreditasyon: is.akreditasyon, islem: gozetimAdi(g), tarih: g.planlananTarih,

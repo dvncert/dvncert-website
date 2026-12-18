@@ -7,8 +7,9 @@ import {
 } from "lucide-react";
 import { db } from "@/lib/db";
 import { crmBildirimler, crmCariler, crmGozetimler, crmIsler, crmTedarikciUrunleri } from "@/lib/db/schema";
-import { bugun, danismanMi, dbKurus, GOZETIM_BILDIRIM, gozetimAdi, gunFarki, isKodu, KDV_ORANI, kdvHesapla, paraGirdi, paraYaz, tarihYaz } from "@/lib/crm/hesap";
+import { bugun, danismanMi, dbKurus, GOZETIM_BILDIRIM, gozetimAdi, gunFarki, isKodu, KDV_ORANI, kdvHesapla, paraGirdi, paraYaz, tarihYaz, teslimMetni } from "@/lib/crm/hesap";
 import { gozetimTeklifleri } from "@/lib/crm/gozetim";
+import { teslimleriYenile } from "@/lib/crm/teslim";
 import { evrakListesi, muhatap } from "@/lib/crm/veri";
 import { oturumGerekli } from "@/lib/crm/yetki";
 import { faturaBildirimiGonder, gozetimTamamla, gozetimTarihiDegistir, gozetimYanitiIsle, isIptalDegistir } from "../../actions";
@@ -154,6 +155,7 @@ export default async function IsSayfasi({ params, searchParams }: { params: Prom
   const id = Number((await params).id);
   const is = Number.isInteger(id) ? (await db.select().from(crmIsler).where(eq(crmIsler.id, id)))[0] : null;
   if (!is) notFound();
+  await teslimleriYenile();
   const [cariler, urunler, gozetimler, bildirimler, evraklar, kime] = await Promise.all([
     db
       .select({ id: crmCariler.id, unvan: crmCariler.unvan, tip: crmCariler.tip, danismanlik: crmCariler.danismanlik })
@@ -320,9 +322,9 @@ export default async function IsSayfasi({ params, searchParams }: { params: Prom
             ) : (
               bildirimler.map((b) => (
                 <div key={b.id} className="crm-olay">
-                  <Ikon ikon={b.basarili ? MailCheck : MailX} renk={b.basarili ? "yesil" : "kirmizi"} />
+                  <Ikon ikon={teslimMetni(b).hata ? MailX : MailCheck} renk={teslimMetni(b).hata ? "kirmizi" : "yesil"} />
                   <div><b>{b.konu}</b><small>{b.alici}</small></div>
-                  <div style={{ flex: "none", textAlign: "right" }}><b>{b.basarili ? "Gönderildi" : "Gönderilemedi"}</b><small>{zaman.format(b.olusturulma)}</small></div>
+                  <div style={{ flex: "none", textAlign: "right" }}><b>{teslimMetni(b).ad}</b><small>{zaman.format(b.olusturulma)}</small></div>
                 </div>
               ))
             ))}

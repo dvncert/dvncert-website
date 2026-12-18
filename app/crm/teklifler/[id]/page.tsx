@@ -24,6 +24,7 @@ import Pencere from "../../_Pencere";
 import Sil from "../../_Sil";
 import TeklifBelgesi from "../../_TeklifBelgesi";
 import { takipPlani } from "@/lib/crm/gozetim-hatirlatma";
+import { teslimleriYenile } from "@/lib/crm/teslim";
 import { sadeceBilgi } from "@/lib/crm/gozetim-eposta";
 import TeklifGonder from "../../_TeklifGonder";
 import WhatsAppFormu from "../../_WhatsApp";
@@ -55,6 +56,7 @@ export default async function TeklifSayfasi({ params }: Props) {
   const bilgi = sadeceBilgi(t);
   const takip = await takipPlani(t, musteri);
   const acik = t.durum === "taslak" || t.durum === "gonderildi";
+  await teslimleriYenile();
   const epostalar = await db.select().from(crmBildirimler).where(eq(crmBildirimler.teklifId, t.id)).orderBy(desc(crmBildirimler.id));
   const mevcut = tur === "sistem" && t.durum === "onaylandi" && !t.islenme ? mevcutIsler(t.kalemler, await db.select().from(crmIsler).where(eq(crmIsler.musteriId, t.musteriId)).orderBy(crmIsler.id)).filter((i) => i !== null) : [];
   const yeniIs = t.kalemler.length - mevcut.length;
@@ -217,7 +219,7 @@ export default async function TeklifSayfasi({ params }: Props) {
           <section className="crm-kart" style={{ marginTop: 16 }}>
             <div className="crm-kart-ust"><h2>Gönderimler<small>{epostalar.length}</small></h2></div>
             {epostalar.map((e) => (
-              <div key={e.id} className="crm-olay"><Ikon ikon={e.kanal === "whatsapp" ? MessageCircle : Mail} renk={!e.basarili || e.teslim === "ulasmadi" || e.teslim === "spam" ? "kirmizi" : "teal"} /><div><b>{e.konu}</b><small>{e.alici} · {zaman(e.olusturulma)}{e.basarili ? "" : " · gönderilemedi"}{e.teslim && ` · ${TESLIM_DURUMLARI[e.teslim as TeslimDurumu]} (${zaman(e.teslimTarihi)})`}</small></div></div>
+              <div key={e.id} className="crm-olay"><Ikon ikon={e.kanal === "whatsapp" ? MessageCircle : Mail} renk={!e.basarili || e.teslim === "ulasmadi" || e.teslim === "spam" ? "kirmizi" : "teal"} /><div><b>{e.konu}</b><small>{e.alici} · {zaman(e.olusturulma)}{e.basarili ? "" : " · gönderilemedi"}{e.teslim && ` · ${TESLIM_DURUMLARI[e.teslim as TeslimDurumu]}${e.teslimTarihi ? ` (${zaman(e.teslimTarihi)})` : ""}`}</small></div></div>
             ))}
           </section>
         )}
