@@ -274,7 +274,7 @@ export function SertifikaTablosu({ cariId, satirlar, dosyalar }: { cariId: numbe
   );
 }
 
-export type GozetimSatiri = { id: number; isId: number; isKod: string; musteriId: number; musteri: string; standart: string; akreditasyon: string; islem: string; tarih: string; durum: string; hazirla: boolean; yazi?: { id: number; no: string; teslim?: { ad: string; hata: boolean } } };
+export type GozetimSatiri = { id: number; isId: number; isKod: string; musteriId: number; musteri: string; standart: string; akreditasyon: string; islem: string; tarih: string; durum: string; hazirla: boolean; /** Sıradaki işlem, müşteriye henüz bildirilmedi. */ bildirilecek: boolean; /** Tarihi 90 gün içinde ya da geçmiş. */ yakin: boolean; yazi?: { id: number; no: string; teslim?: { ad: string; hata: boolean } } };
 
 const firmaSayisi = (liste: GozetimSatiri[]) => new Set(liste.map(s => s.musteriId)).size;
 
@@ -334,11 +334,11 @@ export function GozetimTablosu({ satirlar }: { satirlar: GozetimSatiri[] }) {
   const [ay, setAy] = useState("");
   const buAy = bugun().slice(0, 7);
   const aylar = Array.from({ length: 12 }, (_, i) => ayEkle(buAy, i));
-  const acik = satirlar.filter((s) => s.durum !== "tamamlandi");
+  const acik = satirlar.filter((s) => s.bildirilecek);
   return (
     <>
       <section className="crm-kart">
-        <div className="crm-kart-ust"><h2>Önümüzdeki 12 ay<small>Firma sayısı</small></h2>{ay && <button type="button" className="crm-btn crm-btn-kucuk" onClick={() => setAy("")}>Tüm aylar</button>}</div>
+        <div className="crm-kart-ust"><h2>Önümüzdeki 12 ay<small>Bildirim gönderilecek firma</small></h2>{ay && <button type="button" className="crm-btn crm-btn-kucuk" onClick={() => setAy("")}>Tüm aylar</button>}</div>
         <div className="crm-aylar">
           {aylar.map((a) => {
             const n = firmaSayisi(acik.filter((s) => s.tarih.startsWith(a)));
@@ -360,9 +360,10 @@ export function GozetimTablosu({ satirlar }: { satirlar: GozetimSatiri[] }) {
         secimler={[
           {
             ad: "Durum",
-            ilk: "acik",
-            secenekler: [["acik", "Açık olanlar"], ["bekliyor", "Planlandı"], ["bildirildi", "Müşteriye bildirildi"], ["onaylandi", "Müşteri onayladı"], ["reddedildi", "Müşteri onaylamadı"], ["tamamlandi", "Tamamlandı"]],
-            uygun: (s, v) => (v === "acik" ? s.durum !== "tamamlandi" : s.durum === v),
+            ilk: "bildirilecek",
+            secenekler: [["bildirilecek", "Bildirim gönderilecek"], ["acik", "Açık olanların tümü"], ["bekliyor", "Planlandı"], ["bildirildi", "Müşteriye bildirildi"], ["onaylandi", "Müşteri onayladı"], ["reddedildi", "Müşteri onaylamadı"], ["tamamlandi", "Tamamlandı"]],
+            // Ay seçilmemişse yalnızca tarihi gelenler; ay seçilince o ayın bildirilecekleri.
+            uygun: (s, v) => (v === "bildirilecek" ? s.bildirilecek && (ay !== "" || s.yakin) : v === "acik" ? s.durum !== "tamamlandi" : s.durum === v),
           },
           { ad: "Standart", secenekler: tekil(satirlar.map((s) => s.standart)), uygun: (s, v) => s.standart === v },
         ]}
