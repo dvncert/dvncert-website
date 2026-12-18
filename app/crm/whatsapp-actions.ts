@@ -38,7 +38,7 @@ export async function teklifWhatsApp(fd: FormData) {
   if (k.t.gecerlilik < bugun()) don(geri, "teklifsure");
   await teklifiGonderildiYap(k.t);
   await kaydet(k.musteri, "teklif", numara, `${k.t.no} WhatsApp ${fd.get("hatirlatma") ? "hatırlatması" : "mesajı"}`, k.t.id);
-  don(geri, "wateklif");
+  don(k.t.tur === "gozetim" ? "/crm/gozetimler" : geri, "wateklif");
 }
 
 export async function faturaWhatsApp(fd: FormData) {

@@ -3,7 +3,7 @@
 import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { and, eq, isNull, ne, sql } from "drizzle-orm";
+import { and, eq, isNull, ne, or, sql } from "drizzle-orm";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { gerekenler, mevcutBilgi, farklar } from "@/lib/crm/kurulus";
@@ -139,6 +139,8 @@ export async function teklifGonder(fd: FormData) {
   const k = await getir(fd);
   if (!k || !["taslak", "gonderildi"].includes(k.t.durum)) return;
   const geri = yolu(k.t.id);
+  // Gözetimler art arda gönderilir; gönderim bitince sıradaki firma için takip ekranına dönülür.
+  const bitis = k.t.tur === "gozetim" ? "/crm/gozetimler" : geri;
   const bilgi = sadeceBilgi(k.t);
   if (!bilgi && k.t.gecerlilik < bugun()) don(geri, "teklifsure");
   const paylas = fd.get("paylas") === "1";
@@ -148,10 +150,13 @@ export async function teklifGonder(fd: FormData) {
     if (typeof g === "string") don(geri, g);
     if (!(await teklifBildir(k.t, k.musteri, g))) don(geri, "gonderilemedi");
     if (g.deneme) don(geri, "deneme");
-    if (bilgi) don(geri, "gonderildi");
+    // Kartta adres yoksa yazılan adres, yazışılan kişinin (danışman varsa danışmanın) kartına kaydedilir.
+    if (k.t.tur === "gozetim") await db.update(crmCariler).set({ email: g.alici, guncellenme: new Date() }).where(and(eq(crmCariler.id, k.musteri.danismanId ?? k.musteri.id), or(isNull(crmCariler.email), eq(crmCariler.email, ""))));
+    if (bilgi) don(bitis, "gonderildi");
   }
   await teklifiGonderildiYap(k.t);
-  don(geri, paylas ? "baglanti" : "gonderildi");
+  if (paylas) don(geri, "baglanti");
+  don(bitis, "gonderildi");
 }
 
 /** Telefonla ya da imzalı nüshayla gelen yanıtın ekip tarafından işlenmesi. */

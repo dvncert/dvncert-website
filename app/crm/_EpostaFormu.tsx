@@ -23,6 +23,8 @@ export type EpostaFormuGirdisi = {
   gizli: Record<string, string | number>;
   alici: string | null;
   danisman: string | null;
+  /** Kartta adres yoksa yazılan adres gönderimden sonra karta kaydedilir. */
+  adresKaydedilir?: boolean;
   yazi: Yazi;
   baslik: string;
   ozet?: [string, string][];
@@ -37,7 +39,7 @@ export type EpostaFormuGirdisi = {
 };
 
 /** Müşteriye giden e-posta: alıcı, CC, konu ve metin gönderimden önce değiştirilebilir; önizleme gerçek e-posta şablonudur. */
-export default function EpostaFormu({ action, gizli, alici, danisman, yazi, baslik, ozet = [], dugme, dipnot, denemeAdresi, banka, pdf, ekler = [] }: EpostaFormuGirdisi) {
+export default function EpostaFormu({ action, gizli, alici, danisman, adresKaydedilir, yazi, baslik, ozet = [], dugme, dipnot, denemeAdresi, banka, pdf, ekler = [] }: EpostaFormuGirdisi) {
   // Deneme gönderiminden sonra sayfada kalınır; yazılanlar ve seçimler kaybolmasın diye alanlar denetimlidir, formun sıfırlanması engellenir.
   const [metin, setMetin] = useState(yazi.metin);
   const [konu, setKonu] = useState(yazi.konu);
@@ -56,7 +58,7 @@ export default function EpostaFormu({ action, gizli, alici, danisman, yazi, basl
     <form action={action} onReset={(e) => e.preventDefault()}>
       {Object.entries(gizli).map(([ad, deger]) => <input key={ad} type="hidden" name={ad} value={deger} />)}
       {danisman && <p className="crm-not">Bu müşterinin yazışmaları danışmana gider: {danisman}.</p>}
-      {!alici && <p className="crm-not">{danisman ? "Danışmanın" : "Firmanın"} kartında e-posta adresi yok. Adresi aşağıya yazabilirsiniz.</p>}
+      {!alici && <p className="crm-not">{danisman ? "Danışmanın" : "Firmanın"} kartında e-posta adresi yok. {adresKaydedilir ? "Aşağıya yazdığınız adres, e-posta gönderilince karta kaydedilir." : "Adresi aşağıya yazabilirsiniz."}</p>}
       {ekler.length > 0 && (
         <fieldset className="crm-ekler">
           <legend>Eklenecek dosyalar</legend>

@@ -38,7 +38,7 @@ export default async function YeniTeklif({ searchParams }: { searchParams: Promi
     const bekleyen = (await gozetimGorevleri()).filter((x) => !x.teklif && !x.bildirildi);
     return (
       <>
-        <Link href="/crm/gozetim-yazilari" className="crm-geri"><ChevronLeft size={15} /> Gözetim Yazıları</Link>
+        <Link href="/crm/gozetimler" className="crm-geri"><ChevronLeft size={15} /> Gözetim Takibi</Link>
         <div className="crm-baslik"><div><TeklifIkon tur={tur} /><div><h1>Yeni gözetim bildirimi</h1><p>Gözetimine {GOZETIM_GORUNME} günden az kalan müşteriler</p></div></div></div>
         <section className="crm-kart crm-liste">
           {bekleyen.length === 0 && <Bos ikon={CalendarCheck}>Bildirim bekleyen müşteri yok.</Bos>}
@@ -55,7 +55,7 @@ export default async function YeniTeklif({ searchParams }: { searchParams: Promi
   if (tur === "gozetim" && !uygun.length) {
     return (
       <>
-        <Link href={`/crm/cariler/${musteriId}?sekme=isler`} className="crm-geri"><ChevronLeft size={15} /> Müşteri kartı</Link>
+        <Link href="/crm/gozetimler" className="crm-geri"><ChevronLeft size={15} /> Gözetim Takibi</Link>
         <section className="crm-kart"><Bos ikon={CalendarCheck}>Bu müşterinin bildirim gönderilecek gözetimi yok. Hazırlanmış bildirimi Gözetim Yazıları sayfasında bulabilirsiniz.</Bos></section>
       </>
     );
@@ -64,7 +64,7 @@ export default async function YeniTeklif({ searchParams }: { searchParams: Promi
   const bosKalem = { ad: "", akreditasyon: "", urun: "", marka: "", tip: "", slug: "", miktar: "1", birim: "kisi", maliyet: "" };
   return (
     <>
-      <Link href={tur === "gozetim" ? "/crm/gozetim-yazilari" : `/crm/teklifler/yeni?${ek.slice(1)}`} className="crm-geri"><ChevronLeft size={15} /> {tur === "gozetim" ? "Gözetim Yazıları" : "Teklif türü"}</Link>
+      <Link href={tur === "gozetim" ? "/crm/gozetimler" : `/crm/teklifler/yeni?${ek.slice(1)}`} className="crm-geri"><ChevronLeft size={15} /> {tur === "gozetim" ? "Gözetim Takibi" : "Teklif türü"}</Link>
       <div className="crm-baslik"><div><TeklifIkon tur={tur} /><div><h1>Yeni {TEKLIF_TURLERI[tur].ad.toLocaleLowerCase("tr-TR")} {tur === "gozetim" ? "bildirimi" : "teklifi"}</h1><p>{TEKLIF_TURLERI[tur].alt}</p></div></div></div>
       {b && <div className="crm-kart crm-kart-ic" style={{ whiteSpace: "pre-line" }}><b>Başvuru #{b.id} · {b.konu}</b><p>{b.unvan} · {b.yer} · {b.ayrinti} {b.akreditasyon} {b.calisan && b.calisan + (b.tur === "egitim" ? " katılımcı" : " çalışan")}</p><p>Merkez — {b.merkez}</p>{b.adresler && <p>Belgelendirilecek adresler — {b.adresler}</p>}{b.sektor && <p>{b.sektor} · {b.faaliyet}</p>}<p>{b.kapsam}</p>{b.faaliyet && <p>Kapsam önerisini aşağıdaki Türkçe kapsam alanında kontrol edip düzenleyebilirsiniz.</p>}<p>{b.mesaj}</p><TeknikBelgeler belgeler={b.belgeler} /></div>}
       <TeklifDuzenleyici

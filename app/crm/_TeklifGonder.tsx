@@ -9,7 +9,7 @@ export default function TeklifGonder({ bilgi, gozetim, id, alici, danisman, yazi
   return (
     <EpostaFormu
       key={yazi.metin}
-      action={teklifGonder} gizli={{ id }} alici={alici} danisman={danisman} yazi={yazi} baslik={baslik} ozet={bilgi ? [] : ozet} denemeAdresi={denemeAdresi} banka={bilgi ? undefined : banka}
+      action={teklifGonder} gizli={{ id }} alici={alici} danisman={danisman} adresKaydedilir={gozetim} yazi={yazi} baslik={baslik} ozet={bilgi ? [] : ozet} denemeAdresi={denemeAdresi} banka={bilgi ? undefined : banka}
       dugme={bilgi ? undefined : gozetim ? GOZETIM_DUGMESI : TEKLIF_EPOSTA_DUGMESI} dipnot={bilgi ? undefined : gozetim ? GOZETIM_NOTU : TEKLIF_EPOSTA_NOTU} pdf={bilgi ? undefined : { ad: pdfAdi, href: `/api/crm/teklif/${id}/pdf` }}
     />
   );
