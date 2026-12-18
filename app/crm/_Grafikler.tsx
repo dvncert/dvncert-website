@@ -19,11 +19,12 @@ function kisa(kurus: number): string {
 }
 
 /** 12 aylık, iki serili sütun grafik. Aynı veri tablo olarak da açılır. */
-export function AylikGrafik({ baslik, veri, seriler, fark }: { baslik: string; veri: { ay: string; a: number; b: number }[]; seriler: [string, string]; fark: string }) {
+export function AylikGrafik({ baslik, veri, seriler, fark, topla = false }: { baslik: string; veri: { ay: string; a: number; b: number }[]; seriler: [string, string]; fark: string; /** Son sütun fark değil toplamdır. */ topla?: boolean }) {
   const [ust, setUst] = useState<number | null>(null);
   const [tablo, setTablo] = useState(false);
   const cizgi = eksen(Math.max(...veri.flatMap((v) => [v.a, v.b])));
   const tavan = cizgi[4];
+  const sonuc = (v: { a: number; b: number }) => paraTam(topla ? v.a + v.b : v.a - v.b);
   return (
     <section className="crm-kart crm-grafik">
       <div className="crm-kart-ust">
@@ -41,7 +42,7 @@ export function AylikGrafik({ baslik, veri, seriler, fark }: { baslik: string; v
           <table className="crm-tablo">
             <thead><tr><th>Ay</th><th className="sayi">{seriler[0]}</th><th className="sayi">{seriler[1]}</th><th className="sayi">{fark}</th></tr></thead>
             <tbody>
-              {veri.map((v) => <tr key={v.ay}><td>{ayYaz(v.ay)}</td><td className="sayi">{paraTam(v.a)}</td><td className="sayi">{paraTam(v.b)}</td><td className="sayi">{paraTam(v.a - v.b)}</td></tr>)}
+              {veri.map((v) => <tr key={v.ay}><td>{ayYaz(v.ay)}</td><td className="sayi">{paraTam(v.a)}</td><td className="sayi">{paraTam(v.b)}</td><td className="sayi">{sonuc(v)}</td></tr>)}
             </tbody>
           </table>
         </div>
@@ -70,7 +71,7 @@ export function AylikGrafik({ baslik, veri, seriler, fark }: { baslik: string; v
                 <em>{ayYaz(veri[ust].ay)}</em>
                 <div><i className="s1" /><b>{paraTam(veri[ust].a)}</b>{seriler[0]}</div>
                 <div><i className="s2" /><b>{paraTam(veri[ust].b)}</b>{seriler[1]}</div>
-                <div className="fark"><b>{paraTam(veri[ust].a - veri[ust].b)}</b>{fark}</div>
+                <div className="fark"><b>{sonuc(veri[ust])}</b>{fark}</div>
               </div>
             )}
           </div>
