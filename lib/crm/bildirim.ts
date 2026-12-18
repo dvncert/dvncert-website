@@ -16,6 +16,7 @@ import { type AcikFatura, basimMetni, basimOzeti, type Degerler, faturaOzeti, ih
 import { bildirimOzeti, TEKLIF_EPOSTA_DUGMESI, TEKLIF_EPOSTA_NOTU, TEKLIF_TURLERI, teklifBasligi, teklifHesapla, teklifOzeti, type TeklifTuru } from "./teklif";
 import { waDoldur } from "./whatsapp";
 import { teklifPdf, teklifPdfAdi } from "./teklif-pdf";
+import { alanAdlari, farklar, gerekenler } from "./kurulus";
 import { bakiyeAciklama, GOZETIM_BILDIRIM, gozetimAdi, kdvHesapla, paraYaz, tarihYaz } from "./hesap";
 
 type Is = typeof crmIsler.$inferSelect;
@@ -271,18 +272,22 @@ export async function ulasmadiBildir(b: typeof crmBildirimler.$inferSelect): Pro
   }, b.teklifId);
 }
 
+/** Müşteri yanıt verdiği anda ekibe bilgi. Evrak beklenen onayda da gider; müşteri evrakı hiç yüklemezse onay gözden kaçmasın. */
 export async function teklifYanitBildir(t: Teklif, musteri: Cari): Promise<boolean> {
   const { ekipEposta } = await crmAyarlari();
-  const onay = t.durum === "onaylandi";
+  const evrak = t.durum === "evrak", onay = evrak || t.durum === "onaylandi";
+  const teyit = onay ? t.detay.teyit : undefined;
   return gonderVeKaydet("teklif", null, {
     alici: ekipEposta,
-    ...(await hazirYazi("teklifYanit", { firma: musteri.unvan, teklifNo: t.no, sonuc: onay ? "onaylandı" : "onaylanmadı" })),
-    baslik: onay ? "Teklif Onaylandı" : "Teklif Onaylanmadı",
+    ...(await hazirYazi("teklifYanit", { firma: musteri.unvan, teklifNo: t.no, sonuc: evrak ? "onaylandı, evrak bekleniyor" : onay ? "onaylandı" : "onaylanmadı" })),
+    baslik: evrak ? "Teklif Onaylandı, Evrak Bekleniyor" : onay ? "Teklif Onaylandı" : "Teklif Onaylanmadı",
     satirlar: [
       ["Yanıtlayan", [t.yanitlayan, t.yanitGorev].filter(Boolean).join(", ")],
       ["Teklif", teklifAdi(t)],
       ["Tutar", `${paraYaz(teklifHesapla(t).matrah)} + KDV`],
       ["Müşteri notu", t.yanitNotu ?? ""],
+      ...(teyit ? farklar(teyit).map((a): [string, string] => [`Yeni ${alanAdlari[a].toLocaleLowerCase("tr-TR")}`, teyit.sonra[a]]) : []),
+      ...(evrak ? [["Müşteriden beklenen", gerekenler(t.tur === "gozetim", teyit).map(([, ad]) => ad).join("\n")] as [string, string]] : []),
       ...(onay && t.evrakBildirimi ? [["Resmî evraklar", "Müşteri kartına yüklendi"] as [string, string]] : []),
     ],
     buton: { ad: "Teklifi CRM'de aç", url: `${siteConfig.url}/crm/teklifler/${t.id}` },

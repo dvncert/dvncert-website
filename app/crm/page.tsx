@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ne } from "drizzle-orm";
 import {
-  AlarmClock, Award, BellRing, Building2, CalendarClock, ChevronRight, CircleCheckBig, FilePlus2, FileSignature, FileWarning, HandCoins, Handshake, Hourglass, MailCheck, Plus, ReceiptText,
+  AlarmClock, Award, BellRing, Building2, CalendarClock, ChevronRight, CircleCheckBig, FileClock, FilePlus2, FileSearch, FileSignature, FileWarning, HandCoins, Handshake, Hourglass, MailCheck, Plus, ReceiptText,
   Scale, Send, ShieldCheck, ThumbsDown, ThumbsUp, TrendingUp, UserRoundSearch, Wallet, type LucideIcon,
 } from "lucide-react";
 import { crmGozetimler } from "@/lib/db/schema";
@@ -78,7 +78,11 @@ export default async function CrmPanel() {
     };
   };
   const bekleyen = teklifler.filter((t) => t.tur !== "gozetim" && t.durum === "gonderildi");
+  // Müşterinin onayladığı ama evrakı süren teklifler; gözetim satırında ikinci kez yazılmaz.
+  const evrakta = teklifler.filter((t) => t.durum === "inceleme" || t.durum === "evrak").sort((a, b) => Number(b.durum === "inceleme") - Number(a.durum === "inceleme"));
+  const evraktaki = new Set(evrakta.map((t) => t.id));
   const gorevler: Gorev[] = [
+    ...evrakta.map((t) => ({ href: `/crm/teklifler/${t.id}`, ad: t.durum === "inceleme" ? "Müşteri evrakını yükledi, inceleyin" : "Müşteri onayladı, evrakı bekleniyor", alt: `${t.musteri} · ${TEKLIF_TURLERI[t.tur].ad}`, ikon: t.durum === "inceleme" ? FileSearch : FileClock, renk: t.durum === "inceleme" ? "turuncu" : "sari" })),
     ...teklifler.filter((t) => t.durum === "onaylandi").map((t) => ({ href: `/crm/teklifler/${t.id}`, ad: t.tur === "gozetim" ? "Gözetim onaylandı, yapılınca faturalandırın" : "Teklif onaylandı, işleme alın", alt: `${t.musteri} · ${TEKLIF_TURLERI[t.tur].ad}`, ikon: FileSignature, renk: "yesil" })),
     ...itiraz.map(({ m, cari }) => ({ href: `/crm/cariler/${cari.id}?sekme=cari`, ad: "Mutabık olunmadı, inceleyin", alt: `${cari.unvan} · ${m.yanitNotu ?? ""}`, ikon: Scale, renk: "kirmizi" })),
     ...sertifika.map((x) => ({ href: `/crm/gonder/sertifika/${x.id}`, ad: "Sertifikaları müşteriye gönderin", alt: `${x.unvan} · ${x.standartlar.join(", ")}${x.kalan ? ` · ${x.kalan} belge daha bekleniyor` : ""}`, ikon: MailCheck, renk: "teal" })),
@@ -87,7 +91,7 @@ export default async function CrmPanel() {
     ...yanitli,
     ...faturasiz.map((f) => ({ href: `/crm/faturalar/yeni?cari=${f.id}`, ad: "Faturayı kesin", alt: `${f.unvan} · ${f.konular.join(", ")}`, ikon: ReceiptText, renk: "mor" })),
     ...acik.map((i) => ({ href: `/crm/isler/${i.id}`, ad: i.tedarikci ? "Belge bekleniyor" : "Tedarikçi seçin", alt: `${i.musteri} · ${i.standart}`, ikon: i.tedarikci ? Hourglass : UserRoundSearch, renk: i.tedarikci ? "sari" : "mavi" })),
-    ...yaklasan.map(gozetimGorevi),
+    ...yaklasan.filter((x) => !x.teklif || !evraktaki.has(x.teklif.id)).map(gozetimGorevi),
     ...evraksiz.map((m) => ({ href: `/crm/cariler/${m.id}?sekme=evraklar`, ad: `${m.eksikEvrak} yasal evrak eksik`, alt: m.unvan, ikon: FileWarning, renk: "sari" })),
   ];
 

@@ -39,7 +39,7 @@ export async function teklifYanitla(fd: FormData) {
     return y;
   });
   if (!t) redirect(yol + "?hata=degisti");
-  if (durum !== "evrak") await teklifYanitBildir(t, k.musteri);
+  await teklifYanitBildir(t, k.musteri);
   redirect(yol);
 }
 
