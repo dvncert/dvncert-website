@@ -25,12 +25,13 @@ import Sil from "../../_Sil";
 import { TakipDugmesi } from "../../_TakipFormu";
 import TeklifBelgesi from "../../_TeklifBelgesi";
 import { takipPlani } from "@/lib/crm/gozetim-hatirlatma";
+import { sertifikaPlanlari } from "@/lib/crm/sertifika-hatirlatma";
 import { teslimleriYenile } from "@/lib/crm/teslim";
 import { sadeceBilgi } from "@/lib/crm/gozetim-eposta";
 import TeklifGonder from "../../_TeklifGonder";
 import WhatsAppFormu from "../../_WhatsApp";
 import Yazdir from "../../_Yazdir";
-import { gozetimHatirlatmaDurdur, teklifGonder, teklifGozetimleriniTamamla, teklifiCariyeIsle, teklifKopyala, tekliftenIsAc, teklifSil, teklifYanitiIsle } from "../../teklif-actions";
+import { gozetimHatirlatmaDurdur, sertifikaTakibiDurdur, teklifGonder, teklifGozetimleriniTamamla, teklifiCariyeIsle, teklifKopyala, tekliftenIsAc, teklifSil, teklifYanitiIsle } from "../../teklif-actions";
 import { teklifWhatsApp } from "../../whatsapp-actions";
 
 type Props = { params: Promise<{ id: string }> };
@@ -55,7 +56,7 @@ export default async function TeklifSayfasi({ params }: Props) {
   const eksikMaliyet = t.kalemler.filter((k) => k.alis === undefined).length;
   const dusuk = kar !== null && kar < EN_DUSUK_KAR;
   const bilgi = sadeceBilgi(t);
-  const takip = await takipPlani(t, musteri);
+  const [takip, sertifikalar] = await Promise.all([takipPlani(t, musteri), sertifikaPlanlari(t, musteri)]);
   const acik = t.durum === "taslak" || t.durum === "gonderildi";
   await teslimleriYenile();
   const epostalar = await db.select().from(crmBildirimler).where(eq(crmBildirimler.teklifId, t.id)).orderBy(desc(crmBildirimler.id));
@@ -122,6 +123,18 @@ export default async function TeklifSayfasi({ params }: Props) {
               <input type="hidden" name="revizyon" value={t.revizyon} />
               <button className="crm-btn crm-btn-kucuk">Hatırlatmayı durdur</button>
             </form>}
+          </section>
+        )}
+        {sertifikalar.length > 0 && (
+          <section className="crm-kart crm-kart-ic crm-teklif-serit">
+            <div><b>Sertifika süresi hatırlatması</b>
+              {sertifikalar.map((s) => <p key={s.bitis} className="crm-not">{`Geçerlilik sonu ${tarihYaz(s.bitis)}: `}{
+                s.durum === "bekliyor" ? `${tarihYaz(s.tarih)} · 09.00 · ${s.alici}${t.gecerlilik < s.tarih! && t.durum === "gonderildi" ? " — bildirimin yanıt süresi o gün dolmuş olacağı için bağlantı yerine e-postayla yanıt istenir" : ""}`
+                : s.durum === "gitti" ? "gönderildi"
+                : s.durum === "durdu" ? "durduruldu"
+                : s.durum === "hata" ? "gönderim doğrulanamadı, bildirim geçmişini kontrol edin" : "gönderim işleniyor"}</p>)}
+            </div>
+            {sertifikalar.some((s) => s.durum === "bekliyor") && <form action={sertifikaTakibiDurdur}>{kimlik}<button className="crm-btn crm-btn-kucuk">Hatırlatmayı durdur</button></form>}
           </section>
         )}
         {t.durum === "gonderildi" && (

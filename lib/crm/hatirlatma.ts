@@ -6,6 +6,7 @@ import { basvuruDosyalari, crmCariler, crmEvraklar, crmGozetimler, crmTeklifler 
 import { odemeOzetBildir, ozetBildir, teklifSuresiBildir } from "./bildirim";
 import { bildirimVar, odemesiGecikenler, sonCuma } from "./gonderim";
 import { bugun, esikBul, gozetimAdi, gunFarki } from "./hesap";
+import { sertifikaHatirlatmalari } from "./sertifika-hatirlatma";
 import { teslimleriYenile } from "./teslim";
 import { gozetimListesi, gunEkle } from "./veri";
 
@@ -53,6 +54,8 @@ export async function gunlukHatirlatma() {
   // Cuma sabahı ekibe haber verilir; firmalara e-posta yalnızca ekip onaylayıp gönderince çıkar.
   const geciken = sonCuma(bugunku).gecen === 0 && !(await bildirimVar("odemeozet", bugunku)) ? await odemesiGecikenler() : [];
   const odeme = geciken.length > 0 && (await odemeOzetBildir(geciken)) ? geciken.length : 0;
+  // Önce bu: aynı gün ikisi birden gelirse müşteriye yalnızca sertifika hatırlatması gider.
+  const sertifikaHatirlatma = await sertifikaHatirlatmalari();
   const gozetimHatirlatma = await gozetimHatirlatmalari();
-  return { gozetimHatirlatma, odeme, incelenen: satirlar.length, ozette: ozetGitti ? ozet.length : 0, teklif: teklifGitti ? teklifler.length : 0 };
+  return { sertifikaHatirlatma, gozetimHatirlatma, odeme, incelenen: satirlar.length, ozette: ozetGitti ? ozet.length : 0, teklif: teklifGitti ? teklifler.length : 0 };
 }

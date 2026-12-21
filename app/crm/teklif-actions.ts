@@ -9,6 +9,7 @@ import { db } from "@/lib/db";
 import { gerekenler, mevcutBilgi, farklar } from "@/lib/crm/kurulus";
 import { crmEvraklar, crmCariHareketleri, crmCariler, crmIsler, crmTeklifler } from "@/lib/db/schema";
 import { takipAyir } from "@/lib/crm/gozetim-hatirlatma";
+import { sertifikaHatirlatmaDurdur } from "@/lib/crm/sertifika-hatirlatma";
 import { sadeceBilgi } from "@/lib/crm/gozetim-eposta";
 import { teklifBildir, teklifFaturaBildir } from "@/lib/crm/bildirim";
 import { crmAyarlari } from "@/lib/crm/ayarlar";
@@ -130,6 +131,14 @@ export async function gozetimHatirlatmaDurdur(fd: FormData) {
   const k = await getir(fd);
   if (!k || k.t.tur !== "gozetim" || k.t.durum !== "gonderildi" || k.t.revizyon !== Number(fd.get("revizyon"))) return;
   await takipAyir(k.t, "durdu");
+  revalidatePath(yolu(k.t.id));
+}
+
+export async function sertifikaTakibiDurdur(fd: FormData) {
+  await yetkiKontrol();
+  const k = await getir(fd);
+  if (!k) return;
+  await sertifikaHatirlatmaDurdur(k.t, k.musteri);
   revalidatePath(yolu(k.t.id));
 }
 

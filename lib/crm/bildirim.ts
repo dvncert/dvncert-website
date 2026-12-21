@@ -17,7 +17,7 @@ import { bildirimOzeti, TEKLIF_EPOSTA_DUGMESI, TEKLIF_EPOSTA_NOTU, TEKLIF_TURLER
 import { waDoldur } from "./whatsapp";
 import { teklifPdf, teklifPdfAdi } from "./teklif-pdf";
 import { alanAdlari, farklar, gerekenler } from "./kurulus";
-import { bakiyeAciklama, GOZETIM_BILDIRIM, gozetimAdi, kdvHesapla, paraYaz, tarihYaz } from "./hesap";
+import { bakiyeAciklama, bugun, GOZETIM_BILDIRIM, gozetimAdi, gunFarki, kdvHesapla, paraYaz, tarihYaz } from "./hesap";
 
 type Is = typeof crmIsler.$inferSelect;
 type Cari = typeof crmCariler.$inferSelect;
@@ -232,6 +232,28 @@ export async function teklifBildir(t: Teklif, musteri: Cari, p: Gonderim): Promi
       banka: await bankamiz(),
       ekler: [{ ad: teklifPdfAdi(t), veri: await teklifPdf(t, musteri) }],
     }),
+  }, t.id);
+}
+
+/** Sertifikanın bitişine az kala, gözetim yazısı gönderilmiş müşteriye. Çağrı, yazının durumuna göre değişir. */
+export async function sertifikaSuresiBildir(t: Teklif, musteri: Cari, bitis: string, kalemler: Teklif["kalemler"], alici: string, gun = bugun()): Promise<boolean> {
+  const m = await muhatap(musteri), kalan = gunFarki(gun, bitis);
+  const yazi = `${tarihYaz(t.tarih)} tarihli ve ${t.no} sayılı gözetim bildirimimize`;
+  const kapandi = t.durum === "gonderildi" && t.gecerlilik < gun;
+  const y = yaziDoldur(await yaziSablonu("sertifikaSure"), {
+    yetkili: m.yetkili, firma: musteri.unvan, teklifNo: t.no, sertifikaBitis: tarihYaz(bitis), kalanGun: kalan ? `${kalan} gün` : "bugün son gün",
+    standart: [...new Set(kalemler.map((k) => k.ad))].join(", "),
+    yanitCagrisi: t.durum === "evrak"
+      ? `${yazi} onayınız ulaştı, ancak beklenen evraklar henüz tamamlanmadı. Belgelendirmenin kesintisiz devam edebilmesi için evrakları aşağıdaki bağlantıdan yüklemenizi rica ederiz.`
+      : kapandi
+        ? `${yazi} yanıtınız ulaşmadı ve bildirimin yanıt süresi doldu. Belgelendirmeye devam etmek istiyorsanız bu e-postayı yanıtlayarak bize bildirmenizi rica ederiz.`
+        : `${yazi} henüz yanıtınız ulaşmadı. Belgelendirmenin kesintisiz devam edebilmesi için bildirimi aşağıdaki bağlantıdan yanıtlamanızı rica ederiz.`,
+  }, Boolean(m.danisman));
+  return gonderVeKaydet("teklif", null, {
+    alici, konu: y.konu, gonderenKutu: "teklif", baslik: YAZILAR.sertifikaSure.baslik, paragraflar: paragraflaraBol(y.metin),
+    satirlar: [["Firma", musteri.unvan], ...kalemler.map((k): [string, string] => [[k.ad, k.akreditasyon].filter(Boolean).join(" · "), `Geçerlilik sonu ${tarihYaz(bitis)}`]), ["Bildirim no", t.no]],
+    ...(kapandi ? {} : { buton: { ad: t.durum === "evrak" ? "Evrakları yükle" : GOZETIM_DUGMESI, url: teklifUrl(t.token) } }),
+    banka: await bankamiz(),
   }, t.id);
 }
 
