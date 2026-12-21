@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { ne } from "drizzle-orm";
 import {
-  AlarmClock, Award, BellRing, Building2, CalendarClock, ChevronRight, CircleCheckBig, FileClock, FilePlus2, FileSearch, FileSignature, FileWarning, HandCoins, Handshake, Hourglass, MailCheck, Plus, ReceiptText,
+  AlarmClock, Award, BellRing, Building2, CalendarClock, ChevronRight, CircleCheckBig, FileClock, FilePlus2, FileSearch, FileSignature, FileWarning, FileX2, HandCoins, Handshake, Hourglass, MailCheck, Plus, ReceiptText,
   Scale, Send, ShieldCheck, ThumbsDown, ThumbsUp, TrendingUp, UserRoundSearch, Wallet, type LucideIcon,
 } from "lucide-react";
 import { crmGozetimler } from "@/lib/db/schema";
 import { bugun, GOZETIM_BILDIRIM, GOZETIM_GORUNME, gozetimAdi, gunFarki, paraTam } from "@/lib/crm/hesap";
 import { gozetimTeklifleri } from "@/lib/crm/gozetim";
+import { bekleyenIptal } from "@/lib/crm/iptal";
 import { gozetimGorevleri } from "@/lib/crm/gozetim-gorev";
 import { TEKLIF_TURLERI } from "@/lib/crm/teklif";
 import { teklifSatirlari } from "@/lib/crm/teklif-veri";
@@ -25,7 +26,7 @@ const gorevSatiri = (g: Gorev, i: number) => (
 
 export default async function CrmPanel() {
   await oturumGerekli();
-  const [cariler, isler, gozetimler, aylar, faturasiz, teklifler, sertifika, gidecekFatura, itiraz, hatirlatma, yaklasan, gozetimTeklifi] = await Promise.all([
+  const [cariler, isler, gozetimler, aylar, faturasiz, teklifler, sertifika, gidecekFatura, itiraz, hatirlatma, yaklasan, gozetimTeklifi, iptal] = await Promise.all([
     cariSatirlari(),
     isSatirlari(),
     gozetimListesi(ne(crmGozetimler.durum, "tamamlandi")),
@@ -38,6 +39,7 @@ export default async function CrmPanel() {
     bekleyenHatirlatma(),
     gozetimGorevleri(),
     gozetimTeklifleri(),
+    bekleyenIptal(),
   ]);
   const gun = bugun();
   const musteriler = cariler.filter((c) => c.tip === "musteri");
@@ -88,6 +90,7 @@ export default async function CrmPanel() {
     ...sertifika.map((x) => ({ href: `/crm/gonder/sertifika/${x.id}`, ad: "Sertifikaları müşteriye gönderin", alt: `${x.unvan} · ${x.standartlar.join(", ")}${x.kalan ? ` · ${x.kalan} belge daha bekleniyor` : ""}`, ikon: MailCheck, renk: "teal" })),
     ...gidecekFatura.map((x) => ({ href: `/crm/faturalar/${x.id}`, ad: "Faturayı müşteriye gönderin", alt: [x.unvan, x.no].filter(Boolean).join(" · "), ikon: Send, renk: "mor" })),
     ...(hatirlatma ? [{ href: "/crm/odemeler", ad: "Cuma ödeme hatırlatmasını gönderin", alt: `${hatirlatma} firmanın vadesi geçmiş faturası var`, ikon: AlarmClock, renk: "turuncu" }] : []),
+    ...(iptal ? [{ href: "/crm/iptaller", ad: "Sertifika iptal bildirimlerini inceleyin", alt: `${iptal} firmanın sertifika süresi doldu, işlemi tamamlanmadı`, ikon: FileX2, renk: "kirmizi" }] : []),
     ...yanitli,
     ...faturasiz.map((f) => ({ href: `/crm/faturalar/yeni?cari=${f.id}`, ad: "Faturayı kesin", alt: `${f.unvan} · ${f.konular.join(", ")}`, ikon: ReceiptText, renk: "mor" })),
     ...acik.map((i) => ({ href: `/crm/isler/${i.id}`, ad: i.tedarikci ? "Belge bekleniyor" : "Tedarikçi seçin", alt: `${i.musteri} · ${i.standart}`, ikon: i.tedarikci ? Hourglass : UserRoundSearch, renk: i.tedarikci ? "sari" : "mavi" })),

@@ -31,11 +31,13 @@ export type UygunGozetim = { id: number; bitis: string | null; standart: string;
 export async function uygunGozetimler(musteriId: number, teklifId?: number): Promise<UygunGozetim[]> {
   const [liste, teklifler] = await Promise.all([gozetimListesi(and(eq(crmIsler.musteriId, musteriId), ne(crmGozetimler.durum, "tamamlandi"))), gozetimTeklifleri()]);
   const gorulen = new Set<number>();
-  return liste
-    .filter(({ is }) => !gorulen.has(is.id) && gorulen.add(is.id))
+  const siradakiler = liste.filter(({ is }) => !gorulen.has(is.id) && gorulen.add(is.id));
+  // Kapsamı farklı iki belge aynı standarttan olabilir; yazıda belge numarasıyla ayrılır.
+  const ad = (is: Is) => (is.belgeNo && siradakiler.some((x) => x.is.id !== is.id && x.is.standart === is.standart && x.is.akreditasyon === is.akreditasyon) ? `${is.standart} (${is.belgeNo})` : is.standart);
+  return siradakiler
     .filter(({ g, is }) => !dogrudanTedarikci(is) && g.durum !== "onaylandi" && (teklifler.get(g.id)?.id ?? teklifId) === teklifId)
     .map(({ g, is }) => ({
-      id: g.id, bitis: is.gecerlilikTarihi, standart: is.standart, akreditasyon: is.akreditasyon, islem: gozetimAdi(g), tarih: g.planlananTarih, tedarikciId: is.tedarikciId,
+      id: g.id, bitis: is.gecerlilikTarihi, standart: ad(is), akreditasyon: is.akreditasyon, islem: gozetimAdi(g), tarih: g.planlananTarih, tedarikciId: is.tedarikciId,
       alis: dbKurus(is.alisFiyati), satis: dbKurus(is.satisFiyati),
       anlasilan: /toplam yıllık gözetim bedeli: (.+)/.exec(is.notlar ?? "")?.[1].trim() ?? "",
     }));

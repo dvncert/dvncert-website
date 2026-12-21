@@ -28,6 +28,7 @@ export const ALANLAR = {
   odemeRicasi: ["Ödeme hatırlatması", "Ödemenizi bildirim tarihinden itibaren 15 takvim günü içinde tamamlamanızı rica ederiz."],
   gozetimTarihi: ["En yakın gözetim ya da yenileme tarihi", "15.12.2027"],
   sertifikaBitis: ["Sertifikanın son günü", "15.12.2027"],
+  iptalTarihi: ["İptal tarihi (gönderim günü)", "17.12.2027"],
   kalanGun: ["Sertifikanın bitişine kalan süre", "7 gün"],
   yanitCagrisi: ["Yazının durumuna göre çağrı", "17.11.2027 tarihli ve GZT-27-001 sayılı gözetim bildirimimize henüz yanıtınız ulaşmadı. Belgelendirmenin kesintisiz devam edebilmesi için bildirimi aşağıdaki bağlantıdan yanıtlamanızı rica ederiz."],
   hizmet: ["Hizmet", "ISO 9001:2015 UAF belgelendirme"],
@@ -159,7 +160,17 @@ export const YAZILAR = {
     satirlar: [FIRMA, ["ISO 9001:2015", "Geçerlilik sonu 15.12.2027"], ["Bildirim no", "GZT-27-001"]],
     dugme: GOZETIM_DUGMESI,
     konu: "Sertifika geçerlilik süresi {sertifikaBitis} tarihinde doluyor | {firma}",
-    metin: "Sayın {yetkili},\n\n{firma} adına düzenlenen {standart} belgelendirmesinin geçerlilik süresi {sertifikaBitis} tarihinde dolacaktır. Kalan süre: {kalanGun}.\n\n{yanitCagrisi}\n\nGerekli işlemler bu tarihe kadar tamamlanmazsa üç aylık askı süresi başlar ve belge sorgulamalarında \"Askıda\" durumu görülebilir.\n\nÖdemenizi yaptıysanız dekontu bu e-postayı yanıtlayarak iletmenizi rica ederiz.\n\nSaygılarımızla,\nDVN CERT Belgelendirme",
+    metin: "Sayın {yetkili},\n\n{firma} adına düzenlenen {standart} belgelendirmesinin geçerlilik süresi {sertifikaBitis} tarihinde dolacaktır. Kalan süre: {kalanGun}.\n\n{yanitCagrisi}\n\nGerekli işlemler bu tarihe kadar tamamlanmazsa sertifikalar iptal edilir ve belge sorgulamalarında geçerli görünmez.\n\nÖdemenizi yaptıysanız dekontu bu e-postayı yanıtlayarak iletmenizi rica ederiz.\n\nSaygılarımızla,\nDVN CERT Belgelendirme",
+  },
+  iptal: {
+    ad: "Sertifika iptal bildirimi",
+    baslik: "Sertifika İptal Bildirimi",
+    kime: "musteri",
+    zaman: "Süresi dolan sertifika 2 gün sonra listeye girer; İptal Bildirimleri sayfasından siz gönderirsiniz",
+    alanlar: ["yetkili", "firma", "sertifikaBitis", "iptalTarihi"],
+    satirlar: [["ISO 9001:2015 · UAF", "Belge no Q-261216-001\nGeçerlilik sonu 15.12.2027"]],
+    konu: "Sertifika İptal Bildirimi | {firma}",
+    metin: "Sayın {yetkili},\n\n{firma} adına düzenlenen ve aşağıda bilgileri yer alan sertifikaların geçerlilik süresi {sertifikaBitis} tarihinde dolmuştur. Gerekli gözetim veya yenileme işlemleri bu süre içinde tamamlanmamıştır.\n\nBu nedenle sertifikalarınız {iptalTarihi} itibarıyla iptal edilmiştir. Belge sorgulamalarında \"Geçerliliğini Yitirmiştir\" ibaresi görüntülenecektir.\n\nBu tarihten itibaren sertifikaların, belgelendirme markasının ve logoların internet sitesi, teklif, ihale dosyası, ambalaj ve tanıtım malzemeleri dahil hiçbir yerde kullanılmaması gerekmektedir.\n\nYeniden belgelendirme talebinizi veya itirazınızı bu e-postayı yanıtlayarak iletebilirsiniz.\n\nSaygılarımızla,\nDVN CERT Belgelendirme",
   },
   basim: {
     ad: "Belge basım talebi",
@@ -314,6 +325,10 @@ export const ihtarOzeti = (l: AcikFatura[], sonTarih: string, sertifikalar: stri
   ["Son ödeme tarihi", tarihYaz(sonTarih)],
   ["Sertifikalar", sertifikalar.join("\n")],
 ];
+
+export type IptalBelgesi = { isId: number; standart: string; akreditasyon: string; belgeNo: string | null; bitis: string };
+export const iptalOzeti = (l: IptalBelgesi[]): [string, string][] => l.map((b) => [[b.standart, b.akreditasyon].filter(Boolean).join(" · "), [b.belgeNo && `Belge no ${b.belgeNo}`, `Geçerlilik sonu ${tarihYaz(b.bitis)}`].filter(Boolean).join("\n")]);
+export const iptalDegerleri = (l: IptalBelgesi[], firma: string, yetkili: string, gun: string): Degerler => ({ firma, yetkili, iptalTarihi: tarihYaz(gun), sertifikaBitis: [...new Set(l.map((b) => b.bitis))].sort().map(tarihYaz).join(" ve ") });
 
 /** WhatsApp mesajındaki fatura satırları. */
 export const faturaListesi = (l: AcikFatura[]) => l.map((f) => `${f.no ?? "Numarasız fatura"}: ${paraYaz(f.kalan)}, vade ${tarihYaz(f.vade)}`).join("\n");

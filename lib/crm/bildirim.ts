@@ -12,7 +12,7 @@ import { bankaSatirlari } from "./banka";
 import { EKSTRE_DUGMESI, EKSTRE_NOTU, ekstreOzeti } from "./ekstre";
 import { ekstrePdf, ekstrePdfAdi } from "./ekstre-pdf";
 import { evrakIcerigi, muhatap } from "./veri";
-import { type AcikFatura, basimMetni, basimOzeti, type Degerler, faturaOzeti, ihtarOzeti, odemeOzeti, ornekDegerler, type Yazi, yaziDoldur, type YaziKodu, YAZILAR, yaziTanimi } from "./yazilar";
+import { type AcikFatura, basimMetni, basimOzeti, type Degerler, faturaOzeti, ihtarOzeti, type IptalBelgesi, iptalOzeti, odemeOzeti, ornekDegerler, type Yazi, yaziDoldur, type YaziKodu, YAZILAR, yaziTanimi } from "./yazilar";
 import { bildirimOzeti, TEKLIF_EPOSTA_DUGMESI, TEKLIF_EPOSTA_NOTU, TEKLIF_TURLERI, teklifBasligi, teklifHesapla, teklifOzeti, type TeklifTuru } from "./teklif";
 import { waDoldur } from "./whatsapp";
 import { teklifPdf, teklifPdfAdi } from "./teklif-pdf";
@@ -111,6 +111,15 @@ export async function ekstreGonder(m: Mutabakat, cari: Cari, p: Gonderim): Promi
 export const odemeHatirlat = async (cari: Cari, faturalar: AcikFatura[], p: Gonderim) => yaziGonder("odeme", cari, p, { baslik: YAZILAR.odeme.baslik, satirlar: odemeOzeti(faturalar), banka: await bankamiz() });
 
 export const ihtarGonder = async (cari: Cari, faturalar: AcikFatura[], sonTarih: string, sertifikalar: string[], p: Gonderim) => yaziGonder("ihtar", cari, p, { baslik: YAZILAR.ihtar.baslik, satirlar: ihtarOzeti(faturalar, sonTarih, sertifikalar), banka: await bankamiz() });
+
+/** Tek e-posta gider; iptal listesi belge bazında takip edildiği için kayıt her belgeye yazılır. */
+export async function iptalBildir(cari: Cari, belgeler: IptalBelgesi[], p: Gonderim): Promise<boolean> {
+  const konu = p.deneme ? `[Test] ${p.konu}` : p.konu;
+  const saglayiciId = await epostaGonder({ alici: p.alici, konu, baslik: YAZILAR.iptal.baslik, paragraflar: paragraflaraBol(p.metin), satirlar: iptalOzeti(belgeler) });
+  const kayit = { cariId: cari.id, alici: p.alici, konu, basarili: saglayiciId !== null, saglayiciId };
+  await db.insert(crmBildirimler).values(p.deneme ? [{ tur: "deneme", ...kayit }] : belgeler.map((b) => ({ tur: "iptal", isId: b.isId, ...kayit })));
+  return saglayiciId !== null;
+}
 
 /** Cuma sabahı ekibe: hatırlatmalar hazır, gönderim onay bekliyor. */
 export async function odemeOzetBildir(liste: { cari: Cari; faturalar: AcikFatura[]; toplam: number }[]): Promise<boolean> {

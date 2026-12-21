@@ -157,7 +157,8 @@ export async function teklifGonder(fd: FormData) {
   if (!paylas) {
     const g = gonderimOku(fd, (await crmAyarlari()).denemeEposta);
     if (typeof g === "string") don(geri, g);
-    if (!(await teklifBildir(k.t, k.musteri, g))) don(geri, "gonderilemedi");
+    // Yeniden gönderilen yazı yeni gönderim sayılır; eski askı koşulu ekte yer almaz.
+    if (!(await teklifBildir({ ...k.t, gonderimTarihi: null }, k.musteri, g))) don(geri, "gonderilemedi");
     if (g.deneme) don(geri, "deneme");
     // Kartta adres yoksa yazılan adres, yazışılan kişinin (danışman varsa danışmanın) kartına kaydedilir.
     if (k.t.tur === "gozetim") await db.update(crmCariler).set({ email: g.alici, guncellenme: new Date() }).where(and(eq(crmCariler.id, k.musteri.danismanId ?? k.musteri.id), or(isNull(crmCariler.email), eq(crmCariler.email, ""))));

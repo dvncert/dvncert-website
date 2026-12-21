@@ -8,11 +8,12 @@ import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { crmBildirimler, crmEvraklar, crmIsler, crmMutabakatlar } from "@/lib/db/schema";
 import { crmAyarlari, yaziSablonuYaz } from "@/lib/crm/ayarlar";
-import { ekstreGonder, type Gonderim, ihtarGonder, odemeHatirlat, sertifikaMusteriyeGonder, yaziTestGonder } from "@/lib/crm/bildirim";
+import { ekstreGonder, type Gonderim, ihtarGonder, iptalBildir, odemeHatirlat, sertifikaMusteriyeGonder, yaziTestGonder } from "@/lib/crm/bildirim";
 import { cariEkstresi, cariGetir, gecerliSertifikalar, gonderimOku, gunBasi, odemesiGecikenler, sertifikalar } from "@/lib/crm/gonderim";
 import { bugun, epostaListesi, tarihGecerli, tarihYaz } from "@/lib/crm/hesap";
+import { iptalAdaylari } from "@/lib/crm/iptal";
 import { muhatap } from "@/lib/crm/veri";
-import { bilinmeyenAlanlar, odemeDegerleri, YAZILAR, yaziDoldur, type YaziKodu } from "@/lib/crm/yazilar";
+import { bilinmeyenAlanlar, iptalDegerleri, odemeDegerleri, YAZILAR, yaziDoldur, type YaziKodu } from "@/lib/crm/yazilar";
 import { yetkiKontrol } from "@/lib/crm/yetki";
 
 function don(yol: string, kod: string): never {
@@ -113,6 +114,34 @@ export async function odemeHatirlatmalariGonder(fd: FormData) {
     if (await (belgeler ? ihtarGonder(x.cari, x.faturalar, sonTarih, belgeler.get(x.cari.id) ?? [], g) : odemeHatirlat(x.cari, x.faturalar, g))) giden++;
   }
   don(geri, !giden ? "gonderilemedi" : giden < kalan.length ? "odemekismi" : deneme ? "denemegitti" : ihtar ? "ihtargitti" : "odemegitti");
+}
+
+// ============ SERTİFİKA İPTALİ ============
+/** Seçilen firmalara ayrı ayrı gider; liste gönderim anında yeniden okunur. Aynı gün ikinci kez gönderilmez. */
+export async function iptalBildirimleriGonder(fd: FormData) {
+  await yetkiKontrol();
+  const geri = "/crm/iptaller";
+  const konu = s(fd, "konu").slice(0, 200).replace(/\s+/g, " "), metin = s(fd, "metin").slice(0, 4000);
+  if (!konu || !metin) don(geri, "epostametin");
+  if (bilinmeyenAlanlar("iptal", { konu, metin }).length) don(geri, "yazialan");
+  const deneme = fd.get("deneme") === "1";
+  const idler = deneme ? [Number(fd.get("onizlenen"))] : secilenIdler(fd, "cari");
+  const liste = (await iptalAdaylari()).filter((x) => idler.includes(x.cari.id));
+  if (!liste.length) don(geri, "odemesec");
+  const { denemeEposta } = await crmAyarlari();
+  const gidecek = liste.map((x) => ({ ...x, alici: epostaListesi(deneme ? denemeEposta : s(fd, `alici-${x.cari.id}`)) }));
+  if (gidecek.some((x) => x.alici?.length !== 1)) don(geri, "odemealici");
+  const kalan = gidecek.filter((x) => deneme || !x.son || x.son.olusturulma < gunBasi(bugun()));
+  if (!kalan.length) don(geri, "iptalbugun");
+  let giden = 0;
+  for (const [i, x] of kalan.entries()) {
+    // Resend saniyede iki isteğe izin verir.
+    if (i) await new Promise((r) => setTimeout(r, 600));
+    const m = await muhatap(x.cari);
+    const y = yaziDoldur({ konu, metin }, iptalDegerleri(x.belgeler, x.cari.unvan, m.yetkili, bugun()), Boolean(m.danisman));
+    if (await iptalBildir(x.cari, x.belgeler, { alici: x.alici![0], cc: [], ...y, deneme })) giden++;
+  }
+  don(geri, !giden ? "gonderilemedi" : giden < kalan.length ? "odemekismi" : deneme ? "denemegitti" : "iptalgitti");
 }
 
 // ============ E-POSTA YAZILARI ============

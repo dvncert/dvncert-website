@@ -1,11 +1,12 @@
-import { gozetimOdemeMetni, ayEkle, bugun, gunFarki, tarihYaz } from "./hesap";
+import { gozetimOdemeMetni, ayEkle, bugun, tarihYaz } from "./hesap";
 import type { TeklifKalemi } from "./teklif";
 
 type Belge = Pick<TeklifKalemi, "ad" | "belgeBitis" | "islem">;
 type Kayit = { tur: string; kalemler: Belge[] };
 
 // Ay sonunda karşılık gelen gün yoksa hedef ayın son gününü kullan.
-function askiSonu(bitis: string) {
+/** Süresi dolan belge için aynı yazının yanıtlanabildiği son gün; sonrasında yeniden başvuru gerekir. */
+function basvuruSonu(bitis: string) {
   const ay = ayEkle(bitis.slice(0, 7), 3);
   const [y, m] = ay.split("-").map(Number);
   const gun = Math.min(Number(bitis.slice(8)), new Date(Date.UTC(y, m, 0)).getUTCDate());
@@ -13,7 +14,7 @@ function askiSonu(bitis: string) {
 }
 
 export function sadeceBilgi(t: Kayit, gun = bugun()) {
-  return t.tur === "gozetim" && t.kalemler.some(k => !k.belgeBitis || gun > askiSonu(k.belgeBitis));
+  return t.tur === "gozetim" && t.kalemler.some(k => !k.belgeBitis || gun > basvuruSonu(k.belgeBitis));
 }
 
 export const GOZETIM_DUGMESI = "Gözetim bildirimini incele ve yanıtla";
@@ -27,7 +28,7 @@ export function gozetimMetni(t: Kayit & { tarih: string }, firma: string, danism
     adlar.push(k.ad);
     gruplar.set(bitis, adlar);
   }
-  const kapali = t.kalemler.every(k => k.belgeBitis && gun > askiSonu(k.belgeBitis));
+  const kapali = t.kalemler.every(k => k.belgeBitis && gun > basvuruSonu(k.belgeBitis));
   const bilgi = sadeceBilgi(t, gun);
   const yenileme = t.kalemler.every(k => k.islem === "Belge yenileme");
   const islem = yenileme ? "belge yenileme" : t.kalemler.some(k => k.islem === "Belge yenileme") ? "gözetim ve yenileme" : "yıllık gözetim";
@@ -40,16 +41,13 @@ export function gozetimMetni(t: Kayit & { tarih: string }, firma: string, danism
       bolumler.push(ad + "\nGeçerlilik tarihini teyit etmek için lütfen bizimle iletişime geçin.");
       continue;
     }
-    const son = askiSonu(bitis);
     const giris = ad + "\nGeçerlilik sonu " + tarihYaz(bitis) + "\n\n";
-    if (gun > son) {
-      bolumler.push(giris + "Üç aylık askı süresi " + tarihYaz(son) + " tarihinde tamamlanmıştır. Belgelendirme süreci sona ermiş olup belge sorgulama sisteminde ilgili kayıtlar “Geçerliliğini Yitirmiştir” olarak görünmektedir. Sürece yeniden başlamak için yeniden belgelendirme başvurusu yapılması gerekmektedir.");
+    if (gun > basvuruSonu(bitis)) {
+      bolumler.push(giris + "Geçerlilik süresi dolmuş ve belgelendirme süreci sona ermiştir. Belge sorgulama sisteminde ilgili kayıtlar “Geçerliliğini Yitirmiştir” olarak görünmektedir. Sürece yeniden başlamak için yeniden belgelendirme başvurusu yapılması gerekmektedir.");
     } else if (gun > bitis) {
-      const kalan = gunFarki(gun, son);
-      bolumler.push(giris + "Üç aylık askı süresi " + tarihYaz(son) + " tarihinde sona erecektir. " + (kalan ? "Sürenin dolmasına " + kalan + " gün kaldı." : "Bugün son gündür.") +
-        " Ödeme süresinde yapılır ve askı süresi sona ermeden gerekli " + islem + " işlemleri tamamlanırsa belgelendirme süreci " + tarihYaz(bitis) + " tarihinden itibaren mevcut döngü korunarak devam edecektir.\n\nAskı süresince belge sorgulamalarında “Askıda” durumu görülebilir. Bu süre içinde işlemler tamamlanmazsa ilgili belgeler geçerliliğini yitirecektir.");
+      bolumler.push(giris + "Geçerlilik süresi dolmuştur. Belgelendirmeye devam etmek istiyorsanız bildirimi onaylamanız, ödemeyi yapmanız ve gerekli " + islem + " işlemlerini gecikmeden tamamlamanız gerekmektedir. İşlemleri tamamlanmayan belgeler iptal edilir.");
     } else {
-      bolumler.push(giris + "Ödeme yapılıp gerekli " + islem + " işlemleri süresinde tamamlandığında belgelendirme kesintisiz devam edecektir.");
+      bolumler.push(giris + "Ödeme yapılıp gerekli " + islem + " işlemleri süresinde tamamlandığında belgelendirme kesintisiz devam edecektir. Bu tarihe kadar tamamlanmazsa belge iptal edilir.");
     }
   }
   const kapanis = [

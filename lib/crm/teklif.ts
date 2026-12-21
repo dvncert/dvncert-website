@@ -331,7 +331,10 @@ export const ESKI_GOZETIM_NOTLARI = [
     "Adres, kapsam veya çalışan sayısındaki değişiklikleri onay öncesinde bildirmenizi rica ederiz. Bu değişiklikler hizmet bedelini etkileyebilir.",
 ];
 
-export const ODEME_SURECI = "Geçerlilik süresi sona erdiğinde ödeme hâlâ yapılmamışsa sertifikanız üç ay askıda kalır. Bu sürede ödeme yaparsanız yeni dönem, önceki geçerlilik süresinin bittiği tarihten başlar. Geç ödeme süreyi uzatmaz. Üç ay sonunda ödeme hâlâ yapılmamışsa sertifika iptal edilir. Müşterileriniz belge sorgulamasında “Askıda” veya “İptal” durumunu görebilir.";
+/** Bu andan önce gönderilen gözetim yazıları üç aylık askı süresi tanıyordu; PDF'leri müşterideki nüshayla aynı kalır. */
+export const ASKI_KALKTI = new Date("2026-12-21T14:56:00Z");
+
+export const ODEME_SURECI = "Ödeme ve gerekli işlemler geçerlilik süresinin sona erdiği tarihe kadar tamamlanmalıdır. Tamamlanmazsa sertifikanız iptal edilir ve belge sorgulamalarında geçerli görünmez.";
 
 export function belgeTakvimi(k: TeklifKalemi, gun = bugun()) {
   const bitis = k.belgeBitis;

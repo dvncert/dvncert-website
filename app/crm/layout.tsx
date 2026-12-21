@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { signOut } from "@/auth";
+import { bekleyenIptal } from "@/lib/crm/iptal";
 import { menuSayilari } from "@/lib/crm/veri";
 import { oturumGerekli } from "@/lib/crm/yetki";
 import Bildirim from "./_Bildirim";
@@ -31,7 +32,7 @@ export default async function CrmLayout({ children }: { children: React.ReactNod
         email={kullanici.email ?? ""}
         selam={selamla()}
         tarih={tarih}
-        sayilar={await menuSayilari()}
+        sayilar={await Promise.all([menuSayilari(), bekleyenIptal()]).then(([s, iptal]) => ({ ...s, iptal }))}
         cikis={async () => {
           "use server";
           await signOut({ redirectTo: "/admin/giris?hedef=/crm" });

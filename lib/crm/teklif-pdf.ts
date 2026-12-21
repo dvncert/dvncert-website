@@ -6,7 +6,7 @@ import { crmAyarlari } from "./ayarlar";
 import { BANKA_BASLIGI, bankaSatirlari } from "./banka";
 import { gozetimVadesi, paraYaz, tarihYaz } from "./hesap";
 import { kaseImza } from "./kase";
-import { ESKI_GOZETIM_NOTLARI, belgeTakvimi, AKREDITESIZ, BIRIMLER, SUREC, teklifBasligi, teklifHesapla, type TeklifTuru } from "./teklif";
+import { ASKI_KALKTI, ESKI_GOZETIM_NOTLARI, belgeTakvimi, AKREDITESIZ, BIRIMLER, SUREC, teklifBasligi, teklifHesapla, type TeklifTuru } from "./teklif";
 import type { Cari, Teklif } from "./teklif-veri";
 import { gunEkle } from "./veri";
 
@@ -178,7 +178,9 @@ function ciz(t: Teklif, musteri: Cari, kase: Awaited<ReturnType<typeof kaseImza>
       }
       y += 6 + 10 * sik;
     }
-    madde(3, "Sertifikanın geçerliliği", "Geçerlilik süresi sona erdiğinde ödeme hâlâ yapılmamışsa sertifika üç ay süreyle askıya alınır. Bu süre içinde ödeme yapılırsa yeni dönem, önceki geçerlilik süresinin sona erdiği tarihten itibaren hesaplanır. Üç ayın sonunda ödeme yapılmamışsa sertifika iptal edilir. Belge sorgulamalarında ilgili dönemde “Askıda” veya “İptal” durumu görüntülenir.");
+    madde(3, "Sertifikanın geçerliliği", t.gonderimTarihi && t.gonderimTarihi < ASKI_KALKTI
+      ? "Geçerlilik süresi sona erdiğinde ödeme hâlâ yapılmamışsa sertifika üç ay süreyle askıya alınır. Bu süre içinde ödeme yapılırsa yeni dönem, önceki geçerlilik süresinin sona erdiği tarihten itibaren hesaplanır. Üç ayın sonunda ödeme yapılmamışsa sertifika iptal edilir. Belge sorgulamalarında ilgili dönemde “Askıda” veya “İptal” durumu görüntülenir."
+      : "Ödeme ve gerekli işlemler, geçerlilik süresinin sona erdiği tarihe kadar tamamlanmalıdır. Bu tarihe kadar tamamlanmayan sertifikalar iptal edilir ve belge sorgulamalarında geçerli görünmez.");
     const notlar = (t.sartlar ?? "").split("\n").map(x => x.trim()).filter(x => x && !ESKI_GOZETIM_NOTLARI.includes(x));
     const imza = t.durum === "onaylandi" ? onay : "Ad soyad, tarih, kaşe ve imza";
     const kaseBoy = 65;

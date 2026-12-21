@@ -5,11 +5,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  AlarmClock, Award, Building2, CalendarClock, ChevronsLeft, ChevronsRight, ExternalLink, FileSignature, Handshake, LayoutDashboard,
+  AlarmClock, Award, Building2, CalendarClock, ChevronsLeft, FileX2, ChevronsRight, ExternalLink, FileSignature, Handshake, LayoutDashboard,
   LogOut, Menu as MenuIkon, ReceiptText, RefreshCw, Search, Settings2, Tags, UserRoundCheck, Wallet, type LucideIcon,
 } from "lucide-react";
 
-type Oge = { href: string; ad: string; ikon: LucideIcon; sayi?: "gozetim" | "acik" | "teklif" | "yazi" };
+type Oge = { href: string; ad: string; ikon: LucideIcon; sayi?: "gozetim" | "acik" | "teklif" | "yazi" | "iptal" };
 const MENU: { baslik?: string; ogeler: Oge[] }[] = [
   { ogeler: [{ href: "/crm", ad: "Ana Sayfa", ikon: LayoutDashboard }] },
   { baslik: "Satış", ogeler: [{ href: "/crm/basvurular", ad: "Web Başvuruları", ikon: Building2 }, { href: "/crm/teklifler", ad: "Teklifler", ikon: FileSignature, sayi: "teklif" }, { href: "/crm/gozetim-yazilari", ad: "Gözetim Yazıları", ikon: AlarmClock, sayi: "yazi" }] },
@@ -27,6 +27,7 @@ const MENU: { baslik?: string; ogeler: Oge[] }[] = [
     ogeler: [
       { href: "/crm/isler", ad: "İşler ve Belgeler", ikon: Award, sayi: "acik" },
       { href: "/crm/gozetimler", ad: "Gözetim Takibi", ikon: CalendarClock, sayi: "gozetim" },
+      { href: "/crm/iptaller", ad: "İptal Bildirimleri", ikon: FileX2, sayi: "iptal" },
     ],
   },
   { baslik: "Finans", ogeler: [{ href: "/crm/faturalar", ad: "Faturalar", ikon: ReceiptText }, { href: "/crm/odemeler", ad: "Ödeme Hatırlatma", ikon: AlarmClock }, { href: "/crm/cari", ad: "Cari ve Muhasebe", ikon: Wallet }, { href: "/crm/parasut", ad: "Paraşüt", ikon: RefreshCw }] },
@@ -105,7 +106,7 @@ export default function Kabuk({
   email: string;
   selam: string;
   tarih: string;
-  sayilar: { gozetim: number; acik: number; teklif: number; yazi: number };
+  sayilar: { gozetim: number; acik: number; teklif: number; yazi: number; iptal: number };
   cikis: () => Promise<void>;
   children: React.ReactNode;
 }) {
