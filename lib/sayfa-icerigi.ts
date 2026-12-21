@@ -8,9 +8,9 @@
  * ilgili public sayfada `sayfaIcerigiGetir(yol)` çağırıp varsayılana fallback yap.
  */
 
-import { unstable_cache } from "next/cache";
-import { eq, sql } from "drizzle-orm";
-import { db, dbHazir } from "./db";
+import { isNotNull } from "drizzle-orm";
+import { db } from "./db";
+import { onbellekli } from "./onbellek";
 import { sayfaBloklari, sayfaSeo } from "./db/schema";
 import { siteConfig } from "./site-config";
 import { isoIcerikler, type IsoIcerik, type IsoKart } from "./iso-icerik";
@@ -269,25 +269,17 @@ export const SAYFA_ICERIK: Record<string, SayfaIcerikTanim> = {
 
 // ---------- Erişim katmanı ----------
 
-async function _icerikGetir(yol: string): Promise<Record<string, string>> {
-  if (!dbHazir) return {};
-  try {
-    const rows = await db
-      .select({ anahtar: sayfaBloklari.anahtar, deger: sayfaBloklari.deger })
-      .from(sayfaBloklari)
-      .where(eq(sayfaBloklari.yol, yol));
-    return Object.fromEntries(rows.map((r) => [r.anahtar, r.deger]));
-  } catch (e) {
-    console.error("sayfa içeriği DB hatası:", e);
-    return {};
-  }
-}
+const sayfaIcerikleri = onbellekli<Record<string, Record<string, string>>>("sayfaIcerikleri", ["sayfa-icerik"], async () => {
+  const rows = await db.select({ yol: sayfaBloklari.yol, anahtar: sayfaBloklari.anahtar, deger: sayfaBloklari.deger }).from(sayfaBloklari);
+  const sonuc: Record<string, Record<string, string>> = {};
+  for (const r of rows) (sonuc[r.yol] ??= {})[r.anahtar] = r.deger;
+  return sonuc;
+}, () => ({}));
 
-/** 10 dk önbellekli; admin kaydedince updateTag('sayfa-icerik') ile temizleniyor. */
-export const sayfaIcerigiGetir = unstable_cache(_icerikGetir, ["sayfa-icerik-v1"], {
-  revalidate: 600,
-  tags: ["sayfa-icerik"],
-});
+/** Admin kaydedince updateTag('sayfa-icerik') ile temizlenir. */
+export async function sayfaIcerigiGetir(yol: string): Promise<Record<string, string>> {
+  return (await sayfaIcerikleri())[yol] ?? {};
+}
 
 /** Verilen sayfa + alan için: önce DB'deki override, yoksa kod'daki varsayılan. */
 export function alanDegeri(icerik: Record<string, string>, yol: string, anahtar: string): string {
@@ -451,31 +443,18 @@ export async function kariyerIcerikGetirDB(): Promise<KariyerIcerik> {
 
 // ---------- Sayfa kapak görseli (admin'den yüklenir) ----------
 
-async function _kapakGetir(yol: string): Promise<string | null> {
-  if (!dbHazir) return null;
-  try {
-    const row = (
-      await db
-        .select({ var: sql<boolean>`${sayfaSeo.kapakVeri} is not null`, guncellenme: sayfaSeo.guncellenme })
-        .from(sayfaSeo)
-        .where(eq(sayfaSeo.yol, yol))
-        .limit(1)
-    )[0];
-    if (!row?.var) return null;
-    const v = new Date(row.guncellenme).getTime();
-    return `/api/gorsel/sayfa-kapak/${encodeURIComponent(yol)}?v=${v}`;
-  } catch (e) {
-    console.error("sayfa kapak DB hatası:", e);
-    return null;
-  }
-}
+const sayfaKapaklari = onbellekli<Record<string, string>>("sayfaKapaklari", ["sayfa-kapak"], async () => {
+  const rows = await db
+    .select({ yol: sayfaSeo.yol, guncellenme: sayfaSeo.guncellenme })
+    .from(sayfaSeo)
+    .where(isNotNull(sayfaSeo.kapakVeri));
+  return Object.fromEntries(rows.map((r) => [r.yol, `/api/gorsel/sayfa-kapak/${encodeURIComponent(r.yol)}?v=${new Date(r.guncellenme).getTime()}`]));
+}, () => ({}));
 
 /**
  * Verilen sayfa için admin'den yüklenmiş kapak görselinin src'sini döner
- * (cache-buster query'li), yoksa null. 10 dk önbellekli; kaydedince
- * updateTag('sayfa-kapak') ile temizlenir.
+ * (cache-buster query'li), yoksa null. Kaydedince updateTag('sayfa-kapak') ile temizlenir.
  */
-export const sayfaKapakGetir = unstable_cache(_kapakGetir, ["sayfa-kapak-v1"], {
-  revalidate: 600,
-  tags: ["sayfa-kapak"],
-});
+export async function sayfaKapakGetir(yol: string): Promise<string | null> {
+  return (await sayfaKapaklari())[yol] ?? null;
+}

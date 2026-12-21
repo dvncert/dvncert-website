@@ -3,7 +3,8 @@ import Link from "next/link";
 import { asc, eq } from "drizzle-orm";
 import SayfaBaslik from "../components/SayfaBaslik";
 import KapakGorsel from "../components/KapakGorsel";
-import { db, dbHazir } from "@/lib/db";
+import { db } from "@/lib/db";
+import { onbellekli } from "@/lib/onbellek";
 import { sssSorulari } from "@/lib/db/schema";
 import { faqSchema, breadcrumbSchema, schemaScript } from "@/lib/seo-schemas";
 import { sssSorular as varsayilanSorular } from "@/lib/sss";
@@ -20,19 +21,14 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-async function sssGetir() {
-  if (!dbHazir) return varsayilanSorular;
-  try {
-    const rows = await db
-      .select({ soru: sssSorulari.soru, cevap: sssSorulari.cevap })
-      .from(sssSorulari)
-      .where(eq(sssSorulari.yayinda, true))
-      .orderBy(asc(sssSorulari.sira), asc(sssSorulari.id));
-    return rows.length > 0 ? rows : varsayilanSorular;
-  } catch {
-    return varsayilanSorular;
-  }
-}
+const sssGetir = onbellekli("sssGetir", ["sss"], async () => {
+  const rows = await db
+    .select({ soru: sssSorulari.soru, cevap: sssSorulari.cevap })
+    .from(sssSorulari)
+    .where(eq(sssSorulari.yayinda, true))
+    .orderBy(asc(sssSorulari.sira), asc(sssSorulari.id));
+  return rows.length > 0 ? rows : varsayilanSorular;
+}, () => varsayilanSorular);
 
 export default async function SSSSayfasi() {
   const sorular = await sssGetir();

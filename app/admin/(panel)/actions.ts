@@ -105,12 +105,14 @@ export async function duyuruKaydet(fd: FormData) {
   } else {
     await db.insert(duyurular).values({ ...temel, gorselVeri: gorselVeri ?? null });
   }
+  updateTag("duyurular");
   yenile("/duyurular", "/", "/admin/duyurular");
   redirect("/admin/duyurular");
 }
 export async function duyuruSil(fd: FormData) {
   await yetkiKontrol();
   await db.delete(duyurular).where(eq(duyurular.id, Number(s(fd, "id"))));
+  updateTag("duyurular");
   yenile("/duyurular", "/", "/admin/duyurular");
 }
 
@@ -140,12 +142,14 @@ export async function blogKaydet(fd: FormData) {
   } else {
     await db.insert(blogYazilari).values({ ...temel, gorselVeri: gorselVeri ?? null });
   }
+  updateTag("blog");
   yenile("/blog", "/admin/blog");
   redirect("/admin/blog");
 }
 export async function blogSil(fd: FormData) {
   await yetkiKontrol();
   await db.delete(blogYazilari).where(eq(blogYazilari.id, Number(s(fd, "id"))));
+  updateTag("blog");
   yenile("/blog", "/admin/blog");
 }
 
@@ -164,12 +168,14 @@ export async function yorumKaydet(fd: FormData) {
   };
   if (id) await db.update(yorumlar).set(veri).where(eq(yorumlar.id, Number(id)));
   else await db.insert(yorumlar).values(veri);
+  updateTag("yorumlar");
   yenile("/", "/admin/yorumlar");
   redirect("/admin/yorumlar");
 }
 export async function yorumSil(fd: FormData) {
   await yetkiKontrol();
   await db.delete(yorumlar).where(eq(yorumlar.id, Number(s(fd, "id"))));
+  updateTag("yorumlar");
   yenile("/", "/admin/yorumlar");
 }
 
@@ -200,12 +206,14 @@ export async function referansKaydet(fd: FormData) {
   } else {
     await db.insert(referanslar).values({ ...temel, logoVeri: logoVeri ?? null });
   }
+  updateTag("referanslar");
   yenile("/", "/admin/referanslar");
   redirect("/admin/referanslar");
 }
 export async function referansSil(fd: FormData) {
   await yetkiKontrol();
   await db.delete(referanslar).where(eq(referanslar.id, Number(s(fd, "id"))));
+  updateTag("referanslar");
   yenile("/", "/admin/referanslar");
 }
 
@@ -265,12 +273,14 @@ export async function etkinlikKaydet(fd: FormData) {
   } else {
     await db.insert(egitimEtkinlikleri).values({ ...temel, gorselVeri: gorselVeri ?? null });
   }
+  updateTag("etkinlikler");
   yenile("/etkinlikler", "/", "/admin/etkinlikler");
   redirect("/admin/etkinlikler");
 }
 export async function etkinlikSil(fd: FormData) {
   await yetkiKontrol();
   await db.delete(egitimEtkinlikleri).where(eq(egitimEtkinlikleri.id, Number(s(fd, "id"))));
+  updateTag("etkinlikler");
   yenile("/etkinlikler", "/", "/admin/etkinlikler");
 }
 
@@ -321,12 +331,14 @@ export async function ekipKaydet(fd: FormData) {
   } else {
     await db.insert(ekipUyeleri).values({ ...temel, fotoVeri: fotoVeri ?? null });
   }
+  updateTag("ekip");
   yenile("/ekibimiz", "/admin/ekip");
   redirect("/admin/ekip");
 }
 export async function ekipSil(fd: FormData) {
   await yetkiKontrol();
   await db.delete(ekipUyeleri).where(eq(ekipUyeleri.id, Number(s(fd, "id"))));
+  updateTag("ekip");
   yenile("/ekibimiz", "/admin/ekip");
 }
 
@@ -364,12 +376,14 @@ export async function logoKaydet(fd: FormData) {
       dosyaMime: dosya?.mime ?? null,
     });
   }
+  updateTag("logolar");
   yenile("/logolarimiz", "/admin/logolar");
   redirect("/admin/logolar");
 }
 export async function logoSil(fd: FormData) {
   await yetkiKontrol();
   await db.delete(logoDosyalari).where(eq(logoDosyalari.id, Number(s(fd, "id"))));
+  updateTag("logolar");
   yenile("/logolarimiz", "/admin/logolar");
 }
 
@@ -411,12 +425,14 @@ export async function dokumanKaydet(fd: FormData) {
       dosyaMime: dosya?.mime ?? null,
     });
   }
+  updateTag("dokumanlar");
   yenile("/dokumanlar", "/admin/dokumanlar");
   redirect("/admin/dokumanlar");
 }
 export async function dokumanSil(fd: FormData) {
   await yetkiKontrol();
   await db.delete(dokumanlar).where(eq(dokumanlar.id, Number(s(fd, "id"))));
+  updateTag("dokumanlar");
   yenile("/dokumanlar", "/admin/dokumanlar");
 }
 
@@ -474,6 +490,7 @@ export async function ozelSayfaKaydet(fd: FormData) {
   } else {
     await db.insert(ozelSayfalar).values(temel);
   }
+  updateTag("ozel-sayfalar");
   yenile(`/${slug}`, "/admin/sayfalar");
   redirect("/admin/sayfalar");
 }
@@ -484,6 +501,7 @@ export async function ozelSayfaSil(fd: FormData) {
   const id = Number(s(fd, "id"));
   const mevcut = (await db.select({ slug: ozelSayfalar.slug }).from(ozelSayfalar).where(eq(ozelSayfalar.id, id)).limit(1))[0];
   await db.delete(ozelSayfalar).where(eq(ozelSayfalar.id, id));
+  updateTag("ozel-sayfalar");
   if (mevcut) yenile(`/${mevcut.slug}`);
   yenile("/admin/sayfalar");
 }
@@ -567,12 +585,14 @@ export async function sssKaydet(fd: FormData) {
   };
   if (id) await db.update(sssSorulari).set(veri).where(eq(sssSorulari.id, Number(id)));
   else await db.insert(sssSorulari).values(veri);
+  updateTag("sss");
   yenile("/sss", "/admin/sss");
   redirect("/admin/sss");
 }
 export async function sssSil(fd: FormData) {
   await yetkiKontrol();
   await db.delete(sssSorulari).where(eq(sssSorulari.id, Number(s(fd, "id"))));
+  updateTag("sss");
   yenile("/sss", "/admin/sss");
 }
 

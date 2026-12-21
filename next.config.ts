@@ -22,6 +22,9 @@ const OZEL_ALAN_CSP = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
 
+  // İçerik önbelleğinin sürümü (lib/onbellek.ts): sync-content derlemede yazı ekleyebildiği için her yayın kendi önbelleğini kurar.
+  env: { ICERIK_SURUMU: process.env.VERCEL_DEPLOYMENT_ID ?? process.env.VERCEL_GIT_COMMIT_SHA ?? "yerel" },
+
   // Teklif PDF'i: pdfkit kendi veri dosyalarını okur; yazı tipi ve logo çalışma anında diskten alınır.
   serverExternalPackages: ["pdfkit"],
   outputFileTracingIncludes: { "/*": ["./lib/crm/yazi/*.ttf", "./public/logo.png"] },

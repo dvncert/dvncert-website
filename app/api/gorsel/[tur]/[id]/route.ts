@@ -8,7 +8,7 @@ import { duyurular, blogYazilari, referanslar, egitimEtkinlikleri, ekipUyeleri, 
  *
  * sayfa-seo / sayfa-kapak türleri için {id} yerine URL-encoded yol (örn. %2Fkariyer) gelir.
  */
-export async function GET(_req: Request, { params }: { params: Promise<{ tur: string; id: string }> }) {
+export async function GET(req: Request, { params }: { params: Promise<{ tur: string; id: string }> }) {
   const { tur, id } = await params;
 
   let veri: Buffer | null | undefined;
@@ -41,10 +41,13 @@ export async function GET(_req: Request, { params }: { params: Promise<{ tur: st
 
   if (!veri) return new Response("Bulunamadı", { status: 404 });
 
+  // Adresteki ?v= görsel değişince değişir; damgalı görsel Vercel'de bir ay, damgasız bir saat saklanır.
+  const surumlu = new URL(req.url).searchParams.has("v");
   return new Response(new Uint8Array(veri), {
     headers: {
       "Content-Type": "image/webp",
       "Cache-Control": "public, max-age=3600, must-revalidate",
+      "Vercel-CDN-Cache-Control": `max-age=${surumlu ? 30 * 86_400 : 3600}`,
     },
   });
 }

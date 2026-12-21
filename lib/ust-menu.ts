@@ -3,9 +3,9 @@
  * Aktif olanları sıraya göre döndürür. Hata olursa boş dizi.
  */
 
-import { unstable_cache } from "next/cache";
 import { asc, eq } from "drizzle-orm";
-import { db, dbHazir } from "./db";
+import { db } from "./db";
+import { onbellekli } from "./onbellek";
 import { ekstraMenuOgeleri } from "./db/schema";
 
 export type EkstraMenuOgesi = {
@@ -15,28 +15,15 @@ export type EkstraMenuOgesi = {
   yeniSekme: boolean;
 };
 
-async function _getir(): Promise<EkstraMenuOgesi[]> {
-  if (!dbHazir) return [];
-  try {
-    const rows = await db
-      .select({
-        id: ekstraMenuOgeleri.id,
-        baslik: ekstraMenuOgeleri.baslik,
-        href: ekstraMenuOgeleri.href,
-        yeniSekme: ekstraMenuOgeleri.yeniSekme,
-      })
-      .from(ekstraMenuOgeleri)
-      .where(eq(ekstraMenuOgeleri.aktif, true))
-      .orderBy(asc(ekstraMenuOgeleri.sira), asc(ekstraMenuOgeleri.id));
-    return rows;
-  } catch (e) {
-    console.error("ekstra menü öğeleri DB hatası:", e);
-    return [];
-  }
-}
-
-/** 10 dakika önbellekli; admin kaydedince updateTag("ust-menu") ile temizlenir. */
-export const ekstraMenuOgeleriGetir = unstable_cache(_getir, ["ust-menu-v1"], {
-  revalidate: 600,
-  tags: ["ust-menu"],
-});
+/** Admin kaydedince updateTag("ust-menu") ile temizlenir. */
+export const ekstraMenuOgeleriGetir = onbellekli<EkstraMenuOgesi[]>("ekstraMenuOgeleriGetir", ["ust-menu"], () =>
+  db
+    .select({
+      id: ekstraMenuOgeleri.id,
+      baslik: ekstraMenuOgeleri.baslik,
+      href: ekstraMenuOgeleri.href,
+      yeniSekme: ekstraMenuOgeleri.yeniSekme,
+    })
+    .from(ekstraMenuOgeleri)
+    .where(eq(ekstraMenuOgeleri.aktif, true))
+    .orderBy(asc(ekstraMenuOgeleri.sira), asc(ekstraMenuOgeleri.id)), () => []);

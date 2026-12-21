@@ -4,8 +4,9 @@
  * (statik fallback yok — etkinlikler tamamen admin tarafından yönetilir).
  */
 
-import { and, asc, desc, eq, gte, sql } from "drizzle-orm";
-import { db, dbHazir } from "./db";
+import { desc, eq, sql } from "drizzle-orm";
+import { db } from "./db";
+import { onbellekli } from "./onbellek";
 import { egitimEtkinlikleri as tbl } from "./db/schema";
 
 export type Etkinlik = {
@@ -75,46 +76,23 @@ function bicim(r: HamSatir): Etkinlik {
   };
 }
 
+const kayitlar = onbellekli<Etkinlik[]>("etkinlikler", ["etkinlikler"], async () =>
+  (await temelSorgu().where(eq(tbl.yayinda, true)).orderBy(desc(tbl.baslangic))).map(bicim), () => []);
+
 /** Tüm yayındaki etkinlikler — yeni başlangıç tarihi önce. */
 export async function etkinlikleriGetir(): Promise<Etkinlik[]> {
-  if (!dbHazir) return [];
-  try {
-    const rows = await temelSorgu()
-      .where(eq(tbl.yayinda, true))
-      .orderBy(desc(tbl.baslangic));
-    return rows.map(bicim);
-  } catch (e) {
-    console.error("etkinlikleriGetir DB hatası:", e);
-    return [];
-  }
+  // Önbellek tarihleri metin olarak saklar.
+  return (await kayitlar()).map((e) => ({ ...e, baslangic: new Date(e.baslangic), bitis: e.bitis && new Date(e.bitis) }));
 }
 
 /** Yaklaşan etkinlikler (başlangıç tarihi şu andan ileride), en yakın önce. */
 export async function yaklasanEtkinlikleriGetir(limit = 3): Promise<Etkinlik[]> {
-  if (!dbHazir) return [];
-  try {
-    const rows = await temelSorgu()
-      .where(and(eq(tbl.yayinda, true), gte(tbl.baslangic, new Date())))
-      .orderBy(asc(tbl.baslangic))
-      .limit(limit);
-    return rows.map(bicim);
-  } catch (e) {
-    console.error("yaklasanEtkinlikleriGetir DB hatası:", e);
-    return [];
-  }
+  const simdi = new Date();
+  return (await etkinlikleriGetir()).filter((e) => e.baslangic >= simdi).reverse().slice(0, limit);
 }
 
 export async function etkinlikDetay(slug: string): Promise<Etkinlik | undefined> {
-  if (!dbHazir) return undefined;
-  try {
-    const rows = await temelSorgu()
-      .where(and(eq(tbl.slug, slug), eq(tbl.yayinda, true)))
-      .limit(1);
-    return rows[0] ? bicim(rows[0]) : undefined;
-  } catch (e) {
-    console.error("etkinlikDetay DB hatası:", e);
-    return undefined;
-  }
+  return (await etkinlikleriGetir()).find((e) => e.slug === slug);
 }
 
 /** Etkinlik başlangıç tarihini Türkçe biçimle. */

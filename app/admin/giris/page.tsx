@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { AuthError } from "next-auth";
+import { AuthError, CredentialsSignin } from "next-auth";
 import { signIn } from "@/auth";
 import { AltBaglanti, Alan, Cerceve, Dugme, FORM, Kutu } from "./_Cerceve";
 
@@ -28,7 +28,8 @@ export default async function AdminGirisSayfasi({
       });
     } catch (error) {
       if (error instanceof AuthError) {
-        redirect(`/admin/giris?hata=1&hedef=${encodeURIComponent(hedef)}`);
+        // Şifre hatası CredentialsSignin'dir; diğerleri (ör. veritabanına ulaşılamaması) şifre hatası gibi gösterilmez.
+        redirect(`/admin/giris?hata=${error instanceof CredentialsSignin ? "1" : "sistem"}&hedef=${encodeURIComponent(hedef)}`);
       }
       throw error; // başarı yönlendirmesi (NEXT_REDIRECT) dahil diğer hatalar
     }
@@ -36,7 +37,7 @@ export default async function AdminGirisSayfasi({
 
   return (
     <Cerceve baslik="DVN Cert Yönetim" alt="Devam etmek için giriş yapın.">
-      {hata && <Kutu>E-posta veya şifre hatalı.</Kutu>}
+      {hata && <Kutu>{hata === "sistem" ? "Sisteme şu anda ulaşılamıyor. Şifrenizle ilgili bir sorun değildir; lütfen daha sonra yeniden deneyin." : "E-posta veya şifre hatalı."}</Kutu>}
       {sifre === "tamam" && !hata && <Kutu iyi>Şifreniz kaydedildi. Yeni şifrenizle giriş yapın.</Kutu>}
       <form action={girisYap} style={FORM}>
         <Alan etiket="E-posta" type="email" name="email" autoComplete="username" />

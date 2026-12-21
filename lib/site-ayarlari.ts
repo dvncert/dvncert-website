@@ -1,14 +1,14 @@
-import { unstable_cache } from "next/cache";
 import { inArray } from "drizzle-orm";
 import { db } from "@/lib/db";
+import { onbellekli } from "@/lib/onbellek";
 import { siteAyarlari } from "@/lib/db/schema";
 import { siteConfig } from "@/lib/site-config";
 
 /**
  * Admin panelden yönetilen "site_ayarlari" tablosu için yardımcılar.
  * Sosyal medya URL'leri DB'den okunur; tablo boşsa siteConfig.sosyal
- * fallback değerleri kullanılır. unstable_cache ile önbelleklidir;
- * admin kaydedince revalidateTag("site-ayarlari") ile anında temizlenir.
+ * fallback değerleri kullanılır. Önbelleklidir (lib/onbellek.ts);
+ * admin kaydedince updateTag("site-ayarlari") ile anında temizlenir.
  */
 
 export type SosyalKayit = {
@@ -25,31 +25,19 @@ export const SOSYAL_AYAR_ANAHTARLARI = [
   "sosyal.facebook",
 ] as const;
 
-async function _sosyalGetir(): Promise<SosyalKayit> {
-  try {
-    const satirlar = await db
-      .select({ anahtar: siteAyarlari.anahtar, deger: siteAyarlari.deger })
-      .from(siteAyarlari)
-      .where(inArray(siteAyarlari.anahtar, SOSYAL_AYAR_ANAHTARLARI as unknown as string[]));
-    const harita = new Map(satirlar.map((r) => [r.anahtar, r.deger]));
-    return {
-      linkedin: harita.get("sosyal.linkedin") || siteConfig.sosyal.linkedin || "",
-      instagram: harita.get("sosyal.instagram") || siteConfig.sosyal.instagram || "",
-      twitter: harita.get("sosyal.twitter") || siteConfig.sosyal.twitter || "",
-      facebook: harita.get("sosyal.facebook") || siteConfig.sosyal.facebook || "",
-    };
-  } catch {
-    return {
-      linkedin: siteConfig.sosyal.linkedin || "",
-      instagram: siteConfig.sosyal.instagram || "",
-      twitter: siteConfig.sosyal.twitter || "",
-      facebook: siteConfig.sosyal.facebook || "",
-    };
-  }
-}
-
-/** Sosyal medya URL'lerini önbellekli olarak getirir (10 dk + tag invalidation). */
-export const sosyalGetir = unstable_cache(_sosyalGetir, ["sosyal-ayarlari-v1"], {
-  revalidate: 600,
-  tags: ["site-ayarlari"],
+const sosyalKayit = (deger: (anahtar: string) => string | undefined): SosyalKayit => ({
+  linkedin: deger("sosyal.linkedin") || siteConfig.sosyal.linkedin || "",
+  instagram: deger("sosyal.instagram") || siteConfig.sosyal.instagram || "",
+  twitter: deger("sosyal.twitter") || siteConfig.sosyal.twitter || "",
+  facebook: deger("sosyal.facebook") || siteConfig.sosyal.facebook || "",
 });
+
+/** Sosyal medya URL'lerini önbellekli olarak getirir. */
+export const sosyalGetir = onbellekli("sosyalGetir", ["site-ayarlari"], async () => {
+  const satirlar = await db
+    .select({ anahtar: siteAyarlari.anahtar, deger: siteAyarlari.deger })
+    .from(siteAyarlari)
+    .where(inArray(siteAyarlari.anahtar, [...SOSYAL_AYAR_ANAHTARLARI]));
+  const harita = new Map(satirlar.map((r) => [r.anahtar, r.deger]));
+  return sosyalKayit((a) => harita.get(a));
+}, () => sosyalKayit(() => undefined));

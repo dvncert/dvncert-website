@@ -9,7 +9,8 @@
  */
 
 import { desc, eq, sql } from "drizzle-orm";
-import { db, dbHazir } from "./db";
+import { db } from "./db";
+import { onbellekli } from "./onbellek";
 import {
   duyurular as duyurularTbl,
   blogYazilari as blogTbl,
@@ -23,90 +24,78 @@ import { musteriYorumlari as yorumlarStatik, type MusteriYorumu } from "./yoruml
 import { referanslar as referanslarStatik, type Referans } from "./referanslar";
 
 // ---------- Duyurular ----------
-export async function duyurulariGetir(): Promise<Duyuru[]> {
-  if (!dbHazir) return duyurularStatik;
-  try {
-    // gorselVeri (bytea) çekilmez; yalnızca varlık bayrağı alınır.
-    const rows = await db
-      .select({
-        id: duyurularTbl.id,
-        slug: duyurularTbl.slug,
-        baslik: duyurularTbl.baslik,
-        tarih: duyurularTbl.tarih,
-        kategori: duyurularTbl.kategori,
-        ozet: duyurularTbl.ozet,
-        icerik: duyurularTbl.icerik,
-        gorsel: duyurularTbl.gorsel,
-        gorselAlt: duyurularTbl.gorselAlt,
-        ilgiliHizmetler: duyurularTbl.ilgiliHizmetler,
-        gorselVar: sql<boolean>`${duyurularTbl.gorselVeri} is not null`,
-        guncellenme: duyurularTbl.guncellenme,
-      })
-      .from(duyurularTbl)
-      .where(eq(duyurularTbl.yayinda, true))
-      .orderBy(desc(duyurularTbl.tarih));
-    return rows.map((r) => ({
-      slug: r.slug,
-      baslik: r.baslik,
-      tarih: r.tarih,
-      kategori: r.kategori,
-      ozet: r.ozet,
-      icerik: r.icerik,
-      gorsel: r.gorselVar ? `/api/gorsel/duyuru/${r.id}?v=${new Date(r.guncellenme).getTime()}` : r.gorsel ?? undefined,
-      gorselAlt: r.gorselAlt ?? undefined,
-      ilgiliHizmetler: r.ilgiliHizmetler ?? [],
-    }));
-  } catch (e) {
-    console.error("duyurulariGetir DB hatası, statik içeriğe düşülüyor:", e);
-    return duyurularStatik;
-  }
-}
+export const duyurulariGetir = onbellekli<Duyuru[]>("duyurulariGetir", ["duyurular"], async () => {
+  // gorselVeri (bytea) çekilmez; yalnızca varlık bayrağı alınır.
+  const rows = await db
+    .select({
+      id: duyurularTbl.id,
+      slug: duyurularTbl.slug,
+      baslik: duyurularTbl.baslik,
+      tarih: duyurularTbl.tarih,
+      kategori: duyurularTbl.kategori,
+      ozet: duyurularTbl.ozet,
+      icerik: duyurularTbl.icerik,
+      gorsel: duyurularTbl.gorsel,
+      gorselAlt: duyurularTbl.gorselAlt,
+      ilgiliHizmetler: duyurularTbl.ilgiliHizmetler,
+      gorselVar: sql<boolean>`${duyurularTbl.gorselVeri} is not null`,
+      guncellenme: duyurularTbl.guncellenme,
+    })
+    .from(duyurularTbl)
+    .where(eq(duyurularTbl.yayinda, true))
+    .orderBy(desc(duyurularTbl.tarih));
+  return rows.map((r) => ({
+    slug: r.slug,
+    baslik: r.baslik,
+    tarih: r.tarih,
+    kategori: r.kategori,
+    ozet: r.ozet,
+    icerik: r.icerik,
+    gorsel: r.gorselVar ? `/api/gorsel/duyuru/${r.id}?v=${new Date(r.guncellenme).getTime()}` : r.gorsel ?? undefined,
+    gorselAlt: r.gorselAlt ?? undefined,
+    ilgiliHizmetler: r.ilgiliHizmetler ?? [],
+  }));
+}, () => duyurularStatik);
 
 export async function duyuruDetay(slug: string): Promise<Duyuru | undefined> {
   return (await duyurulariGetir()).find((d) => d.slug === slug);
 }
 
 // ---------- Blog ----------
-export async function bloglariGetir(): Promise<BlogYazisi[]> {
-  if (!dbHazir) return blogStatik;
-  try {
-    const rows = await db
-      .select({
-        id: blogTbl.id,
-        slug: blogTbl.slug,
-        baslik: blogTbl.baslik,
-        ozet: blogTbl.ozet,
-        tarih: blogTbl.tarih,
-        kategori: blogTbl.kategori,
-        yazar: blogTbl.yazar,
-        gorsel: blogTbl.gorsel,
-        gorselAlt: blogTbl.gorselAlt,
-        icerik: blogTbl.icerik,
-        ilgiliHizmetler: blogTbl.ilgiliHizmetler,
-        gorselVar: sql<boolean>`${blogTbl.gorselVeri} is not null`,
-        guncellenme: blogTbl.guncellenme,
-      })
-      .from(blogTbl)
-      .where(eq(blogTbl.yayinda, true))
-      .orderBy(desc(blogTbl.tarih));
-    return rows.map((r) => ({
-      slug: r.slug,
-      baslik: r.baslik,
-      ozet: r.ozet,
-      tarih: r.tarih,
-      kategori: r.kategori,
-      yazar: r.yazar ?? undefined,
-      gorsel: r.gorselVar ? `/api/gorsel/blog/${r.id}?v=${new Date(r.guncellenme).getTime()}` : r.gorsel ?? undefined,
-      gorselAlt: r.gorselAlt ?? undefined,
-      icerik: r.icerik,
-      ilgiliHizmetler: r.ilgiliHizmetler ?? [],
-      guncellenme: new Date(r.guncellenme).toISOString().slice(0, 10),
-    }));
-  } catch (e) {
-    console.error("bloglariGetir DB hatası, statik içeriğe düşülüyor:", e);
-    return blogStatik;
-  }
-}
+export const bloglariGetir = onbellekli<BlogYazisi[]>("bloglariGetir", ["blog"], async () => {
+  const rows = await db
+    .select({
+      id: blogTbl.id,
+      slug: blogTbl.slug,
+      baslik: blogTbl.baslik,
+      ozet: blogTbl.ozet,
+      tarih: blogTbl.tarih,
+      kategori: blogTbl.kategori,
+      yazar: blogTbl.yazar,
+      gorsel: blogTbl.gorsel,
+      gorselAlt: blogTbl.gorselAlt,
+      icerik: blogTbl.icerik,
+      ilgiliHizmetler: blogTbl.ilgiliHizmetler,
+      gorselVar: sql<boolean>`${blogTbl.gorselVeri} is not null`,
+      guncellenme: blogTbl.guncellenme,
+    })
+    .from(blogTbl)
+    .where(eq(blogTbl.yayinda, true))
+    .orderBy(desc(blogTbl.tarih));
+  return rows.map((r) => ({
+    slug: r.slug,
+    baslik: r.baslik,
+    ozet: r.ozet,
+    tarih: r.tarih,
+    kategori: r.kategori,
+    yazar: r.yazar ?? undefined,
+    gorsel: r.gorselVar ? `/api/gorsel/blog/${r.id}?v=${new Date(r.guncellenme).getTime()}` : r.gorsel ?? undefined,
+    gorselAlt: r.gorselAlt ?? undefined,
+    icerik: r.icerik,
+    ilgiliHizmetler: r.ilgiliHizmetler ?? [],
+    guncellenme: new Date(r.guncellenme).toISOString().slice(0, 10),
+  }));
+}, () => blogStatik);
 
 export async function blogDetay(slug: string): Promise<BlogYazisi | undefined> {
   return (await bloglariGetir()).find((b) => b.slug === slug);
@@ -188,52 +177,40 @@ export async function kategoriBloglariGetir(
 }
 
 // ---------- Müşteri yorumları ----------
-export async function yorumlariGetir(): Promise<MusteriYorumu[]> {
-  if (!dbHazir) return yorumlarStatik;
-  try {
-    const rows = await db
-      .select()
-      .from(yorumlarTbl)
-      .where(eq(yorumlarTbl.yayinda, true))
-      .orderBy(desc(yorumlarTbl.sira), desc(yorumlarTbl.id));
-    return rows.map((r) => ({
-      isim: r.isim,
-      kurum: r.kurum ?? undefined,
-      yorum: r.yorum,
-      puan: r.puan ?? undefined,
-      tarih: r.tarih ?? undefined,
-    }));
-  } catch (e) {
-    console.error("yorumlariGetir DB hatası, statik içeriğe düşülüyor:", e);
-    return yorumlarStatik;
-  }
-}
+export const yorumlariGetir = onbellekli<MusteriYorumu[]>("yorumlariGetir", ["yorumlar"], async () => {
+  const rows = await db
+    .select()
+    .from(yorumlarTbl)
+    .where(eq(yorumlarTbl.yayinda, true))
+    .orderBy(desc(yorumlarTbl.sira), desc(yorumlarTbl.id));
+  return rows.map((r) => ({
+    isim: r.isim,
+    kurum: r.kurum ?? undefined,
+    yorum: r.yorum,
+    puan: r.puan ?? undefined,
+    tarih: r.tarih ?? undefined,
+  }));
+}, () => yorumlarStatik);
 
 // ---------- Referanslar ----------
-export async function referanslariGetir(): Promise<Referans[]> {
-  if (!dbHazir) return referanslarStatik;
-  try {
-    // logoVeri (bytea) çekilmez; yalnızca var olup olmadığı bayrağı alınır.
-    const rows = await db
-      .select({
-        id: referanslarTbl.id,
-        ad: referanslarTbl.ad,
-        logo: referanslarTbl.logo,
-        url: referanslarTbl.url,
-        logoVar: sql<boolean>`${referanslarTbl.logoVeri} is not null`,
-      })
-      .from(referanslarTbl)
-      .where(eq(referanslarTbl.yayinda, true))
-      .orderBy(desc(referanslarTbl.sira), desc(referanslarTbl.id));
-    return rows
-      .map((r) => ({
-        ad: r.ad,
-        logo: r.logoVar ? `/api/gorsel/referans/${r.id}` : r.logo ?? "",
-        url: r.url ?? undefined,
-      }))
-      .filter((r) => r.logo);
-  } catch (e) {
-    console.error("referanslariGetir DB hatası, statik içeriğe düşülüyor:", e);
-    return referanslarStatik;
-  }
-}
+export const referanslariGetir = onbellekli<Referans[]>("referanslariGetir", ["referanslar"], async () => {
+  // logoVeri (bytea) çekilmez; yalnızca var olup olmadığı bayrağı alınır.
+  const rows = await db
+    .select({
+      id: referanslarTbl.id,
+      ad: referanslarTbl.ad,
+      logo: referanslarTbl.logo,
+      url: referanslarTbl.url,
+      logoVar: sql<boolean>`${referanslarTbl.logoVeri} is not null`,
+    })
+    .from(referanslarTbl)
+    .where(eq(referanslarTbl.yayinda, true))
+    .orderBy(desc(referanslarTbl.sira), desc(referanslarTbl.id));
+  return rows
+    .map((r) => ({
+      ad: r.ad,
+      logo: r.logoVar ? `/api/gorsel/referans/${r.id}` : r.logo ?? "",
+      url: r.url ?? undefined,
+    }))
+    .filter((r) => r.logo);
+}, () => referanslarStatik);

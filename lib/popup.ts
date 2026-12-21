@@ -7,9 +7,9 @@
  * /api/gorsel/popup/{id} üzerinden sunulur.
  */
 
-import { unstable_cache } from "next/cache";
+import { onbellekli } from "@/lib/onbellek";
 import { sql, asc } from "drizzle-orm";
-import { db, dbHazir } from "@/lib/db";
+import { db } from "@/lib/db";
 import { popup } from "@/lib/db/schema";
 
 export type PopupVeri = {
@@ -26,44 +26,36 @@ export type PopupVeri = {
 };
 
 async function _popupGetir(): Promise<PopupVeri | null> {
-  if (!dbHazir) return null;
-  try {
-    const row = (
-      await db
-        .select({
-          id: popup.id,
-          aktif: popup.aktif,
-          baslik: popup.baslik,
-          metin: popup.metin,
-          butonYazi: popup.butonYazi,
-          butonUrl: popup.butonUrl,
-          gorselVar: sql<boolean>`(${popup.gorselVeri} is not null)`,
-          gorselAlt: popup.gorselAlt,
-          guncellenme: popup.guncellenme,
-        })
-        .from(popup)
-        .orderBy(asc(popup.id))
-        .limit(1)
-    )[0];
-    if (!row) return null;
-    return {
-      id: row.id,
-      aktif: row.aktif,
-      baslik: row.baslik,
-      metin: row.metin,
-      butonYazi: row.butonYazi,
-      butonUrl: row.butonUrl,
-      gorselVar: Boolean(row.gorselVar),
-      gorselAlt: row.gorselAlt,
-      guncellenmeMs: new Date(row.guncellenme).getTime(),
-    };
-  } catch {
-    return null;
-  }
+  const row = (
+    await db
+      .select({
+        id: popup.id,
+        aktif: popup.aktif,
+        baslik: popup.baslik,
+        metin: popup.metin,
+        butonYazi: popup.butonYazi,
+        butonUrl: popup.butonUrl,
+        gorselVar: sql<boolean>`(${popup.gorselVeri} is not null)`,
+        gorselAlt: popup.gorselAlt,
+        guncellenme: popup.guncellenme,
+      })
+      .from(popup)
+      .orderBy(asc(popup.id))
+      .limit(1)
+  )[0];
+  if (!row) return null;
+  return {
+    id: row.id,
+    aktif: row.aktif,
+    baslik: row.baslik,
+    metin: row.metin,
+    butonYazi: row.butonYazi,
+    butonUrl: row.butonUrl,
+    gorselVar: Boolean(row.gorselVar),
+    gorselAlt: row.gorselAlt,
+    guncellenmeMs: new Date(row.guncellenme).getTime(),
+  };
 }
 
-/** Aktif pop-up kaydını önbellekli getirir (10 dk + 'popup' tag invalidation). */
-export const popupGetir = unstable_cache(_popupGetir, ["popup-v2"], {
-  revalidate: 600,
-  tags: ["popup"],
-});
+/** Aktif pop-up kaydı; admin kaydedince updateTag('popup') ile temizlenir. */
+export const popupGetir = onbellekli("popupGetir", ["popup"], _popupGetir, () => null);
