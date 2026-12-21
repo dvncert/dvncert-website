@@ -7,10 +7,10 @@ import {
 } from "lucide-react";
 import { db } from "@/lib/db";
 import { crmBildirimler, crmCariler, crmGozetimler, crmIsler, crmTedarikciUrunleri } from "@/lib/db/schema";
-import { bugun, danismanMi, dbKurus, GOZETIM_BILDIRIM, gozetimAdi, gunFarki, isKodu, KDV_ORANI, kdvHesapla, paraGirdi, paraYaz, tarihYaz, teslimMetni } from "@/lib/crm/hesap";
+import { bugun, danismanMi, dbKurus, GOZETIM_BILDIRIM, gozetimAdi, gunFarki, isKodu, KAPALI_GOZETIM, KDV_ORANI, kdvHesapla, paraGirdi, paraYaz, tarihYaz, teslimMetni } from "@/lib/crm/hesap";
 import { gozetimTeklifleri } from "@/lib/crm/gozetim";
 import { teslimleriYenile } from "@/lib/crm/teslim";
-import { evrakListesi, muhatap } from "@/lib/crm/veri";
+import { evrakListesi, isSatirlari, muhatap } from "@/lib/crm/veri";
 import { oturumGerekli } from "@/lib/crm/yetki";
 import { faturaBildirimiGonder, gozetimTamamla, gozetimTarihiDegistir, gozetimYanitiIsle, isIptalDegistir } from "../../actions";
 import BelgeFormu from "../../_BelgeFormu";
@@ -19,6 +19,7 @@ import { EvrakSatiri } from "../../_Evraklar";
 import IsFormu from "../../_IsFormu";
 import { Bilgiler, Bos, Durum, Ikon, Kalan, Sekmeler, StdIkon } from "../../_parcalar";
 import Pencere from "../../_Pencere";
+import { TakipDugmesi } from "../../_TakipFormu";
 
 const zaman = new Intl.DateTimeFormat("tr-TR", { dateStyle: "short", timeStyle: "short", timeZone: "Europe/Istanbul" });
 type Gozetim = typeof crmGozetimler.$inferSelect;
@@ -71,10 +72,12 @@ function GozetimKarti({ g, musteriId, teklif, siradaki, kdvOrani, kime, komisyon
       <div className="crm-gozetim-ust">
         <Ikon ikon={yenileme ? RotateCcw : CalendarCheck} renk={bitti ? "yesil" : yenileme ? "turuncu" : "teal"} />
         <div><b>{ad}</b><small>{bitti ? `${tarihYaz(g.tamamlanmaTarihi)} tarihinde tamamlandı` : `Planlanan: ${tarihYaz(g.planlananTarih)}`}</small></div>
-        {!bitti && <Kalan tarih={g.planlananTarih} />}
+        {!KAPALI_GOZETIM.includes(g.durum) && <Kalan tarih={g.planlananTarih} />}
         <Durum kod={g.durum} />
       </div>
-      {bitti ? (
+      {g.durum === "birakildi" ? (
+        <p className="crm-not">Firma devam etmediği için takipten çıkarıldı{g.yanitTarihi && `: ${zaman.format(g.yanitTarihi)}`}{g.yanitNotu && ` — ${g.yanitNotu}`}</p>
+      ) : bitti ? (
         g.tur === "gozetim" && (
           <p className="crm-not">
             Satış {paraYaz(dbKurus(g.satisFiyati))}, alış {paraYaz(dbKurus(g.alisFiyati))} (KDV hariç).
@@ -156,7 +159,7 @@ export default async function IsSayfasi({ params, searchParams }: { params: Prom
   const is = Number.isInteger(id) ? (await db.select().from(crmIsler).where(eq(crmIsler.id, id)))[0] : null;
   if (!is) notFound();
   await teslimleriYenile();
-  const [cariler, urunler, gozetimler, bildirimler, evraklar, kime] = await Promise.all([
+  const [cariler, urunler, gozetimler, bildirimler, evraklar, kime, firmaIsleri] = await Promise.all([
     db
       .select({ id: crmCariler.id, unvan: crmCariler.unvan, tip: crmCariler.tip, danismanlik: crmCariler.danismanlik })
       .from(crmCariler)
@@ -167,6 +170,7 @@ export default async function IsSayfasi({ params, searchParams }: { params: Prom
     db.select().from(crmBildirimler).where(eq(crmBildirimler.isId, id)).orderBy(desc(crmBildirimler.id)).limit(20),
     evrakListesi(is.musteriId),
     db.select().from(crmCariler).where(eq(crmCariler.id, is.musteriId)).then(([m]) => muhatap(m)),
+    isSatirlari(eq(crmIsler.musteriId, is.musteriId)),
   ]);
   const musteri = cariler.find((c) => c.id === is.musteriId)!;
   const tedarikciler = cariler.filter((c) => c.tip === "tedarikci");
@@ -179,7 +183,7 @@ export default async function IsSayfasi({ params, searchParams }: { params: Prom
   const talep = bildirimler.find((b) => b.tur === "basim" && b.basarili);
   const belgeli = is.durum === "belgelendi";
   const gozetimTeklifi = await gozetimTeklifleri();
-  const siradaki = gozetimler.find((g) => g.durum !== "tamamlandi");
+  const siradaki = gozetimler.find((g) => !KAPALI_GOZETIM.includes(g.durum));
 
   const sekmeler = [
     { kod: "genel", ad: "Genel", ikon: ClipboardList },
@@ -206,6 +210,7 @@ export default async function IsSayfasi({ params, searchParams }: { params: Prom
             </p>
           </div>
           <div className="crm-dugmeler">
+            <TakipDugmesi musteriId={is.musteriId} isler={firmaIsleri} geri={`/crm/isler/${id}?sekme=${sekme}`} />
             <form action={isIptalDegistir}>
               <input type="hidden" name="id" value={id} />
               <button className="crm-btn">{is.durum === "iptal" ? <><RotateCcw size={15} /> İptali geri al</> : <><Ban size={15} /> İşi iptal et</>}</button>

@@ -502,7 +502,7 @@ export const crmGozetimler = pgTable("crm_gozetimler", {
   tur: varchar("tur", { length: 12 }).notNull(),
   sira: integer("sira").notNull(),
   planlananTarih: varchar("planlanan_tarih", { length: 10 }).notNull(),
-  /** bekliyor | bildirildi | onaylandi | reddedildi | tamamlandi */
+  /** bekliyor | bildirildi | onaylandi | reddedildi | tamamlandi | birakildi (firma devam etmiyor; hiçbir takip listesinde yer almaz) */
   durum: varchar("durum", { length: 12 }).notNull().default("bekliyor"),
   token: varchar("token", { length: 64 }).notNull().unique(),
   /** Ekibe uyarısı gönderilmiş son eşik (90/60/30/0 gün). */

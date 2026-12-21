@@ -1,23 +1,23 @@
 import Link from "next/link";
 import { BellRing, CalendarClock, CircleCheck, Hourglass, Send, ThumbsUp } from "lucide-react";
-import { bugun, GOZETIM_BILDIRIM, GOZETIM_GORUNME, gozetimAdi, gunFarki, isKodu, teslimMetni } from "@/lib/crm/hesap";
+import { bugun, GOZETIM_BILDIRIM, GOZETIM_GORUNME, gozetimAdi, gunFarki, isKodu, KAPALI_GOZETIM, teslimMetni } from "@/lib/crm/hesap";
 import { dogrudanTedarikci, gozetimTeklifleri } from "@/lib/crm/gozetim";
 import { sonGonderimler, teslimleriYenile } from "@/lib/crm/teslim";
-import { gozetimListesi } from "@/lib/crm/veri";
+import { birakilanGozetimler, gozetimListesi } from "@/lib/crm/veri";
 import { oturumGerekli } from "@/lib/crm/yetki";
 import { GozetimTablosu } from "../_Listeler";
 import { Ikon, Kpi } from "../_parcalar";
 
 export default async function Gozetimler() {
   await oturumGerekli();
-  const [liste, yazilar] = await Promise.all([gozetimListesi(), gozetimTeklifleri(), teslimleriYenile()]);
+  const [liste, yazilar, birakilan] = await Promise.all([gozetimListesi(), gozetimTeklifleri(), birakilanGozetimler(), teslimleriYenile()]);
   const gonderimler = await sonGonderimler([...new Set([...yazilar.values()].map((y) => y.id))]);
   const gun = bugun();
   const say = (durum: string) => new Set(liste.filter(({ g }) => g.durum === durum).map(({ musteri }) => musteri.id)).size;
   // Tarih sıralı listede her belgenin yalnızca ilk açık işlemi yazıya alınabilir.
   const gorulen = new Set<number>();
-  const satirlar = liste.map(({ g, is, musteri }) => {
-    const sirada = g.durum !== "tamamlandi" && !gorulen.has(is.id);
+  const satirlar = [...liste, ...birakilan].map(({ g, is, musteri }) => {
+    const sirada = !KAPALI_GOZETIM.includes(g.durum) && !gorulen.has(is.id);
     if (sirada) gorulen.add(is.id);
     const y = yazilar.get(g.id), gonderim = y && gonderimler.get(y.id);
     const yazi = y && { id: y.id, no: y.no, teslim: gonderim && teslimMetni(gonderim) };

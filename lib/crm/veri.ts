@@ -1,10 +1,10 @@
 import "server-only";
-import { and, asc, desc, eq, gte, inArray, isNull, like, lte, ne, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, isNull, like, lte, ne, notInArray, or, sql, type SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { db } from "@/lib/db";
 import { crmCariHareketleri as h, crmCariler, crmEvrakParcalari, crmEvraklar, crmGozetimler, crmIsler, crmTedarikciUrunleri, crmTeklifler } from "@/lib/db/schema";
 import { coz } from "@/lib/kripto";
-import { gunEkle, ayEkle, BORC_TURLERI, bugun, dbKurus, isKodu, danismanMi, kartKodu, type KartTuru, kartTuru, kdvHesapla, kurusDb, ZORUNLU_EVRAKLAR } from "./hesap";
+import { gunEkle, ayEkle, BORC_TURLERI, bugun, dbKurus, isKodu, danismanMi, kartKodu, type KartTuru, kartTuru, kdvHesapla, kurusDb, ZORUNLU_EVRAKLAR, KAPALI_GOZETIM } from "./hesap";
 import { cepMi, waNumara } from "./whatsapp";
 
 const bakiyeSql = sql<string>`coalesce(sum(case when ${inArray(h.tur, BORC_TURLERI)} then ${h.toplam} else -${h.toplam} end), 0)`;
@@ -30,8 +30,12 @@ export function isListesi(kosul?: SQL) {
     .orderBy(desc(crmIsler.id));
 }
 
-/** Gözetimler; iptal edilen işlerinkiler hariç. */
-export function gozetimListesi(kosul?: SQL) {
+/** Gözetimler; iptal edilen işlerinkiler ve devam etmeyen firmalarınkiler hariç. */
+export const gozetimListesi = (kosul?: SQL) => gozetimSorgusu(and(ne(crmGozetimler.durum, "birakildi"), kosul));
+/** Devam etmediği için takipten çıkarılan gözetimler. */
+export const birakilanGozetimler = (kosul?: SQL) => gozetimSorgusu(and(eq(crmGozetimler.durum, "birakildi"), kosul));
+
+function gozetimSorgusu(kosul?: SQL) {
   return db
     .select({ g: crmGozetimler, is: crmIsler, musteri })
     .from(crmGozetimler)
@@ -144,7 +148,7 @@ export async function muhatap(musteri: typeof crmCariler.$inferSelect) {
 // ---------- Ekran listeleri ----------
 export { gunEkle };
 
-const acikGozetim = and(eq(crmIsler.durum, "belgelendi"), ne(crmGozetimler.durum, "tamamlandi"));
+const acikGozetim = and(eq(crmIsler.durum, "belgelendi"), notInArray(crmGozetimler.durum, KAPALI_GOZETIM));
 
 /** Menüdeki sayaçlar: onaylanıp işleme alınmamış teklif, belgesi beklenen iş ve 90 gün içinde tarihi gelen gözetim. */
 export async function menuSayilari() {
@@ -225,7 +229,8 @@ export async function cariSatirlari(tur?: KartTuru) {
 }
 
 export async function isSatirlari(kosul?: SQL) {
-  const [liste, siradaki] = await Promise.all([isListesi(kosul), siradakiGozetimler()]);
+  const [liste, siradaki, birakilan] = await Promise.all([isListesi(kosul), siradakiGozetimler(), db.selectDistinct({ id: crmGozetimler.isId }).from(crmGozetimler).where(eq(crmGozetimler.durum, "birakildi"))]);
+  const devamsiz = new Set(birakilan.map((x) => x.id));
   return liste.map(({ is, musteri: ad, tedarikci: ted, fatura }) => ({
     id: is.id,
     kod: isKodu(is.id),
@@ -243,7 +248,8 @@ export async function isSatirlari(kosul?: SQL) {
     sonrakiGozetim: siradaki.get(is.id) ?? null,
     satis: dbKurus(is.satisFiyati),
     alis: dbKurus(is.alisFiyati),
-    durum: is.durum,
+    /** Kayıtta "belgelendi" kalır (fatura ve cari etkilenmesin); firma devam etmiyorsa listelerde ayrı görünür. */
+    durum: is.durum === "belgelendi" && devamsiz.has(is.id) ? "birakildi" : is.durum,
   }));
 }
 

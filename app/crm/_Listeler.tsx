@@ -4,13 +4,15 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronDown, Award, Building2, CalendarClock, Download, Eye, FileCheck2, FileWarning, Handshake, Hourglass, LayoutGrid, List, Mail, SearchX, UserRoundSearch, type LucideIcon } from "lucide-react";
-import { ayEkle, AYLAR, bugun, dbKurus, gunFarki, KART_TURLERI, type KartTuru, KDV_ORANI, kdvHesapla, paraTam, paraYaz, standartNo, tarihYaz } from "@/lib/crm/hesap";
+import { ayEkle, AYLAR, bugun, dbKurus, gunFarki, KAPALI_GOZETIM, KART_TURLERI, type KartTuru, KDV_ORANI, kdvHesapla, paraTam, paraYaz, standartNo, tarihYaz } from "@/lib/crm/hesap";
 import { TEKLIF_DURUMLARI, TEKLIF_TURLERI } from "@/lib/crm/teklif";
 import type { teklifSatirlari } from "@/lib/crm/teklif-veri";
 import type { cariFaturalari } from "@/lib/crm/parasut-esitle";
 import type { cariSatirlari, isSatirlari } from "@/lib/crm/veri";
 import EvrakYukle from "./_EvrakYukle";
 import FaturaGonder, { type FaturaAlicisi } from "./_FaturaGonder";
+import Pencere from "./_Pencere";
+import { DevamEtmiyorFormu, TakibeAl, type TakipBelgesi } from "./_TakipFormu";
 import { Avatar, Bakiye, Bos, Durum, Kalan, Std, StdIkon, TeklifIkon } from "./_parcalar";
 
 /** Aramada I, ı, İ ve i aynı sayılır. */
@@ -113,6 +115,8 @@ export function CariTablosu({ tip, satirlar }: { tip: KartTuru; satirlar: Awaite
       secimler={[
         {
           ad: "Durum",
+          // Devam etmeyen müşteriler pasiftir; istenirse filtreden görülür.
+          ilk: musteri ? "aktif" : undefined,
           secenekler: [["aktif", "Aktif"], ["pasif", "Pasif"], ["bakiye", "Bakiyesi olan"], ...(musteri ? ([["evrak", "Evrakı eksik"]] as [string, string][]) : [])],
           uygun: (s, v) => (v === "aktif" ? s.aktif : v === "pasif" ? !s.aktif : v === "bakiye" ? s.bakiye !== 0 : s.eksikEvrak > 0),
         },
@@ -200,7 +204,7 @@ export function IsTablosu({ satirlar, ilkDurum }: { satirlar: IsSatiri[]; ilkDur
       metin={(s) => [s.kod, s.musteri, s.fatura, s.tedarikci, s.standart, s.akreditasyon, s.belgeNo]}
       pano={(liste) => <Pano satirlar={liste} />}
       secimler={[
-        { ad: "Durum", ilk: ilkDurum, secenekler: [["acik", "Belge bekleniyor"], ["belgelendi", "Belgelendi"], ["iptal", "İptal"]], uygun: (s, v) => s.durum === v },
+        { ad: "Durum", ilk: ilkDurum, secenekler: [["acik", "Belge bekleniyor"], ["belgelendi", "Belgelendi"], ["birakildi", "Devam etmiyor"], ["iptal", "İptal"]], uygun: (s, v) => s.durum === v },
         { ad: "Standart", secenekler: tekil(satirlar.map((s) => s.standart)), uygun: (s, v) => s.standart === v },
         { ad: "Tedarikçi", secenekler: tekil(satirlar.map((s) => s.tedarikci ?? "")), uygun: (s, v) => s.tedarikci === v },
       ]}
@@ -287,11 +291,11 @@ function firmalaraAyir(liste: GozetimSatiri[]) {
     firmalar.set(s.musteriId, grup);
   }
   const sira = (a: GozetimSatiri, b: GozetimSatiri) =>
-    Number(a.durum === "tamamlandi") - Number(b.durum === "tamamlandi") || a.tarih.localeCompare(b.tarih);
+    Number(KAPALI_GOZETIM.includes(a.durum)) - Number(KAPALI_GOZETIM.includes(b.durum)) || a.tarih.localeCompare(b.tarih);
   return [...firmalar.values()].map(grup => grup.sort(sira)).sort((a,b) => sira(a[0], b[0]));
 }
 
-function FirmaGozetimi({ grup }: { grup: GozetimSatiri[] }) {
+function FirmaGozetimi({ grup, cikar }: { grup: GozetimSatiri[]; cikar?: () => void }) {
   const [acik, setAcik] = useState(false);
   const ilk = grup[0];
   const standartlar = [...new Set(grup.map(s => s.standart))];
@@ -303,16 +307,20 @@ function FirmaGozetimi({ grup }: { grup: GozetimSatiri[] }) {
     <tr>
       <Firma id={ilk.musteriId} ad={ilk.musteri} href={`/crm/cariler/${ilk.musteriId}?sekme=isler`} alt={belgeler + " belge"} />
       <td><div className="crm-dugmeler">{standartlar.map(ad => <Std key={ad} ad={ad} />)}</div></td>
-      <td><b>{tarihYaz(ilk.tarih)}</b>{ilk.durum !== "tamamlandi" && <Kalan tarih={ilk.tarih} />}</td>
+      <td><b>{tarihYaz(ilk.tarih)}</b>{!KAPALI_GOZETIM.includes(ilk.durum) && <Kalan tarih={ilk.tarih} />}</td>
       <td>{durumlar.map(kod => <Durum key={kod} kod={kod} />)}</td>
       <td>
         {[...yazilar].map(([id, y]) => <div key={id}><Link className="crm-bag" href={`/crm/teklifler/${id}`}>{y.no}</Link>{y.teslim && <small className={y.teslim.hata ? "crm-borclu" : undefined}>{y.teslim.ad}</small>}</div>)}
         {hazirla && <Link className="crm-btn crm-btn-kucuk" href={`/crm/teklifler/yeni?tur=gozetim&musteri=${ilk.musteriId}&gozetim=${hazirla.id}`}>Yazı hazırla</Link>}
         {!hazirla && !yazilar.size && "—"}
       </td>
-      <td><button type="button" className="crm-btn crm-btn-kucuk" aria-expanded={acik} onClick={() => setAcik(!acik)}>
-        {acik ? "Kapat" : "Detaylar"} <ChevronDown size={14} style={{ transform: acik ? "rotate(180deg)" : undefined }} />
-      </button></td>
+      <td><div className="crm-dugmeler">
+        <button type="button" className="crm-btn crm-btn-kucuk" aria-expanded={acik} onClick={() => setAcik(!acik)}>
+          {acik ? "Kapat" : "Detaylar"} <ChevronDown size={14} style={{ transform: acik ? "rotate(180deg)" : undefined }} />
+        </button>
+        {cikar && !KAPALI_GOZETIM.includes(ilk.durum) && <button type="button" className="crm-btn crm-btn-kucuk" onClick={cikar}>Devam etmiyor</button>}
+        {grup.some((s) => s.durum === "birakildi") && <TakibeAl musteriId={ilk.musteriId} geri="/crm/gozetimler" sinif="crm-btn crm-btn-kucuk" />}
+      </div></td>
     </tr>
     {acik && <tr><td colSpan={6} style={{ background: "#f7fafb" }}>
       <table className="crm-tablo" aria-label={ilk.musteri + " belge takvimi"}>
@@ -332,6 +340,10 @@ function FirmaGozetimi({ grup }: { grup: GozetimSatiri[] }) {
 
 export function GozetimTablosu({ satirlar }: { satirlar: GozetimSatiri[] }) {
   const [ay, setAy] = useState("");
+  const [cikan, setCikan] = useState<{ id: number; ad: string } | null>(null);
+  // Filtreden bağımsız: firmanın açık gözetimi olan bütün belgeleri.
+  const acikBelgeler = (musteriId: number): TakipBelgesi[] =>
+    [...new Map(satirlar.filter((s) => s.musteriId === musteriId && !KAPALI_GOZETIM.includes(s.durum)).map((s) => [s.isId, { id: s.isId, standart: s.standart, akreditasyon: s.akreditasyon }])).values()];
   const buAy = bugun().slice(0, 7);
   const aylar = Array.from({ length: 12 }, (_, i) => ayEkle(buAy, i));
   const acik = satirlar.filter((s) => s.bildirilecek);
@@ -361,9 +373,9 @@ export function GozetimTablosu({ satirlar }: { satirlar: GozetimSatiri[] }) {
           {
             ad: "Durum",
             ilk: "bildirilecek",
-            secenekler: [["bildirilecek", "Bildirim gönderilecek"], ["acik", "Açık olanların tümü"], ["bekliyor", "Planlandı"], ["bildirildi", "Müşteriye bildirildi"], ["onaylandi", "Müşteri onayladı"], ["reddedildi", "Müşteri onaylamadı"], ["tamamlandi", "Tamamlandı"]],
+            secenekler: [["bildirilecek", "Bildirim gönderilecek"], ["acik", "Açık olanların tümü"], ["bekliyor", "Planlandı"], ["bildirildi", "Müşteriye bildirildi"], ["onaylandi", "Müşteri onayladı"], ["reddedildi", "Müşteri onaylamadı"], ["tamamlandi", "Tamamlandı"], ["birakildi", "Devam etmeyenler"]],
             // Ay seçilmemişse yalnızca tarihi gelenler; ay seçilince o ayın bildirilecekleri.
-            uygun: (s, v) => (v === "bildirilecek" ? s.bildirilecek && (ay !== "" || s.yakin) : v === "acik" ? s.durum !== "tamamlandi" : s.durum === v),
+            uygun: (s, v) => (v === "bildirilecek" ? s.bildirilecek && (ay !== "" || s.yakin) : v === "acik" ? !KAPALI_GOZETIM.includes(s.durum) : s.durum === v),
           },
           { ad: "Standart", secenekler: tekil(satirlar.map((s) => s.standart)), uygun: (s, v) => s.standart === v },
         ]}
@@ -372,11 +384,17 @@ export function GozetimTablosu({ satirlar }: { satirlar: GozetimSatiri[] }) {
           <table className="crm-tablo">
             <thead><tr><th>Firma</th><th>Standartlar</th><th>Öncelikli tarih</th><th>Durum</th><th>Gözetim yazısı</th><th>Takvim</th></tr></thead>
             <tbody>
-              {firmalaraAyir(liste).map(grup => <FirmaGozetimi key={grup[0].musteriId} grup={grup} />)}
+              {firmalaraAyir(liste).map(grup => <FirmaGozetimi key={grup[0].musteriId} grup={grup} cikar={() => setCikan({ id: grup[0].musteriId, ad: grup[0].musteri })} />)}
             </tbody>
           </table>
         )}
       </Liste>
+      {cikan && (
+        <Pencere key={cikan.id} baslik="Firma devam etmiyor" kimlik={cikan.id} onKapat={() => setCikan(null)}>
+          <h3>{cikan.ad}</h3>
+          <DevamEtmiyorFormu musteriId={cikan.id} belgeler={acikBelgeler(cikan.id)} geri="/crm/gozetimler" />
+        </Pencere>
+      )}
     </>
   );
 }

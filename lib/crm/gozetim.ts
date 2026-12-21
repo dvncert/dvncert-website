@@ -1,10 +1,10 @@
 import "server-only";
-import { and, eq, inArray, isNull, ne } from "drizzle-orm";
+import { and, eq, inArray, isNull, ne, notInArray, or } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { crmCariler, crmGozetimler, crmIsler, crmTeklifler } from "@/lib/db/schema";
 import { faturaBildir } from "./bildirim";
 import { parasutHazir } from "./fatura-kes";
-import { dbKurus, gozetimAdi, kurusDb } from "./hesap";
+import { dbKurus, gozetimAdi, KAPALI_GOZETIM, kurusDb } from "./hesap";
 import { teklifDurumu, type TeklifKalemi } from "./teklif";
 import { cariyeIsle, gozetimListesi } from "./veri";
 
@@ -53,7 +53,7 @@ export async function gozetimKalemleri(kalemler: TeklifKalemi[], musteriId: numb
     .sort((a, b) => a.planlanan.localeCompare(b.planlanan));
 }
 
-/** Teklifin durumu gözetim kayıtlarına yansır; onayda fiyatlar da yazılır. Tamamlanmış gözetim değişmez. */
+/** Teklifin durumu gözetim kayıtlarına yansır; onayda fiyatlar da yazılır. Tamamlanmış ya da takipten çıkarılmış gözetim değişmez. */
 export async function gozetimlereYansit(tx: Islem, t: { tur: string; kalemler: TeklifKalemi[] }, durum: "bekliyor" | "bildirildi" | "onaylandi" | "reddedildi", not: string | null = null) {
   if (t.tur !== "gozetim") return;
   const simdi = new Date(), yanit = durum === "onaylandi" || durum === "reddedildi";
@@ -67,7 +67,7 @@ export async function gozetimlereYansit(tx: Islem, t: { tur: string; kalemler: T
         yanitNotu: yanit ? not : null,
         ...(durum === "onaylandi" ? { satisFiyati: kurusDb(k.fiyat), alisFiyati: kurusDb(k.alis ?? 0) } : {}),
       })
-      .where(and(eq(crmGozetimler.id, k.gozetimId!), ne(crmGozetimler.durum, "tamamlandi")));
+      .where(and(eq(crmGozetimler.id, k.gozetimId!), notInArray(crmGozetimler.durum, KAPALI_GOZETIM)));
   }
 }
 
@@ -107,7 +107,7 @@ export async function gozetimiBitir(
   { g, is, musteri }: { g: Gozetim; is: Is; musteri: Cari },
   p: { tarih: string; satis: number; satisFaturali: boolean; alis: number; alisFaturali: boolean },
 ): Promise<GozetimSonucu | null> {
-  const bitir = and(eq(crmGozetimler.id, g.id), ne(crmGozetimler.durum, "tamamlandi"));
+  const bitir = and(eq(crmGozetimler.id, g.id), notInArray(crmGozetimler.durum, KAPALI_GOZETIM));
   if (g.tur === "yenileme") {
     const yeniIs = await db.transaction(async (tx) => {
       const [t] = await tx.update(crmGozetimler).set({ durum: "tamamlandi", tamamlanmaTarihi: p.tarih, satisFiyati: "0", alisFiyati: "0" }).where(bitir).returning({ id: crmGozetimler.id });
@@ -146,4 +146,43 @@ export async function gozetimiBitir(
   const ok = await faturaBildir({ is, musteri, fatura: fatura ?? musteri, konu, tarih: p.tarih, satis: p.satis });
   if (ok) await db.update(crmGozetimler).set({ faturaBildirimi: new Date() }).where(eq(crmGozetimler.id, g.id));
   return { mesaj: ok ? "belge" : "muhasebe" };
+}
+
+/**
+ * Firma gözetim ya da yenileme istemiyor: seçilen işlerin açık gözetimleri takipten çıkar, bunlara ait yanıtlanmamış yazılar
+ * onaylanmadı olarak kapanır. Firmanın başka açık işi kalmadıysa kartı pasife alınır. Belge, fatura ve cari kayıtları değişmez.
+ * Yazı onaylanmışsa ya da seçilmeyen bir belgeyi de içeriyorsa hiçbir şey değişmez ve false döner.
+ */
+export async function takiptenCikar(musteriId: number, isIdleri: number[], not: string): Promise<boolean> {
+  return db.transaction(async (tx) => {
+    const acik = await tx
+      .select({ id: crmGozetimler.id, isId: crmGozetimler.isId })
+      .from(crmGozetimler)
+      .innerJoin(crmIsler, eq(crmGozetimler.isId, crmIsler.id))
+      .where(and(eq(crmIsler.musteriId, musteriId), eq(crmIsler.durum, "belgelendi"), notInArray(crmGozetimler.durum, KAPALI_GOZETIM)));
+    const cikan = new Set(acik.filter((x) => isIdleri.includes(x.isId)).map((x) => x.id));
+    if (!cikan.size) return false;
+    const yazilar = await tx
+      .select({ id: crmTeklifler.id, tur: crmTeklifler.tur, durum: crmTeklifler.durum, kalemler: crmTeklifler.kalemler })
+      .from(crmTeklifler)
+      .where(and(eq(crmTeklifler.musteriId, musteriId), ne(crmTeklifler.durum, "reddedildi"), isNull(crmTeklifler.islenme)))
+      .for("update");
+    const kapanan = yazilar.filter((t) => t.tur === "gozetim" && t.kalemler.some((k) => cikan.has(k.gozetimId!)));
+    if (kapanan.some((t) => !["taslak", "gonderildi"].includes(t.durum) || !t.kalemler.every((k) => cikan.has(k.gozetimId!)))) return false;
+    const simdi = new Date();
+    if (kapanan.length) await tx.update(crmTeklifler).set({ durum: "reddedildi", yanitTarihi: simdi, yanitNotu: not }).where(inArray(crmTeklifler.id, kapanan.map((t) => t.id)));
+    await tx.update(crmGozetimler).set({ durum: "birakildi", yanitTarihi: simdi, yanitNotu: not }).where(inArray(crmGozetimler.id, [...cikan]));
+    const acikIs = await tx.$count(crmIsler, and(or(eq(crmIsler.musteriId, musteriId), eq(crmIsler.faturaCariId, musteriId)), eq(crmIsler.durum, "acik")));
+    if (acik.length === cikan.size && yazilar.length === kapanan.length && !acikIs) await tx.update(crmCariler).set({ aktif: false, guncellenme: simdi }).where(eq(crmCariler.id, musteriId));
+    return true;
+  });
+}
+
+/** Takipten çıkarılan firmayı geri alır; gözetimler yeniden planlandı olur. */
+export async function takibeAl(musteriId: number) {
+  await db.transaction(async (tx) => {
+    const isler = tx.select({ id: crmIsler.id }).from(crmIsler).where(eq(crmIsler.musteriId, musteriId));
+    await tx.update(crmGozetimler).set({ durum: "bekliyor", bildirimTarihi: null, yanitTarihi: null, yanitNotu: null }).where(and(inArray(crmGozetimler.isId, isler), eq(crmGozetimler.durum, "birakildi")));
+    await tx.update(crmCariler).set({ aktif: true, guncellenme: new Date() }).where(eq(crmCariler.id, musteriId));
+  });
 }

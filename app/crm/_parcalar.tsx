@@ -15,6 +15,7 @@ const DURUM: Record<string, [string, LucideIcon]> = {
   onaylandi: ["iyi", ThumbsUp],
   reddedildi: ["kotu", ThumbsDown],
   tamamlandi: ["iyi", CircleCheck],
+  birakildi: ["", CircleX],
   inceleme: ["bilgi", FileClock],
   evrak: ["uyari", Hourglass],
   taslak: ["", PencilLine],

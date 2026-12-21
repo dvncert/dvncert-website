@@ -144,7 +144,10 @@ export const GOZETIM_DURUMLARI: Record<string, string> = {
   onaylandi: "Müşteri onayladı",
   reddedildi: "Müşteri onaylamadı",
   tamamlandi: "Tamamlandı",
+  birakildi: "Devam etmiyor",
 };
+/** Artık işlem yapılmayacak gözetimler. */
+export const KAPALI_GOZETIM = ["tamamlandi", "birakildi"];
 export function gozetimAdi(g: { tur: string; sira: number }): string {
   return g.tur === "yenileme" ? "Belge yenileme" : `${g.sira}. gözetim`;
 }

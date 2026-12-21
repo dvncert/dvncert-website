@@ -30,6 +30,8 @@ const IYI: Record<string, string> = {
   eslesti: "Eşleştirildi. Faturaları ve tahsilatları cariye işlendi.",
   faturabekliyor: "Kaydedildi. Faturayı Faturalar sayfasından kesebilirsiniz.",
   faturavazgec: "Fatura işleminden vazgeçildi. Hizmetler yeniden fatura bekleyenlere alındı.",
+  takipcikti: "Firma takipten çıkarıldı. Gözetim takibinde \"Devam etmeyenler\" filtresinden geri alabilirsiniz.",
+  takipgeri: "Firma yeniden takibe alındı.",
   yenileme: "Yenileme için yeni iş açıldı. Yeni belge çıkınca bilgilerini buraya girin.",
 };
 const HATA: Record<string, string> = {
@@ -53,6 +55,8 @@ const HATA: Record<string, string> = {
   tutar: "Tutar okunamadı. Örnek: 15.000 veya 15.000,50",
   tarih: "Geçerli bir tarih girin.",
   tedarikci: "Alış fiyatı girildiğinde tedarikçi seçilmelidir.",
+  takipsec: "En az bir belge seçin.",
+  takipyazi: "Hiçbir şey değişmedi. Bu belgelerin onaylanmış ya da seçmediğiniz bir belgeyi de içeren gözetim yazısı var. Önce o yazıyı silin veya düzenleyin.",
   belgetarih: "Belge tarihi ile ondan sonraki bir geçerlilik tarihi girin.",
   epostalar: "Geçerli bir alıcı adresi girin. CC alanına en fazla 5 adres yazılabilir.",
   epostametin: "E-postanın konusunu ve metnini yazın.",

@@ -15,13 +15,14 @@ import { teklifGozetimleri } from "@/lib/crm/gozetim";
 import { EN_DUSUK_KAR, isAcilir, karOrani, mevcutIsler, TEKLIF_TURLERI, teklifBasligi, teklifDurumu, teklifHesapla, teklifOzeti, type TeklifTuru } from "@/lib/crm/teklif";
 import { teklifPdfAdi } from "@/lib/crm/teklif-pdf";
 import { teklifGetir } from "@/lib/crm/teklif-veri";
-import { muhatap } from "@/lib/crm/veri";
+import { isSatirlari, muhatap } from "@/lib/crm/veri";
 import { oturumGerekli } from "@/lib/crm/yetki";
 import Gonder from "../../_Gonder";
 import Kopyala from "../../_Kopyala";
 import { Durum, Ikon, TeklifIkon } from "../../_parcalar";
 import Pencere from "../../_Pencere";
 import Sil from "../../_Sil";
+import { TakipDugmesi } from "../../_TakipFormu";
 import TeklifBelgesi from "../../_TeklifBelgesi";
 import { takipPlani } from "@/lib/crm/gozetim-hatirlatma";
 import { teslimleriYenile } from "@/lib/crm/teslim";
@@ -162,6 +163,7 @@ export default async function TeklifSayfasi({ params }: Props) {
                 </form>
               </Pencere>
             ))}
+            {tur === "gozetim" && t.durum === "reddedildi" && <TakipDugmesi musteriId={musteri.id} isler={await isSatirlari(eq(crmIsler.musteriId, musteri.id))} geri={`/crm/teklifler/${t.id}`} />}
             {t.islenme && <Link href={`/crm/cariler/${musteri.id}?sekme=${isAcilir(tur) || tur === "gozetim" ? "isler" : "cari"}`} className="crm-btn">{tur === "gozetim" ? "Sertifikaları gör" : isAcilir(tur) ? "Açılan işleri gör" : "Cari hesabı gör"}</Link>}
           </section>
         )}

@@ -11,9 +11,9 @@ import { ibanGecerli, ibanSade } from "@/lib/crm/banka";
 import { basimTalebiBildir, faturaBildir } from "@/lib/crm/bildirim";
 import { parasutHazir } from "@/lib/crm/fatura-kes";
 import { gonderimOku } from "@/lib/crm/gonderim";
-import { dogrudanTedarikci, gozetimTeklifleri, gozetimiBitir } from "@/lib/crm/gozetim";
+import { dogrudanTedarikci, gozetimTeklifleri, gozetimiBitir, takibeAl, takiptenCikar } from "@/lib/crm/gozetim";
 import { kaseImzaYaz, kaseUygun } from "@/lib/crm/kase";
-import { dbKurus, gozetimTakvimi, danismanMi, HAREKETLER, KART_TURLERI, kartTuru, KDV_ORANI, kurusDb, kurusOku, tarihGecerli } from "@/lib/crm/hesap";
+import { dbKurus, gozetimTakvimi, KAPALI_GOZETIM, danismanMi, HAREKETLER, KART_TURLERI, kartTuru, KDV_ORANI, kurusDb, kurusOku, tarihGecerli } from "@/lib/crm/hesap";
 import { evrakIcerigi, faturasizSatisVar, isiCariyeIsle, parasutaBagli } from "@/lib/crm/veri";
 import { waNumara, waYaz } from "@/lib/crm/whatsapp";
 import { yetkiKontrol } from "@/lib/crm/yetki";
@@ -321,7 +321,7 @@ export async function gozetimTarihiDegistir(fd: FormData) {
   await yetkiKontrol();
   const k = await gozetimGetir(fd);
   const tarih = s(fd, "planlananTarih");
-  if (!k || k.g.durum === "tamamlandi") return;
+  if (!k || KAPALI_GOZETIM.includes(k.g.durum)) return;
   const geri = `/crm/isler/${k.is.id}?sekme=gozetim`;
   if (!tarihGecerli(tarih)) don(geri, "tarih");
   await db.update(crmGozetimler).set({ planlananTarih: tarih, ekipEsik: null, musteriEsik: null }).where(eq(crmGozetimler.id, k.g.id));
@@ -333,7 +333,7 @@ export async function gozetimYanitiIsle(fd: FormData) {
   await yetkiKontrol();
   const k = await gozetimGetir(fd);
   const durum = s(fd, "durum");
-  if (!k || k.g.durum === "tamamlandi" || !["onaylandi", "reddedildi"].includes(durum)) return;
+  if (!k || KAPALI_GOZETIM.includes(k.g.durum) || !["onaylandi", "reddedildi"].includes(durum)) return;
   if ((await gozetimTeklifleri()).has(k.g.id)) return;
   await db.update(crmGozetimler).set({ durum, yanitTarihi: new Date(), yanitNotu: "Ekip tarafından işlendi" }).where(eq(crmGozetimler.id, k.g.id));
   don(`/crm/isler/${k.is.id}?sekme=gozetim`, "kaydedildi");
@@ -342,7 +342,7 @@ export async function gozetimYanitiIsle(fd: FormData) {
 export async function gozetimTamamla(fd: FormData) {
   await yetkiKontrol();
   const k = await gozetimGetir(fd);
-  if (!k || k.g.durum === "tamamlandi") return;
+  if (!k || KAPALI_GOZETIM.includes(k.g.durum)) return;
   const { g, is } = k;
   const teklif = (await gozetimTeklifleri()).get(g.id);
   if (teklif && teklif.durum !== "onaylandi") return;
@@ -358,6 +358,28 @@ export async function gozetimTamamla(fd: FormData) {
   if (!r) return;
   if ("yeniIs" in r) don(`/crm/isler/${r.yeniIs}`, "yenileme");
   don(geri, r.mesaj);
+}
+
+/** Formun açıldığı ekrana dönülür; yalnızca CRM içi yollar kabul edilir. */
+const geriYol = (fd: FormData) => (/^\/crm\/[\w/-]+(\?sekme=\w+)?$/.test(s(fd, "geri")) ? s(fd, "geri") : "/crm/gozetimler");
+
+/** Firma gözetim ya da yenileme istemiyor (bkz. lib/crm/gozetim.ts takiptenCikar). */
+export async function firmaDevamEtmiyor(fd: FormData) {
+  await yetkiKontrol();
+  const id = no(fd, "id");
+  if (!id) return;
+  const isler = fd.getAll("is").map(Number).filter(Number.isInteger);
+  if (!isler.length) don(geriYol(fd), "takipsec");
+  const not = [s(fd, "neden").slice(0, 100), s(fd, "not").slice(0, 500)].filter(Boolean).join(" · ") || "Firma devam etmiyor";
+  don(geriYol(fd), (await takiptenCikar(id, isler, not)) ? "takipcikti" : "takipyazi");
+}
+
+export async function firmaTakibeAl(fd: FormData) {
+  await yetkiKontrol();
+  const id = no(fd, "id");
+  if (!id) return;
+  await takibeAl(id);
+  don(geriYol(fd), "takipgeri");
 }
 
 // ============ BELGE BASIM TALEBİ ============

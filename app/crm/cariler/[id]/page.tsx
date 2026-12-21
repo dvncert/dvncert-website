@@ -27,6 +27,7 @@ import { FaturaSatirlari, IsSatirlari, SertifikaTablosu, TeklifSatirlari } from 
 import { Avatar, Bakiye, Bilgiler, Bos, Halka, Ikon, Sekmeler, StdIkon } from "../../_parcalar";
 import Pencere from "../../_Pencere";
 import Sil from "../../_Sil";
+import { TakipDugmesi } from "../../_TakipFormu";
 
 const zaman = (d: Date) => d.toLocaleString("tr-TR", { timeZone: "Europe/Istanbul", dateStyle: "short", timeStyle: "short" });
 
@@ -137,6 +138,7 @@ export default async function CariSayfasi({ params, searchParams }: { params: Pr
                 <button type="submit" className="crm-btn crm-btn-ana">Hareketi kaydet</button>
               </form>
             </Pencere>
+            {musteri && <TakipDugmesi musteriId={id} isler={isler} geri={`/crm/cariler/${id}`} />}
             {faturasiz.some((x) => !x.bildirildi) && <Link href={`/crm/faturalar/yeni?cari=${id}`} className="crm-btn"><ReceiptText size={15} /> Fatura kes</Link>}
             {musteri && isler.length > 0 && <Link href={`/crm/talep?musteri=${id}`} className="crm-btn"><Send size={15} /> Basım talebi</Link>}
             {musteri && <Link href={`/crm/teklifler/yeni?musteri=${id}`} className="crm-btn"><FileSignature size={15} /> Yeni teklif</Link>}
