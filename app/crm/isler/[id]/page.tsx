@@ -184,6 +184,7 @@ export default async function IsSayfasi({ params, searchParams }: { params: Prom
   const belgeli = is.durum === "belgelendi";
   const gozetimTeklifi = await gozetimTeklifleri();
   const siradaki = gozetimler.find((g) => !KAPALI_GOZETIM.includes(g.durum));
+  const devamsiz = belgeli && gozetimler.some((g) => g.durum === "birakildi");
 
   const sekmeler = [
     { kod: "genel", ad: "Genel", ikon: ClipboardList },
@@ -201,7 +202,7 @@ export default async function IsSayfasi({ params, searchParams }: { params: Prom
         <div className="crm-kayit">
           <StdIkon ad={is.standart} buyuk />
           <div>
-            <div className="crm-kayit-ust"><span className="crm-kod">{isKodu(id)}</span><Durum kod={is.durum} /></div>
+            <div className="crm-kayit-ust"><span className="crm-kod">{isKodu(id)}</span><Durum kod={devamsiz ? "birakildi" : is.durum} /></div>
             <h1>{[is.standart, is.akreditasyon].filter(Boolean).join(" · ")}</h1>
             <p>
               <Link href={`/crm/cariler/${musteri.id}`} className="crm-bag"><Building2 size={14} /> {musteri.unvan}</Link>
@@ -233,7 +234,7 @@ export default async function IsSayfasi({ params, searchParams }: { params: Prom
               { ad: "Tedarikçi seçildi", alt: !tedarikci ? "Bekliyor" : talep ? `Talep gönderildi: ${zaman.format(talep.olusturulma).slice(0, 10)}` : undefined, ikon: Handshake, bitti: Boolean(tedarikci) },
               { ad: "Belge çıktı", alt: is.belgeTarihi ? tarihYaz(is.belgeTarihi) : "Bekliyor", ikon: Award, bitti: belgeli },
               !is.satisFaturali ? { ad: "Faturasız satış", alt: "Fatura kesilmeyecek", ikon: ReceiptText, bitti: belgeli } : { ad: "Fatura", alt: is.faturaKesimId ? "CRM'den kesildi" : is.faturaBildirimi ? `Bildirildi: ${zaman.format(is.faturaBildirimi).slice(0, 10)}` : "Bekliyor", ikon: ReceiptText, bitti: Boolean(is.faturaKesimId || is.faturaBildirimi) },
-              { ad: siradaki ? gozetimAdi(siradaki) : "Gözetim", alt: siradaki ? tarihYaz(siradaki.planlananTarih) : belgeli ? "Tamamlandı" : "Belgeden sonra", ikon: BellRing, bitti: belgeli && !siradaki },
+              { ad: siradaki ? gozetimAdi(siradaki) : "Gözetim", alt: siradaki ? tarihYaz(siradaki.planlananTarih) : devamsiz ? "Devam etmiyor" : belgeli ? "Tamamlandı" : "Belgeden sonra", ikon: BellRing, bitti: belgeli && !siradaki && !devamsiz },
             ]}
           />
         )}
