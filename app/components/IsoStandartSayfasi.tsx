@@ -140,7 +140,7 @@ export default async function IsoStandartSayfasi({ slug }: { slug: string }) {
     },
     {
       soru: `${stdAd} belgesi almak için danışmanlık hizmeti almamız zorunlu mu?`,
-      cevap: `Hayır, danışmanlık almak zorunlu değildir. Tarafsızlık ilkesi ve ISO/IEC 17021-1 gereği DVN Cert, belge verdiği kuruluşlara yönetim sistemi danışmanlığı sunamaz; sistemi kurma sürecinde danışmanlığa ihtiyaç duyarsanız bunu bağımsız danışmanlardan almanız gerekir. Belgelendirme, yalnızca sistemin standarda uygunluğunu bağımsız olarak değerlendirir.`,
+      cevap: `Hayır, danışmanlık almak zorunlu değildir; standardın şartlarını karşılayan her kuruluş belgelendirme denetimine girebilir. Ancak sistemi ilk kez kuran kuruluşlar için danışmanlık süreci hızlandırır ve denetimde çıkabilecek eksikleri önceden giderir. DVN Cert, ${stdAd} için sistem kurulumu, iç tetkik ve denetime hazırlık danışmanlığı verir; belgelendirme kararı ise her durumda bağımsız belgelendirme kuruluşuna aittir.`,
     },
     {
       soru: `${stdAd} belgesini diğer yönetim sistemi standartlarıyla birlikte alabilir miyiz?`,

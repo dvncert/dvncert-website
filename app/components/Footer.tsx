@@ -25,7 +25,7 @@ export default function Footer() {
       </div>
 
       <div className="dvn-footer-alt" style={{ background: "var(--dvn-lacivert-koyu)", padding: "40px 32px 24px", color: "#94a3b8", position: "relative" }}>
-        <div style={{ maxWidth: 1280, margin: "0 auto", display: "grid", gridTemplateColumns: "2fr 1fr 1fr 1fr", gap: 32 }}>
+        <div className="dvn-footer-grid" style={{ maxWidth: 1280, margin: "0 auto", display: "grid", gridTemplateColumns: "2fr 1fr 1fr 1fr", gap: 32 }}>
           <div>
             <div
               style={{
@@ -111,6 +111,15 @@ export default function Footer() {
           background: linear-gradient(90deg, transparent, var(--dvn-altin), var(--dvn-turuncu), transparent);
           background-size: 200% 100%;
           animation: dvn-gradyan-kay 7s linear infinite;
+        }
+        .dvn-footer-grid > * { min-width: 0; }
+        @media (max-width: 900px) {
+          .dvn-footer-grid { grid-template-columns: 1fr 1fr !important; gap: 28px 24px !important; }
+          .dvn-footer-grid > :first-child { grid-column: 1 / -1; }
+        }
+        @media (max-width: 520px) {
+          .dvn-footer-grid { grid-template-columns: 1fr !important; }
+          .dvn-footer-alt { padding: 32px 20px 20px !important; }
         }
         .dvn-footer-alt a {
           transition: color 0.2s ease, transform 0.2s ease;
