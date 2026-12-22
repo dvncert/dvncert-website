@@ -55,7 +55,13 @@ const nextConfig: NextConfig = {
     return [
       // Sitenin Vercel'deki ikinci adresi (arama motorunda kopya içerik, panele ikinci kapı). Zamanlanmış görevler hariç.
       { source: "/:yol((?!api/gorev).*)", has: [{ type: "host", value: "dvncert-website.vercel.app" }], destination: "https://www.dvncert.com/:yol", permanent: true },
-      { source: "/marka-ve-logo-kullanimi", destination: "/logolarimiz", permanent: true },
+      { source: "/marka-ve-logo-kullanimi", destination: "/hakkimizda", permanent: true },
+      // Danışmanlık ve eğitim yapısına geçişte yayından kaldırılan sayfalar (2026-12-22). Sayfa dosyaları
+      // duruyor; yeniden yayına almak için ilgili satırı silmek ve menü, alt bilgi ve site haritasına eklemek yeterli.
+      { source: "/belgelendirme-sureci", destination: "/hizmetler/sistem-belgelendirme", permanent: true },
+      { source: "/politika-ve-beyanlar", destination: "/hakkimizda", permanent: true },
+      { source: "/logolarimiz", destination: "/hakkimizda", permanent: true },
+      { source: "/itiraz-ve-sikayet", destination: "/sikayet-ve-gorusler", permanent: true },
       { source: "/belgelendirme-kurallari", destination: "/dokumanlar", permanent: true },
       // Yeniden adlandırılan/kaldırılan eski duyuru URL'leri (GSC 404) — SEO değeri
       // kaybolmasın diye güncel eşdeğer sayfalara 301 yönlendiriliyor.

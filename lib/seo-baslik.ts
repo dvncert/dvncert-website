@@ -7,7 +7,7 @@ export const MARKA_EKI = " | DVN Cert";
  * Ana sayfa ve kendi başlığı olmayan sayfaların başlığı. Marka adı önde:
  * H1 ("DVN Cert ile …") ve Organization şemasıyla aynı adla başlar (GEO marka tutarlılığı).
  */
-export const VARSAYILAN_BASLIK = "DVN Cert | ISO Belgelendirme, Denetim ve Eğitim";
+export const VARSAYILAN_BASLIK = "DVN Cert | ISO Danışmanlık, Belgelendirme, Denetim ve Eğitim";
 
 /** Google'ın arama sonucunda kesmeden gösterdiği yaklaşık başlık uzunluğu. */
 const BASLIK_SINIRI = 60;

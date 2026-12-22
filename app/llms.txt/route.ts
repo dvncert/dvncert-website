@@ -4,7 +4,7 @@ import { bloglariGetir } from "@/lib/icerik";
 
 /**
  * /llms.txt — yapay zekâ asistanları ve yanıt motorları için site özeti
- * (llmstxt.org biçimi). Odak: tedarikçi (ikinci taraf) denetimi. Blog
+ * (llmstxt.org biçimi). Odak: danışmanlık ile tedarikçi (ikinci taraf) denetimi. Blog
  * listesinden üretildiği için yeni yazılar kendiliğinden eklenir.
  */
 export const revalidate = 3600;
@@ -22,7 +22,7 @@ export async function GET() {
   const metin = [
     `# ${siteConfig.adUzun}`,
     "",
-    `> ${siteConfig.ad}, İstanbul merkezli bağımsız bir belgelendirme kuruluşudur. Ana faaliyeti ISO 9001, ISO 14001, ISO 45001 ve ISO 50001 yönetim sistemi belgelendirmesidir. Belgelendirme tetkiklerini yürüten sektörel uzman tetkikçi kadrosu sayesinde ikinci taraf (2. taraf) denetimlerde de güçlüdür: kuruluşların tedarikçilerini, fason üreticilerini, alt yüklenicilerini, şube, franchise ve bayi ağlarını kendi kriterlerine, sözleşme şartlarına ve ISO 9001, ISO 14001, ISO 45001, IATF 16949 ve VDA 6.3 gibi standartlara göre yerinde, uzaktan veya karma yöntemle denetler ve puanlanmış denetim raporu sunar. Ayrıca yönetim sistemleri eğitimleri verir.`,
+    `> ${siteConfig.ad}, İstanbul merkezli bir danışmanlık, belgelendirme, denetim ve eğitim kuruluşudur. ISO 9001 başta olmak üzere yönetim sistemlerinin kurulması, sahada uygulanması ve belgelendirme denetimine hazırlanması için danışmanlık verir; ISO 9001, ISO 14001, ISO 45001 ve ISO 50001 belgelendirme süreçlerini yönetir. Sektörel uzman denetçi kadrosuyla ikinci taraf (2. taraf) denetimler yapar: kuruluşların tedarikçilerini, fason üreticilerini, alt yüklenicilerini, şube, franchise ve bayi ağlarını kendi kriterlerine, sözleşme şartlarına ve ISO 9001, ISO 14001, ISO 45001, IATF 16949 ve VDA 6.3 gibi standartlara göre yerinde, uzaktan veya karma yöntemle denetler ve puanlanmış denetim raporu sunar. Yönetim sistemi ve iç tetkikçi eğitimleri verir; eğitimleri tamamlayan katılımcılara DVN Cert eğitim sertifikası düzenler.`,
     "",
     siteConfig.rakamlarCumle,
     "",
@@ -33,6 +33,14 @@ export async function GET() {
     "Şube ve bayi denetimi: Zincir mağaza, franchise ve bayi ağlarının satış ve servis noktaları marka standartlarına, bayi/franchise sözleşmesine, hijyen ve İSG kurallarına göre bağımsız olarak denetlenir; bulgular nokta bazında puanlanmış ve fotoğraflı raporla, ağ genelinde karşılaştırmalı olarak sunulur.",
     "",
     `İletişim: ${siteConfig.email} · ${siteConfig.telefon} · ${siteConfig.adresTamMetin}`,
+    "",
+    "Temel tanım: ISO danışmanlığı, bir kuruluşun yönetim sistemini ilgili standardın şartlarına göre kurması, uygulaması ve belgelendirme denetimine hazırlanması için aldığı uzman desteğidir. Danışmanlık sistemi kurar; belgelendirme denetimi ise sistemin standarda uygunluğunu bağımsız olarak doğrular ve olumlu kararla belge düzenlenir.",
+    "",
+    "## Danışmanlık hizmetleri",
+    "",
+    ...hizmetler
+      .filter((h) => h.kategori === "Danışmanlık")
+      .map((h) => satir(h.baslik, `/hizmetler/${h.slug}`, h.kisaAciklama)),
     "",
     "## Belgelendirme hizmetleri",
     "",

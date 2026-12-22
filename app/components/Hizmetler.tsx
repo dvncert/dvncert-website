@@ -2,6 +2,12 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 const ikonlar: Record<string, ReactNode> = {
+  danismanlik: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M9 18h6M10 22h4" />
+      <path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2V17h6v-.3c0-.8.4-1.5 1-2A7 7 0 0 0 12 2Z" />
+    </svg>
+  ),
   belge: (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       <circle cx="12" cy="8" r="6" />
@@ -26,8 +32,16 @@ const ikonlar: Record<string, ReactNode> = {
 
 const hizmetler = [
   {
+    ikon: "danismanlik",
+    baslik: "Danışmanlık",
+    aciklama:
+      "ISO 9001 başta olmak üzere yönetim sistemlerinin kurulması, sahada uygulanması ve belgelendirme denetimine hazırlanması.",
+    maddeler: ["Ön değerlendirme", "Sistem kurulumu", "Denetime hazırlık"],
+    link: "/hizmetler/danismanlik",
+  },
+  {
     ikon: "belge",
-    baslik: "Sistem Belgelendirme",
+    baslik: "Belgelendirme",
     aciklama:
       "ISO 9001, 14001, 45001 ve 50001 yönetim sistemleri için başvuru, denetim planlama ve belge durumu süreçleri.",
     maddeler: ["Kapsam teyidi", "Aşama 1 / Aşama 2", "Belge durumu takibi"],
@@ -57,8 +71,8 @@ export default function Hizmetler() {
       <div style={{ maxWidth: 1280, margin: "0 auto" }}>
         <div className="dvn-hizmet-baslik">
           <span className="dvn-bolum-etiket">HİZMETLERİMİZ</span>
-          <h2>Kuruluşunuzun karar vermesini kolaylaştıran üç ana akış</h2>
-          <p>Her hizmette hedef; kapsamı netleştirmek, kanıtı kayıt altına almak ve sonucu anlaşılır raporlamaktır.</p>
+          <h2>Danışmanlık, belgelendirme, denetim ve eğitim</h2>
+          <p>Yönetim sisteminizin kurulmasından tedarik zincirinizin denetimine kadar her hizmette hedef; kapsamı netleştirmek, kanıtı kayıt altına almak ve sonucu anlaşılır raporlamaktır.</p>
         </div>
 
         <div className="dvn-hizmet-grid-yeni">
@@ -98,7 +112,7 @@ export default function Hizmetler() {
         }
         .dvn-hizmet-grid-yeni {
           display: grid;
-          grid-template-columns: repeat(3, 1fr);
+          grid-template-columns: repeat(4, 1fr);
           border: 1px solid var(--dvn-gri-300);
           border-radius: 14px;
           overflow: hidden;
@@ -196,6 +210,11 @@ export default function Hizmetler() {
           color: var(--dvn-turuncu);
           font-size: 13.5px;
           font-weight: 700;
+        }
+        @media (max-width: 1180px) and (min-width: 901px) {
+          .dvn-hizmet-grid-yeni { grid-template-columns: repeat(2, 1fr); }
+          .dvn-hizmet-kart-yeni:nth-child(2n) { border-right: 0; }
+          .dvn-hizmet-kart-yeni:nth-child(-n+2) { border-bottom: 1px solid var(--dvn-gri-300); }
         }
         @media (max-width: 900px) {
           .dvn-hizmet-grid-yeni { grid-template-columns: 1fr; }

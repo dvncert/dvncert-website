@@ -29,27 +29,6 @@ const kurumsalMenu = [
     ),
   },
   {
-    baslik: "Politika ve Beyanlar",
-    href: "/politika-ve-beyanlar",
-    icon: (
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-        <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6z" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M14 2v6h6M9 13h6M9 17h6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    ),
-  },
-  {
-    baslik: "Logolarımız",
-    href: "/logolarimiz",
-    icon: (
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-        <rect x="3" y="3" width="18" height="18" rx="2" stroke="currentColor" strokeWidth="1.7" />
-        <circle cx="8.5" cy="8.5" r="1.6" stroke="currentColor" strokeWidth="1.7" />
-        <path d="M21 15l-5-5L5 21" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    ),
-  },
-  {
     baslik: "S.S.S.",
     href: "/sss",
     icon: (
@@ -71,13 +50,19 @@ const kurumsalMenu = [
   },
 ];
 
-// "Hizmetler" açılır menü - Sistem Belgelendirme altında 4 ISO standardı gruplu
+// "Hizmetler" açılır menü: Danışmanlık, Belgelendirme, İkinci Taraf Denetim ve Eğitimler (masaüstü + mobil)
 const hizmetlerMenu: {
   baslik: string;
   href: string;
   ikon: string;
   alt: { baslik: string; href: string }[];
 }[] = [
+  {
+    baslik: "Danışmanlık",
+    href: "/hizmetler/danismanlik",
+    ikon: "analiz",
+    alt: [{ baslik: "ISO 9001 Danışmanlığı", href: "/hizmetler/iso-9001-danismanligi" }],
+  },
   {
     baslik: "Sistem Belgelendirme",
     href: "/hizmetler/sistem-belgelendirme",
@@ -99,7 +84,6 @@ const hizmetlerMenu: {
       { baslik: "Bayi Denetimi", href: "/hizmetler/bayi-denetimi" },
     ],
   },
-  { baslik: "Belgelendirme Süreci", href: "/belgelendirme-sureci", ikon: "sistem", alt: [] },
   { baslik: "Eğitimler", href: "/egitimler", ikon: "egitim", alt: [] },
 ];
 

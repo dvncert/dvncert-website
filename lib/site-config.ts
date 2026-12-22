@@ -9,15 +9,15 @@ export const siteConfig = {
   ad: "DVN Cert",
   adUzun: "DVN Cert Belgelendirme",
   ticariUnvan: "DVN CERT Belgelendirme Hizmetleri Ltd. Şti.",
-  slogan: "Bağımsız, tarafsız ve doğrulanabilir belgelendirme yaklaşımı",
+  slogan: "Danışmanlık, belgelendirme, denetim ve eğitimde sahaya dayalı yaklaşım",
   aciklamaKisa:
-    "ISO 9001, 14001, 45001 ve 50001 yönetim sistemleri için bağımsız, tarafsız ve izlenebilir belgelendirme, denetim ve eğitim süreçleri.",
+    "ISO 9001 başta olmak üzere yönetim sistemi danışmanlığı, belgelendirme, tedarikçi, şube ve bayi denetimleri ile eğitim hizmetleri.",
   aciklamaUzun:
-    "DVN Cert, bağımsız ve tarafsız bir uygunluk değerlendirme kuruluşudur. ISO 9001, ISO 14001, ISO 45001 ve ISO 50001 yönetim sistemleri için belgelendirme yapar; sektörel uzman tetkikçi kadrosuyla tedarikçi, şube, franchise ve bayi ağlarına yönelik ikinci taraf denetimler ile eğitim hizmetlerini açık kriterler ve izlenebilir kayıtlarla yürütür.",
+    "DVN Cert, İstanbul merkezli bir danışmanlık, belgelendirme, denetim ve eğitim kuruluşudur. ISO 9001 başta olmak üzere yönetim sistemlerinin kurulması, uygulanması ve belgelendirme denetimine hazırlanması için danışmanlık verir; ISO 9001, ISO 14001, ISO 45001 ve ISO 50001 belgelendirme süreçlerini yönetir. Sektörel uzman denetçi kadrosuyla tedarikçi, şube, franchise ve bayi ağlarına yönelik ikinci taraf denetimler ile yönetim sistemi eğitimlerini açık kriterler ve izlenebilir kayıtlarla yürütür.",
 
   /** Ana sayfa içeriğinin son anlamlı güncellenme tarihi (YYYY-MM-DD): WebPage şemasında
    *  dateModified olarak verilir. Ana sayfa metinleri değiştiğinde güncelleyin. */
-  anaSayfaGuncellenme: "2026-11-27",
+  anaSayfaGuncellenme: "2026-12-22",
 
   /** Kurumsal rakamlar: ana sayfada görünür, llms.txt ve şema açıklamasında da kullanılır.
    *  Değerler yönetimden alınmıştır (2026-11); değişirse yalnızca burayı güncelleyin. */
@@ -58,6 +58,9 @@ export const siteConfig = {
 
   // Anahtar kelimeler (SEO)
   anahtarKelimeler: [
+    "ISO danışmanlığı",
+    "ISO 9001 danışmanlığı",
+    "yönetim sistemi danışmanlığı",
     "ISO 9001 belgelendirme",
     "ISO 14001 belgelendirme",
     "ISO 45001 belgelendirme",
@@ -69,7 +72,6 @@ export const siteConfig = {
     "bayi denetimi",
     "ikinci taraf denetim",
     "iç denetçi eğitimi",
-    "belgelendirme kuruluşu İstanbul",
     "DVN Cert",
   ],
 

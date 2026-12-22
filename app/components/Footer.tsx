@@ -14,7 +14,7 @@ export default function Footer() {
         <div style={{ maxWidth: 1280, margin: "0 auto", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 20, position: "relative", zIndex: 1 }}>
           <div>
             <h2 style={{ color: "white", fontSize: 23, fontWeight: 600, margin: "0 0 6px" }}>
-              Belgelendirme süreciniz için <span className="dvn-altin-vurgu">ücretsiz teklif</span> alın
+              Danışmanlık, belgelendirme ve denetim için <span className="dvn-altin-vurgu">ücretsiz teklif</span> alın
             </h2>
             <p style={{ color: "#cbd5e1", fontSize: 13.5, margin: 0 }}>Online başvuru sistemimiz ile dakikalar içinde başvurunuzu oluşturun.</p>
           </div>
@@ -45,7 +45,7 @@ export default function Footer() {
                 style={{ height: 70, width: "auto", display: "block" }}
               />
             </div>
-            <p style={{ fontSize: 12, lineHeight: 1.6, margin: "0 0 14px" }}>Bağımsız ve tarafsız bir uygunluk değerlendirme kuruluşu.</p>
+            <p style={{ fontSize: 12, lineHeight: 1.6, margin: "0 0 14px" }}>Danışmanlık, belgelendirme, denetim ve eğitim hizmetleri.</p>
             <a href="mailto:info@dvncert.com" style={{ fontSize: 11, color: "#94a3b8", display: "block", minHeight: 24, lineHeight: "24px", marginBottom: 4 }}>✉ info@dvncert.com</a>
             <a href="tel:+905300448037" style={{ fontSize: 11, color: "#94a3b8", display: "block", minHeight: 24, lineHeight: "24px", marginBottom: 4 }}>☎ +90 530 044 80 37</a>
             <p style={{ fontSize: 11, color: "#94a3b8", margin: 0 }}>📍 Güzelyalı Mah. Eyüp Sultan Cad. No:32/A Pendik / İstanbul</p>
@@ -59,7 +59,6 @@ export default function Footer() {
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
               <Link href="/hakkimizda" style={{ fontSize: 12, color: "#94a3b8" }}>Hakkımızda</Link>
               <Link href="/ekibimiz" style={{ fontSize: 12, color: "#94a3b8" }}>Ekibimiz</Link>
-              <Link href="/politika-ve-beyanlar" style={{ fontSize: 12, color: "#94a3b8" }}>Politika ve Beyanlar</Link>
               <Link href="/kariyer" style={{ fontSize: 12, color: "#94a3b8" }}>Kariyer</Link>
               <Link href="/blog" style={{ fontSize: 12, color: "#94a3b8" }}>Blog</Link>
             </div>
@@ -68,6 +67,8 @@ export default function Footer() {
           <div>
             <p style={{ fontSize: 12, color: "var(--dvn-altin-acik)", fontWeight: 500, margin: "0 0 12px" }}>HİZMETLER</p>
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              <Link href="/hizmetler/danismanlik" style={{ fontSize: 12, color: "#94a3b8" }}>Danışmanlık</Link>
+              <Link href="/hizmetler/iso-9001-danismanligi" style={{ fontSize: 12, color: "#94a3b8" }}>ISO 9001 Danışmanlığı</Link>
               <Link href="/hizmetler/iso-9001" style={{ fontSize: 12, color: "#94a3b8" }}>ISO 9001</Link>
               <Link href="/hizmetler/iso-14001" style={{ fontSize: 12, color: "#94a3b8" }}>ISO 14001</Link>
               <Link href="/hizmetler/iso-45001" style={{ fontSize: 12, color: "#94a3b8" }}>ISO 45001</Link>
@@ -77,7 +78,6 @@ export default function Footer() {
               <Link href="/hizmetler/sube-denetimi" style={{ fontSize: 12, color: "#94a3b8" }}>Şube Denetimi</Link>
               <Link href="/hizmetler/bayi-denetimi" style={{ fontSize: 12, color: "#94a3b8" }}>Bayi Denetimi</Link>
               <Link href="/egitimler" style={{ fontSize: 12, color: "#94a3b8" }}>Eğitimler</Link>
-              <Link href="/belgelendirme-sureci" style={{ fontSize: 12, color: "#94a3b8" }}>Belgelendirme Süreci</Link>
             </div>
           </div>
 
@@ -88,7 +88,6 @@ export default function Footer() {
               <Link href="/basvuru" style={{ fontSize: 12, color: "#94a3b8" }}>Başvuru Yap</Link>
               <Link href="/sertifika-sorgula" style={{ fontSize: 12, color: "#94a3b8" }}>Sertifika Sorgula</Link>
               <Link href="/sikayet-ve-gorusler" style={{ fontSize: 12, color: "#94a3b8" }}>Şikayet ve Görüşler</Link>
-              <Link href="/itiraz-ve-sikayet" style={{ fontSize: 12, color: "#94a3b8" }}>İtiraz ve Şikayet Süreci</Link>
               <Link href="/sss" style={{ fontSize: 12, color: "#94a3b8" }}>Sıkça Sorulan Sorular</Link>
             </div>
           </div>

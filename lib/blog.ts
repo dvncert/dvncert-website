@@ -61,7 +61,7 @@ export const blogYazilari: BlogYazisi[] = [
       "## ISO 9001 belgesi nedir?\n\n" +
       "ISO 9001 belgesi, kuruluşun tanımlı bir kapsam dahilinde kurduğu ve uyguladığı kalite yönetim sisteminin standart şartlarına uygun bulunduğunu gösterir. Belge, tetkik ekibinin bulgularının ardından, denetimi yapanlardan bağımsız bir karar mercii tarafından verilen belgelendirme kararına dayanır. Bu ayrım, ISO/IEC 17021-1 standardının tarafsızlık şartlarının bir gereğidir.\n\n" +
       "## ISO 9001 belgesi neyi gösterir, neyi göstermez?\n\n" +
-      "ISO 9001 belgesi bir yönetim sistemi belgesidir; ürün veya hizmetin kendisinin belgelendirildiği anlamına gelmez. Belge, kuruluşun süreçlerini tanımlı, izlenebilir ve iyileştirilebilir biçimde yönettiğini gösterir; tek tek ürünlerin teknik uygunluğunu ya da bir hizmetin sonucunu garanti etmez. Bu nedenle belge ve belgelendirme markası, ürün üzerinde veya ürün uygunluğunu çağrıştıracak biçimde kullanılamaz; kullanım kuralları için [logo ve marka kullanımı](/logolarimiz) sayfamıza bakabilirsiniz.\n\n" +
+      "ISO 9001 belgesi bir yönetim sistemi belgesidir; ürün veya hizmetin kendisinin belgelendirildiği anlamına gelmez. Belge, kuruluşun süreçlerini tanımlı, izlenebilir ve iyileştirilebilir biçimde yönettiğini gösterir; tek tek ürünlerin teknik uygunluğunu ya da bir hizmetin sonucunu garanti etmez. Bu nedenle belge ve belgelendirme markası, ürün üzerinde veya ürün uygunluğunu çağrıştıracak biçimde kullanılamaz.\n\n" +
       "## ISO 9001 belgesinde hangi bilgiler yer alır?\n\n" +
       "Bir ISO 9001 belgesi üzerinde tipik olarak şu bilgiler bulunur:\n" +
       "- Belgelendirilen kuruluşun ticari unvanı ve belgeye konu adres bilgileri\n" +

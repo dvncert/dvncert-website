@@ -4,8 +4,8 @@ import { siteConfig } from "@/lib/site-config";
 const kapsamStandartlari = ["ISO 9001:2026", "ISO 14001:2026", "ISO 45001:2018", "ISO 50001:2018"];
 
 const guclerimiz = [
-  "Bağımsız ve tarafsız değerlendirme",
-  "Belge ve kapsam beyanlarında açık bilgilendirme",
+  "Denetim deneyimine dayanan danışmanlık",
+  "Kuruluşa uyarlanmış, sade ve uygulanabilir sistemler",
   "Uzman ve deneyimli denetçi kadrosu",
   "Şeffaf, izlenebilir ve hızlı süreç",
 ];
@@ -46,7 +46,7 @@ export default function Hakkimizda() {
               lineHeight: 1.3,
             }}
           >
-            Belgelendirme kararlarında açık kriterler ve{" "}
+            Danışmanlıkta ve denetimde açık kriterler ve{" "}
             <span className="dvn-gradyan-metin--koyu">izlenebilir kayıtlar</span>
           </h2>
           <p
@@ -126,14 +126,14 @@ export default function Hakkimizda() {
                 margin: "0 0 6px",
               }}
             >
-              BELGELENDİRME KAPSAMI
+              HİZMET KAPSAMI
             </p>
             <h3 style={{ color: "white", fontSize: 19, fontWeight: 500, margin: "0 0 4px", lineHeight: 1.3 }}>
               Hizmet verdiğimiz yönetim sistemi standartları
             </h3>
             <p style={{ fontSize: 12.5, color: "#9aa5b1", margin: "0 0 22px", lineHeight: 1.6 }}>
-              DVN Cert; ISO 9001, ISO 14001, ISO 45001 ve ISO 50001 yönetim sistemleri için belgelendirme,
-              tedarikçi ve şube denetimi ile eğitim hizmetlerini açık kriterler ve izlenebilir kayıtlarla yürütür.
+              DVN Cert; ISO 9001, ISO 14001, ISO 45001 ve ISO 50001 yönetim sistemlerinde danışmanlık ve belgelendirme,
+              tedarikçi, şube ve bayi denetimi ile eğitim hizmetlerini açık kriterler ve izlenebilir kayıtlarla yürütür.
             </p>
 
             <div style={{ display: "grid", gap: 10 }}>

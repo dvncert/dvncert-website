@@ -57,6 +57,9 @@ export function organizationSchema() {
       siteConfig.sosyal.instagram,
     ].filter(Boolean),
     knowsAbout: [
+      "ISO 9001 danışmanlığı",
+      "Yönetim sistemi danışmanlığı",
+      "ISO 9001 Quality Management System Consulting",
       "ISO 9001 Quality Management System Certification",
       "ISO 14001 Environmental Management System Certification",
       "ISO 45001 Occupational Health and Safety Certification",
@@ -75,12 +78,12 @@ export function organizationSchema() {
       "Dealer Audit",
       "Internal Auditor Training",
     ],
-    // Denetim hizmetleri katalog olarak: yapay zekâ yanıt motorları ve Google
+    // Danışmanlık ve denetim hizmetleri katalog olarak: yapay zekâ yanıt motorları ve Google
     // kuruluşu bu hizmetlerin sağlayıcısı olarak doğrudan eşleştirebilsin.
     hasOfferCatalog: {
       "@type": "OfferCatalog",
-      name: "Denetim Hizmetleri (İkinci Taraf Denetim)",
-      itemListElement: hizmetlerKategoriye("Denetim").map((h) => ({
+      name: "Danışmanlık ve Denetim Hizmetleri",
+      itemListElement: [...hizmetlerKategoriye("Danışmanlık"), ...hizmetlerKategoriye("Denetim")].map((h) => ({
         "@type": "Offer",
         itemOffered: {
           "@type": "Service",

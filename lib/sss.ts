@@ -16,9 +16,9 @@ export type SSSorusu = { soru: string; cevap: string };
 
 export const sssSorular: SSSorusu[] = [
   {
-    soru: "DVN Cert hangi yönetim sistemleri için belgelendirme hizmeti sunmaktadır?",
+    soru: "DVN Cert hangi hizmetleri sunuyor?",
     cevap:
-      "DVN Cert olarak, kapsamımızdaki dört temel yönetim sistemi standardında belgelendirme hizmeti sunuyoruz: ISO 9001 (Kalite Yönetimi), ISO 14001 (Çevre Yönetimi), ISO 45001 (İş Sağlığı ve Güvenliği) ve ISO 50001 (Enerji Yönetimi). Bu standartlar, kuruluşunuzun operasyonel verimliliğini artırmasına ve sürdürülebilirlik hedeflerine ulaşmasına yardımcı olur. Ayrıca tedarikçi denetimi, şube ve mağaza denetimi ile yönetim sistemi eğitimleri de sağlıyoruz.",
+      "DVN Cert dört alanda hizmet verir: ISO 9001 başta olmak üzere yönetim sistemi danışmanlığı; ISO 9001 (Kalite), ISO 14001 (Çevre), ISO 45001 (İş Sağlığı ve Güvenliği) ve ISO 50001 (Enerji) belgelendirme hizmetleri; tedarikçi, şube, franchise ve bayi ağlarına yönelik ikinci taraf denetimler; yönetim sistemi ve iç tetkikçi eğitimleri. Eğitimleri tamamlayan katılımcılara DVN Cert eğitim sertifikası düzenlenir.",
   },
   {
     soru: "Belgelendirme süreci ne kadar sürer ve hangi aşamalardan oluşur?",
@@ -31,9 +31,9 @@ export const sssSorular: SSSorusu[] = [
       "ISO belgesi, kuruluşunuzun uluslararası kabul görmüş standartlara uygun çalıştığını bağımsız olarak kanıtlar. Bu; müşteri güvenini artırır, süreçleri sistematik hale getirerek operasyonel verimliliği yükseltir, riskleri azaltır ve pazarda rekabet avantajı sağlar. Standarda bağlı olarak enerji maliyetlerinin düşürülmesi (ISO 50001) veya iş kazalarının azaltılması (ISO 45001) gibi doğrudan kazanımlar da elde edilir.",
   },
   {
-    soru: "DVN Cert'i diğer belgelendirme kuruluşlarından ayıran özellikler nelerdir?",
+    soru: "DVN Cert'in danışmanlık yaklaşımını farklı kılan nedir?",
     cevap:
-      "DVN Cert; tarafsızlık, yetkinlik, kayıt izlenebilirliği ve açık süreç yönetimine önem veren bağımsız bir belgelendirme kuruluşudur. Deneyimli denetçi kadromuz ve sektör uzmanlığımızla, yalnızca uygunluğu değerlendirmekle kalmaz; kuruluşların yönetim sistemlerini daha etkili hale getirecek, uygulanabilir ve kanıta dayalı geri bildirimler sunmayı hedefleriz. Tüm süreçlerimiz dijital başvuru ve izlenebilir kayıt yönetimiyle yürütülür.",
+      "DVN Cert danışmanlığı, yönetim sistemi ve tedarikçi denetimlerinde edinilen saha deneyimine dayanır. Standardın şartlarını kuruluşun gerçek iş akışına uyarlar, gereksiz doküman yükü oluşturmadan denetimde istenen kanıtları hazırlar ve ekipleri uygulamalı eğitimlerle sürecin parçası yaparız. Çalışma; ön değerlendirme, sistem kurulumu, uygulama ve eğitim, iç tetkik ve denetime hazırlık adımlarıyla izlenebilir biçimde yürür.",
   },
   {
     soru: "ISO belgesi kaç yıl geçerlidir ve belge sonrası yükümlülüklerimiz nelerdir?",
@@ -48,7 +48,7 @@ export const sssSorular: SSSorusu[] = [
   {
     soru: "DVN Cert danışmanlık hizmeti de veriyor mu?",
     cevap:
-      "Hayır. Tarafsızlık ilkesi ve TS EN ISO/IEC 17021-1 gereği, belgelendirme kuruluşları belge verdikleri kuruluşlara yönetim sistemi danışmanlığı sunamaz. DVN Cert; belgelendirme, tedarikçi ve şube denetimi ile genel katılıma açık eğitim hizmetleri sağlar; sisteminizi kurma/işletme danışmanlığını ise bağımsız danışmanlardan almanız gerekir. Bu ayrım, belgenin bağımsızlığını ve güvenilirliğini korur.",
+      "Evet. DVN Cert, ISO 9001 başta olmak üzere yönetim sistemlerinin kurulması, sahada uygulanması ve belgelendirme denetimine hazırlanması için danışmanlık verir. Çalışma ön değerlendirmeyle başlar; süreç ve dokümanlar kuruluşla birlikte hazırlanır, ekiplere eğitim verilir ve iç tetkikle sistem denetime hazır hale getirilir.",
   },
   {
     soru: "Belgelendirme kapsamı nasıl belirlenir?",

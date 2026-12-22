@@ -99,7 +99,7 @@ export default async function HizmetDetaySayfasi({ params }: Params) {
         adimlar={hizmet.surec}
         baglantilar={altStandartlar.map((s) => ({ baslik: s.baslik, href: `/hizmetler/${s.slug}` }))}
         platformOzellikleri={hizmet.platform?.ozellikler.map((o) => o.baslik)}
-        kartBaslik={hizmet.kategori === "Sistem Belgelendirme" ? "Belgelendirme akışı" : "Denetim akışı"}
+        kartBaslik={hizmet.kategori === "Sistem Belgelendirme" ? "Belgelendirme akışı" : hizmet.kategori === "Danışmanlık" ? "Danışmanlık akışı" : "Denetim akışı"}
       />
 
       {/* Giriş */}
@@ -339,7 +339,7 @@ export default async function HizmetDetaySayfasi({ params }: Params) {
                 KAPSAMDAKİ STANDARTLAR
               </p>
               <h2 style={{ color: "var(--dvn-lacivert)", fontSize: 25, fontWeight: 500, margin: 0, lineHeight: 1.3 }}>
-                Belgelendirme yaptığımız yönetim sistemleri
+                Kapsamdaki yönetim sistemi standartları
               </h2>
             </div>
 
@@ -526,7 +526,7 @@ export default async function HizmetDetaySayfasi({ params }: Params) {
           </div>
           <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
             <Link
-              href={["ikinci-taraf-denetim", "tedarikci-denetimi", "sube-denetimi", "bayi-denetimi"].includes(slug) ? "/basvuru?tur=denetim" : "/basvuru"}
+              href={hizmet.kategori === "Danışmanlık" ? "/basvuru?tur=danismanlik" : ["ikinci-taraf-denetim", "tedarikci-denetimi", "sube-denetimi", "bayi-denetimi"].includes(slug) ? "/basvuru?tur=denetim" : "/basvuru"}
               style={{
                 background: "var(--dvn-gradient-turuncu)",
                 color: "white",

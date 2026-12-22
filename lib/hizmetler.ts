@@ -11,7 +11,7 @@ export type Hizmet = {
   slug: string;
   /** Standart kodu, ör. "ISO 9001:2026" (varsa) */
   kod?: string;
-  /** Gruplama için: "Sistem Belgelendirme" | "Denetim" */
+  /** Gruplama için: "Danışmanlık" | "Sistem Belgelendirme" | "İkinci Taraf Denetim" | "Denetim" */
   kategori: string;
   baslik: string;
   /** Kart ve meta açıklaması için kısa metin */
@@ -88,6 +88,175 @@ const isoSurec: SurecAdimi[] = [
 ];
 
 export const hizmetler: Hizmet[] = [
+  {
+    slug: "danismanlik",
+    kategori: "Danışmanlık",
+    baslik: "Danışmanlık Hizmetleri",
+    seoTitle: "ISO Danışmanlık Hizmetleri: Yönetim Sistemi Kurulumu ve Belgelendirmeye Hazırlık",
+    seoAciklama:
+      "ISO 9001 başta olmak üzere yönetim sistemlerinin kurulması, uygulanması ve belgelendirme denetimine hazırlanması için uzman danışmanlık ve eğitim desteği.",
+    kisaAciklama:
+      "Yönetim sistemlerinizi uluslararası standartlara göre kurmanız, uygulamanız ve belgelendirme denetimine hazırlanmanız için uzman danışmanlık desteği.",
+    ikon: "analiz",
+    guncellenme: "2026-12-22",
+    alternatifAdlar: ["ISO danışmanlığı", "Yönetim sistemi danışmanlığı", "ISO belgesi danışmanlığı"],
+    hedefKitle: ["Üretim işletmeleri", "Hizmet işletmeleri", "KOBİ'ler", "Tedarik zincirinde belge istenen firmalar"],
+    giris:
+      "ISO danışmanlığı, bir kuruluşun yönetim sistemini ilgili uluslararası standardın şartlarına göre kurması, çalışır hale getirmesi ve belgelendirme denetimine hazırlanması için verilen uzman desteğidir. DVN Cert, belgelendirme denetimlerinde edindiği saha deneyimini danışmanlık çalışmalarına aktarır: standart maddelerini kuruluşunuzun gerçek iş akışına uyarlar, gereksiz doküman yükü oluşturmadan denetimde sorulacak kanıtları hazırlarız.\n\n" +
+      "Çalışmaya mevcut durumunuzu standartla karşılaştıran bir ön değerlendirmeyle başlarız. Eksikler ve öncelikler netleştikten sonra süreç tanımları, dokümanlar, kayıt düzeni ve ekip eğitimleri planlanır; iç tetkik ve yönetimin gözden geçirmesiyle sistem belgelendirme denetimine hazır hale gelir. Danışmanlık süresince ekiplerinize verilen eğitimler için DVN Cert eğitim sertifikası düzenlenir.",
+    faydalar: [
+      "Standardı kuruluşunuzun iş akışına uyarlanmış, sahada uygulanan bir sistem",
+      "Belgelendirme denetiminde sorulan kanıtlara önceden hazırlık",
+      "Gereksiz doküman yerine işe yarayan, sade bir kayıt düzeni",
+      "Ekiplerinize uygulamalı eğitim ve eğitim sertifikası",
+      "Birden fazla standardı tek entegre sistemde birleştirme imkânı",
+      "Belge alındıktan sonra gözetim denetimlerine hazırlıkta süreklilik",
+    ],
+    surec: [
+      { baslik: "Ön Değerlendirme", aciklama: "Mevcut süreçleriniz standardın şartlarıyla karşılaştırılır; eksikler, öncelikler ve iş planı çıkarılır." },
+      { baslik: "Sistem Kurulumu", aciklama: "Süreçler, sorumluluklar, dokümanlar ve kayıt düzeni kuruluşunuza göre oluşturulur." },
+      { baslik: "Uygulama ve Eğitim", aciklama: "Sistem sahada uygulanır; ekiplere standart, farkındalık ve iç tetkik eğitimleri verilir." },
+      { baslik: "Denetime Hazırlık", aciklama: "İç tetkik ve yönetimin gözden geçirmesi yapılır; bulgular kapatılarak belgelendirme denetimine hazırlanılır." },
+    ],
+    karsilastirma: {
+      baslik: "Danışmanlık, eğitim ve belgelendirme denetimi arasındaki fark",
+      aciklama: "Üç hizmet aynı standardı konu alır ancak amaçları ve çıktıları farklıdır.",
+      sutunlar: ["Hizmet", "Amacı", "Çıktısı"],
+      satirlar: [
+        ["Danışmanlık", "Yönetim sistemini standarda göre kurmak, uygulamak ve denetime hazırlamak", "Çalışan bir sistem, süreç tanımları, dokümanlar ve kayıtlar"],
+        ["Eğitim", "Ekiplerin standardı anlaması ve sahada doğru uygulaması", "Bilgi ve yetkinlik kazanımı, eğitim sertifikası"],
+        ["Belgelendirme denetimi", "Sistemin standarda uygunluğunu bağımsız olarak doğrulamak", "Olumlu kararla düzenlenen sistem belgesi (sertifika)"],
+        ["İkinci taraf denetim", "Tedarikçi, şube veya bayinin sizin kriterlerinize uyumunu ölçmek", "Puanlanmış denetim raporu"],
+      ],
+    },
+    altKartlar: {
+      etiket: "DANIŞMANLIK KONULARI",
+      baslik: "Danışmanlık verdiğimiz standartlar",
+      aciklama: "Her standart için kapsamı, süreci ve sık sorulan soruları ayrı sayfada bulabilirsiniz.",
+      kartlar: [
+        { baslik: "ISO 9001 Danışmanlığı", aciklama: "Kalite yönetim sisteminin kurulması, uygulanması ve belgelendirme denetimine hazırlanması.", href: "/hizmetler/iso-9001-danismanligi", ikon: "kalite" },
+      ],
+    },
+    sss: [
+      {
+        soru: "ISO danışmanlığı nedir?",
+        cevap:
+          "ISO danışmanlığı, bir kuruluşun yönetim sistemini ISO 9001 gibi bir uluslararası standardın şartlarına göre kurması, uygulaması ve belgelendirme denetimine hazırlanması için aldığı uzman desteğidir. Danışman; mevcut durumu değerlendirir, eksikleri belirler, süreç ve dokümanları kuruluşla birlikte hazırlar ve ekipleri eğitir.",
+      },
+      {
+        soru: "Danışmanlık almak zorunlu mu?",
+        cevap:
+          "Hayır. Standartlar danışmanlık almayı şart koşmaz; yeterli bilgi ve zamanı olan bir kuruluş sistemini kendisi kurabilir. Danışmanlık; süreyi kısaltmak, standardın yanlış yorumlanmasını önlemek ve denetimde karşılaşılabilecek eksikleri önceden kapatmak için tercih edilir.",
+      },
+      {
+        soru: "Danışmanlık belge alınmasını garanti eder mi?",
+        cevap:
+          "Hayır. Belgelendirme kararı, denetimi yapan bağımsız belgelendirme kuruluşuna aittir. Danışmanlığın sağladığı güvence, sistemin standardın şartlarına uygun kurulması ve denetime hazır hale gelmesidir.",
+      },
+      {
+        soru: "Danışmanlık süreci ne kadar sürer?",
+        cevap:
+          "Süre; çalışan ve lokasyon sayısına, süreçlerin karmaşıklığına, mevcut kayıt düzenine ve kuruluşun çalışmaya ayırabildiği zamana göre değişir. Kesin süre, ön değerlendirmeden sonra hazırlanan iş planıyla birlikte verilir.",
+      },
+      {
+        soru: "Danışmanlık ücreti neye göre belirlenir?",
+        cevap:
+          "Ücret; standart veya standart sayısına, çalışan ve lokasyon sayısına, kapsamdaki süreçlere, mevcut sistemin olgunluğuna ve verilecek eğitimlere göre belirlenir. Kapsam netleştikten sonra kuruluşunuza özel teklif hazırlanır.",
+      },
+      {
+        soru: "Birden fazla standart için birlikte danışmanlık alınabilir mi?",
+        cevap:
+          "Evet. ISO 9001, ISO 14001, ISO 45001 ve ISO 50001 gibi standartlar aynı üst yapıyı (Annex SL) kullandığı için tek bir entegre yönetim sistemi olarak kurulabilir. Bu yaklaşım ortak süreçlerin tekrarını önler ve iş yükünü azaltır.",
+      },
+    ],
+  },
+  {
+    slug: "iso-9001-danismanligi",
+    kod: "ISO 9001",
+    kategori: "Danışmanlık",
+    baslik: "ISO 9001 Danışmanlığı",
+    seoTitle: "ISO 9001 Danışmanlığı: Kalite Yönetim Sistemi Kurulumu ve Belgeye Hazırlık",
+    seoAciklama:
+      "ISO 9001 danışmanlığı nedir, süreç nasıl ilerler, ne kadar sürer? Kalite yönetim sisteminin kurulması, uygulanması ve belgelendirme denetimine hazırlık.",
+    kisaAciklama:
+      "Kalite yönetim sisteminizi ISO 9001 şartlarına göre kurmanız, uygulamanız ve belgelendirme denetimine hazırlanmanız için uzman danışmanlık.",
+    ikon: "kalite",
+    guncellenme: "2026-12-22",
+    alternatifAdlar: ["ISO 9001 danışmanlık", "ISO 9001 kalite yönetim sistemi danışmanlığı", "ISO 9001 belgesi danışmanlığı", "Kalite yönetim sistemi kurulumu"],
+    hedefKitle: ["Üretim işletmeleri", "Hizmet işletmeleri", "KOBİ'ler", "İhalelere ve tedarik zincirine giren firmalar"],
+    giris:
+      "ISO 9001 danışmanlığı, bir kuruluşun kalite yönetim sistemini ISO 9001 standardının şartlarına göre kurması, sahada uygulaması ve belgelendirme denetimine hazırlanması için verilen uzman desteğidir. Çalışmanın sonunda kuruluş; tanımlı süreçleri, ölçülen kalite hedefleri, eğitimli bir ekibi ve denetimde sunabileceği kayıtları olan bir sisteme sahip olur.\n\n" +
+      "DVN Cert, ISO 9001 denetimlerinde edindiği saha deneyimiyle danışmanlık verir. Standardın her maddesini kuruluşunuzun gerçek iş akışına uyarlarız; sistemi doküman yığını olarak değil, müşteri şikâyetlerini azaltan, hataları erken yakalayan ve kararları veriye dayandıran bir çalışma düzeni olarak kurarız.\n\n" +
+      "ISO 9001 belgesini yenilemek ya da standardın yeni sürümüne geçmek isteyen kuruluşlar için de mevcut sistemi gözden geçirir, eksikleri kapatır ve ekipleri yeni şartlara göre eğitiriz. Belgelendirme sürecinin kendisi hakkında bilgi için [ISO 9001 belgelendirme](/hizmetler/iso-9001) sayfamıza bakabilirsiniz.",
+    faydalar: [
+      "Kuruluşunuzun iş akışına uyarlanmış, sahada uygulanan kalite yönetim sistemi",
+      "Müşteri şikâyetlerinin ve tekrarlayan hataların sistematik olarak azaltılması",
+      "Belgelendirme denetiminde sorulan kayıt ve kanıtlara önceden hazırlık",
+      "Ölçülebilir kalite hedefleri ve veriye dayalı yönetim",
+      "ISO 9001 temel ve iç tetkikçi eğitimleriyle yetkin bir ekip",
+      "İhalelerde ve tedarik zincirinde istenen kalite şartlarına uyum",
+    ],
+    surec: [
+      { baslik: "Ön Değerlendirme", aciklama: "Mevcut işleyişiniz ISO 9001 maddeleriyle karşılaştırılır; eksikler ve iş planı çıkarılır." },
+      { baslik: "Sistem Kurulumu", aciklama: "Kapsam, kalite politikası ve hedefleri, süreçler, riskler ve kayıt düzeni oluşturulur." },
+      { baslik: "Uygulama ve Eğitim", aciklama: "Sistem sahada çalıştırılır; ekiplere ISO 9001 ve iç tetkikçi eğitimleri verilir." },
+      { baslik: "Denetime Hazırlık", aciklama: "İç tetkik ve yönetimin gözden geçirmesi tamamlanır; bulgular kapatılır." },
+    ],
+    karsilastirma: {
+      baslik: "ISO 9001 danışmanlığı ile ISO 9001 belgelendirmesi arasındaki fark",
+      aciklama: "Danışmanlık sistemi kurar; belgelendirme denetimi sistemin standarda uygunluğunu bağımsız olarak doğrular.",
+      sutunlar: ["Konu", "ISO 9001 danışmanlığı", "ISO 9001 belgelendirme denetimi"],
+      satirlar: [
+        ["Amaç", "Kalite yönetim sistemini kurmak, uygulamak ve denetime hazırlamak", "Sistemin ISO 9001 şartlarına uygunluğunu doğrulamak"],
+        ["Kim yapar", "Danışman, kuruluşun ekibiyle birlikte çalışır", "Bağımsız belgelendirme kuruluşunun tetkikçileri"],
+        ["Ne yapılır", "Ön değerlendirme, süreç ve doküman hazırlığı, eğitim, iç tetkik", "Aşama 1 ve Aşama 2 denetimi, belgelendirme kararı"],
+        ["Çıktı", "Çalışan sistem, dokümanlar, kayıtlar ve eğitimli ekip", "Olumlu kararla düzenlenen ISO 9001 belgesi"],
+        ["Süreklilik", "İstenirse gözetim denetimlerine hazırlıkta destek", "Belge süresince yıllık gözetim denetimleri"],
+      ],
+    },
+    sss: [
+      {
+        soru: "ISO 9001 danışmanlığı nedir?",
+        cevap:
+          "ISO 9001 danışmanlığı, bir kuruluşun kalite yönetim sistemini ISO 9001 standardının şartlarına göre kurması, uygulaması ve belgelendirme denetimine hazırlanması için aldığı uzman desteğidir. Danışman mevcut durumu değerlendirir, süreçleri ve dokümanları kuruluşla birlikte hazırlar, ekibi eğitir ve iç tetkikle sistemi denetime hazırlar.",
+      },
+      {
+        soru: "ISO 9001 danışmanlığı ne kadar sürer?",
+        cevap:
+          "Süre; çalışan ve lokasyon sayısına, süreçlerin karmaşıklığına, mevcut kayıt düzenine ve ekibin çalışmaya ayırabildiği zamana göre değişir. Düzenli kayıt tutan küçük bir işletmede süre kısa, çok lokasyonlu ve çok süreçli bir kuruluşta daha uzundur. Kesin süre, ön değerlendirmeden sonra hazırlanan iş planıyla verilir.",
+      },
+      {
+        soru: "ISO 9001 için hangi dokümanlar gerekir?",
+        cevap:
+          "ISO 9001 belirli bir doküman listesi yerine dokümante edilmiş bilgi ister. Kalite yönetim sisteminin kapsamı, kalite politikası ve kalite hedefleri yazılı olmalıdır. Ayrıca yetkinlik, izleme ve ölçme sonuçları, iç tetkik, yönetimin gözden geçirmesi, uygunsuzluklar ve düzeltici faaliyetler kayıt altında tutulmalıdır. Kalite el kitabı zorunlu değildir; diğer dokümanlar kuruluşun ihtiyacına göre belirlenir.",
+      },
+      {
+        soru: "Danışmanlık ISO 9001 belgesi alınmasını garanti eder mi?",
+        cevap:
+          "Hayır. Belgelendirme kararını denetimi yapan bağımsız belgelendirme kuruluşu verir. Danışmanlığın sağladığı güvence, sistemin ISO 9001 şartlarına uygun kurulması ve denetime hazır hale gelmesidir.",
+      },
+      {
+        soru: "ISO 9001 danışmanlığı ücreti neye göre belirlenir?",
+        cevap:
+          "Ücret; çalışan ve lokasyon sayısına, kapsamdaki süreçlere, mevcut sistemin olgunluğuna, verilecek eğitimlere ve danışmanın sahada geçireceği süreye göre belirlenir. Ön görüşmede kapsam netleştikten sonra kuruluşunuza özel teklif hazırlanır.",
+      },
+      {
+        soru: "Danışmanlık sürecinde çalışanlara eğitim verilir mi?",
+        cevap:
+          "Evet. Süreç içinde ekiplere ISO 9001 temel bilgilendirme, farkındalık ve iç tetkikçi eğitimleri verilir. Eğitimleri tamamlayan katılımcılara DVN Cert eğitim sertifikası düzenlenir.",
+      },
+      {
+        soru: "ISO 9001 belgesi olan kuruluş da danışmanlık alabilir mi?",
+        cevap:
+          "Evet. Belgesi olan kuruluşlar; sistemi sadeleştirmek, tekrarlayan denetim bulgularını kapatmak, gözetim veya yeniden belgelendirme denetimine hazırlanmak ya da standardın yeni sürümüne geçmek için danışmanlık alabilir.",
+      },
+      {
+        soru: "ISO 9001 danışmanlığı hangi sektörlere verilir?",
+        cevap:
+          "ISO 9001 her büyüklükte ve her sektördeki kuruluşa uygulanabilir. Üretim, inşaat, lojistik, gıda, sağlık hizmetleri, eğitim, yazılım ve profesyonel hizmetler gibi sektörlerde sistem, kuruluşun kendi ürün ve hizmet süreçlerine göre kurulur.",
+      },
+    ],
+  },
   {
     slug: "sistem-belgelendirme",
     kategori: "Sistem Belgelendirme",

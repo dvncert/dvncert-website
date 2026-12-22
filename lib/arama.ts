@@ -20,11 +20,9 @@ export type AramaSonucu = {
 };
 
 const statikSayfalar: AramaSonucu[] = [
-  { baslik: "Hizmetlerimiz", ozet: "Belgelendirme ve denetim hizmetlerimiz.", url: "/hizmetler", tip: "Sayfa" },
+  { baslik: "Hizmetlerimiz", ozet: "Danışmanlık, belgelendirme, denetim ve eğitim hizmetlerimiz.", url: "/hizmetler", tip: "Sayfa" },
   { baslik: "Hakkımızda", ozet: "DVN Cert hakkında kurumsal bilgi.", url: "/hakkimizda", tip: "Sayfa" },
   { baslik: "Ekibimiz", ozet: "Denetçi ve uzman kadromuz.", url: "/ekibimiz", tip: "Sayfa" },
-  { baslik: "Politika ve Beyanlar", ozet: "Tarafsızlık, gizlilik ve kalite politikalarımız.", url: "/politika-ve-beyanlar", tip: "Sayfa" },
-  { baslik: "Logolarımız", ozet: "DVN Cert marka ve logo kullanım kuralları.", url: "/logolarimiz", tip: "Sayfa" },
   { baslik: "Eğitimler", ozet: "ISO yönetim sistemleri eğitimleri.", url: "/egitimler", tip: "Sayfa" },
   { baslik: "Kariyer", ozet: "DVN Cert'te kariyer ve açık pozisyonlar.", url: "/kariyer", tip: "Sayfa" },
   { baslik: "Dokümanlar", ozet: "Politika, talimat, prosedür ve formlar.", url: "/dokumanlar", tip: "Sayfa" },

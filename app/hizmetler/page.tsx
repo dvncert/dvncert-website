@@ -8,14 +8,15 @@ import { siteConfig } from "@/lib/site-config";
 import { breadcrumbSchema, schemaScript } from "@/lib/seo-schemas";
 
 export const metadata: Metadata = {
-  title: "Hizmetlerimiz",
+  title: "Hizmetlerimiz: Danışmanlık, Belgelendirme, Denetim ve Eğitim",
   description:
-    "ISO 9001, 14001, 45001 ve 50001 belgelendirmesi; tedarikçi, şube ve bayi denetimleri ile yönetim sistemi eğitimleri. Tüm hizmetlerimizi keşfedin.",
+    "ISO 9001 danışmanlığı başta olmak üzere yönetim sistemi danışmanlığı, ISO belgelendirme hizmetleri, tedarikçi, şube ve bayi denetimleri ile eğitimler.",
   alternates: { canonical: `${siteConfig.url}/hizmetler` },
 };
 
 // Üst seviye hizmet kartları (Eğitimler ayrı bir sayfadır, manuel eklenir)
 const anaHizmetler = [
+  { ...hizmetGetir("danismanlik")!, href: "/hizmetler/danismanlik" },
   { ...hizmetGetir("sistem-belgelendirme")!, href: "/hizmetler/sistem-belgelendirme" },
   { ...hizmetGetir("tedarikci-denetimi")!, href: "/hizmetler/tedarikci-denetimi" },
   {
@@ -28,7 +29,8 @@ const anaHizmetler = [
   },
 ];
 
-const isoStandartlari = hizmetler.filter((h) => h.kod);
+const isoStandartlari = hizmetler.filter((h) => h.kod && h.kategori === "Sistem Belgelendirme");
+const danismanlikHizmetleri = hizmetlerKategoriye("Danışmanlık").filter((h) => h.slug !== "danismanlik");
 const denetimHizmetleri = hizmetlerKategoriye("Denetim");
 
 export default function HizmetlerSayfasi() {
@@ -46,17 +48,17 @@ export default function HizmetlerSayfasi() {
 
       <SayfaBaslik
         etiket="HİZMETLERİMİZ"
-        baslik="Belgelendirme Hizmetlerimiz"
-        aciklama="Yönetim sistemleri belgelendirmesinden tedarikçi ve şube denetimlerine, eğitimlere kadar kuruluşunuza değer katan profesyonel çözümler."
+        baslik="Danışmanlık, Belgelendirme, Denetim ve Eğitim"
+        aciklama="Yönetim sistemlerinizin kurulmasından belgelendirmeye, tedarikçi, şube ve bayi denetimlerinden eğitimlere kadar kuruluşunuza değer katan çözümler."
         kirintilar={[{ etiket: "Hizmetler" }]}
       />
 
-      <KapakGorsel src="/gorseller/sayfalar/hizmetler.webp" alt="DVN Cert belgelendirme hizmetleri" ikon="sistem" etiket="Belgelendirme Hizmetlerimiz" oncelik />
+      <KapakGorsel src="/gorseller/sayfalar/hizmetler.webp" alt="DVN Cert danışmanlık, belgelendirme ve denetim hizmetleri" ikon="sistem" etiket="Hizmetlerimiz" oncelik />
 
       {/* Ana hizmetler */}
       <section className="dvn-reveal" style={{ background: "white", padding: "60px 32px" }}>
         <div style={{ maxWidth: 1280, margin: "0 auto" }}>
-          <div className="dvn-anahizmet-grid" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 20 }}>
+          <div className="dvn-anahizmet-grid" style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 20 }}>
             {anaHizmetler.map((h) => (
               <Link
                 key={h.slug}
@@ -107,8 +109,62 @@ export default function HizmetlerSayfasi() {
         </div>
       </section>
 
-      {/* İkinci taraf denetim hizmetleri */}
+      {/* Danışmanlık hizmetleri */}
       <section className="dvn-reveal" style={{ background: "var(--dvn-gri-50)", padding: "60px 32px 20px" }}>
+        <div style={{ maxWidth: 1280, margin: "0 auto" }}>
+          <div style={{ textAlign: "center", marginBottom: 40 }}>
+            <p style={{ fontSize: 11, color: "var(--dvn-turuncu)", fontWeight: 500, letterSpacing: "1.5px", margin: "0 0 8px" }}>
+              DANIŞMANLIK
+            </p>
+            <h2 className="dvn-gradyan-metin--koyu" style={{ fontSize: 28, fontWeight: 600, margin: 0, lineHeight: 1.3, display: "inline-block" }}>
+              Yönetim sistemi danışmanlığı
+            </h2>
+            <p style={{ fontSize: 14, color: "var(--dvn-gri-500)", lineHeight: 1.7, maxWidth: 720, margin: "12px auto 0" }}>
+              Yönetim sisteminizi standardın şartlarına göre kurmanız, sahada uygulamanız ve belgelendirme denetimine
+              hazırlanmanız için uzman danışmanlık ve eğitim desteği veriyoruz.
+            </p>
+            <Link
+              href="/hizmetler/danismanlik"
+              style={{ display: "inline-flex", alignItems: "center", gap: 4, marginTop: 14, fontSize: 13.5, color: "var(--dvn-turuncu)", fontWeight: 500 }}
+            >
+              ISO danışmanlığı nedir, nasıl ilerler?
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden>
+                <path d="M5 12h14M13 5l7 7-7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </Link>
+          </div>
+
+          <div className="dvn-denetim-grid" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 20 }}>
+            {danismanlikHizmetleri.map((d) => (
+              <Link
+                key={d.slug}
+                href={`/hizmetler/${d.slug}`}
+                className="dvn-hub-kart"
+                style={{
+                  display: "block",
+                  background: "white",
+                  borderRadius: 14,
+                  padding: "26px 26px",
+                  boxShadow: "0 4px 16px rgba(2,35,152,0.06)",
+                  border: "0.5px solid var(--dvn-gri-300)",
+                  borderLeft: "3px solid var(--dvn-lacivert)",
+                  textDecoration: "none",
+                  color: "inherit",
+                  transition: "all 0.3s ease",
+                }}
+              >
+                <h3 style={{ color: "var(--dvn-lacivert)", fontSize: 16.5, fontWeight: 600, margin: "0 0 8px", lineHeight: 1.3 }}>
+                  {d.baslik}
+                </h3>
+                <p style={{ fontSize: 13, color: "var(--dvn-gri-500)", lineHeight: 1.6, margin: 0 }}>{d.kisaAciklama}</p>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* İkinci taraf denetim hizmetleri */}
+      <section className="dvn-reveal" style={{ background: "var(--dvn-gri-50)", padding: "40px 32px 20px" }}>
         <div style={{ maxWidth: 1280, margin: "0 auto" }}>
           <div style={{ textAlign: "center", marginBottom: 40 }}>
             <p style={{ fontSize: 11, color: "var(--dvn-turuncu)", fontWeight: 500, letterSpacing: "1.5px", margin: "0 0 8px" }}>
@@ -169,7 +225,7 @@ export default function HizmetlerSayfasi() {
               SİSTEM BELGELENDİRME
             </p>
             <h2 className="dvn-gradyan-metin--koyu" style={{ fontSize: 28, fontWeight: 600, margin: 0, lineHeight: 1.3, display: "inline-block" }}>
-              Belgelendirme yaptığımız ISO standartları
+              ISO yönetim sistemi belgelendirmesi
             </h2>
           </div>
 
@@ -247,6 +303,9 @@ export default function HizmetlerSayfasi() {
         .dvn-hub-kart:hover::before { transform: scaleX(1); }
         .dvn-hub-ikon { transition: transform 0.32s ease, background 0.32s ease; }
         .dvn-hub-kart:hover .dvn-hub-ikon { transform: scale(1.08) rotate(-3deg); }
+        @media (max-width: 1100px) {
+          .dvn-anahizmet-grid { grid-template-columns: repeat(2, 1fr) !important; }
+        }
         @media (max-width: 900px) {
           .dvn-anahizmet-grid { grid-template-columns: 1fr !important; }
           .dvn-iso-grid { grid-template-columns: 1fr !important; }

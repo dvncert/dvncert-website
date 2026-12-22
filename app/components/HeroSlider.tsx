@@ -15,13 +15,13 @@ type Slayt = {
 
 const slaytlar: Slayt[] = [
   {
-    eyebrow: "ISO belgelendirme, tedarikçi denetimi ve eğitim",
-    baslikBas: "DVN Cert ile belgelendirme sürecinizi ",
-    baslikVurgu: "açık, izlenebilir",
-    baslikSon: " ve ölçülü yönetin",
+    eyebrow: "ISO danışmanlığı, belgelendirme, denetim ve eğitim",
+    baslikBas: "Yönetim sisteminizi ",
+    baslikVurgu: "sahada çalışan",
+    baslikSon: " bir düzene kavuşturun",
     aciklama:
-      "DVN Cert, yönetim sistemi belgelendirme süreçlerinde tarafsız değerlendirme, net kayıt yönetimi ve sahaya uygulanabilir denetim yaklaşımı sunar.",
-    cta: { etiket: "Başvuru Yap", href: "/basvuru", disHref: false },
+      "ISO 9001 başta olmak üzere yönetim sistemlerinin kurulması, uygulanması ve belgelendirme denetimine hazırlanması için danışmanlık ve eğitim desteği veriyoruz.",
+    cta: { etiket: "Danışmanlık hizmetini incele", href: "/hizmetler/danismanlik" },
   },
   {
     eyebrow: "Tedarikçi ve şube denetimleri",
