@@ -7,6 +7,15 @@
  */
 
 export const blogSeoBasliklari: Record<string, string> = {
+  "danismanlik-ve-belgelendirme-farki": "Danışmanlık ile Belgelendirme Farkı Nedir? (Tablolu)",
+  "iatf-16949-danismanligi-sureci": "IATF 16949 Danışmanlığı: Adımlar, CSR ve Temel Araçlar",
+  "iso-27701-nedir-kvkk-iliskisi": "ISO 27701 Nedir? KVKK ile İlişkisi ve Kontroller",
+  "iso-42001-nedir-yapay-zeka-yonetim-sistemi": "ISO 42001 Nedir? Yapay Zekâ Yönetim Sistemi",
+  "skdm-cbam-ihracatcilari-nasil-etkiler": "SKDM (CBAM) Nedir? Türk İhracatçılara Etkisi",
+  "karbon-ayak-izi-nasil-hesaplanir-iso-14064-iso-14067": "Karbon Ayak İzi Nasıl Hesaplanır? ISO 14064-1 ve 14067",
+  "tsrs-surdurulebilirlik-raporlamasi-nedir": "TSRS Nedir? Sürdürülebilirlik Raporlama Rehberi",
+  "iso-22301-is-surekliligi-nedir": "ISO 22301 Nedir? İş Etki Analizi, RTO ve RPO",
+  "iso-37001-ve-iso-37301-farki": "ISO 37001 ile ISO 37301 Farkı Nedir? (Tablolu)",
   "turkak-akreditasyonu-nedir": "TÜRKAK Akreditasyonu Nedir? Belgelendirmeden Farkı",
   "akreditasyon-markasi-kullanimi": "Akreditasyon Markası ve Logo Kullanım Kuralları",
   "belgelendirme-kurulusu-secerken-nelere-dikkat-edilmeli":

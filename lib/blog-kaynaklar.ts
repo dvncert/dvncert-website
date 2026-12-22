@@ -27,6 +27,8 @@ const K = {
   iso17021: { ad: "ISO/IEC 17021-1:2015 Yönetim sistemlerinin denetimini ve belgelendirmesini yapan kuruluşlar için şartlar", kurum: "ISO", url: "https://www.iso.org/standard/61651.html" },
   iatf: { ad: "International Automotive Task Force (IATF 16949)", kurum: "IATF", url: "https://www.iatfglobaloversight.org/" },
   vda: { ad: "VDA Qualitätsmanagement Center (VDA 6.3 yayını)", kurum: "VDA QMC", url: "https://vda-qmc.de/en/" },
+  cbam: { ad: "Carbon Border Adjustment Mechanism (SKDM)", kurum: "Avrupa Komisyonu", url: "https://taxation-customs.ec.europa.eu/carbon-border-adjustment-mechanism_en" },
+  kgk: { ad: "Kamu Gözetimi, Muhasebe ve Denetim Standartları Kurumu (TSRS)", kurum: "KGK", url: "https://www.kgk.gov.tr/" },
   turkak: { ad: "Türk Akreditasyon Kurumu", kurum: "TÜRKAK", url: "https://www.turkak.org.tr/" },
   iaf: { ad: "International Accreditation Forum", kurum: "IAF", url: "https://iaf.nu/" },
 } satisfies Record<string, Kaynak>;
@@ -41,6 +43,8 @@ const KURALLAR: [RegExp, Kaynak][] = [
   [/27001|bilgi güvenliği yönetim/, K.iso27001],
   [/iatf|16949/, K.iatf],
   [/vda/, K.vda],
+  [/cbam|skdm|sınırda karbon/, K.cbam],
+  [/tsrs|sürdürülebilirlik raporlama/, K.kgk],
   [/denetim|denetçi|tetkik/, K.iso19011],
   [/belgelendirme|sertifika|belge /, K.iso17021],
   [/akreditasyon|akredite|türkak/, K.turkak],

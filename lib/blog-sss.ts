@@ -14,6 +14,195 @@
 export type BlogSSSorusu = { soru: string; cevap: string };
 
 export const blogSSS: Record<string, BlogSSSorusu[]> = {
+  // ---------- Danışmanlık kümesi (2026-12-22) ----------
+  "danismanlik-ve-belgelendirme-farki": [
+    {
+      soru: "Danışmanlık ile belgelendirme arasındaki fark nedir?",
+      cevap:
+        "Danışmanlık yönetim sistemini kuruluşla birlikte kurar ve işletir; belgelendirme ise kurulmuş sistemin standarda uygunluğunu bağımsız bir belgelendirme kuruluşunun tetkikle doğrulamasıdır. Danışman çözüm önerir, belgelendirme tetkikçisi çözüm önermez, yalnızca değerlendirir.",
+    },
+    {
+      soru: "Belge almak için danışmanlık zorunlu mu?",
+      cevap:
+        "Hayır. Danışmanlık zorunlu değildir; sistemi kendi ekibiyle kurabilen kuruluşlar doğrudan belgelendirmeye başvurabilir. Danışmanlık genellikle deneyimli ekip olmadığında, belge tarihi baskısı olduğunda veya IATF 16949 gibi kapsamlı standartlarda tercih edilir.",
+    },
+    {
+      soru: "Aynı kuruluş hem danışmanlık hem belgelendirme yapabilir mi?",
+      cevap:
+        "Aynı müşteri için hayır. ISO/IEC 17021-1, belgelendirme kuruluşunun belgelendirdiği kuruluşa yönetim sistemi danışmanlığı vermesini tarafsızlık ihlali sayar. Danışmanlık alan kuruluş, belgelendirme için danışmanından bağımsız bir belgelendirme kuruluşuna başvurur.",
+    },
+    {
+      soru: "Danışmanlık belge almayı garanti eder mi?",
+      cevap:
+        "Hayır. Danışmanlık sistemi denetime hazırlar; belgelendirme kararını her zaman bağımsız belgelendirme kuruluşu verir. Belge garantisi veren teklifler tarafsızlık ilkesine aykırıdır.",
+    },
+  ],
+  "iatf-16949-danismanligi-sureci": [
+    {
+      soru: "IATF 16949 danışmanlığı neleri kapsar?",
+      cevap:
+        "Boşluk analizi, müşteri özel şartlarının sisteme yansıtılması, otomotiv proses yaklaşımı, APQP, PPAP, FMEA, MSA ve SPC gibi temel araçların uygulanması, ürün güvenliği süreci, sistem-proses-ürün iç tetkikleri ve belgelendirme tetkikine hazırlığı kapsar.",
+    },
+    {
+      soru: "IATF 16949 ile ISO 9001 arasındaki fark nedir?",
+      cevap:
+        "IATF 16949, ISO 9001 ile birlikte uygulanan ve otomotive özgü ek şartlar getiren standarttır. Müşteri özel şartları, temel kalite araçları, ürün güvenliği ve proses ile ürün tetkikleri ISO 9001'de bulunmayan başlıca farklardır.",
+    },
+    {
+      soru: "Müşteri özel şartları (CSR) nedir?",
+      cevap:
+        "Her otomotiv müşterisinin tedarikçilerinden IATF 16949'a ek olarak istediği kendi şartlarıdır; PPAP seviyesi, değişiklik bildirimi ve yeniden yeterlilik testleri gibi konuları içerir. Belgelendirme tetkikinde bu şartların sisteme yansıtıldığı kontrol edilir.",
+    },
+    {
+      soru: "IATF 16949 belgesini kim verir?",
+      cevap:
+        "IATF 16949 belgelendirmesi yalnızca International Automotive Task Force tarafından tanınan belgelendirme kuruluşlarınca yapılabilir. Danışmanlık sistemi hazırlar, belgelendirme kararı bağımsız belgelendirme kuruluşuna aittir.",
+    },
+  ],
+  "iso-27701-nedir-kvkk-iliskisi": [
+    {
+      soru: "ISO 27701 nedir?",
+      cevap:
+        "ISO/IEC 27701, kişisel verilerin korunması için Kişisel Bilgi Yönetim Sistemi şartlarını tanımlayan standarttır. Veri sorumlusu ve veri işleyen rolleri için ayrı kontroller içerir ve KVKK ile GDPR uyumunu sistematik hale getirir.",
+    },
+    {
+      soru: "ISO 27701 için ISO 27001 belgesi gerekli mi?",
+      cevap:
+        "2019 baskısı ISO/IEC 27001'in uzantısı olarak tasarlandığı için onunla birlikte uygulanıyordu. Güncel baskı kendi başına uygulanabilen bir yönetim sistemi olarak yapılandırılmıştır; yine de bilgi güvenliği altyapısı olan kuruluşlarda iki sistem entegre yürütülür.",
+    },
+    {
+      soru: "ISO 27701 KVKK uyumu sağlar mı?",
+      cevap:
+        "Tek başına KVKK uyumu anlamına gelmez; ancak aydınlatma, veri sahibi hakları, güvenlik tedbirleri, aktarım ve saklama-imha gibi yükümlülükleri izlenebilir bir sisteme bağlar. Hukuki uyum değerlendirmesi güncel mevzuat ve Kurul kararlarına göre ayrıca yapılmalıdır.",
+    },
+  ],
+  "iso-42001-nedir-yapay-zeka-yonetim-sistemi": [
+    {
+      soru: "ISO 42001 nedir?",
+      cevap:
+        "ISO/IEC 42001, yapay zekâ sistemlerini geliştiren, sağlayan veya kullanan kuruluşlar için Yapay Zekâ Yönetim Sistemi şartlarını tanımlayan ve belgelendirilebilir ilk yönetim sistemi standardıdır.",
+    },
+    {
+      soru: "ISO 42001 sadece yapay zekâ geliştiren şirketler için mi?",
+      cevap:
+        "Hayır. Sohbet botu, işe alım tarama aracı, görüntü işleme veya üretken yapay zekâ araçları kullanan her kuruluş ISO/IEC 42001'i uygulayabilir. Standart yapay zekâ kullanımını envanter, risk ve etki değerlendirmesi ile kontrollere bağlar.",
+    },
+    {
+      soru: "ISO 42001 AB Yapay Zekâ Yasası'na uyum sağlar mı?",
+      cevap:
+        "Tek başına yasal uyum anlamına gelmez. Ancak yasanın istediği risk yönetimi, dokümantasyon, şeffaflık ve insan gözetimi süreçlerini kurumsal bir sisteme bağladığı için uyum çalışmalarını kolaylaştırır.",
+    },
+  ],
+  "skdm-cbam-ihracatcilari-nasil-etkiler": [
+    {
+      soru: "SKDM (CBAM) nedir?",
+      cevap:
+        "Sınırda Karbon Düzenleme Mekanizması, AB'ye ithal edilen çimento, demir-çelik, alüminyum, gübre, elektrik ve hidrojen gibi ürünlerin üretiminden kaynaklanan gömülü emisyonlara karbon maliyeti uygulayan AB düzenlemesidir. Kesin dönem 1 Ocak 2026 itibarıyla başlamıştır.",
+    },
+    {
+      soru: "SKDM yükümlülüğü ihracatçıya mı ait?",
+      cevap:
+        "Hukuki yükümlülük AB'deki ithalatçıya, yani SKDM beyan sahibine aittir. Ancak ürün bazında emisyon verisini yalnızca üretici sağlayabildiği için Türk ihracatçıları bu veriyi hesaplayıp doğrulamaya hazır şekilde paylaşmak durumundadır.",
+    },
+    {
+      soru: "Emisyon verisi verilmezse ne olur?",
+      cevap:
+        "İthalatçı AB'nin belirlediği varsayılan değerleri kullanmak zorunda kalabilir. Varsayılan değerler temkinli belirlendiği için verimli üretim yapan tesislerde gerçek veriye göre daha yüksek maliyet doğurabilir.",
+    },
+    {
+      soru: "Gömülü emisyon nasıl hesaplanır?",
+      cevap:
+        "Üretim sürecindeki doğrudan emisyonlar ve belirli durumlarda tüketilen elektrikten kaynaklanan dolaylı emisyonlar, AB'nin SKDM metodolojisine göre hesaplanıp ürün miktarına bölünür; sonuç genellikle ton ürün başına ton CO2 eşdeğeri olarak ifade edilir.",
+    },
+  ],
+  "karbon-ayak-izi-nasil-hesaplanir-iso-14064-iso-14067": [
+    {
+      soru: "Karbon ayak izi nasıl hesaplanır?",
+      cevap:
+        "Faaliyet verileri (yakıt, elektrik, nakliye, satın alma, atık) uygun emisyon faktörleriyle çarpılarak sera gazı emisyonları CO2 eşdeğeri cinsinden hesaplanır. Kurumsal hesap ISO 14064-1, ürün hesabı ISO 14067 standardına göre yapılır.",
+    },
+    {
+      soru: "ISO 14064-1 ile ISO 14067 farkı nedir?",
+      cevap:
+        "ISO 14064-1 bir kuruluşun yıllık sera gazı envanterini ton CO2e olarak hesaplar; ISO 14067 ise tek bir ürünün yaşam döngüsü boyunca oluşturduğu emisyonu ürün birimi başına hesaplar.",
+    },
+    {
+      soru: "Karbon ayak izi için sertifika alınır mı?",
+      cevap:
+        "Yönetim sistemi belgesi gibi bir sertifika düzenlenmez. Kurumsal envanter ISO 14064-3'e göre bağımsız doğrulama kuruluşunca incelenir ve sonunda doğrulama beyanı yayımlanır.",
+    },
+    {
+      soru: "Kapsam 1, 2 ve 3 nedir?",
+      cevap:
+        "Kapsam 1 kuruluşun doğrudan emisyonlarını, kapsam 2 satın alınan elektrik ve ısıdan kaynaklanan dolaylı emisyonları, kapsam 3 ise tedarik zinciri, nakliye ve ürün kullanımı gibi diğer dolaylı emisyonları ifade eder. ISO 14064-1'in altı kategorisi bu kapsamlarla eşleştirilebilir.",
+    },
+  ],
+  "tsrs-surdurulebilirlik-raporlamasi-nedir": [
+    {
+      soru: "TSRS nedir?",
+      cevap:
+        "Türkiye Sürdürülebilirlik Raporlama Standartları, KGK tarafından yayımlanan ve IFRS S1 ile IFRS S2 ile uyumlu standartlardır. TSRS 1 genel sürdürülebilirlik açıklamalarını, TSRS 2 iklimle ilgili açıklamaları düzenler.",
+    },
+    {
+      soru: "TSRS raporlaması kimler için zorunlu?",
+      cevap:
+        "Kapsam KGK kararlarıyla belirlenir ve aktif toplamı, net satış hasılatı, çalışan sayısı gibi ölçütlere ve kuruluşun niteliğine göre tanımlanır. Ölçütler güncellenebildiği için KGK'nın güncel kararı kontrol edilmelidir.",
+    },
+    {
+      soru: "TSRS raporları denetlenir mi?",
+      cevap:
+        "Evet. Raporlama yükümlülüğü olan kuruluşların sürdürülebilirlik raporları KGK düzenlemeleri çerçevesinde bağımsız denetçilerin güvence denetimine tabidir.",
+    },
+    {
+      soru: "Finansal önemlilik ne demektir?",
+      cevap:
+        "Bir sürdürülebilirlik bilgisinin ihmal edilmesi veya hatalı sunulması halinde yatırımcı kararlarını etkileyip etkilemeyeceğinin esas alınmasıdır. TSRS raporu, sürdürülebilirlik konularının kuruluşun finansal durumuna etkisine odaklanır.",
+    },
+  ],
+  "iso-22301-is-surekliligi-nedir": [
+    {
+      soru: "ISO 22301 nedir?",
+      cevap:
+        "ISO 22301, kuruluşların kesintilere hazırlıklı olmasını ve kritik faaliyetlerini kabul edilebilir sürede yeniden başlatabilmesini sağlayan İş Sürekliliği Yönetim Sistemi standardıdır.",
+    },
+    {
+      soru: "RTO ve RPO nedir?",
+      cevap:
+        "RTO, kesintiden sonra bir faaliyetin yeniden başlatılması gereken hedef süredir. RPO ise kaybedilmesi kabul edilebilir azami veri miktarını zaman olarak ifade eder. Her iki değer iş etki analiziyle belirlenir.",
+    },
+    {
+      soru: "İş etki analizi neden önemlidir?",
+      cevap:
+        "Hangi faaliyetlerin kritik olduğunu, kesintinin zamanla ne tür etkiler doğuracağını ve faaliyetlerin hangi kaynaklara bağlı olduğunu ortaya koyar. İş sürekliliği stratejileri ve planları bu analize dayanır.",
+    },
+    {
+      soru: "İş sürekliliği planı ile acil durum planı aynı mı?",
+      cevap:
+        "Hayır. Acil durum planı olayın ilk anlarında can ve mal güvenliğini korumaya odaklanır; iş sürekliliği planı ise kritik faaliyetlerin sürdürülmesini veya yeniden başlatılmasını hedefler.",
+    },
+  ],
+  "iso-37001-ve-iso-37301-farki": [
+    {
+      soru: "ISO 37001 ile ISO 37301 farkı nedir?",
+      cevap:
+        "ISO 37001 yalnızca rüşvet riskine odaklanan rüşvetle mücadele yönetim sistemi standardıdır; ISO 37301 ise rüşvet dahil kuruluşun tüm yasal ve gönüllü uyum yükümlülüklerini yöneten uyum yönetim sistemi standardıdır.",
+    },
+    {
+      soru: "ISO 37301 ile ISO 19600 arasındaki ilişki nedir?",
+      cevap:
+        "ISO 37301, kılavuz niteliğindeki ISO 19600'ün yerini almıştır. ISO 19600 belgelendirilemezken ISO 37301 şart içeren ve belgelendirilebilir bir standarttır.",
+    },
+    {
+      soru: "ISO 37001 ve ISO 37301 birlikte uygulanabilir mi?",
+      cevap:
+        "Evet. İki standart aynı üst yapıyı kullanır; uyum fonksiyonu, risk değerlendirmesi, eğitim, ihbar kanalı ve iç tetkik ortak yürütülebilir. Pratikte ISO 37301 çatı sistem olur, rüşvet riski ISO 37001 kontrolleriyle yönetilir.",
+    },
+    {
+      soru: "ISO 37001'de iş ortağı ön incelemesi nedir?",
+      cevap:
+        "Rüşvet riski taşıyan iş ortakları, aracılar ve riskli pozisyondaki çalışanlar hakkında ilişki kurulmadan önce yapılan durum tespitidir. Kuruluşun rüşvet riskini makul ölçüde değerlendirdiğini gösterir.",
+    },
+  ],
   // ---------- Akreditasyon bilgilendirme yazıları (DVN Cert adına iddia içermez) ----------
   "turkak-akreditasyonu-nedir": [
     {
