@@ -16,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
     yol: YOL,
     title: "Hakkımızda",
     description:
-      "DVN Cert; bağımsız ve tarafsız bir uygunluk değerlendirme kuruluşudur. Misyonumuz, vizyonumuz, değerlerimiz ve izlenebilir belgelendirme yaklaşımımız.",
+      "DVN Cert, 2011'den bu yana danışmanlık, eğitim ve belgelendirme süreçlerinde edindiği deneyimle yönetim sistemi danışmanlığı, belgelendirme, ikinci taraf denetim ve eğitim hizmetleri sunar.",
   });
 }
 
@@ -56,7 +56,7 @@ export default async function HakkimizdaSayfasi() {
         dangerouslySetInnerHTML={schemaScript(
           aboutPageSchema({
             baslik: "Hakkımızda",
-            aciklama: siteConfig.aciklamaUzun,
+            aciklama: al("giris-metin"),
             url: "/hakkimizda",
           }),
         )}
@@ -69,7 +69,7 @@ export default async function HakkimizdaSayfasi() {
         kirintilar={[{ etiket: "Kurumsal" }, { etiket: "Hakkımızda" }]}
       />
 
-      <KapakGorsel src="/gorseller/sayfalar/hakkimizda.webp" alt="DVN Cert - bağımsız belgelendirme kuruluşu" etiket="Bağımsız ve tarafsız belgelendirme kuruluşu" oncelik />
+      <KapakGorsel src="/gorseller/sayfalar/hakkimizda.webp" alt="DVN Cert danışmanlık, eğitim ve belgelendirme" etiket="2011'den bu yana danışmanlık, eğitim ve belgelendirme" oncelik />
 
       {/* Giriş */}
       <section className="dvn-reveal" style={{ background: "white", padding: "60px 32px" }}>

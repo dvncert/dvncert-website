@@ -124,29 +124,33 @@ const hizmetSayfaTanimlari: Record<string, SayfaIcerikTanim> = Object.fromEntrie
     .map((h) => [`/hizmetler/${h.slug}`, { ad: h.baslik, alanlar: hizmetAlanlari(h) }]),
 );
 
+/** Hakkımızda giriş paragrafı: 2011'den bu yana edinilen deneyim vurgusu (GEO: ilk cümle doğrudan yanıt). */
+const HAKKIMIZDA_GIRIS =
+  "DVN Cert, 2011 yılından bu yana danışmanlık, eğitim ve belgelendirme süreçlerinde edindiği deneyimle kuruluşlara yönetim sistemi danışmanlığı, belgelendirme, ikinci taraf denetim ve eğitim hizmetleri sunan İstanbul merkezli bir kuruluştur. Bu süreçte farklı sektörlerden kuruluşların ISO 9001, ISO 14001, ISO 45001 ve ISO 50001 başta olmak üzere yönetim sistemlerini kurma, uygulama ve belgelendirme denetimine hazırlanma aşamalarında yer aldık; sahada gördüğümüz eksikleri ve işleyen çözümleri bugünkü hizmet yaklaşımımıza dönüştürdük. Danışmanlıkta dokümantasyonu sahadaki işleyişe uydurmayı, eğitimlerde uygulanabilir bilgiyi, tedarikçi, şube, franchise ve bayi denetimlerinde ise açık kriterleri ve izlenebilir kayıtları esas alırız. Eğitim programlarımızı tamamlayan katılımcılara DVN Cert eğitim sertifikası düzenlenir.";
+
 export const SAYFA_ICERIK: Record<string, SayfaIcerikTanim> = {
   "/hakkimizda": {
     ad: "Hakkımızda",
     alanlar: [
       { anahtar: "giris-etiket", etiket: "Giriş — üst etiket", tip: "input", varsayilan: "BİZ KİMİZ" },
-      { anahtar: "giris-baslik", etiket: "Giriş — başlık", tip: "input", varsayilan: "Bağımsız ve tarafsız bir uygunluk değerlendirme kuruluşu" },
-      { anahtar: "giris-metin", etiket: "Giriş — paragraf", tip: "textarea-uzun", varsayilan: siteConfig.aciklamaUzun },
-      { anahtar: "misyon", etiket: "Misyonumuz metni", tip: "textarea", varsayilan: "Kuruluşların yönetim sistemlerini uluslararası standartlara uygunluk açısından bağımsız ve tarafsız biçimde değerlendirerek; güvenilir, şeffaf ve katma değer yaratan belgelendirme hizmeti sunmak." },
-      { anahtar: "vizyon", etiket: "Vizyonumuz metni", tip: "textarea", varsayilan: "Belgelendirme kapsamımızı ve uzmanlık alanlarımızı sürekli genişleterek, ulusal ve uluslararası ölçekte tercih edilen, itibarı yüksek bir belgelendirme kuruluşu olmak." },
+      { anahtar: "giris-baslik", etiket: "Giriş — başlık", tip: "input", varsayilan: "2011'den bu yana danışmanlık, eğitim ve belgelendirme süreçlerinde edinilen deneyim" },
+      { anahtar: "giris-metin", etiket: "Giriş — paragraf", tip: "textarea-uzun", varsayilan: HAKKIMIZDA_GIRIS },
+      { anahtar: "misyon", etiket: "Misyonumuz metni", tip: "textarea", varsayilan: "Kuruluşların yönetim sistemlerini uluslararası standartlara uygun biçimde kurmalarına, sahada çalışır hale getirmelerine ve sürdürmelerine destek olmak; danışmanlık, eğitim, belgelendirme ve denetim hizmetlerini açık kriterler ve izlenebilir kayıtlarla sunmak." },
+      { anahtar: "vizyon", etiket: "Vizyonumuz metni", tip: "textarea", varsayilan: "Gündemdeki yeni standartları ve sektörel gereklilikleri hizmetlerimize katarak, yönetim sistemleri ve denetim alanında kuruluşların uzun soluklu çözüm ortağı olmak." },
       { anahtar: "degerler-baslik", etiket: "Değerler bölümü — başlık", tip: "input", varsayilan: "Çalışma kültürümüzü şekillendiren ilkeler" },
-      { anahtar: "deger-1-baslik", etiket: "1. değer — başlık", tip: "input", varsayilan: "Bağımsızlık ve Tarafsızlık" },
-      { anahtar: "deger-1-metin", etiket: "1. değer — açıklama", tip: "textarea", varsayilan: "Belgelendirme kararlarımız her türlü ticari, mali ve idari baskıdan bağımsızdır. Tarafsızlığımız kurumsal kimliğimizin temelidir." },
+      { anahtar: "deger-1-baslik", etiket: "1. değer — başlık", tip: "input", varsayilan: "Tarafsızlık ve Etik" },
+      { anahtar: "deger-1-metin", etiket: "1. değer — açıklama", tip: "textarea", varsayilan: "Danışmanlıkta, denetimde ve eğitimde aynı açık kriterleri uygularız. Bulguları olduğu gibi raporlar, kararlarımızı ticari baskılardan bağımsız tutarız." },
       { anahtar: "deger-2-baslik", etiket: "2. değer — başlık", tip: "input", varsayilan: "Şeffaflık" },
       { anahtar: "deger-2-metin", etiket: "2. değer — açıklama", tip: "textarea", varsayilan: "Süreçlerimizin her adımı izlenebilir ve açıktır. Müşterilerimiz denetim sürecinin tamamını net biçimde takip edebilir." },
       { anahtar: "deger-3-baslik", etiket: "3. değer — başlık", tip: "input", varsayilan: "Uzmanlık" },
-      { anahtar: "deger-3-metin", etiket: "3. değer — açıklama", tip: "textarea", varsayilan: "Sektör deneyimi yüksek, yetkin denetçi kadromuzla her standardın gerekliliklerine hakim bir değerlendirme sunarız." },
+      { anahtar: "deger-3-metin", etiket: "3. değer — açıklama", tip: "textarea", varsayilan: "2011'den bu yana danışmanlık, eğitim ve belgelendirme süreçlerinde edindiğimiz deneyimi, sektör bilgisi yüksek uzman ve denetçi kadromuzla her projeye taşırız." },
       { anahtar: "deger-4-baslik", etiket: "4. değer — başlık", tip: "input", varsayilan: "Gizlilik" },
-      { anahtar: "deger-4-metin", etiket: "4. değer — açıklama", tip: "textarea", varsayilan: "Denetim sürecinde edindiğimiz tüm bilgileri gizlilik ilkeleri ve yasal yükümlülüklere uygun olarak korur, üçüncü taraflarla paylaşmayız." },
+      { anahtar: "deger-4-metin", etiket: "4. değer — açıklama", tip: "textarea", varsayilan: "Danışmanlık ve denetim süreçlerinde edindiğimiz tüm bilgileri gizlilik ilkeleri ve yasal yükümlülüklere uygun olarak korur, üçüncü taraflarla paylaşmayız." },
       { anahtar: "deger-5-baslik", etiket: "5. değer — başlık", tip: "input", varsayilan: "Sürekli İyileştirme" },
       { anahtar: "deger-5-metin", etiket: "5. değer — açıklama", tip: "textarea", varsayilan: "Kendi süreçlerimizi de denetlediğimiz kuruluşlar gibi sürekli geliştirir, hizmet kalitemizi her gün bir adım ileriye taşırız." },
       { anahtar: "deger-6-baslik", etiket: "6. değer — başlık", tip: "input", varsayilan: "Güvenilirlik" },
-      { anahtar: "deger-6-metin", etiket: "6. değer — açıklama", tip: "textarea", varsayilan: "Verdiğimiz sertifikalar uluslararası geçerliliğe sahiptir; kuruluşların pazardaki güvenilirliğini somut biçimde güçlendirir." },
-      { anahtar: "cta-baslik", etiket: "Alt CTA — başlık", tip: "input", varsayilan: "Belgelendirme süreciniz hakkında konuşalım" },
+      { anahtar: "deger-6-metin", etiket: "6. değer — açıklama", tip: "textarea", varsayilan: "Söz verdiğimiz kapsamı ve takvimi yazılı olarak netleştirir, süreci kayıtlarla izlenebilir biçimde yürütürüz. Kuruluşların müşterileri ve paydaşları nezdindeki güvenilirliğini güçlendiririz." },
+      { anahtar: "cta-baslik", etiket: "Alt CTA — başlık", tip: "input", varsayilan: "Danışmanlık, eğitim ve belgelendirme ihtiyacınızı konuşalım" },
       { anahtar: "cta-metin", etiket: "Alt CTA — alt metin", tip: "input", varsayilan: "Uzman ekibimiz kuruluşunuza en uygun çözümü birlikte planlamak için hazır." },
     ],
   },
