@@ -49,8 +49,6 @@ const nextConfig: NextConfig = {
   },
 
   // Kaldırılan yasal sayfalar için kalıcı (301) yönlendirmeler.
-  // Marka/logo içeriği /logolarimiz'de; belgelendirme kuralları TL.12
-  // talimatı olarak /dokumanlar altında yayımlanıyor.
   async redirects() {
     return [
       // Sitenin Vercel'deki ikinci adresi (arama motorunda kopya içerik, panele ikinci kapı). Zamanlanmış görevler hariç.
@@ -62,7 +60,9 @@ const nextConfig: NextConfig = {
       { source: "/politika-ve-beyanlar", destination: "/hakkimizda", permanent: true },
       { source: "/logolarimiz", destination: "/hakkimizda", permanent: true },
       { source: "/itiraz-ve-sikayet", destination: "/sikayet-ve-gorusler", permanent: true },
-      { source: "/belgelendirme-kurallari", destination: "/dokumanlar", permanent: true },
+      { source: "/dokumanlar", destination: "/hakkimizda", permanent: true },
+      { source: "/ekibimiz", destination: "/hakkimizda", permanent: true },
+      { source: "/belgelendirme-kurallari", destination: "/hakkimizda", permanent: true },
       // Yeniden adlandırılan/kaldırılan eski duyuru URL'leri (GSC 404) — SEO değeri
       // kaybolmasın diye güncel eşdeğer sayfalara 301 yönlendiriliyor.
       { source: "/duyurular/dvncert-akreditasyon", destination: "/duyurular", permanent: true },

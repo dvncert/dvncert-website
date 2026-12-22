@@ -36,7 +36,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     // Kurumsal
     { url: `${url}/hakkimizda`, lastModified: siteGuncelleme, changeFrequency: "monthly", priority: 0.9 },
-    { url: `${url}/ekibimiz`, lastModified: siteGuncelleme, changeFrequency: "monthly", priority: 0.7 },
 
     // Hizmetler hub (detaylar aşağıda otomatik)
     { url: `${url}/hizmetler`, lastModified: siteGuncelleme, changeFrequency: "monthly", priority: 0.95 },
@@ -55,7 +54,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // Bilgi sayfaları (duyuru detayları aşağıda otomatik)
     { url: `${url}/duyurular`, lastModified: siteGuncelleme, changeFrequency: "weekly", priority: 0.75 },
     { url: `${url}/blog`, lastModified: siteGuncelleme, changeFrequency: "weekly", priority: 0.7 },
-    { url: `${url}/dokumanlar`, lastModified: siteGuncelleme, changeFrequency: "monthly", priority: 0.6 },
     { url: `${url}/sss`, lastModified: siteGuncelleme, changeFrequency: "monthly", priority: 0.65 },
 
     // Yasal
