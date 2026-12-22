@@ -48,7 +48,7 @@ export const sssSorular: SSSorusu[] = [
   {
     soru: "DVN Cert danışmanlık hizmeti de veriyor mu?",
     cevap:
-      "Evet. DVN Cert, ISO 9001 başta olmak üzere yönetim sistemlerinin kurulması, sahada uygulanması ve belgelendirme denetimine hazırlanması için danışmanlık verir. Çalışma ön değerlendirmeyle başlar; süreç ve dokümanlar kuruluşla birlikte hazırlanır, ekiplere eğitim verilir ve iç tetkikle sistem denetime hazır hale getirilir.",
+      "Evet. DVN Cert, otomotivde IATF 16949 dahil tüm yönetim sistemi standartlarında sistemin kurulması, sahada uygulanması ve belgelendirme denetimine hazırlanması için danışmanlık verir. Çalışma ön değerlendirmeyle başlar; süreç ve dokümanlar kuruluşla birlikte hazırlanır, ekiplere eğitim verilir ve iç tetkikle sistem denetime hazır hale getirilir. Belgelendirme kararı ise her durumda bağımsız belgelendirme kuruluşu tarafından verilir.",
   },
   {
     soru: "Belgelendirme kapsamı nasıl belirlenir?",
