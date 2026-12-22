@@ -53,6 +53,15 @@ const hizmetlerMenu: {
       { baslik: "ISO 22000 Danışmanlığı", href: "/hizmetler/iso-22000-danismanligi" },
       { baslik: "ISO 13485 Danışmanlığı", href: "/hizmetler/iso-13485-danismanligi" },
       { baslik: "Entegre Yönetim Sistemi Danışmanlığı", href: "/hizmetler/entegre-yonetim-sistemi-danismanligi" },
+      { baslik: "ISO 27701 Danışmanlığı", href: "/hizmetler/iso-27701-danismanligi" },
+      { baslik: "ISO 22301 Danışmanlığı", href: "/hizmetler/iso-22301-danismanligi" },
+      { baslik: "ISO 37001 Danışmanlığı", href: "/hizmetler/iso-37001-danismanligi" },
+      { baslik: "ISO 37301 Danışmanlığı", href: "/hizmetler/iso-37301-danismanligi" },
+      { baslik: "ISO 42001 Danışmanlığı", href: "/hizmetler/iso-42001-danismanligi" },
+      { baslik: "Karbon Ayak İzi Danışmanlığı", href: "/hizmetler/karbon-ayak-izi-danismanligi" },
+      { baslik: "SKDM (CBAM) Danışmanlığı", href: "/hizmetler/skdm-cbam-danismanligi" },
+      { baslik: "TSRS Raporlama Danışmanlığı", href: "/hizmetler/tsrs-surdurulebilirlik-raporlama-danismanligi" },
+      { baslik: "AS9100 Danışmanlığı", href: "/hizmetler/as9100-danismanligi" },
     ],
   },
   {
@@ -329,7 +338,7 @@ export default function Header({ ekstraOgeler = [] }: { ekstraOgeler?: EkstraOge
                 </svg>
               </Link>
 
-              {/* İki sütun: solda Danışmanlık ve konuları, sağda diğer hizmet grupları (uzun liste ekrandan taşmasın diye). */}
+              {/* Solda Danışmanlık ve konuları (kendi içinde iki sütun), sağda diğer hizmet grupları; uzun liste ekrandan taşmasın diye. */}
               <div className="dvn-dd-menu" style={{ position: "absolute", top: "100%", right: -280, paddingTop: 14, zIndex: 200 }}>
                 <div
                   className="dvn-dd-iki-sutun"
@@ -337,16 +346,16 @@ export default function Header({ ekstraOgeler = [] }: { ekstraOgeler?: EkstraOge
                     background: "white",
                     borderRadius: 14,
                     padding: 8,
-                    width: 640,
+                    width: 900,
                     display: "grid",
-                    gridTemplateColumns: "1fr 1fr",
+                    gridTemplateColumns: "2fr 1fr",
                     gap: 4,
                     boxShadow: "0 16px 40px rgba(2,35,152,0.16)",
                     border: "0.5px solid var(--dvn-gri-300)",
                   }}
                 >
                   {[hizmetlerMenu.slice(0, 1), hizmetlerMenu.slice(1)].map((sutun, si) => (
-                    <div key={si}>
+                    <div key={si} className={si === 0 ? "dvn-dd-sutun-genis" : undefined}>
                       {sutun.map((item) => (
                         <div key={item.href}>
                           <Link href={item.href} className="dvn-dd-oge">
@@ -818,6 +827,11 @@ export default function Header({ ekstraOgeler = [] }: { ekstraOgeler?: EkstraOge
           margin: 2px 0 6px 46px;
           padding-left: 12px;
           border-left: 1.5px solid var(--dvn-gri-300);
+        }
+        .dvn-dd-sutun-genis .dvn-dd-altgrup {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          column-gap: 4px;
         }
         .dvn-dd-alt {
           padding: 7px 10px;

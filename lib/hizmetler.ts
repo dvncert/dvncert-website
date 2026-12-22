@@ -143,6 +143,15 @@ export const hizmetler: Hizmet[] = [
         { baslik: "ISO 22000 Danışmanlığı", aciklama: "Gıda güvenliği yönetim sistemi, ön gereksinim programları ve HACCP.", href: "/hizmetler/iso-22000-danismanligi", ikon: "gida" },
         { baslik: "ISO 13485 Danışmanlığı", aciklama: "Tıbbi cihaz kalite yönetim sistemi, risk yönetimi ve validasyon.", href: "/hizmetler/iso-13485-danismanligi", ikon: "lab" },
         { baslik: "Entegre Yönetim Sistemi Danışmanlığı", aciklama: "Birden fazla standardın ortak süreçlerle tek sistemde kurulması.", href: "/hizmetler/entegre-yonetim-sistemi-danismanligi", ikon: "sistem" },
+        { baslik: "ISO 27701 Danışmanlığı", aciklama: "Kişisel bilgi yönetim sistemi, KVKK ve GDPR yükümlülüklerinin sistematik yönetimi.", href: "/hizmetler/iso-27701-danismanligi", ikon: "bilgi" },
+        { baslik: "ISO 22301 Danışmanlığı", aciklama: "İş sürekliliği yönetim sistemi, iş etki analizi ve tatbikatlar.", href: "/hizmetler/iso-22301-danismanligi", ikon: "sureklilik" },
+        { baslik: "ISO 37001 Danışmanlığı", aciklama: "Rüşvetle mücadele yönetim sistemi, risk değerlendirmesi ve durum tespiti.", href: "/hizmetler/iso-37001-danismanligi", ikon: "uyum" },
+        { baslik: "ISO 37301 Danışmanlığı", aciklama: "Uyum yönetim sistemi, uyum yükümlülükleri ve uyum riski yönetimi.", href: "/hizmetler/iso-37301-danismanligi", ikon: "uyum" },
+        { baslik: "ISO 42001 Danışmanlığı", aciklama: "Yapay zekâ yönetim sistemi, yapay zekâ risk ve etki değerlendirmesi.", href: "/hizmetler/iso-42001-danismanligi", ikon: "yapayzeka" },
+        { baslik: "Karbon Ayak İzi Danışmanlığı", aciklama: "ISO 14064-1 kurumsal sera gazı envanteri ve ISO 14067 ürün karbon ayak izi.", href: "/hizmetler/karbon-ayak-izi-danismanligi", ikon: "karbon" },
+        { baslik: "SKDM (CBAM) Danışmanlığı", aciklama: "AB Sınırda Karbon Düzenleme Mekanizması için gömülü emisyon hesabı.", href: "/hizmetler/skdm-cbam-danismanligi", ikon: "karbon" },
+        { baslik: "TSRS Raporlama Danışmanlığı", aciklama: "TSRS 1 ve TSRS 2 sürdürülebilirlik raporu ve güvence denetimine hazırlık.", href: "/hizmetler/tsrs-surdurulebilirlik-raporlama-danismanligi", ikon: "analiz" },
+        { baslik: "AS9100 Danışmanlığı", aciklama: "Havacılık, uzay ve savunma kalite yönetim sistemi.", href: "/hizmetler/as9100-danismanligi", ikon: "kalite" },
       ],
     },
     sss: [
@@ -877,6 +886,691 @@ export const hizmetler: Hizmet[] = [
         soru: "Danışmanlık belgelerin alınmasını garanti eder mi?",
         cevap:
           "Hayır. Belgelendirme kararını denetimi yapan bağımsız belgelendirme kuruluşu verir. Danışmanlığın sağladığı güvence, entegre sistemin her standardın şartlarına uygun kurulması ve denetime hazır hale gelmesidir.",
+      },
+    ],
+  },
+  {
+    slug: "iso-27701-danismanligi",
+    kod: "ISO/IEC 27701",
+    kategori: "Danışmanlık",
+    baslik: "ISO 27701 Danışmanlığı",
+    seoTitle: "ISO 27701 Danışmanlığı: Kişisel Bilgi Yönetim Sistemi (PIMS) ve KVKK Uyumu",
+    seoAciklama:
+      "ISO 27701 danışmanlığı nedir, KVKK ve GDPR ile ilişkisi ne? Kişisel bilgi yönetim sisteminin kurulması, veri sorumlusu ve veri işleyen kontrolleri ve belgelendirme denetimine hazırlık.",
+    kisaAciklama:
+      "Kişisel verilerin işlenmesini ISO/IEC 27701 şartlarına göre yöneten bir kişisel bilgi yönetim sistemi (PIMS) kurmanız ve belgelendirme denetimine hazırlanmanız için uzman danışmanlık.",
+    ikon: "bilgi",
+    guncellenme: "2026-12-22",
+    alternatifAdlar: ["ISO 27701 danışmanlık", "Kişisel bilgi yönetim sistemi danışmanlığı", "PIMS danışmanlığı", "ISO 27701 belgesi danışmanlığı"],
+    hedefKitle: ["Yoğun kişisel veri işleyen şirketler", "Sağlık, finans, e-ticaret ve eğitim kurumları", "Başka şirketler adına veri işleyen yazılım ve bulut hizmeti sağlayıcıları", "ISO 27001 belgesi olan kuruluşlar"],
+    giris:
+      "ISO 27701 danışmanlığı, bir kuruluşun kişisel verileri işleme biçimini ISO/IEC 27701 standardına göre yöneten bir kişisel bilgi yönetim sistemi (PIMS) kurması, uygulaması ve belgelendirme denetimine hazırlanması için verilen uzman desteğidir. Çalışmanın sonunda kuruluş; hangi kişisel veriyi, hangi amaçla, hangi hukuki sebeple işlediğini bilen, veri sahiplerinin haklarını yöneten ve kişisel veri ihlallerine hazırlıklı bir sisteme sahip olur.\n\n" +
+      "Standart, kuruluşun rolüne göre iki ayrı kontrol seti tanımlar: kişisel verinin işlenme amacını belirleyen veri sorumlusu (PII controller) ve başka bir kuruluş adına veri işleyen veri işleyen (PII processor). DVN Cert çalışmalarında kişisel veri envanteri, işleme faaliyetleri kaydı, aydınlatma ve rıza süreçleri, veri sahibi başvuruları, saklama ve imha, yurt dışına aktarım, veri işleyen sözleşmeleri ve ihlal bildirimi süreçleri kuruluşunuzun rolüne göre kurulur.\n\n" +
+      "ISO 27701 en verimli biçimde mevcut bir [ISO 27001 bilgi güvenliği yönetim sistemi](/hizmetler/iso-27001-danismanligi) üzerine kurulur. Standart, 6698 sayılı Kişisel Verilerin Korunması Kanunu ve AB Genel Veri Koruma Tüzüğü (GDPR) gibi mevzuata uyumu tek başına sağlamaz; ancak bu yükümlülüklerin sistematik, kayıtlı ve denetlenebilir biçimde yerine getirilmesi için güçlü bir çerçeve sunar.",
+    faydalar: [
+      "Kişisel veri envanterinin ve işleme faaliyetlerinin görünür hale gelmesi",
+      "KVKK ve GDPR yükümlülüklerinin denetlenebilir bir sistemde takibi",
+      "Veri sahibi başvurularının süresinde ve kayıtlı yanıtlanması",
+      "Kişisel veri ihlallerine hazırlıklı ve tanımlı müdahale süreci",
+      "Veri işleyen ve tedarikçi sözleşmelerinde net sorumluluklar",
+      "Müşterilerin ve iş ortaklarının veri koruma şartlarına uyum",
+    ],
+    surec: [
+      { baslik: "Ön Değerlendirme", aciklama: "Kuruluşun veri sorumlusu ve veri işleyen rolleri, mevcut KVKK çalışmaları ve bilgi güvenliği altyapısı değerlendirilir." },
+      { baslik: "Veri Envanteri ve Risk", aciklama: "Kişisel veri envanteri çıkarılır; işleme faaliyetleri, hukuki sebepler ve gizlilik riskleri değerlendirilir." },
+      { baslik: "Kontrollerin Uygulanması", aciklama: "Aydınlatma, rıza, başvuru, saklama-imha, aktarım ve ihlal süreçleri kurulur; ekiplere eğitim verilir." },
+      { baslik: "Denetime Hazırlık", aciklama: "İç tetkik ve yönetimin gözden geçirmesi tamamlanır; bulgular kapatılır." },
+    ],
+    karsilastirma: {
+      baslik: "ISO 27001, ISO 27701 ve KVKK arasındaki fark",
+      aciklama: "Üçü birbirini tamamlar; biri bilgi güvenliğini, biri kişisel veri yönetimini standartlaştırır, KVKK ise yasal yükümlülükleri belirler.",
+      sutunlar: ["Konu", "ISO 27001", "ISO 27701", "KVKK"],
+      satirlar: [
+        ["Niteliği", "Bilgi güvenliği yönetim sistemi standardı", "Kişisel bilgi yönetim sistemi standardı", "Yasal düzenleme"],
+        ["Odak", "Tüm bilgi varlıklarının gizliliği, bütünlüğü ve erişilebilirliği", "Kişisel verilerin hukuka uygun ve şeffaf işlenmesi", "Veri sorumlusu ve veri işleyenin yükümlülükleri"],
+        ["Uygulama", "Gönüllü", "Gönüllü", "Zorunlu"],
+        ["Doğrulama", "Belgelendirme denetimi", "Belgelendirme denetimi", "Kurul denetimi ve şikâyet incelemesi"],
+      ],
+    },
+    sss: [
+      {
+        soru: "ISO 27701 danışmanlığı nedir?",
+        cevap:
+          "ISO 27701 danışmanlığı, bir kuruluşun kişisel verileri ISO/IEC 27701 standardına göre yöneten bir kişisel bilgi yönetim sistemi kurması, uygulaması ve belgelendirme denetimine hazırlanması için aldığı uzman desteğidir. Danışman veri envanterinin çıkarılmasına, gizlilik risklerinin değerlendirilmesine, kontrollerin kurulmasına ve ekibin eğitilmesine destek olur.",
+      },
+      {
+        soru: "ISO 27701 için ISO 27001 belgesi gerekir mi?",
+        cevap:
+          "Standardın 2019 sürümü ISO 27001'in uzantısı olarak tasarlanmıştı ve onunla birlikte uygulanıyordu. Güncel sürümü kendi başına uygulanabilen bir yönetim sistemi standardıdır. Yine de bilgi güvenliği kontrolleri kişisel verilerin korunmasının temelini oluşturduğu için ISO 27701'i ISO 27001 ile birlikte kurmak en verimli yoldur.",
+      },
+      {
+        soru: "ISO 27701 KVKK uyumunu sağlar mı?",
+        cevap:
+          "Tek başına sağlamaz. KVKK'ya uyum yasal bir yükümlülüktür ve Kurul kararları, ikincil mevzuat ve sektörel düzenlemelerle birlikte değerlendirilir. ISO 27701 ise bu yükümlülüklerin sistematik ve denetlenebilir biçimde yerine getirilmesini sağlayan bir yönetim çerçevesidir.",
+      },
+      {
+        soru: "Veri sorumlusu ile veri işleyen arasındaki fark nedir?",
+        cevap:
+          "Veri sorumlusu, kişisel verinin hangi amaçla ve hangi araçlarla işleneceğine karar veren kuruluştur. Veri işleyen ise veri sorumlusunun verdiği yetkiye dayanarak onun adına veri işleyen kuruluştur; örneğin bordro, bulut veya çağrı merkezi hizmeti veren bir şirket. ISO 27701 her iki rol için ayrı kontroller tanımlar ve bir kuruluş iki rolü birden üstlenebilir.",
+      },
+      {
+        soru: "ISO 27701 danışmanlığı ne kadar sürer?",
+        cevap:
+          "Süre; işlenen kişisel veri türlerine ve hacmine, kuruluşun rollerine, mevcut KVKK çalışmalarının ve ISO 27001 sisteminin olgunluğuna göre değişir. Kesin süre, ön değerlendirmeden sonra hazırlanan iş planıyla verilir.",
+      },
+      {
+        soru: "Danışmanlık ISO 27701 belgesi alınmasını garanti eder mi?",
+        cevap:
+          "Hayır. Belgelendirme kararını denetimi yapan bağımsız belgelendirme kuruluşu verir. Danışmanlığın sağladığı güvence, sistemin ISO/IEC 27701 şartlarına uygun kurulması ve denetime hazır hale gelmesidir.",
+      },
+    ],
+  },
+  {
+    slug: "iso-22301-danismanligi",
+    kod: "ISO 22301",
+    kategori: "Danışmanlık",
+    baslik: "ISO 22301 Danışmanlığı",
+    seoTitle: "ISO 22301 Danışmanlığı: İş Sürekliliği Yönetim Sistemi Kurulumu",
+    seoAciklama:
+      "ISO 22301 danışmanlığı nedir, süreç nasıl ilerler? İş etki analizi, risk değerlendirmesi, iş sürekliliği stratejileri ve planları, tatbikatlar ve belgelendirme denetimine hazırlık.",
+    kisaAciklama:
+      "Kesintilere karşı kritik faaliyetlerinizi sürdürmenizi sağlayan iş sürekliliği yönetim sistemini ISO 22301 şartlarına göre kurmanız ve belgelendirme denetimine hazırlanmanız için uzman danışmanlık.",
+    ikon: "sureklilik",
+    guncellenme: "2026-12-22",
+    alternatifAdlar: ["ISO 22301 danışmanlık", "İş sürekliliği yönetim sistemi danışmanlığı", "İSYS danışmanlığı", "İş sürekliliği planı danışmanlığı"],
+    hedefKitle: ["Finans, sigorta ve ödeme kuruluşları", "Lojistik, enerji ve telekomünikasyon şirketleri", "Kritik tedarikçi konumundaki üreticiler", "Veri merkezi ve bulut hizmeti sağlayıcıları"],
+    giris:
+      "ISO 22301 danışmanlığı, bir kuruluşun deprem, yangın, siber saldırı, tedarikçi kaybı veya altyapı arızası gibi kesintilere karşı kritik faaliyetlerini kabul edilebilir bir düzeyde sürdürmesini sağlayan iş sürekliliği yönetim sistemini ISO 22301 standardına göre kurması ve belgelendirme denetimine hazırlanması için verilen uzman desteğidir. Çalışmanın sonunda kuruluş; hangi faaliyetinin ne kadar süre durmaya dayanabileceğini bilen, bunun için hazırlanmış stratejileri ve test edilmiş planları olan bir sisteme sahip olur.\n\n" +
+      "DVN Cert çalışmaya iş etki analiziyle başlar: kritik ürün ve hizmetler, bunları sağlayan faaliyetler ve kaynaklar belirlenir; her faaliyet için azami kabul edilebilir kesinti süresi, kurtarma süresi hedefi (RTO) ve gerekiyorsa veri kaybı toleransı (RPO) tanımlanır. Ardından kesinti riskleri değerlendirilir, iş sürekliliği stratejileri seçilir, iş sürekliliği ve kriz yönetimi planları yazılır ve bu planlar tatbikatlarla sınanır.\n\n" +
+      "İş sürekliliği; bilgi güvenliği, tedarik zinciri ve acil durum yönetimiyle doğrudan bağlantılıdır. Bu nedenle ISO 22301 sıklıkla [ISO 27001](/hizmetler/iso-27001-danismanligi) ve diğer yönetim sistemleriyle birlikte kurulur. Ekip eğitimi için [ISO 22301 iş sürekliliği eğitimi](/egitimler/iso-22301-is-surekliligi-egitimi) sayfamıza bakabilirsiniz.",
+    faydalar: [
+      "Kritik faaliyetlerin ve bunların dayandığı kaynakların netleşmesi",
+      "Her faaliyet için ölçülebilir kurtarma süresi hedefleri",
+      "Kesinti anında kimin ne yapacağını tanımlayan iş sürekliliği ve kriz planları",
+      "Tatbikatlarla sınanmış ve güncel tutulan planlar",
+      "Kritik tedarikçilere bağımlılığın görünür hale gelmesi",
+      "Müşterilerin, düzenleyicilerin ve sigortacıların süreklilik şartlarına uyum",
+    ],
+    surec: [
+      { baslik: "İş Etki Analizi", aciklama: "Kritik faaliyetler, bağımlılıklar, azami kesinti süreleri ve kurtarma hedefleri belirlenir." },
+      { baslik: "Risk Değerlendirmesi", aciklama: "Kesinti senaryoları ve riskleri değerlendirilir; iş sürekliliği stratejileri ve çözümleri seçilir." },
+      { baslik: "Planlar ve Eğitim", aciklama: "İş sürekliliği, kriz iletişimi ve kurtarma planları yazılır; ekiplere roller ve eğitim verilir." },
+      { baslik: "Tatbikat ve Denetime Hazırlık", aciklama: "Planlar tatbikatlarla sınanır; iç tetkik ve yönetimin gözden geçirmesi tamamlanır." },
+    ],
+    karsilastirma: {
+      baslik: "Acil durum planı, iş sürekliliği planı ve ISO 22301 arasındaki fark",
+      aciklama: "Üçü kesintiye hazırlığı konu alır; kapsamları ve süreklilikleri farklıdır.",
+      sutunlar: ["Konu", "Acil durum planı", "İş sürekliliği planı", "ISO 22301 sistemi"],
+      satirlar: [
+        ["Odak", "Can ve mal güvenliği, ilk müdahale", "Kritik faaliyetlerin sürdürülmesi ve kurtarılması", "Hazırlığın sürekli yönetimi ve iyileştirilmesi"],
+        ["Zaman", "Olayın ilk anları", "Kesinti süresince ve sonrasında", "Sürekli"],
+        ["İçerik", "Tahliye, yangın, ilk yardım", "Stratejiler, kaynaklar, kurtarma adımları", "İş etki analizi, risk, planlar, tatbikat, tetkik"],
+        ["Doğrulama", "Tatbikat", "Test ve tatbikat", "Belgelendirme denetimi"],
+      ],
+    },
+    sss: [
+      {
+        soru: "ISO 22301 danışmanlığı nedir?",
+        cevap:
+          "ISO 22301 danışmanlığı, bir kuruluşun kesintilere karşı kritik faaliyetlerini sürdürmesini sağlayan iş sürekliliği yönetim sistemini ISO 22301 standardına göre kurması, uygulaması ve belgelendirme denetimine hazırlanması için aldığı uzman desteğidir. Danışmanlık iş etki analizi, risk değerlendirmesi, strateji ve planların hazırlanması, tatbikatlar ve eğitimleri kapsar.",
+      },
+      {
+        soru: "İş etki analizi (BIA) nedir?",
+        cevap:
+          "İş etki analizi, bir faaliyetin kesintiye uğramasının zaman içinde kuruluşa etkisini değerlendiren çalışmadır. Analizle kritik faaliyetler, bunların dayandığı kaynaklar, azami kabul edilebilir kesinti süresi ve kurtarma süresi hedefleri belirlenir. ISO 22301'de iş sürekliliği stratejilerinin temelini oluşturur.",
+      },
+      {
+        soru: "RTO ve RPO nedir?",
+        cevap:
+          "RTO (kurtarma süresi hedefi), kesintiden sonra bir faaliyetin veya sistemin yeniden çalışır hale getirilmesi gereken süredir. RPO (kurtarma noktası hedefi) ise kabul edilebilir en fazla veri kaybını, yani verilerin en son hangi ana kadar geri getirilmesi gerektiğini ifade eder.",
+      },
+      {
+        soru: "ISO 22301'de tatbikat zorunlu mu?",
+        cevap:
+          "Evet. ISO 22301, iş sürekliliği planlarının ve stratejilerinin planlı aralıklarla ve önemli değişikliklerde test edilmesini ister. Tatbikat sonuçları raporlanır ve planlar bu sonuçlara göre güncellenir.",
+      },
+      {
+        soru: "ISO 22301 danışmanlığı ne kadar sürer?",
+        cevap:
+          "Süre; kapsamdaki lokasyon ve faaliyet sayısına, BT altyapısının karmaşıklığına, tedarikçi bağımlılıklarına ve mevcut acil durum çalışmalarının olgunluğuna göre değişir. Kesin süre, ön değerlendirmeden sonra hazırlanan iş planıyla verilir.",
+      },
+      {
+        soru: "Danışmanlık ISO 22301 belgesi alınmasını garanti eder mi?",
+        cevap:
+          "Hayır. Belgelendirme kararını denetimi yapan bağımsız belgelendirme kuruluşu verir. Danışmanlığın sağladığı güvence, sistemin ISO 22301 şartlarına uygun kurulması ve denetime hazır hale gelmesidir.",
+      },
+    ],
+  },
+  {
+    slug: "iso-37001-danismanligi",
+    kod: "ISO 37001",
+    kategori: "Danışmanlık",
+    baslik: "ISO 37001 Danışmanlığı",
+    seoTitle: "ISO 37001 Danışmanlığı: Rüşvetle Mücadele Yönetim Sistemi Kurulumu",
+    seoAciklama:
+      "ISO 37001 danışmanlığı nedir, süreç nasıl ilerler? Rüşvet riski değerlendirmesi, durum tespiti, hediye ve ağırlama kuralları, ihbar kanalı ve belgelendirme denetimine hazırlık.",
+    kisaAciklama:
+      "Rüşvet risklerini önlemek, tespit etmek ve yönetmek için ISO 37001 şartlarına uygun rüşvetle mücadele yönetim sistemi kurmanız ve belgelendirme denetimine hazırlanmanız için uzman danışmanlık.",
+    ikon: "uyum",
+    guncellenme: "2026-12-22",
+    alternatifAdlar: ["ISO 37001 danışmanlık", "Rüşvetle mücadele yönetim sistemi danışmanlığı", "Anti-rüşvet yönetim sistemi danışmanlığı", "ISO 37001 belgesi danışmanlığı"],
+    hedefKitle: ["Kamu ihalelerine katılan firmalar", "Uluslararası projelerde yer alan inşaat ve mühendislik şirketleri", "Bayi, acente ve aracı ağıyla çalışan şirketler", "Çok uluslu şirketlerin tedarikçileri"],
+    giris:
+      "ISO 37001 danışmanlığı, bir kuruluşun rüşveti önlemek, tespit etmek ve rüşvet şüphesine karşı doğru biçimde hareket etmek için ISO 37001 standardına uygun bir rüşvetle mücadele yönetim sistemi kurması ve belgelendirme denetimine hazırlanması için verilen uzman desteğidir. Standart; kuruluşun kendi çalışanlarının yanında, onun adına hareket eden bayi, acente, aracı ve alt yüklenicilerden kaynaklanabilecek rüşvet risklerini de kapsar.\n\n" +
+      "DVN Cert çalışmaya rüşvet riski değerlendirmesiyle başlar: hangi süreçlerde, hangi ülke ve sektör koşullarında, hangi iş ortaklarıyla rüşvet riski oluştuğu belirlenir. Ardından rüşvetle mücadele politikası, uyum fonksiyonu, iş ortakları ve hassas pozisyonlar için durum tespiti (due diligence), hediye, ağırlama, bağış ve sponsorluk kuralları, finansal ve finansal olmayan kontroller, ihbar kanalı ve soruşturma süreci kuruluşunuza göre kurulur.\n\n" +
+      "ISO 37001, uyum yükümlülüklerinin tamamını kapsayan [ISO 37301 uyum yönetim sistemi](/hizmetler/iso-37301-danismanligi) ile birlikte uygulanabilir. Ekip eğitimi için [ISO 37001 rüşvetle mücadele eğitimi](/egitimler/iso-37001-rusvetle-mucadele-egitimi) sayfamıza bakabilirsiniz.",
+    faydalar: [
+      "Rüşvet risklerinin süreç, ülke ve iş ortağı bazında görünür hale gelmesi",
+      "İş ortakları için kayıtlı durum tespiti ve sözleşme şartları",
+      "Hediye, ağırlama, bağış ve sponsorlukta açık ve uygulanabilir kurallar",
+      "Güvenli ihbar kanalı ve tarafsız soruşturma süreci",
+      "Ödeme ve satın alma süreçlerinde finansal kontroller",
+      "Kamu ihalelerinde ve uluslararası müşterilerin uyum şartlarında güven",
+    ],
+    surec: [
+      { baslik: "Rüşvet Riski Değerlendirmesi", aciklama: "Süreçler, iş ortakları, pazarlar ve hassas pozisyonlar rüşvet riski açısından değerlendirilir." },
+      { baslik: "Sistem Kurulumu", aciklama: "Politika, uyum fonksiyonu, durum tespiti, hediye-ağırlama kuralları ve finansal kontroller oluşturulur." },
+      { baslik: "İhbar ve Eğitim", aciklama: "İhbar kanalı ve soruşturma süreci kurulur; çalışanlara ve hassas pozisyonlara eğitim verilir." },
+      { baslik: "Denetime Hazırlık", aciklama: "Kontrollerin etkinliği izlenir; iç tetkik ve yönetimin gözden geçirmesi tamamlanır." },
+    ],
+    karsilastirma: {
+      baslik: "ISO 37001 ile ISO 37301 arasındaki fark",
+      aciklama: "İki standart birbirini tamamlar; biri yalnızca rüşvet riskine, diğeri tüm uyum yükümlülüklerine odaklanır.",
+      sutunlar: ["Konu", "ISO 37001", "ISO 37301"],
+      satirlar: [
+        ["Kapsam", "Rüşvetle mücadele", "Tüm uyum yükümlülükleri (yasal, sözleşmesel, etik)"],
+        ["Risk", "Rüşvet riski değerlendirmesi", "Uyum riski değerlendirmesi"],
+        ["Özgün şartlar", "İş ortağı durum tespiti, hediye-ağırlama, finansal kontroller", "Uyum yükümlülükleri envanteri, uyum kültürü"],
+        ["Birlikte kullanım", "ISO 37301 içinde rüşvet modülü olarak yer alabilir", "ISO 37001'i de kapsayan çatı sistem olabilir"],
+      ],
+    },
+    sss: [
+      {
+        soru: "ISO 37001 danışmanlığı nedir?",
+        cevap:
+          "ISO 37001 danışmanlığı, bir kuruluşun rüşveti önlemek ve tespit etmek için ISO 37001 standardına uygun rüşvetle mücadele yönetim sistemi kurması ve belgelendirme denetimine hazırlanması için aldığı uzman desteğidir. Danışmanlık; rüşvet riski değerlendirmesi, politika ve kontrollerin kurulması, durum tespiti, ihbar kanalı, eğitim ve iç tetkik çalışmalarını kapsar.",
+      },
+      {
+        soru: "ISO 37001 belgesi rüşvet olmayacağını garanti eder mi?",
+        cevap:
+          "Hayır. Hiçbir yönetim sistemi rüşvet riskini tamamen ortadan kaldıramaz. ISO 37001, kuruluşun rüşveti önlemek, tespit etmek ve rüşvet şüphesine karşı doğru hareket etmek için makul ve orantılı önlemleri aldığını gösterir.",
+      },
+      {
+        soru: "Durum tespiti (due diligence) nedir?",
+        cevap:
+          "Durum tespiti, rüşvet riski taşıyan iş ortakları, projeler veya pozisyonlar hakkında karar vermeden önce yapılan incelemedir. İş ortağının sahiplik yapısı, itibarı, geçmişi ve kamu görevlileriyle ilişkileri gibi konular değerlendirilir; kapsamı riskin büyüklüğüyle orantılı tutulur.",
+      },
+      {
+        soru: "ISO 37001'de hediye ve ağırlama yasak mıdır?",
+        cevap:
+          "Hayır. Standart hediye ve ağırlamayı yasaklamaz; bunların rüşvet amacı taşımaması veya öyle algılanmaması için kurallar konmasını ister. Tutar sınırları, onay süreci, kayıt tutma ve kamu görevlilerine yönelik özel kurallar kuruluşun risk değerlendirmesine göre belirlenir.",
+      },
+      {
+        soru: "ISO 37001 danışmanlığı ne kadar sürer?",
+        cevap:
+          "Süre; kuruluşun büyüklüğüne, faaliyet gösterdiği ülke ve sektörlerin risk düzeyine, iş ortağı sayısına ve mevcut etik ve uyum çalışmalarının olgunluğuna göre değişir. Kesin süre, ön değerlendirmeden sonra hazırlanan iş planıyla verilir.",
+      },
+      {
+        soru: "Danışmanlık ISO 37001 belgesi alınmasını garanti eder mi?",
+        cevap:
+          "Hayır. Belgelendirme kararını denetimi yapan bağımsız belgelendirme kuruluşu verir. Danışmanlığın sağladığı güvence, sistemin ISO 37001 şartlarına uygun kurulması ve denetime hazır hale gelmesidir.",
+      },
+    ],
+  },
+  {
+    slug: "iso-37301-danismanligi",
+    kod: "ISO 37301",
+    kategori: "Danışmanlık",
+    baslik: "ISO 37301 Danışmanlığı",
+    seoTitle: "ISO 37301 Danışmanlığı: Uyum Yönetim Sistemi Kurulumu",
+    seoAciklama:
+      "ISO 37301 danışmanlığı nedir, süreç nasıl ilerler? Uyum yükümlülükleri envanteri, uyum riski değerlendirmesi, uyum fonksiyonu, uyum kültürü ve belgelendirme denetimine hazırlık.",
+    kisaAciklama:
+      "Yasal, sözleşmesel ve etik yükümlülüklerinizi tek bir sistemde yönetmenizi sağlayan uyum yönetim sistemini ISO 37301 şartlarına göre kurmanız ve belgelendirme denetimine hazırlanmanız için uzman danışmanlık.",
+    ikon: "uyum",
+    guncellenme: "2026-12-22",
+    alternatifAdlar: ["ISO 37301 danışmanlık", "Uyum yönetim sistemi danışmanlığı", "Compliance yönetim sistemi danışmanlığı", "ISO 37301 belgesi danışmanlığı"],
+    hedefKitle: ["Düzenlemeye tabi sektörlerdeki şirketler", "Halka açık ve kurumsal yönetim ilkelerine tabi şirketler", "Çok uluslu şirketlerin tedarikçileri", "Holding ve grup şirketleri"],
+    giris:
+      "ISO 37301 danışmanlığı, bir kuruluşun yasal düzenlemelerden, sözleşmelerden, lisanslardan ve kendi etik kurallarından doğan uyum yükümlülüklerini tek bir uyum yönetim sistemiyle yönetmesi için ISO 37301 standardına göre sistem kurması ve belgelendirme denetimine hazırlanması için verilen uzman desteğidir. Çalışmanın sonunda kuruluş; hangi yükümlülüklere tabi olduğunu bilen, uyumsuzluk risklerini değerlendiren ve uyumu düzenli olarak izleyen bir sisteme sahip olur.\n\n" +
+      "DVN Cert çalışmalarında uyum yükümlülükleri envanteri çıkarılır ve her yükümlülük bir süreç sahibine bağlanır. Uyum riski değerlendirmesi yapılır, uyum politikası ve uyum fonksiyonunun yetki ve bağımsızlığı tanımlanır, mevzuat değişikliklerinin takibi, uyum izleme ve raporlama, ihbar kanalı ve soruşturma süreçleri kurulur. Standardın önem verdiği uyum kültürü; yönetimin tutumu, eğitimler ve performans değerlendirmesiyle desteklenir.\n\n" +
+      "ISO 37301, rüşvetle mücadele için [ISO 37001](/hizmetler/iso-37001-danismanligi), kişisel veriler için [ISO 27701](/hizmetler/iso-27701-danismanligi) gibi konuya özgü sistemlerin çatısı olarak kullanılabilir. Ekip eğitimi için [ISO 37301 uyum yönetim sistemi eğitimi](/egitimler/iso-37301-uyum-yonetim-sistemi-egitimi) sayfamıza bakabilirsiniz.",
+    faydalar: [
+      "Tüm uyum yükümlülüklerinin tek bir envanterde ve sorumlusuyla takibi",
+      "Mevzuat değişikliklerinin sistematik izlenmesi",
+      "Uyumsuzluk risklerinin önceden tespit edilmesi ve önlenmesi",
+      "Yönetim kuruluna düzenli ve güvenilir uyum raporlaması",
+      "Güvenli ihbar kanalı ve tarafsız soruşturma süreci",
+      "Düzenleyicilerin, yatırımcıların ve müşterilerin uyum beklentilerine yanıt",
+    ],
+    surec: [
+      { baslik: "Uyum Yükümlülükleri", aciklama: "Yasal, sözleşmesel ve gönüllü yükümlülükler envantere alınır; süreç sahiplerine bağlanır." },
+      { baslik: "Uyum Riski Değerlendirmesi", aciklama: "Uyumsuzluk riskleri değerlendirilir; kontroller ve öncelikler belirlenir." },
+      { baslik: "Sistem ve Kültür", aciklama: "Uyum politikası, uyum fonksiyonu, izleme, raporlama ve ihbar süreçleri kurulur; eğitimler verilir." },
+      { baslik: "Denetime Hazırlık", aciklama: "Uyum performansı değerlendirilir; iç tetkik ve yönetimin gözden geçirmesi tamamlanır." },
+    ],
+    karsilastirma: {
+      baslik: "ISO 37301 ile ISO 37001 arasındaki fark",
+      aciklama: "ISO 37301 tüm uyum yükümlülüklerini, ISO 37001 yalnızca rüşvet riskini konu alır.",
+      sutunlar: ["Konu", "ISO 37301", "ISO 37001"],
+      satirlar: [
+        ["Kapsam", "Tüm uyum yükümlülükleri", "Rüşvetle mücadele"],
+        ["Temel araç", "Uyum yükümlülükleri envanteri ve uyum riski değerlendirmesi", "Rüşvet riski değerlendirmesi ve durum tespiti"],
+        ["Kimler için uygun", "Çok sayıda düzenlemeye tabi kuruluşlar", "Rüşvet riski yüksek pazar ve süreçlerde çalışan kuruluşlar"],
+        ["Birlikte kullanım", "Çatı sistem olarak", "Rüşvet modülü olarak"],
+      ],
+    },
+    sss: [
+      {
+        soru: "ISO 37301 danışmanlığı nedir?",
+        cevap:
+          "ISO 37301 danışmanlığı, bir kuruluşun yasal, sözleşmesel ve etik yükümlülüklerini yöneten bir uyum yönetim sistemini ISO 37301 standardına göre kurması ve belgelendirme denetimine hazırlanması için aldığı uzman desteğidir. Danışmanlık; uyum yükümlülükleri envanteri, uyum riski değerlendirmesi, uyum fonksiyonunun yapılandırılması, izleme ve raporlama, eğitim ve iç tetkik çalışmalarını kapsar.",
+      },
+      {
+        soru: "Uyum yükümlülüğü nedir?",
+        cevap:
+          "Uyum yükümlülüğü, kuruluşun uymak zorunda olduğu veya uymayı gönüllü olarak taahhüt ettiği şartlardır. Kanunlar, yönetmelikler, izin ve lisans koşulları, sözleşmeler, sektörel kurallar ve kuruluşun kendi etik kuralları bu kapsama girer.",
+      },
+      {
+        soru: "ISO 37301 ile ISO 19600 arasındaki fark nedir?",
+        cevap:
+          "ISO 19600 uyum yönetimi için yalnızca rehberlik sunan bir standarttı. ISO 37301 onun yerini almış ve şart içeren, belgelendirme denetimine konu olabilen bir yönetim sistemi standardı haline gelmiştir.",
+      },
+      {
+        soru: "Uyum fonksiyonu kimdir?",
+        cevap:
+          "Uyum fonksiyonu, uyum yönetim sisteminin işletilmesinden sorumlu kişi veya birimdir. ISO 37301, bu fonksiyonun yeterli yetki, kaynak ve bağımsızlığa sahip olmasını ve üst yönetime doğrudan erişebilmesini ister. Küçük kuruluşlarda bu görev mevcut bir yöneticiye verilebilir.",
+      },
+      {
+        soru: "ISO 37301 danışmanlığı ne kadar sürer?",
+        cevap:
+          "Süre; kuruluşun tabi olduğu düzenlemelerin sayısına ve karmaşıklığına, faaliyet gösterdiği ülke ve sektörlere ve mevcut uyum çalışmalarının olgunluğuna göre değişir. Kesin süre, ön değerlendirmeden sonra hazırlanan iş planıyla verilir.",
+      },
+      {
+        soru: "Danışmanlık ISO 37301 belgesi alınmasını garanti eder mi?",
+        cevap:
+          "Hayır. Belgelendirme kararını denetimi yapan bağımsız belgelendirme kuruluşu verir. Danışmanlığın sağladığı güvence, sistemin ISO 37301 şartlarına uygun kurulması ve denetime hazır hale gelmesidir.",
+      },
+    ],
+  },
+  {
+    slug: "iso-42001-danismanligi",
+    kod: "ISO/IEC 42001",
+    kategori: "Danışmanlık",
+    baslik: "ISO 42001 Danışmanlığı",
+    seoTitle: "ISO 42001 Danışmanlığı: Yapay Zekâ Yönetim Sistemi Kurulumu",
+    seoAciklama:
+      "ISO 42001 danışmanlığı nedir, kimler için gerekir? Yapay zekâ yönetim sistemi, yapay zekâ risk ve etki değerlendirmesi, Ek A kontrolleri, AB Yapay Zekâ Yasası ile ilişkisi ve belgelendirme denetimine hazırlık.",
+    kisaAciklama:
+      "Yapay zekâ sistemlerini geliştiren, sağlayan veya kullanan kuruluşların sorumlu yapay zekâ yönetimini ISO/IEC 42001 şartlarına göre kurması ve belgelendirme denetimine hazırlanması için uzman danışmanlık.",
+    ikon: "yapayzeka",
+    guncellenme: "2026-12-22",
+    alternatifAdlar: ["ISO 42001 danışmanlık", "Yapay zekâ yönetim sistemi danışmanlığı", "AIMS danışmanlığı", "Sorumlu yapay zekâ danışmanlığı"],
+    hedefKitle: ["Yapay zekâ ürünü geliştiren yazılım şirketleri", "Yapay zekâyı müşteri hizmetlerinde ve karar süreçlerinde kullanan şirketler", "Finans, sağlık, insan kaynakları ve kamu hizmetlerinde yapay zekâ kullananlar", "AB pazarına yapay zekâ sistemi sunan firmalar"],
+    giris:
+      "ISO 42001 danışmanlığı, yapay zekâ sistemlerini geliştiren, sağlayan veya kullanan bir kuruluşun bu sistemleri güvenli, şeffaf ve sorumlu biçimde yönetmesi için ISO/IEC 42001 standardına uygun bir yapay zekâ yönetim sistemi kurması ve belgelendirme denetimine hazırlanması için verilen uzman desteğidir. ISO/IEC 42001, yapay zekâ için yayımlanmış ilk belgelendirilebilir yönetim sistemi standardıdır.\n\n" +
+      "DVN Cert çalışmaya kuruluşta kullanılan ve geliştirilen yapay zekâ sistemlerinin envanteriyle başlar: hangi sistemin hangi amaçla, hangi veriyle çalıştığı ve kimin üzerinde etkisi olduğu belirlenir. Ardından yapay zekâ risk değerlendirmesi ve yapay zekâ sistemi etki değerlendirmesi yapılır; veri kalitesi, insan gözetimi, şeffaflık, açıklanabilirlik, yanlılık, güvenlik ve tedarikçi modelleri gibi konularda Ek A kontrolleri kuruluşa göre seçilir ve uygulanabilirlik bildirgesinde gerekçelendirilir.\n\n" +
+      "AB Yapay Zekâ Yasası (AI Act) kapsamındaki yükümlülükler, ISO 42001 belgesiyle otomatik olarak karşılanmış sayılmaz; ancak standardın risk yönetimi, dokümantasyon ve insan gözetimi şartları bu yükümlülüklere hazırlık için sağlam bir temel sunar. Sistem, [ISO 27001](/hizmetler/iso-27001-danismanligi) ve [ISO 27701](/hizmetler/iso-27701-danismanligi) ile birlikte kurulabilir. Ekip eğitimi için [ISO 42001 yapay zekâ yönetim sistemi eğitimi](/egitimler/iso-42001-yapay-zeka-yonetim-sistemi-egitimi) sayfamıza bakabilirsiniz.",
+    faydalar: [
+      "Kuruluşta kullanılan yapay zekâ sistemlerinin envanteri ve sorumluları",
+      "Yapay zekâya özgü risklerin ve insanlar üzerindeki etkilerin değerlendirilmesi",
+      "Veri kalitesi, yanlılık, şeffaflık ve insan gözetimi için tanımlı kontroller",
+      "Üçüncü taraf yapay zekâ modelleri ve tedarikçileri için değerlendirme kuralları",
+      "AB Yapay Zekâ Yasası ve benzeri düzenlemelere hazırlık",
+      "Müşterilerin ve yatırımcıların sorumlu yapay zekâ beklentilerine yanıt",
+    ],
+    surec: [
+      { baslik: "Yapay Zekâ Envanteri", aciklama: "Geliştirilen, satın alınan ve kullanılan yapay zekâ sistemleri; amaçları, verileri ve etkilenen taraflarıyla listelenir." },
+      { baslik: "Risk ve Etki Değerlendirmesi", aciklama: "Yapay zekâ riskleri ve sistemlerin bireyler ile toplum üzerindeki etkileri değerlendirilir." },
+      { baslik: "Kontrollerin Uygulanması", aciklama: "Politika, roller, yaşam döngüsü süreçleri ve Ek A kontrolleri kurulur; ekiplere eğitim verilir." },
+      { baslik: "Denetime Hazırlık", aciklama: "Kontrollerin etkinliği izlenir; iç tetkik ve yönetimin gözden geçirmesi tamamlanır." },
+    ],
+    karsilastirma: {
+      baslik: "ISO 42001 ile AB Yapay Zekâ Yasası arasındaki fark",
+      aciklama: "Biri gönüllü bir yönetim sistemi standardı, diğeri bağlayıcı bir düzenlemedir; birbirini tamamlar.",
+      sutunlar: ["Konu", "ISO/IEC 42001", "AB Yapay Zekâ Yasası"],
+      satirlar: [
+        ["Niteliği", "Gönüllü uluslararası yönetim sistemi standardı", "Avrupa Birliği'nde bağlayıcı düzenleme"],
+        ["Kapsam", "Kuruluşun tüm yapay zekâ sistemlerinin yönetimi", "Risk sınıfına göre yasaklı, yüksek riskli ve diğer sistemler"],
+        ["Odak", "Risk yönetimi, etki değerlendirmesi, kontroller ve sürekli iyileştirme", "Ürün ve kullanım düzeyinde yasal yükümlülükler"],
+        ["Doğrulama", "Belgelendirme denetimi", "Uygunluk değerlendirmesi ve piyasa gözetimi"],
+      ],
+    },
+    sss: [
+      {
+        soru: "ISO 42001 danışmanlığı nedir?",
+        cevap:
+          "ISO 42001 danışmanlığı, yapay zekâ sistemlerini geliştiren, sağlayan veya kullanan bir kuruluşun ISO/IEC 42001 standardına uygun bir yapay zekâ yönetim sistemi kurması ve belgelendirme denetimine hazırlanması için aldığı uzman desteğidir. Danışmanlık; yapay zekâ envanteri, risk ve etki değerlendirmesi, kontrollerin seçilmesi ve uygulanması, eğitim ve iç tetkik çalışmalarını kapsar.",
+      },
+      {
+        soru: "ISO 42001 kimler için uygundur?",
+        cevap:
+          "ISO/IEC 42001; yapay zekâ ürünü geliştiren yazılım şirketlerinden, yapay zekâyı müşteri hizmetleri, işe alım, kredi değerlendirme veya üretim süreçlerinde kullanan kuruluşlara kadar, büyüklüğü ve sektörü ne olursa olsun yapay zekâ sistemi sağlayan veya kullanan her kuruluşa uygulanabilir.",
+      },
+      {
+        soru: "Yapay zekâ sistemi etki değerlendirmesi nedir?",
+        cevap:
+          "Yapay zekâ sistemi etki değerlendirmesi, bir yapay zekâ sisteminin kullanımının bireyler, gruplar ve toplum üzerinde doğurabileceği olası sonuçların incelenmesidir. Ayrımcılık, mahremiyet, güvenlik ve temel haklar gibi konular değerlendirilir; sonuçlar sistemin tasarımına ve kontrollerine yansıtılır.",
+      },
+      {
+        soru: "ISO 42001 belgesi AB Yapay Zekâ Yasası'na uyum sağlar mı?",
+        cevap:
+          "Tek başına sağlamaz. AB Yapay Zekâ Yasası, sistemin risk sınıfına göre kendine özgü yükümlülükler getirir. ISO 42001 ise risk yönetimi, dokümantasyon, veri yönetişimi ve insan gözetimi gibi konularda bu yükümlülüklere hazırlık için yönetim çerçevesi sunar.",
+      },
+      {
+        soru: "Hazır yapay zekâ araçlarını kullanan bir şirket ISO 42001 uygulayabilir mi?",
+        cevap:
+          "Evet. Standart yalnızca yapay zekâ geliştirenler için değildir. Üçüncü taraf yapay zekâ araçlarını veya modellerini kullanan bir kuruluş da bu araçların nerede ve nasıl kullanıldığını, hangi verilerin paylaşıldığını ve çıktıların nasıl denetlendiğini ISO 42001 ile yönetebilir.",
+      },
+      {
+        soru: "Danışmanlık ISO 42001 belgesi alınmasını garanti eder mi?",
+        cevap:
+          "Hayır. Belgelendirme kararını denetimi yapan bağımsız belgelendirme kuruluşu verir. Danışmanlığın sağladığı güvence, sistemin ISO/IEC 42001 şartlarına uygun kurulması ve denetime hazır hale gelmesidir.",
+      },
+    ],
+  },
+  {
+    slug: "karbon-ayak-izi-danismanligi",
+    kod: "ISO 14064-1",
+    kategori: "Danışmanlık",
+    baslik: "Karbon Ayak İzi Danışmanlığı (ISO 14064-1 ve ISO 14067)",
+    seoTitle: "Karbon Ayak İzi Danışmanlığı: ISO 14064-1 Sera Gazı Envanteri ve ISO 14067",
+    seoAciklama:
+      "Karbon ayak izi danışmanlığı nedir? ISO 14064-1'e göre kurumsal sera gazı envanteri, ISO 14067'ye göre ürün karbon ayak izi hesaplama, raporlama ve doğrulamaya hazırlık.",
+    kisaAciklama:
+      "Kurumsal sera gazı envanterinizi ISO 14064-1'e, ürün karbon ayak izinizi ISO 14067'ye göre hesaplamanız, raporlamanız ve bağımsız doğrulamaya hazırlanmanız için uzman danışmanlık.",
+    ikon: "karbon",
+    guncellenme: "2026-12-22",
+    alternatifAdlar: ["ISO 14064 danışmanlığı", "ISO 14064-1 sera gazı envanteri danışmanlığı", "Kurumsal karbon ayak izi hesaplama", "ISO 14067 ürün karbon ayak izi danışmanlığı"],
+    hedefKitle: ["AB'ye ihracat yapan üreticiler", "Müşterilerinden emisyon verisi istenen tedarikçiler", "Sürdürülebilirlik raporu hazırlayan şirketler", "Karbon azaltım hedefi belirleyen kuruluşlar"],
+    giris:
+      "Karbon ayak izi danışmanlığı, bir kuruluşun faaliyetlerinden veya ürünlerinden kaynaklanan sera gazı emisyonlarını uluslararası standartlara göre hesaplaması, raporlaması ve bağımsız doğrulamaya hazırlanması için verilen uzman desteğidir. Kurumsal düzeyde ISO 14064-1, ürün düzeyinde ise ISO 14067 standardı esas alınır.\n\n" +
+      "ISO 14064-1'e göre kurumsal sera gazı envanterinde önce kuruluş ve raporlama sınırları belirlenir. Emisyonlar; doğrudan emisyonlar, satın alınan enerjiden kaynaklanan dolaylı emisyonlar, ulaşım, kullanılan ürünler, kuruluşun ürünlerinin kullanımı ve diğer kaynaklar olmak üzere kategoriler halinde hesaplanır. DVN Cert çalışmalarında yakıt, elektrik, soğutucu gaz, proses ve lojistik verilerinin toplanması için veri toplama planı hazırlanır, uygun emisyon faktörleri seçilir, hesaplamalar ve belirsizlik değerlendirmesi yapılır, sera gazı raporu ISO 14064-3'e göre yapılacak doğrulamaya hazır hale getirilir.\n\n" +
+      "Ürün karbon ayak izinde ISO 14067'ye göre hammadde temininden üretime, dağıtımdan kullanım ve kullanım sonrasına kadar yaşam döngüsü aşamaları değerlendirilir. Bu veriler, AB'ye ihracatta [SKDM (CBAM)](/hizmetler/skdm-cbam-danismanligi) beyanları ve [TSRS](/hizmetler/tsrs-surdurulebilirlik-raporlama-danismanligi) kapsamındaki iklim raporlaması için de temel oluşturur. Ekip eğitimi için [ISO 14064-1 kurumsal karbon ayak izi eğitimi](/egitimler/iso-14064-1-kurumsal-karbon-ayak-izi-egitimi) ve [ISO 14067 ürün karbon ayak izi eğitimi](/egitimler/iso-14067-urun-karbon-ayak-izi-egitimi) sayfalarımıza bakabilirsiniz.",
+    faydalar: [
+      "Kurumsal ve ürün düzeyinde güvenilir, tekrarlanabilir emisyon hesabı",
+      "Emisyon kaynaklarının ve en büyük azaltım fırsatlarının görünür hale gelmesi",
+      "Müşterilerin ve AB'li alıcıların emisyon verisi taleplerine hazır yanıt",
+      "SKDM, TSRS ve sürdürülebilirlik raporlarında tutarlı veri",
+      "Bağımsız doğrulamaya hazır sera gazı raporu ve kanıt dosyası",
+      "Ölçülebilir karbon azaltım hedefleri ve izleme düzeni",
+    ],
+    surec: [
+      { baslik: "Sınırların Belirlenmesi", aciklama: "Kuruluş ve raporlama sınırları, raporlama yılı ve kapsama alınacak emisyon kategorileri belirlenir." },
+      { baslik: "Veri Toplama", aciklama: "Yakıt, enerji, proses, soğutucu gaz, lojistik ve satın alma verileri için veri toplama planı uygulanır." },
+      { baslik: "Hesaplama ve Rapor", aciklama: "Emisyon faktörleri seçilir, emisyonlar hesaplanır, belirsizlik değerlendirilir ve sera gazı raporu hazırlanır." },
+      { baslik: "Doğrulamaya Hazırlık", aciklama: "Hesap dosyası ve kanıtlar gözden geçirilir; bağımsız doğrulama için eksikler kapatılır." },
+    ],
+    karsilastirma: {
+      baslik: "ISO 14064-1 ile ISO 14067 arasındaki fark",
+      aciklama: "Biri kuruluşun, diğeri tek bir ürünün karbon ayak izini hesaplar.",
+      sutunlar: ["Konu", "ISO 14064-1", "ISO 14067"],
+      satirlar: [
+        ["Hesaplanan", "Kuruluşun toplam sera gazı emisyonları", "Bir ürünün yaşam döngüsü boyunca karbon ayak izi"],
+        ["Sınır", "Kuruluş ve raporlama sınırları", "Beşikten kapıya veya beşikten mezara yaşam döngüsü"],
+        ["Çıktı", "Kurumsal sera gazı envanteri ve raporu", "Ürün karbon ayak izi çalışma raporu"],
+        ["Kullanım", "Sürdürülebilirlik raporu, azaltım hedefleri, TSRS", "Ürün beyanları, müşteri talepleri, SKDM ve ürün karşılaştırmaları"],
+      ],
+    },
+    sss: [
+      {
+        soru: "Karbon ayak izi danışmanlığı nedir?",
+        cevap:
+          "Karbon ayak izi danışmanlığı, bir kuruluşun veya ürünün sera gazı emisyonlarını ISO 14064-1 veya ISO 14067 gibi uluslararası standartlara göre hesaplaması, raporlaması ve bağımsız doğrulamaya hazırlanması için aldığı uzman desteğidir. Danışmanlık; sınırların belirlenmesi, veri toplama, hesaplama, raporlama ve doğrulamaya hazırlık aşamalarını kapsar.",
+      },
+      {
+        soru: "ISO 14064-1'de emisyon kategorileri nelerdir?",
+        cevap:
+          "ISO 14064-1 emisyonları altı kategoride ele alır: doğrudan emisyonlar, ithal edilen enerjiden kaynaklanan dolaylı emisyonlar, ulaşımdan kaynaklanan dolaylı emisyonlar, kuruluşun kullandığı ürünlerden kaynaklanan dolaylı emisyonlar, kuruluşun ürünlerinin kullanımıyla ilişkili dolaylı emisyonlar ve diğer kaynaklardan dolaylı emisyonlar.",
+      },
+      {
+        soru: "Karbon ayak izi belgesi alınır mı?",
+        cevap:
+          "Karbon ayak izi için yönetim sistemi belgesi değil, doğrulama beyanı alınır. Kuruluşun hazırladığı sera gazı raporu, ISO 14064-3'e göre bağımsız bir doğrulama kuruluşu tarafından incelenir ve sonucunda doğrulama beyanı düzenlenir.",
+      },
+      {
+        soru: "Kapsam 1, kapsam 2 ve kapsam 3 ne demektir?",
+        cevap:
+          "Bu terimler GHG Protokolü'nden gelir. Kapsam 1 kuruluşun kendi kaynaklarından doğrudan emisyonları, kapsam 2 satın alınan elektrik ve ısıdan kaynaklanan dolaylı emisyonları, kapsam 3 ise tedarik zinciri ve ürün kullanımı gibi diğer dolaylı emisyonları ifade eder. ISO 14064-1'in kategorileri bu yapıyla eşleştirilebilir.",
+      },
+      {
+        soru: "Karbon ayak izi hesabı ne kadar sürer?",
+        cevap:
+          "Süre; tesis sayısına, kapsama alınan emisyon kategorilerine, özellikle tedarik zinciri verilerine erişime ve mevcut kayıtların düzenine göre değişir. Doğrudan emisyonlar ve enerji kaynaklı emisyonlar genellikle daha hızlı hesaplanır. Kesin süre, sınırlar ve veri durumu netleştikten sonra verilir.",
+      },
+      {
+        soru: "Danışmanlık doğrulamanın olumlu sonuçlanmasını garanti eder mi?",
+        cevap:
+          "Hayır. Doğrulama kararını bağımsız doğrulama kuruluşu verir. Danışmanlığın sağladığı güvence, hesaplamaların ilgili standarda uygun yapılması ve raporun kanıtlarıyla birlikte doğrulamaya hazır hale gelmesidir.",
+      },
+    ],
+  },
+  {
+    slug: "skdm-cbam-danismanligi",
+    kod: "SKDM (CBAM)",
+    kategori: "Danışmanlık",
+    baslik: "SKDM (CBAM) Danışmanlığı",
+    seoTitle: "SKDM (CBAM) Danışmanlığı: Sınırda Karbon Düzenleme Mekanizması ve Emisyon Verisi",
+    seoAciklama:
+      "SKDM (CBAM) danışmanlığı nedir, ihracatçıyı nasıl etkiler? Kapsamdaki ürünler, gömülü emisyon hesabı, AB'li ithalatçıya veri sağlanması ve doğrulamaya hazırlık.",
+    kisaAciklama:
+      "AB'ye demir-çelik, alüminyum, çimento, gübre, hidrojen veya elektrik ihraç eden firmaların Sınırda Karbon Düzenleme Mekanizması (SKDM/CBAM) kapsamında gömülü emisyonlarını hesaplaması ve AB'li alıcılara doğru veri sunması için uzman danışmanlık.",
+    ikon: "karbon",
+    guncellenme: "2026-12-22",
+    alternatifAdlar: ["CBAM danışmanlığı", "SKDM danışmanlığı", "Sınırda Karbon Düzenleme Mekanizması danışmanlığı", "CBAM gömülü emisyon hesaplama"],
+    hedefKitle: ["AB'ye demir-çelik ve alüminyum ürünleri ihraç eden üreticiler", "Çimento ve gübre üreticileri", "Bu ürünleri işleyerek ihraç eden alt sektör üreticileri", "AB'li ithalatçılara emisyon verisi sağlaması istenen tedarikçiler"],
+    giris:
+      "SKDM (CBAM) danışmanlığı, Avrupa Birliği'nin Sınırda Karbon Düzenleme Mekanizması kapsamındaki ürünleri AB'ye ihraç eden firmaların, bu ürünlerin üretiminden kaynaklanan gömülü emisyonları AB kurallarına göre hesaplaması, AB'li ithalatçıya doğru ve kanıtlanabilir veri sunması ve doğrulamaya hazırlanması için verilen uzman desteğidir. Mekanizma; demir-çelik, alüminyum, çimento, gübre, hidrojen ve elektrik sektörlerindeki belirli ürünleri ve bunların bazı türev ürünlerini kapsar.\n\n" +
+      "Geçiş döneminin ardından 1 Ocak 2026 itibarıyla kesin dönem başlamıştır. Bu dönemde yükümlülük AB'deki ithalatçıya aittir; ancak ithalatçı, beyanında Türkiye'deki üreticinin tesis düzeyindeki gerçek emisyon verisine ihtiyaç duyar. Gerçek ve doğrulanmış veri sunulamadığında varsayılan değerler kullanılır ve bu genellikle ithalatçının maliyetini, dolayısıyla ihracatçının rekabet gücünü olumsuz etkiler.\n\n" +
+      "DVN Cert çalışmalarında kapsamdaki ürünlerin gümrük tarife kodları belirlenir, tesis ve üretim prosesleri tanımlanır, doğrudan ve dolaylı emisyonlar ile öncül malzemelerin gömülü emisyonları AB metodolojisine göre hesaplanır, izleme planı ve veri kayıt düzeni kurulur, AB'li alıcıya iletilecek emisyon veri formu ve kanıt dosyası hazırlanır. Hesaplamalar [karbon ayak izi](/hizmetler/karbon-ayak-izi-danismanligi) ve [ISO 50001 enerji yönetimi](/hizmetler/iso-50001-danismanligi) çalışmalarıyla tutarlı tutulur.",
+    faydalar: [
+      "Kapsamdaki ürünlerin ve yükümlülüklerin net olarak belirlenmesi",
+      "AB metodolojisine uygun, tesis düzeyinde gömülü emisyon hesabı",
+      "Varsayılan değerler yerine gerçek veriyle AB'li alıcının maliyetinin düşürülmesi",
+      "Doğrulamaya hazır izleme planı, kayıtlar ve kanıt dosyası",
+      "AB'li müşterilerle güvenilir ve sürdürülebilir ticari ilişki",
+      "Emisyon azaltım fırsatlarının ve karbon maliyetinin görünür hale gelmesi",
+    ],
+    surec: [
+      { baslik: "Kapsam Tespiti", aciklama: "İhraç edilen ürünlerin gümrük tarife kodları incelenir; SKDM kapsamındaki ürünler ve tesisler belirlenir." },
+      { baslik: "İzleme Planı", aciklama: "Üretim prosesleri, sistem sınırları, veri kaynakları ve ölçüm yöntemleri tanımlanır." },
+      { baslik: "Emisyon Hesabı", aciklama: "Doğrudan, dolaylı ve öncül malzeme emisyonları hesaplanır; ürün başına gömülü emisyon bulunur." },
+      { baslik: "Raporlama ve Doğrulamaya Hazırlık", aciklama: "AB'li alıcıya iletilecek veri formu ve kanıt dosyası hazırlanır; doğrulama için eksikler kapatılır." },
+    ],
+    karsilastirma: {
+      baslik: "SKDM'de ithalatçı ve ihracatçının rolü",
+      aciklama: "Yasal yükümlülük AB'deki ithalatçıya aittir; doğru verinin kaynağı ise üretici ihracatçıdır.",
+      sutunlar: ["Konu", "AB'deki ithalatçı", "Türkiye'deki üretici ihracatçı"],
+      satirlar: [
+        ["Yasal yükümlülük", "Yetkili SKDM beyancısı olmak, beyan vermek ve sertifika teslim etmek", "Doğrudan yasal yükümlülüğü yoktur"],
+        ["İhtiyaç", "Ürün başına doğru gömülü emisyon verisi", "Bu veriyi hesaplamak ve kanıtlamak"],
+        ["Veri yoksa", "Varsayılan değerler kullanılır, maliyet artabilir", "Fiyat rekabetinde ve müşteri ilişkisinde dezavantaj"],
+        ["Doğrulama", "Doğrulanmış veriyi beyanında kullanır", "Tesis verilerini doğrulamaya hazır tutar"],
+      ],
+    },
+    sss: [
+      {
+        soru: "SKDM (CBAM) nedir?",
+        cevap:
+          "SKDM (Sınırda Karbon Düzenleme Mekanizması, İngilizce kısaltmasıyla CBAM), Avrupa Birliği'nin karbon yoğun belirli ürünlerin ithalatında, ürünün üretiminden kaynaklanan gömülü emisyonlar için karbon maliyeti uygulayan düzenlemesidir. Amacı, AB içindeki üreticilerle AB dışındaki üreticiler arasında karbon maliyeti açısından eşitlik sağlamak ve karbon kaçağını önlemektir.",
+      },
+      {
+        soru: "SKDM hangi ürünleri kapsar?",
+        cevap:
+          "SKDM; demir-çelik, alüminyum, çimento, gübre, hidrojen ve elektrik sektörlerinde, AB düzenlemesinin ekinde gümrük tarife kodlarıyla listelenen ürünleri kapsar. Vida, cıvata ve bazı demir-çelik eşyalar gibi türev ürünler de listede yer alabilir. Ürünün kapsamda olup olmadığı tarife koduna göre belirlenir.",
+      },
+      {
+        soru: "SKDM Türk ihracatçıyı nasıl etkiler?",
+        cevap:
+          "Yasal yükümlülük AB'deki ithalatçıya aittir; ancak ithalatçı, karbon maliyetini hesaplamak için üreticinin gerçek emisyon verisine ihtiyaç duyar. Veri sağlanamazsa varsayılan değerler kullanılır ve bu genellikle maliyeti artırır. Bu nedenle doğru ve doğrulanabilir emisyon verisi sunabilen ihracatçılar AB pazarında avantaj sağlar.",
+      },
+      {
+        soru: "Gömülü emisyon nedir?",
+        cevap:
+          "Gömülü emisyon, bir ürünün üretimi sırasında ortaya çıkan sera gazı emisyonlarıdır. Tesisteki yakıt ve proses kaynaklı doğrudan emisyonları, belirli ürünlerde tüketilen elektrikten kaynaklanan dolaylı emisyonları ve üretimde kullanılan öncül malzemelerin emisyonlarını kapsar; ürün tonu başına ifade edilir.",
+      },
+      {
+        soru: "SKDM emisyon verisinin doğrulanması gerekir mi?",
+        cevap:
+          "Kesin dönemde ithalatçının beyanında gerçek emisyonları kullanabilmesi için bu verilerin AB kurallarına göre yetkilendirilmiş bağımsız bir doğrulayıcı tarafından doğrulanması gerekir. Danışmanlık, izleme planı ve kayıtları bu doğrulamaya hazır hale getirir.",
+      },
+      {
+        soru: "SKDM danışmanlığı kimler için gerekir?",
+        cevap:
+          "AB'ye kapsamdaki ürünleri doğrudan ihraç eden üreticiler, bu ürünleri AB'ye satan firmalara hammadde veya ara ürün tedarik eden üreticiler ve AB'li müşterisinden emisyon verisi talebi alan firmalar için gerekir. Kapsamın tespiti ilk adımdır.",
+      },
+    ],
+  },
+  {
+    slug: "tsrs-surdurulebilirlik-raporlama-danismanligi",
+    kod: "TSRS",
+    kategori: "Danışmanlık",
+    baslik: "TSRS Sürdürülebilirlik Raporlama Danışmanlığı",
+    seoTitle: "TSRS Danışmanlığı: TSRS 1 ve TSRS 2 Sürdürülebilirlik Raporu Hazırlığı",
+    seoAciklama:
+      "TSRS danışmanlığı nedir, kimler için zorunlu? TSRS 1 genel şartlar ve TSRS 2 iklimle ilgili açıklamalar, risk ve fırsatlar, sera gazı emisyonları, rapor hazırlığı ve güvence denetimine hazırlık.",
+    kisaAciklama:
+      "Türkiye Sürdürülebilirlik Raporlama Standartları (TSRS 1 ve TSRS 2) kapsamında sürdürülebilirlik raporunuzu hazırlamanız ve sürdürülebilirlik güvence denetimine hazırlanmanız için uzman danışmanlık.",
+    ikon: "analiz",
+    guncellenme: "2026-12-22",
+    alternatifAdlar: ["TSRS danışmanlığı", "TSRS raporlama danışmanlığı", "Sürdürülebilirlik raporlama danışmanlığı", "TSRS 2 iklim raporlaması"],
+    hedefKitle: ["KGK eşiklerine göre TSRS raporlamasına tabi şirketler", "Halka açık şirketler, bankalar ve finans kuruluşları", "TSRS raporlayan şirketlere tedarik yapan firmalar", "Gönüllü sürdürülebilirlik raporu hazırlayan şirketler"],
+    giris:
+      "TSRS sürdürülebilirlik raporlama danışmanlığı, bir şirketin Kamu Gözetimi, Muhasebe ve Denetim Standartları Kurumu (KGK) tarafından yayımlanan Türkiye Sürdürülebilirlik Raporlama Standartlarına uygun sürdürülebilirlik raporunu hazırlaması ve sürdürülebilirlik güvence denetimine hazırlanması için verilen uzman desteğidir. TSRS, uluslararası IFRS S1 ve IFRS S2 standartlarıyla uyumludur ve iki standarttan oluşur: genel şartları belirleyen TSRS 1 ve iklimle ilgili açıklamaları düzenleyen TSRS 2.\n\n" +
+      "TSRS'nin odağı, sürdürülebilirlikle ilgili risk ve fırsatların şirketin finansal durumu, performansı ve nakit akışları üzerindeki etkisidir. Açıklamalar dört başlıkta yapılır: yönetişim, strateji, risk yönetimi ile metrikler ve hedefler. DVN Cert çalışmalarında iklimle ilgili fiziksel ve geçiş riskleri ile fırsatlar belirlenir, senaryo analizi ve iklim dayanıklılığı değerlendirmesi yapılır, kapsam 1, kapsam 2 ve kapsam 3 sera gazı emisyonları hesaplanır, hedefler ve göstergeler tanımlanır, rapor finansal tablolarla tutarlı biçimde yazılır.\n\n" +
+      "Raporlama zorunluluğu KGK'nın belirlediği eşiklere ve şirket türüne göre belirlenir; kapsamdaki şirketlerin raporları bağımsız sürdürülebilirlik güvence denetimine tabidir. Raporlama yükümlülüğü olmayan şirketler de müşterilerinin veya finans kuruluşlarının talebi üzerine TSRS uyumlu veri sunmaya başlamıştır. Emisyon hesabı için [karbon ayak izi danışmanlığı](/hizmetler/karbon-ayak-izi-danismanligi) sayfamıza bakabilirsiniz.",
+    faydalar: [
+      "TSRS 1 ve TSRS 2 şartlarına uygun, güvence denetimine hazır rapor",
+      "İklimle ilgili risk ve fırsatların finansal etkileriyle birlikte değerlendirilmesi",
+      "Kapsam 1, 2 ve 3 sera gazı emisyonlarının tutarlı hesabı",
+      "Yönetim kurulunun sürdürülebilirlik gözetiminin yapılandırılması",
+      "Finans kuruluşlarının ve yatırımcıların veri taleplerine hazır yanıt",
+      "Yıldan yıla tekrarlanabilir veri toplama ve raporlama düzeni",
+    ],
+    surec: [
+      { baslik: "Boşluk Analizi", aciklama: "Raporlama yükümlülüğü, mevcut veriler, yönetişim yapısı ve önceki raporlar TSRS şartlarıyla karşılaştırılır." },
+      { baslik: "Risk ve Fırsatlar", aciklama: "Sürdürülebilirlik ve iklimle ilgili riskler ve fırsatlar belirlenir; senaryo analizi ve finansal etki değerlendirmesi yapılır." },
+      { baslik: "Metrikler ve Emisyonlar", aciklama: "Sera gazı emisyonları ve diğer göstergeler hesaplanır; hedefler tanımlanır, veri toplama düzeni kurulur." },
+      { baslik: "Rapor ve Güvence Hazırlığı", aciklama: "Rapor yazılır, finansal tablolarla tutarlılığı kontrol edilir; güvence denetimi için kanıt dosyası hazırlanır." },
+    ],
+    karsilastirma: {
+      baslik: "TSRS 1 ile TSRS 2 arasındaki fark",
+      aciklama: "İki standart birlikte uygulanır; TSRS 1 çerçeveyi, TSRS 2 iklim açıklamalarını belirler.",
+      sutunlar: ["Konu", "TSRS 1", "TSRS 2"],
+      satirlar: [
+        ["Kapsam", "Sürdürülebilirlikle ilgili tüm risk ve fırsatlar", "İklimle ilgili risk ve fırsatlar"],
+        ["İçerik", "Genel şartlar, önemlilik, raporun yapısı ve sunumu", "Fiziksel ve geçiş riskleri, senaryo analizi, sera gazı emisyonları"],
+        ["Uluslararası karşılığı", "IFRS S1", "IFRS S2"],
+        ["Temel çıktı", "Raporun çerçevesi ve genel açıklamalar", "İklim açıklamaları ve kapsam 1, 2, 3 emisyonları"],
+      ],
+    },
+    sss: [
+      {
+        soru: "TSRS nedir?",
+        cevap:
+          "TSRS (Türkiye Sürdürülebilirlik Raporlama Standartları), Kamu Gözetimi, Muhasebe ve Denetim Standartları Kurumu tarafından yayımlanan ve uluslararası IFRS S1 ve IFRS S2 standartlarıyla uyumlu sürdürülebilirlik raporlama standartlarıdır. TSRS 1 genel şartları, TSRS 2 ise iklimle ilgili açıklamaları düzenler.",
+      },
+      {
+        soru: "TSRS raporlaması kimler için zorunludur?",
+        cevap:
+          "Zorunluluk, KGK'nın yayımladığı kararlarla belirlenir. Aktif toplamı, net satış hasılatı ve çalışan sayısı gibi büyüklük eşiklerini aşan şirketler ile halka açık şirketler, bankalar ve bazı finans kuruluşları kapsamdadır. Eşikler ve uygulama takvimi KGK tarafından güncellenebildiği için şirketin kapsamda olup olmadığı güncel karara göre değerlendirilmelidir.",
+      },
+      {
+        soru: "TSRS'de finansal önemlilik ne demektir?",
+        cevap:
+          "TSRS, sürdürülebilirlik konularını şirketin finansal durumu, performansı, nakit akışları, finansmana erişimi ve sermaye maliyeti üzerindeki etkisi açısından ele alır. Bir bilgi, yatırımcıların ve kredi verenlerin kararlarını etkileyebilecekse önemli kabul edilir ve raporda açıklanır.",
+      },
+      {
+        soru: "TSRS raporu denetlenir mi?",
+        cevap:
+          "Evet. Zorunlu kapsamdaki şirketlerin sürdürülebilirlik raporları, KGK düzenlemelerine göre yetkilendirilmiş bağımsız denetçiler tarafından sürdürülebilirlik güvence denetimine tabidir. Danışmanlık, raporu ve kanıt dosyasını bu denetime hazır hale getirir.",
+      },
+      {
+        soru: "Kapsam 3 emisyonlarını raporlamak zorunlu mu?",
+        cevap:
+          "TSRS 2, kapsam 1 ve kapsam 2'nin yanında kapsam 3 emisyonlarının da açıklanmasını ister; ancak ilk raporlama dönemleri için geçiş kolaylıkları tanınmıştır. Uygulanacak geçiş hükümleri KGK düzenlemelerine göre değerlendirilir.",
+      },
+      {
+        soru: "Raporlama yükümlülüğü olmayan şirket TSRS danışmanlığı alır mı?",
+        cevap:
+          "Evet. TSRS raporlayan büyük şirketler kapsam 3 emisyonları için tedarikçilerinden veri ister; bankalar da kredi süreçlerinde sürdürülebilirlik verisi talep eder. Bu taleplere hazırlanmak isteyen şirketler gönüllü olarak TSRS uyumlu raporlama yapabilir.",
+      },
+    ],
+  },
+  {
+    slug: "as9100-danismanligi",
+    kod: "AS9100",
+    kategori: "Danışmanlık",
+    baslik: "AS9100 Danışmanlığı",
+    seoTitle: "AS9100 Danışmanlığı: Havacılık, Uzay ve Savunma Kalite Yönetim Sistemi",
+    seoAciklama:
+      "AS9100 danışmanlığı nedir, kimler için gerekir? Havacılık, uzay ve savunma sanayisinde kalite yönetim sistemi, konfigürasyon yönetimi, ilk parça muayenesi, sahte parça önleme ve belgelendirme denetimine hazırlık.",
+    kisaAciklama:
+      "Havacılık, uzay ve savunma tedarik zincirindeki kuruluşların kalite yönetim sistemini AS9100 şartlarına göre kurması ve belgelendirme denetimine hazırlanması için uzman danışmanlık.",
+    ikon: "kalite",
+    guncellenme: "2026-12-22",
+    alternatifAdlar: ["AS9100 danışmanlık", "AS9100D danışmanlığı", "Havacılık kalite yönetim sistemi danışmanlığı", "Savunma sanayi kalite yönetim sistemi danışmanlığı"],
+    hedefKitle: ["Havacılık ve savunma sanayisine parça üreten firmalar", "Talaşlı imalat, kaplama, ısıl işlem ve kompozit üreticileri", "Ana yüklenicilerin tedarikçi olma şartı istediği firmalar", "Havacılık tasarım ve mühendislik firmaları"],
+    giris:
+      "AS9100 danışmanlığı, havacılık, uzay ve savunma tedarik zincirindeki bir kuruluşun kalite yönetim sistemini AS9100 standardının şartlarına göre kurması, uygulaması ve belgelendirme denetimine hazırlanması için verilen uzman desteğidir. AS9100, ISO 9001'in tüm şartlarını içerir ve bunlara sektörün ürün güvenliği ve güvenilirlik beklentilerinden doğan ek şartları ekler.\n\n" +
+      "DVN Cert çalışmalarında havacılık müşterilerinin denetimde baktığı konulara odaklanılır: operasyonel risk yönetimi, konfigürasyon yönetimi, ürün güvenliği, sahte veya şüpheli parçaların önlenmesi, yabancı madde hasarının (FOD) önlenmesi, AS9102'ye göre ilk parça muayenesi, özel proseslerin kontrolü, zamanında teslimat ve ürün uygunluğu performansının izlenmesi, insan faktörleri ve dış tedarikçilerin kontrolü. Müşteri ve ana yüklenici şartları sisteme yerleştirilir.\n\n" +
+      "AS9100 belgesi, Uluslararası Havacılık Kalite Grubu (IAQG) şeması kapsamında tanınan bağımsız belgelendirme kuruluşlarınca yürütülen denetimle alınır ve belgelendirilmiş kuruluşlar sektörün ortak veritabanında (OASIS) yer alır. Otomotiv sektöründe benzer bir yapı için [IATF 16949 danışmanlığı](/hizmetler/iatf-16949-danismanligi), temel kalite yönetim sistemi için [ISO 9001 danışmanlığı](/hizmetler/iso-9001-danismanligi) sayfalarımıza bakabilirsiniz.",
+    faydalar: [
+      "Havacılık ve savunma ana yüklenicilerinin tedarikçi şartlarına uyum",
+      "Konfigürasyon yönetimi ve izlenebilirlikle kontrol altında ürün",
+      "Sahte parça ve yabancı madde hasarı risklerinin önlenmesi",
+      "AS9102'ye uygun ilk parça muayenesi düzeni",
+      "Zamanında teslimat ve ürün uygunluğu performansının ölçülmesi",
+      "Özel proseslerde ve dış tedarikçilerde güçlendirilmiş kontrol",
+    ],
+    surec: [
+      { baslik: "Boşluk Analizi", aciklama: "Mevcut sistem; AS9100, ISO 9001 ve müşteri şartlarıyla karşılaştırılır; eksikler ve iş planı çıkarılır." },
+      { baslik: "Sistem Kurulumu", aciklama: "Operasyonel risk, konfigürasyon yönetimi, ürün güvenliği, sahte parça, FOD ve ilk parça muayenesi süreçleri oluşturulur." },
+      { baslik: "Uygulama ve Eğitim", aciklama: "Sistem sahada çalıştırılır; ekiplere AS9100 ve iç tetkik eğitimleri verilir." },
+      { baslik: "Denetime Hazırlık", aciklama: "Süreç bazlı iç tetkik, performans değerlendirmesi ve yönetimin gözden geçirmesi tamamlanır." },
+    ],
+    karsilastirma: {
+      baslik: "AS9100 ile ISO 9001 arasındaki fark",
+      aciklama: "AS9100, ISO 9001'in yerine geçmez; ISO 9001 şartlarının üzerine havacılık, uzay ve savunmaya özgü şartlar ekler.",
+      sutunlar: ["Konu", "ISO 9001", "AS9100"],
+      satirlar: [
+        ["Kapsam", "Her sektördeki kuruluş", "Havacılık, uzay ve savunma tedarik zinciri"],
+        ["Ek şartlar", "Yok", "Ürün güvenliği, konfigürasyon yönetimi, sahte parça, FOD, ilk parça muayenesi"],
+        ["Performans", "Kuruluşun belirlediği göstergeler", "Zamanında teslimat ve ürün uygunluğu zorunlu izlenir"],
+        ["Belgelendirme", "Bağımsız belgelendirme kuruluşu", "IAQG şeması kapsamında tanınan belgelendirme kuruluşu"],
+        ["Kayıt", "Belgelendirme kuruluşunun kaydı", "Sektör veritabanı OASIS"],
+      ],
+    },
+    sss: [
+      {
+        soru: "AS9100 danışmanlığı nedir?",
+        cevap:
+          "AS9100 danışmanlığı, havacılık, uzay ve savunma tedarik zincirindeki bir kuruluşun kalite yönetim sistemini AS9100 standardının şartlarına göre kurması, uygulaması ve belgelendirme denetimine hazırlanması için aldığı uzman desteğidir. Danışmanlık; boşluk analizi, sektöre özgü süreçlerin kurulması, eğitim ve iç tetkik çalışmalarını kapsar.",
+      },
+      {
+        soru: "AS9100 kimler için gereklidir?",
+        cevap:
+          "AS9100; havacılık, uzay ve savunma sanayisi için parça, malzeme, montaj veya hizmet sağlayan üreticiler, özel proses firmaları ve tasarım kuruluşları için gereklidir. Pek çok ana yüklenici, tedarikçisinden AS9100 belgesini tedarikçi olma şartı olarak ister.",
+      },
+      {
+        soru: "AS9100, AS9110 ve AS9120 arasındaki fark nedir?",
+        cevap:
+          "AS9100 üretim ve tasarım yapan kuruluşlar için, AS9110 havacılık bakım kuruluşları için, AS9120 ise havacılık parçalarının distribütörleri ve stokistleri için hazırlanmış kalite yönetim sistemi standartlarıdır. Üçü de ISO 9001 temellidir.",
+      },
+      {
+        soru: "İlk parça muayenesi (FAI) nedir?",
+        cevap:
+          "İlk parça muayenesi, yeni bir ürünün veya üretim sürecinde önemli bir değişikliğin ardından üretilen ilk parçanın tüm tasarım ve mühendislik şartlarını karşıladığının belgelenmesidir. Havacılık sektöründe AS9102 standardına göre yapılır ve kayıt altına alınır.",
+      },
+      {
+        soru: "AS9100 danışmanlığı ne kadar sürer?",
+        cevap:
+          "Süre; ürün ve proses çeşitliliğine, özel proseslere, müşteri şartlarına ve mevcut kalite sisteminin olgunluğuna göre değişir. ISO 9001 belgesi olan bir kuruluşta çalışma sektöre özgü şartlara odaklandığı için daha kısa sürer. Kesin süre, boşluk analizinden sonra verilir.",
+      },
+      {
+        soru: "Danışmanlık AS9100 belgesi alınmasını garanti eder mi?",
+        cevap:
+          "Hayır. Belgelendirme kararını, denetimi yapan ve IAQG şeması kapsamında tanınan bağımsız belgelendirme kuruluşu verir. Danışmanlığın sağladığı güvence, sistemin AS9100 şartlarına uygun kurulması ve denetime hazır hale gelmesidir.",
       },
     ],
   },
