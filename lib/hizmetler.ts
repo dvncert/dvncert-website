@@ -135,6 +135,14 @@ export const hizmetler: Hizmet[] = [
       aciklama: "Her standart için kapsamı, süreci ve sık sorulan soruları ayrı sayfada bulabilirsiniz.",
       kartlar: [
         { baslik: "ISO 9001 Danışmanlığı", aciklama: "Kalite yönetim sisteminin kurulması, uygulanması ve belgelendirme denetimine hazırlanması.", href: "/hizmetler/iso-9001-danismanligi", ikon: "kalite" },
+        { baslik: "ISO 14001 Danışmanlığı", aciklama: "Çevre yönetim sistemi, çevre boyutları ve uyum yükümlülükleri.", href: "/hizmetler/iso-14001-danismanligi", ikon: "cevre" },
+        { baslik: "ISO 45001 Danışmanlığı", aciklama: "İş sağlığı ve güvenliği yönetim sistemi, tehlike ve risk yönetimi.", href: "/hizmetler/iso-45001-danismanligi", ikon: "isg" },
+        { baslik: "ISO 50001 Danışmanlığı", aciklama: "Enerji yönetim sistemi, enerji gözden geçirmesi ve performans göstergeleri.", href: "/hizmetler/iso-50001-danismanligi", ikon: "enerji" },
+        { baslik: "IATF 16949 Danışmanlığı", aciklama: "Otomotiv kalite yönetim sistemi, müşteri özel şartları ve core tools.", href: "/hizmetler/iatf-16949-danismanligi", ikon: "otomotiv" },
+        { baslik: "ISO 27001 Danışmanlığı", aciklama: "Bilgi güvenliği yönetim sistemi, risk değerlendirmesi ve Ek A kontrolleri.", href: "/hizmetler/iso-27001-danismanligi", ikon: "bilgi" },
+        { baslik: "ISO 22000 Danışmanlığı", aciklama: "Gıda güvenliği yönetim sistemi, ön gereksinim programları ve HACCP.", href: "/hizmetler/iso-22000-danismanligi", ikon: "gida" },
+        { baslik: "ISO 13485 Danışmanlığı", aciklama: "Tıbbi cihaz kalite yönetim sistemi, risk yönetimi ve validasyon.", href: "/hizmetler/iso-13485-danismanligi", ikon: "lab" },
+        { baslik: "Entegre Yönetim Sistemi Danışmanlığı", aciklama: "Birden fazla standardın ortak süreçlerle tek sistemde kurulması.", href: "/hizmetler/entegre-yonetim-sistemi-danismanligi", ikon: "sistem" },
       ],
     },
     sss: [
@@ -254,6 +262,621 @@ export const hizmetler: Hizmet[] = [
         soru: "ISO 9001 danışmanlığı hangi sektörlere verilir?",
         cevap:
           "ISO 9001 her büyüklükte ve her sektördeki kuruluşa uygulanabilir. Üretim, inşaat, lojistik, gıda, sağlık hizmetleri, eğitim, yazılım ve profesyonel hizmetler gibi sektörlerde sistem, kuruluşun kendi ürün ve hizmet süreçlerine göre kurulur.",
+      },
+    ],
+  },
+  {
+    slug: "iso-14001-danismanligi",
+    kod: "ISO 14001",
+    kategori: "Danışmanlık",
+    baslik: "ISO 14001 Danışmanlığı",
+    seoTitle: "ISO 14001 Danışmanlığı: Çevre Yönetim Sistemi Kurulumu ve Belgeye Hazırlık",
+    seoAciklama:
+      "ISO 14001 danışmanlığı nedir, süreç nasıl ilerler? Çevre boyutları, uyum yükümlülükleri ve çevre yönetim sisteminin kurulması, uygulanması ve belgelendirme denetimine hazırlık.",
+    kisaAciklama:
+      "Çevre yönetim sisteminizi ISO 14001 şartlarına göre kurmanız, çevre boyutlarınızı ve yasal yükümlülüklerinizi yönetmeniz ve belgelendirme denetimine hazırlanmanız için uzman danışmanlık.",
+    ikon: "cevre",
+    guncellenme: "2026-12-22",
+    alternatifAdlar: ["ISO 14001 danışmanlık", "ISO 14001 çevre yönetim sistemi danışmanlığı", "Çevre yönetim sistemi kurulumu", "ISO 14001 belgesi danışmanlığı"],
+    hedefKitle: ["Üretim işletmeleri", "İnşaat ve taahhüt firmaları", "Lojistik firmaları", "İhracat yapan ve tedarik zincirinde çevre şartı istenen firmalar"],
+    giris:
+      "ISO 14001 danışmanlığı, bir kuruluşun çevre yönetim sistemini ISO 14001 standardının şartlarına göre kurması, sahada uygulaması ve belgelendirme denetimine hazırlanması için verilen uzman desteğidir. Çalışmanın sonunda kuruluş; faaliyetlerinin çevre boyutlarını ve etkilerini bilen, çevre mevzuatından doğan yükümlülüklerini takip eden ve çevre performansını ölçen bir sisteme sahip olur.\n\n" +
+      "DVN Cert, ISO 14001 çalışmalarında sistemi atık, emisyon, enerji ve su gibi gerçek çevre konuları üzerine kurar. Çevre boyutlarının belirlenmesi ve önemlilik değerlendirmesi, uyum yükümlülükleri listesi, acil durum hazırlığı ve izleme ölçme planı kuruluşunuzun sahasına göre hazırlanır; doküman sayısı değil, sahada uygulanan kontrol esas alınır.\n\n" +
+      "Kuruluşlar ISO 14001'i çoğunlukla ISO 9001 ve ISO 45001 ile birlikte tek bir [entegre yönetim sistemi](/hizmetler/entegre-yonetim-sistemi-danismanligi) olarak kurar. Belgelendirme sürecinin kendisi hakkında bilgi için [ISO 14001 belgelendirme](/hizmetler/iso-14001) sayfamıza, ekip eğitimleri için [ISO 14001 iç tetkikçi eğitimi](/egitimler/iso-14001-ic-tetkikci-egitimi) sayfamıza bakabilirsiniz.",
+    faydalar: [
+      "Çevre boyutlarının ve önemli çevresel etkilerin sistematik olarak belirlenmesi",
+      "Çevre mevzuatından doğan yükümlülüklerin takibi ve uyum değerlendirmesi",
+      "Atık, enerji, su ve hammadde kullanımında ölçülebilir iyileştirme hedefleri",
+      "Çevresel acil durumlara karşı hazırlık ve tatbikat düzeni",
+      "Müşterilerin ve ihracat pazarlarının çevre şartlarına uyum",
+      "ISO 14001 temel ve iç tetkikçi eğitimleriyle yetkin bir ekip",
+    ],
+    surec: [
+      { baslik: "Ön Değerlendirme", aciklama: "Sahadaki faaliyetler, mevcut çevre izinleri ve kayıtlar ISO 14001 şartlarıyla karşılaştırılır; eksikler ve iş planı çıkarılır." },
+      { baslik: "Sistem Kurulumu", aciklama: "Kapsam, çevre politikası, çevre boyutları, uyum yükümlülükleri, hedefler ve operasyonel kontroller oluşturulur." },
+      { baslik: "Uygulama ve Eğitim", aciklama: "Kontroller sahada çalıştırılır; izleme ölçme kayıtları başlar, ekiplere ISO 14001 ve iç tetkikçi eğitimleri verilir." },
+      { baslik: "Denetime Hazırlık", aciklama: "Uyum değerlendirmesi, iç tetkik ve yönetimin gözden geçirmesi tamamlanır; bulgular kapatılır." },
+    ],
+    karsilastirma: {
+      baslik: "ISO 14001 danışmanlığı ile ISO 14001 belgelendirmesi arasındaki fark",
+      aciklama: "Danışmanlık çevre yönetim sistemini kurar; belgelendirme denetimi sistemin standarda uygunluğunu bağımsız olarak doğrular.",
+      sutunlar: ["Konu", "ISO 14001 danışmanlığı", "ISO 14001 belgelendirme denetimi"],
+      satirlar: [
+        ["Amaç", "Çevre yönetim sistemini kurmak, uygulamak ve denetime hazırlamak", "Sistemin ISO 14001 şartlarına uygunluğunu doğrulamak"],
+        ["Kim yapar", "Danışman, kuruluşun ekibiyle birlikte çalışır", "Bağımsız belgelendirme kuruluşunun tetkikçileri"],
+        ["Ne yapılır", "Çevre boyutları, uyum yükümlülükleri, operasyonel kontroller, eğitim, iç tetkik", "Aşama 1 ve Aşama 2 denetimi, belgelendirme kararı"],
+        ["Çıktı", "Çalışan sistem, kayıtlar ve eğitimli ekip", "Olumlu kararla düzenlenen ISO 14001 belgesi"],
+      ],
+    },
+    sss: [
+      {
+        soru: "ISO 14001 danışmanlığı nedir?",
+        cevap:
+          "ISO 14001 danışmanlığı, bir kuruluşun çevre yönetim sistemini ISO 14001 standardının şartlarına göre kurması, uygulaması ve belgelendirme denetimine hazırlanması için aldığı uzman desteğidir. Danışman çevre boyutlarının ve uyum yükümlülüklerinin belirlenmesine, operasyonel kontrollerin kurulmasına ve ekibin eğitilmesine destek olur.",
+      },
+      {
+        soru: "Çevre boyutu ve çevresel etki nedir?",
+        cevap:
+          "Çevre boyutu, kuruluşun faaliyet, ürün veya hizmetlerinin çevreyle etkileşime giren unsurudur; örneğin atık oluşumu, baca emisyonu veya su tüketimi. Çevresel etki ise bu boyutun çevrede yol açtığı değişikliktir; örneğin toprak kirliliği veya doğal kaynakların azalması. ISO 14001, kuruluşun önemli çevre boyutlarını belirlemesini ve kontrol altına almasını ister.",
+      },
+      {
+        soru: "ISO 14001 yasal çevre izinlerinin yerine geçer mi?",
+        cevap:
+          "Hayır. ISO 14001 belgesi çevre izni, atık yönetimi veya emisyon gibi yasal yükümlülüklerin yerini almaz. Standart, kuruluşun bu yükümlülükleri belirlemesini, takip etmesini ve uyumunu düzenli olarak değerlendirmesini ister.",
+      },
+      {
+        soru: "ISO 14001 danışmanlığı ne kadar sürer?",
+        cevap:
+          "Süre; saha ve çalışan sayısına, faaliyetlerin çevresel karmaşıklığına, mevcut izin ve kayıt düzenine ve ekibin çalışmaya ayırabildiği zamana göre değişir. Kesin süre, ön değerlendirmeden sonra hazırlanan iş planıyla verilir.",
+      },
+      {
+        soru: "Danışmanlık ISO 14001 belgesi alınmasını garanti eder mi?",
+        cevap:
+          "Hayır. Belgelendirme kararını denetimi yapan bağımsız belgelendirme kuruluşu verir. Danışmanlığın sağladığı güvence, sistemin ISO 14001 şartlarına uygun kurulması ve denetime hazır hale gelmesidir.",
+      },
+      {
+        soru: "ISO 14001 ve ISO 9001 birlikte kurulabilir mi?",
+        cevap:
+          "Evet. İki standart aynı üst yapıyı kullandığı için politika, hedefler, doküman kontrolü, iç tetkik ve yönetimin gözden geçirmesi gibi ortak süreçler tek seferde kurulabilir. Bu yaklaşım iş yükünü azaltır ve tekrarlayan kayıtları önler.",
+      },
+    ],
+  },
+  {
+    slug: "iso-45001-danismanligi",
+    kod: "ISO 45001",
+    kategori: "Danışmanlık",
+    baslik: "ISO 45001 Danışmanlığı",
+    seoTitle: "ISO 45001 Danışmanlığı: İSG Yönetim Sistemi Kurulumu ve Belgeye Hazırlık",
+    seoAciklama:
+      "ISO 45001 danışmanlığı nedir, süreç nasıl ilerler? Tehlike tanımlama, risk değerlendirmesi, çalışan katılımı ve İSG yönetim sisteminin belgelendirme denetimine hazırlanması.",
+    kisaAciklama:
+      "İş sağlığı ve güvenliği yönetim sisteminizi ISO 45001 şartlarına göre kurmanız, riskleri sistematik yönetmeniz ve belgelendirme denetimine hazırlanmanız için uzman danışmanlık.",
+    ikon: "isg",
+    guncellenme: "2026-12-22",
+    alternatifAdlar: ["ISO 45001 danışmanlık", "İSG yönetim sistemi danışmanlığı", "İş sağlığı ve güvenliği yönetim sistemi kurulumu", "ISO 45001 belgesi danışmanlığı"],
+    hedefKitle: ["Üretim işletmeleri", "İnşaat ve taahhüt firmaları", "Tehlikeli ve çok tehlikeli sınıftaki işyerleri", "İhalelerde İSG şartı istenen firmalar"],
+    giris:
+      "ISO 45001 danışmanlığı, bir kuruluşun iş sağlığı ve güvenliği yönetim sistemini ISO 45001 standardının şartlarına göre kurması, sahada uygulaması ve belgelendirme denetimine hazırlanması için verilen uzman desteğidir. Çalışmanın sonunda kuruluş; tehlikeleri tanımlayan, riskleri kontrol altına alan, çalışanların katılımını sağlayan ve olayları kök nedenleriyle inceleyen bir sisteme sahip olur.\n\n" +
+      "DVN Cert, ISO 45001 sistemini kuruluşunuzun mevcut iş sağlığı ve güvenliği organizasyonu üzerine kurar. 6331 sayılı İş Sağlığı ve Güvenliği Kanunu kapsamında yürütülen risk değerlendirmesi, eğitim ve sağlık gözetimi gibi çalışmalar sisteme bağlanır; ISO 45001'in istediği çalışan katılımı ve danışma, yüklenici yönetimi, değişiklik yönetimi ve acil durum hazırlığı bu yapının üzerine eklenir.\n\n" +
+      "ISO 45001 çoğunlukla ISO 9001 ve ISO 14001 ile birlikte [entegre yönetim sistemi](/hizmetler/entegre-yonetim-sistemi-danismanligi) olarak kurulur. Belgelendirme sürecinin kendisi hakkında bilgi için [ISO 45001 belgelendirme](/hizmetler/iso-45001) sayfamıza, ekip eğitimleri için [ISO 45001 iç tetkikçi eğitimi](/egitimler/iso-45001-ic-tetkikci-egitimi) sayfamıza bakabilirsiniz.",
+    faydalar: [
+      "Tehlikelerin ve risklerin sistematik olarak tanımlanması ve kontrol altına alınması",
+      "Yasal İSG yükümlülüklerinin tek bir sistem içinde takibi",
+      "Çalışanların katılımı ve danışmasıyla sahiplenilen güvenlik kültürü",
+      "Ramak kala olayların ve kazaların kök nedenleriyle incelenmesi",
+      "Yüklenici ve taşeron çalışmalarında İSG şartlarının kontrolü",
+      "İhalelerde ve tedarik zincirinde istenen İSG şartlarına uyum",
+    ],
+    surec: [
+      { baslik: "Ön Değerlendirme", aciklama: "Mevcut İSG organizasyonu, risk değerlendirmesi ve kayıtlar ISO 45001 şartlarıyla karşılaştırılır; eksikler çıkarılır." },
+      { baslik: "Sistem Kurulumu", aciklama: "Kapsam, İSG politikası, tehlike ve risk süreçleri, yasal şartlar, hedefler ve operasyonel kontroller oluşturulur." },
+      { baslik: "Uygulama ve Eğitim", aciklama: "Çalışan katılımı ve danışma düzeni kurulur; ekiplere ISO 45001 ve iç tetkikçi eğitimleri verilir." },
+      { baslik: "Denetime Hazırlık", aciklama: "Uyum değerlendirmesi, iç tetkik ve yönetimin gözden geçirmesi tamamlanır; bulgular kapatılır." },
+    ],
+    karsilastirma: {
+      baslik: "ISO 45001 ile yasal İSG yükümlülükleri arasındaki fark",
+      aciklama: "ISO 45001 yasal yükümlülüklerin yerini almaz; onları da içine alan bir yönetim çerçevesi kurar.",
+      sutunlar: ["Konu", "Yasal İSG yükümlülükleri", "ISO 45001 İSG yönetim sistemi"],
+      satirlar: [
+        ["Dayanak", "6331 sayılı Kanun ve ilgili yönetmelikler", "Gönüllü uygulanan uluslararası standart"],
+        ["Odak", "Risk değerlendirmesi, eğitim, sağlık gözetimi, görevlendirmeler", "Politika, hedefler, çalışan katılımı, performans izleme ve sürekli iyileştirme"],
+        ["Kapsam", "Kanunun tanımladığı asgari şartlar", "Yasal şartlar dahil tüm İSG risklerinin ve fırsatlarının yönetimi"],
+        ["Doğrulama", "Resmi denetimler", "Bağımsız belgelendirme denetimi"],
+      ],
+    },
+    sss: [
+      {
+        soru: "ISO 45001 danışmanlığı nedir?",
+        cevap:
+          "ISO 45001 danışmanlığı, bir kuruluşun iş sağlığı ve güvenliği yönetim sistemini ISO 45001 standardının şartlarına göre kurması, uygulaması ve belgelendirme denetimine hazırlanması için aldığı uzman desteğidir. Danışman tehlike tanımlama ve risk süreçlerinin, çalışan katılımının, yasal şart takibinin ve iç tetkik düzeninin kurulmasına destek olur.",
+      },
+      {
+        soru: "ISO 45001 yasal İSG yükümlülüklerinin yerine geçer mi?",
+        cevap:
+          "Hayır. ISO 45001 belgesi, 6331 sayılı İş Sağlığı ve Güvenliği Kanunu ve ilgili yönetmeliklerden doğan yükümlülükleri ortadan kaldırmaz. Standart, kuruluşun bu yükümlülükleri belirlemesini, yerine getirmesini ve uyumunu düzenli olarak değerlendirmesini ister.",
+      },
+      {
+        soru: "OHSAS 18001 belgesi olan kuruluş ne yapmalı?",
+        cevap:
+          "OHSAS 18001 yürürlükten kalkmış ve yerini ISO 45001 almıştır. OHSAS 18001'e göre kurulmuş bir sistem, çalışan katılımı, bağlam analizi, risk ve fırsatlar ile yüklenici yönetimi gibi ISO 45001 şartları eklenerek güncellenir.",
+      },
+      {
+        soru: "ISO 45001 danışmanlığı ne kadar sürer?",
+        cevap:
+          "Süre; saha ve çalışan sayısına, işyerinin tehlike sınıfına, mevcut İSG organizasyonunun olgunluğuna ve ekibin çalışmaya ayırabildiği zamana göre değişir. Kesin süre, ön değerlendirmeden sonra hazırlanan iş planıyla verilir.",
+      },
+      {
+        soru: "Danışmanlık ISO 45001 belgesi alınmasını garanti eder mi?",
+        cevap:
+          "Hayır. Belgelendirme kararını denetimi yapan bağımsız belgelendirme kuruluşu verir. Danışmanlığın sağladığı güvence, sistemin ISO 45001 şartlarına uygun kurulması ve denetime hazır hale gelmesidir.",
+      },
+      {
+        soru: "ISO 45001'de çalışan katılımı neden önemlidir?",
+        cevap:
+          "ISO 45001, yönetici olmayan çalışanların tehlike tanımlama, risk değerlendirmesi, olay incelemesi ve kontrol önlemlerinin belirlenmesi gibi konularda danışılmasını ve katılımını açıkça ister. Denetimlerde bu katılımın kayıtlarla gösterilmesi beklenir.",
+      },
+    ],
+  },
+  {
+    slug: "iso-50001-danismanligi",
+    kod: "ISO 50001",
+    kategori: "Danışmanlık",
+    baslik: "ISO 50001 Danışmanlığı",
+    seoTitle: "ISO 50001 Danışmanlığı: Enerji Yönetim Sistemi Kurulumu ve Belgeye Hazırlık",
+    seoAciklama:
+      "ISO 50001 danışmanlığı nedir, süreç nasıl ilerler? Enerji gözden geçirmesi, önemli enerji kullanımları, enerji performans göstergeleri ve belgelendirme denetimine hazırlık.",
+    kisaAciklama:
+      "Enerji yönetim sisteminizi ISO 50001 şartlarına göre kurmanız, enerji performansınızı ölçülebilir biçimde iyileştirmeniz ve belgelendirme denetimine hazırlanmanız için uzman danışmanlık.",
+    ikon: "enerji",
+    guncellenme: "2026-12-22",
+    alternatifAdlar: ["ISO 50001 danışmanlık", "Enerji yönetim sistemi danışmanlığı", "Enerji yönetim sistemi kurulumu", "ISO 50001 belgesi danışmanlığı"],
+    hedefKitle: ["Enerji yoğun sanayi işletmeleri", "Organize sanayi bölgelerindeki üreticiler", "Hastaneler, oteller ve büyük binalar", "Enerji maliyetini düşürmek isteyen firmalar"],
+    giris:
+      "ISO 50001 danışmanlığı, bir kuruluşun enerji yönetim sistemini ISO 50001 standardının şartlarına göre kurması, sahada uygulaması ve belgelendirme denetimine hazırlanması için verilen uzman desteğidir. Çalışmanın sonunda kuruluş; enerjiyi nerede ve ne kadar kullandığını bilen, önemli enerji kullanımlarını izleyen ve enerji performansındaki iyileşmeyi verilerle gösterebilen bir sisteme sahip olur.\n\n" +
+      "ISO 50001'in diğer yönetim sistemlerinden farkı, sistemin varlığının yanında enerji performansındaki iyileşmenin de kanıtlanmasını istemesidir. Bu nedenle DVN Cert çalışmaya enerji gözden geçirmesiyle başlar: tüketim verileri analiz edilir, önemli enerji kullanımları belirlenir, enerji performans göstergeleri ve enerji başlangıç referansı oluşturulur, veri toplama planı ve ölçüm altyapısı netleştirilir.\n\n" +
+      "5627 sayılı Enerji Verimliliği Kanunu ve ilgili mevzuat kapsamında enerji yönetimi yükümlülüğü bulunan işletmeler, ISO 50001 ile bu çalışmaları sistematik ve izlenebilir biçimde yürütebilir. Belgelendirme sürecinin kendisi hakkında bilgi için [ISO 50001 belgelendirme](/hizmetler/iso-50001) sayfamıza, ekip eğitimleri için [ISO 50001 iç tetkikçi eğitimi](/egitimler/iso-50001-ic-tetkikci-egitimi) sayfamıza bakabilirsiniz.",
+    faydalar: [
+      "Enerji tüketiminin kaynak ve kullanım alanına göre görünür hale gelmesi",
+      "Önemli enerji kullanımlarının belirlenmesi ve izlenmesi",
+      "Enerji performans göstergeleriyle ölçülebilir iyileşme",
+      "Verimlilik projelerinin önceliklendirilmesi ve sonuçlarının doğrulanması",
+      "Enerji satın alma ve tasarım kararlarında enerji performansının dikkate alınması",
+      "Karbon ayak izi ve sürdürülebilirlik raporlamasına güvenilir veri",
+    ],
+    surec: [
+      { baslik: "Enerji Gözden Geçirmesi", aciklama: "Enerji kaynakları, tüketim verileri ve sayaç altyapısı analiz edilir; önemli enerji kullanımları belirlenir." },
+      { baslik: "Sistem Kurulumu", aciklama: "Enerji politikası, hedefler, eylem planları, enerji performans göstergeleri ve başlangıç referansı oluşturulur." },
+      { baslik: "Uygulama ve Eğitim", aciklama: "Veri toplama planı ve operasyonel kontroller çalıştırılır; enerji ekibine ISO 50001 ve iç tetkikçi eğitimleri verilir." },
+      { baslik: "Denetime Hazırlık", aciklama: "Enerji performansındaki değişim değerlendirilir; iç tetkik ve yönetimin gözden geçirmesi tamamlanır." },
+    ],
+    karsilastirma: {
+      baslik: "ISO 50001 ile enerji etüdü arasındaki fark",
+      aciklama: "Enerji etüdü belirli bir andaki tasarruf potansiyelini gösterir; ISO 50001 iyileşmeyi süreklilik içinde yönetir.",
+      sutunlar: ["Konu", "Enerji etüdü", "ISO 50001 enerji yönetim sistemi"],
+      satirlar: [
+        ["Niteliği", "Belirli bir dönemde yapılan teknik inceleme", "Sürekli işleyen yönetim sistemi"],
+        ["Çıktı", "Tasarruf fırsatları ve öneri listesi", "Hedefler, eylem planları, göstergeler ve doğrulanmış iyileşme"],
+        ["Süreklilik", "Önerilerin uygulanması kuruluşa bırakılır", "Uygulama, izleme ve gözden geçirme sistemin parçasıdır"],
+        ["Birlikte kullanım", "Enerji gözden geçirmesine girdi sağlar", "Etüt sonuçlarını eylem planına dönüştürür"],
+      ],
+    },
+    sss: [
+      {
+        soru: "ISO 50001 danışmanlığı nedir?",
+        cevap:
+          "ISO 50001 danışmanlığı, bir kuruluşun enerji yönetim sistemini ISO 50001 standardının şartlarına göre kurması, uygulaması ve belgelendirme denetimine hazırlanması için aldığı uzman desteğidir. Danışman enerji gözden geçirmesinin yapılmasına, enerji performans göstergelerinin ve başlangıç referansının oluşturulmasına ve ekibin eğitilmesine destek olur.",
+      },
+      {
+        soru: "Önemli enerji kullanımı (ÖEK) nedir?",
+        cevap:
+          "Önemli enerji kullanımı, toplam tüketim içinde büyük pay alan veya enerji performansını iyileştirme potansiyeli yüksek olan kullanım alanıdır; örneğin basınçlı hava, fırınlar, soğutma veya aydınlatma. ISO 50001, bu kullanımların belirlenmesini, ilgili değişkenlerin izlenmesini ve kontrol altına alınmasını ister.",
+      },
+      {
+        soru: "ISO 50001 için enerji tasarrufu kanıtlamak gerekir mi?",
+        cevap:
+          "Evet. ISO 50001, enerji yönetim sisteminin yanında enerji performansında iyileşme sağlandığının da gösterilmesini ister. Bu iyileşme, enerji performans göstergelerinin enerji başlangıç referansıyla karşılaştırılmasıyla ortaya konur.",
+      },
+      {
+        soru: "ISO 50001 danışmanlığı ne kadar sürer?",
+        cevap:
+          "Süre; tesis sayısına, enerji kaynaklarının çeşitliliğine, sayaç ve veri altyapısına ve ekibin çalışmaya ayırabildiği zamana göre değişir. İyileşmenin verilerle gösterilebilmesi için sistemin bir süre çalışması gerekir. Kesin süre, enerji gözden geçirmesinden sonra hazırlanan iş planıyla verilir.",
+      },
+      {
+        soru: "Danışmanlık ISO 50001 belgesi alınmasını garanti eder mi?",
+        cevap:
+          "Hayır. Belgelendirme kararını denetimi yapan bağımsız belgelendirme kuruluşu verir. Danışmanlığın sağladığı güvence, sistemin ISO 50001 şartlarına uygun kurulması ve denetime hazır hale gelmesidir.",
+      },
+      {
+        soru: "ISO 50001 diğer yönetim sistemleriyle birlikte kurulabilir mi?",
+        cevap:
+          "Evet. ISO 50001 de ISO 9001, ISO 14001 ve ISO 45001 ile aynı üst yapıyı kullanır. Doküman kontrolü, iç tetkik ve yönetimin gözden geçirmesi gibi ortak süreçler tek bir entegre sistemde yürütülebilir.",
+      },
+    ],
+  },
+  {
+    slug: "iatf-16949-danismanligi",
+    kod: "IATF 16949",
+    kategori: "Danışmanlık",
+    baslik: "IATF 16949 Danışmanlığı",
+    seoTitle: "IATF 16949 Danışmanlığı: Otomotiv Kalite Yönetim Sistemi ve Core Tools",
+    seoAciklama:
+      "IATF 16949 danışmanlığı nedir, kimler için gerekir? Otomotiv kalite yönetim sistemi, müşteri özel şartları, APQP, PPAP, FMEA, MSA, SPC ve belgelendirme denetimine hazırlık.",
+    kisaAciklama:
+      "Otomotiv tedarik zincirindeki kuruluşların kalite yönetim sistemini IATF 16949 ve müşteri özel şartlarına göre kurması, core tools uygulamaları ve belgelendirme denetimine hazırlık için uzman danışmanlık.",
+    ikon: "otomotiv",
+    guncellenme: "2026-12-22",
+    alternatifAdlar: ["IATF 16949 danışmanlık", "Otomotiv kalite yönetim sistemi danışmanlığı", "IATF 16949 belgesi danışmanlığı", "Otomotiv core tools danışmanlığı"],
+    hedefKitle: ["Otomotiv ana ve yan sanayi üreticileri", "OEM'lere seri üretim parça tedarik eden firmalar", "Otomotiv tedarik zincirine girmek isteyen üreticiler"],
+    giris:
+      "IATF 16949 danışmanlığı, otomotiv tedarik zincirindeki bir kuruluşun kalite yönetim sistemini IATF 16949 standardına, ISO 9001 şartlarına ve müşterilerinin özel şartlarına göre kurması, uygulaması ve belgelendirme denetimine hazırlanması için verilen uzman desteğidir. IATF 16949 tek başına uygulanmaz; ISO 9001'in tüm şartlarını otomotive özgü ek şartlarla birlikte karşılamayı gerektirir.\n\n" +
+      "DVN Cert, IATF 16949 çalışmalarında otomotiv müşterilerinin denetimde baktığı konulara odaklanır: müşteri özel şartlarının (CSR) belirlenmesi ve sisteme yerleştirilmesi, ürün ve proses geliştirmede APQP, parça onayında PPAP, risk analizinde FMEA, ölçüm sistemlerinde MSA ve proses kontrolünde SPC uygulamaları. Bunların yanında kontrol planları, hata önleme, ürün güvenliği, tedarikçi geliştirme, iç tetkikçi yetkinliği ve sorun çözme (8D) süreçleri sahaya göre kurulur.\n\n" +
+      "IATF 16949 belgesi, IATF tarafından tanınan bağımsız belgelendirme kuruluşlarınca yürütülen denetimle alınır ve ilk denetimden önce sistemin belirli bir süre çalıştığını gösteren kayıtlar, tam bir iç tetkik döngüsü ve yönetimin gözden geçirmesi gerekir. Ekip eğitimleri için [IATF 16949 temel eğitimi](/egitimler/iatf-16949-temel-egitimi), [IATF 16949 iç tetkikçi eğitimi](/egitimler/iatf-16949-ic-tetkikci-egitimi) ve [APQP, PPAP ve kontrol planı eğitimi](/egitimler/apqp-ppap-kontrol-plani-egitimi) sayfalarımıza bakabilirsiniz.",
+    faydalar: [
+      "Otomotiv müşterilerinin özel şartlarının sisteme eksiksiz yerleştirilmesi",
+      "APQP, PPAP, FMEA, MSA ve SPC uygulamalarının sahada çalışır hale gelmesi",
+      "Hataların önlenmesine ve israfın azaltılmasına odaklanan proses kontrolü",
+      "Müşteri şikâyetlerinde 8D ile hızlı ve kalıcı çözüm",
+      "IATF 16949 şartlarına uygun yetkin iç tetkikçi kadrosu",
+      "Otomotiv ana sanayisine tedarikçi olma ve tedarikçi kalma koşullarına uyum",
+    ],
+    surec: [
+      { baslik: "Boşluk Analizi", aciklama: "Mevcut sistem; IATF 16949, ISO 9001 ve müşteri özel şartlarıyla karşılaştırılır; eksikler ve iş planı çıkarılır." },
+      { baslik: "Sistem ve Core Tools Kurulumu", aciklama: "Süreç haritası, kontrol planları, FMEA, MSA, SPC, PPAP dosyaları ve müşteri özel şartları matrisi oluşturulur." },
+      { baslik: "Uygulama ve Eğitim", aciklama: "Sistem sahada çalıştırılır; ekiplere IATF 16949, core tools ve iç tetkikçi eğitimleri verilir." },
+      { baslik: "Denetime Hazırlık", aciklama: "Sistem, proses ve ürün tetkiklerini kapsayan tam iç tetkik döngüsü ve yönetimin gözden geçirmesi tamamlanır." },
+    ],
+    karsilastirma: {
+      baslik: "IATF 16949 ile ISO 9001 arasındaki fark",
+      aciklama: "IATF 16949, ISO 9001'in yerine geçmez; ISO 9001 şartlarının üzerine otomotive özgü şartlar ekler.",
+      sutunlar: ["Konu", "ISO 9001", "IATF 16949"],
+      satirlar: [
+        ["Kapsam", "Her sektördeki kuruluş", "Otomotiv için seri üretim ve servis parçası üreten sahalar"],
+        ["Müşteri şartları", "Genel müşteri şartları", "Otomotiv müşterilerinin özel şartları (CSR) zorunlu"],
+        ["Araçlar", "Belirli bir araç istemez", "APQP, PPAP, FMEA, MSA ve SPC uygulamaları beklenir"],
+        ["İç tetkik", "Sistem tetkiki", "Sistem, proses ve ürün tetkiki"],
+        ["Belgelendirme", "Bağımsız belgelendirme kuruluşu", "IATF tarafından tanınan belgelendirme kuruluşu"],
+      ],
+    },
+    sss: [
+      {
+        soru: "IATF 16949 danışmanlığı nedir?",
+        cevap:
+          "IATF 16949 danışmanlığı, otomotiv tedarik zincirindeki bir kuruluşun kalite yönetim sistemini IATF 16949, ISO 9001 ve müşteri özel şartlarına göre kurması, uygulaması ve belgelendirme denetimine hazırlanması için aldığı uzman desteğidir. Danışmanlık; boşluk analizi, core tools uygulamaları, müşteri özel şartlarının sisteme yerleştirilmesi, eğitim ve iç tetkik çalışmalarını kapsar.",
+      },
+      {
+        soru: "IATF 16949 belgesini kimler alabilir?",
+        cevap:
+          "IATF 16949, otomotiv için seri üretim parça, servis parçası veya aksesuar parçası üreten sahalara uygulanır. Tasarım merkezi, satış ofisi veya depo gibi destek fonksiyonları, bağlı oldukları üretim sahasıyla birlikte kapsama alınabilir; ancak tek başına belgelendirilemez.",
+      },
+      {
+        soru: "Core tools nedir?",
+        cevap:
+          "Core tools, otomotiv sektöründe kalite planlama ve proses kontrolü için kullanılan temel araçlardır: APQP (ileri ürün kalite planlaması), PPAP (üretim parçası onay süreci), FMEA (hata türleri ve etkileri analizi), MSA (ölçüm sistemleri analizi) ve SPC (istatistiksel proses kontrol). IATF 16949 denetimlerinde bu araçların sahada uygulandığı görülmek istenir.",
+      },
+      {
+        soru: "Müşteri özel şartları (CSR) nedir?",
+        cevap:
+          "Müşteri özel şartları, otomotiv üreticilerinin ve büyük tedarikçilerin IATF 16949'a ek olarak kendi tedarikçilerinden istediği şartlardır. Bu şartlar müşteriden müşteriye değişir ve IATF 16949 denetiminin bir parçası olarak değerlendirilir.",
+      },
+      {
+        soru: "IATF 16949 belgesi için ISO 9001 belgesi ayrıca gerekir mi?",
+        cevap:
+          "Hayır, ayrı bir ISO 9001 belgesi gerekmez. Ancak IATF 16949, ISO 9001'in tüm şartlarını içerdiği için sistemin ISO 9001 şartlarını da karşılaması zorunludur.",
+      },
+      {
+        soru: "IATF 16949 danışmanlığı ne kadar sürer?",
+        cevap:
+          "Süre; ürün ve proses sayısına, müşteri özel şartlarına, mevcut kalite sisteminin ve core tools uygulamalarının olgunluğuna göre değişir. İlk belgelendirme denetiminden önce sistemin bir süre çalıştığını gösteren kayıtlar gerektiği için bu süre de plana dahil edilir. Kesin süre, boşluk analizinden sonra verilir.",
+      },
+      {
+        soru: "Danışmanlık IATF 16949 belgesi alınmasını garanti eder mi?",
+        cevap:
+          "Hayır. Belgelendirme kararını, denetimi yapan ve IATF tarafından tanınan bağımsız belgelendirme kuruluşu verir. Danışmanlığın sağladığı güvence, sistemin şartlara uygun kurulması ve denetime hazır hale gelmesidir.",
+      },
+    ],
+  },
+  {
+    slug: "iso-27001-danismanligi",
+    kod: "ISO/IEC 27001",
+    kategori: "Danışmanlık",
+    baslik: "ISO 27001 Danışmanlığı",
+    seoTitle: "ISO 27001 Danışmanlığı: Bilgi Güvenliği Yönetim Sistemi Kurulumu",
+    seoAciklama:
+      "ISO 27001 danışmanlığı nedir, süreç nasıl ilerler? Bilgi güvenliği risk değerlendirmesi, Ek A kontrolleri, uygulanabilirlik bildirgesi ve belgelendirme denetimine hazırlık.",
+    kisaAciklama:
+      "Bilgi güvenliği yönetim sisteminizi ISO/IEC 27001 şartlarına göre kurmanız, bilgi güvenliği risklerinizi yönetmeniz ve belgelendirme denetimine hazırlanmanız için uzman danışmanlık.",
+    ikon: "bilgi",
+    guncellenme: "2026-12-22",
+    alternatifAdlar: ["ISO 27001 danışmanlık", "Bilgi güvenliği yönetim sistemi danışmanlığı", "BGYS danışmanlığı", "ISO 27001 belgesi danışmanlığı"],
+    hedefKitle: ["Yazılım ve bilişim firmaları", "Veri işleyen hizmet şirketleri", "Finans, sağlık ve e-ticaret işletmeleri", "Müşterisinden bilgi güvenliği şartı alan tedarikçiler"],
+    giris:
+      "ISO 27001 danışmanlığı, bir kuruluşun bilgi güvenliği yönetim sistemini (BGYS) ISO/IEC 27001 standardının şartlarına göre kurması, uygulaması ve belgelendirme denetimine hazırlanması için verilen uzman desteğidir. Çalışmanın sonunda kuruluş; korunması gereken bilgi varlıklarını bilen, bu varlıklara yönelik riskleri değerlendiren ve uygun güvenlik kontrollerini işleten bir sisteme sahip olur.\n\n" +
+      "ISO/IEC 27001:2022, Ek A'da organizasyonel, insan, fiziksel ve teknolojik olmak üzere dört temada toplam 93 kontrol tanımlar. DVN Cert bu kontrolleri bir kontrol listesi olarak değil, risk değerlendirmesinin sonucu olarak ele alır: varlık envanteri ve risk değerlendirmesi yapılır, her kontrolün neden uygulandığı veya neden hariç tutulduğu uygulanabilirlik bildirgesinde (SoA) gerekçelendirilir ve kontroller BT ekibinizin mevcut altyapısına göre hayata geçirilir.\n\n" +
+      "ISO 27001, kişisel verilerin korunması mevzuatına uyumu tek başına sağlamaz; ancak bu mevzuatın istediği teknik ve idari tedbirlerin sistematik olarak uygulanmasına güçlü bir çerçeve sunar. Ekip eğitimleri için [ISO 27001 temel eğitimi](/egitimler/iso-27001-temel-egitimi) ve [ISO 27001 iç tetkikçi eğitimi](/egitimler/iso-27001-ic-tetkikci-egitimi) sayfalarımıza bakabilirsiniz.",
+    faydalar: [
+      "Bilgi varlıklarının ve bunlara yönelik risklerin görünür hale gelmesi",
+      "Risk değerlendirmesine dayanan, gerekçelendirilmiş güvenlik kontrolleri",
+      "Erişim, yedekleme, olay yönetimi ve tedarikçi güvenliğinde tanımlı süreçler",
+      "Bilgi güvenliği olaylarına hazırlıklı ve kayıtlı müdahale",
+      "Müşterilerin ve ihalelerin bilgi güvenliği şartlarına uyum",
+      "Kişisel veri koruma yükümlülükleri için sistematik teknik ve idari tedbirler",
+    ],
+    surec: [
+      { baslik: "Ön Değerlendirme", aciklama: "Kapsam, bilgi varlıkları ve mevcut güvenlik uygulamaları ISO 27001 şartlarıyla karşılaştırılır." },
+      { baslik: "Risk Değerlendirmesi", aciklama: "Varlık envanteri çıkarılır, riskler değerlendirilir, risk işleme planı ve uygulanabilirlik bildirgesi hazırlanır." },
+      { baslik: "Kontrollerin Uygulanması", aciklama: "Politikalar ve kontroller hayata geçirilir; çalışanlara farkındalık, ekibe ISO 27001 ve iç tetkikçi eğitimleri verilir." },
+      { baslik: "Denetime Hazırlık", aciklama: "Kontrollerin etkinliği ölçülür; iç tetkik ve yönetimin gözden geçirmesi tamamlanır." },
+    ],
+    karsilastirma: {
+      baslik: "ISO 27001 danışmanlığı ile ISO 27001 belgelendirmesi arasındaki fark",
+      aciklama: "Danışmanlık bilgi güvenliği yönetim sistemini kurar; belgelendirme denetimi sistemin standarda uygunluğunu bağımsız olarak doğrular.",
+      sutunlar: ["Konu", "ISO 27001 danışmanlığı", "ISO 27001 belgelendirme denetimi"],
+      satirlar: [
+        ["Amaç", "BGYS'yi kurmak, uygulamak ve denetime hazırlamak", "Sistemin ISO/IEC 27001 şartlarına uygunluğunu doğrulamak"],
+        ["Ne yapılır", "Risk değerlendirmesi, SoA, kontrollerin uygulanması, eğitim, iç tetkik", "Aşama 1 ve Aşama 2 denetimi, belgelendirme kararı"],
+        ["Çıktı", "Çalışan sistem, risk kayıtları ve eğitimli ekip", "Olumlu kararla düzenlenen ISO 27001 belgesi"],
+        ["Süreklilik", "İstenirse gözetim denetimlerine hazırlıkta destek", "Belge süresince yıllık gözetim denetimleri"],
+      ],
+    },
+    sss: [
+      {
+        soru: "ISO 27001 danışmanlığı nedir?",
+        cevap:
+          "ISO 27001 danışmanlığı, bir kuruluşun bilgi güvenliği yönetim sistemini ISO/IEC 27001 standardının şartlarına göre kurması, uygulaması ve belgelendirme denetimine hazırlanması için aldığı uzman desteğidir. Danışman kapsamın belirlenmesine, risk değerlendirmesine, uygulanabilirlik bildirgesinin hazırlanmasına, kontrollerin uygulanmasına ve ekibin eğitilmesine destek olur.",
+      },
+      {
+        soru: "Uygulanabilirlik bildirgesi (SoA) nedir?",
+        cevap:
+          "Uygulanabilirlik bildirgesi, ISO/IEC 27001 Ek A'daki her kontrolün kuruluşta uygulanıp uygulanmadığını ve bunun gerekçesini gösteren zorunlu dokümandır. Hariç tutulan kontrollerin de gerekçesi yazılmalıdır.",
+      },
+      {
+        soru: "ISO 27001:2022'de kaç kontrol vardır?",
+        cevap:
+          "ISO/IEC 27001:2022 Ek A'da 93 kontrol bulunur. Kontroller organizasyonel (37), insan (8), fiziksel (14) ve teknolojik (34) olmak üzere dört temada toplanır.",
+      },
+      {
+        soru: "ISO 27001 KVKK uyumunu sağlar mı?",
+        cevap:
+          "Tek başına sağlamaz. ISO 27001 bilgi güvenliğini yönetir; kişisel verilerin korunması mevzuatı ise aydınlatma, açık rıza, veri sorumluları siciline kayıt ve ilgili kişi hakları gibi ek yükümlülükler içerir. Bununla birlikte ISO 27001, mevzuatın istediği teknik ve idari tedbirlerin uygulanmasına güçlü bir çerçeve sağlar.",
+      },
+      {
+        soru: "ISO 27001 danışmanlığı ne kadar sürer?",
+        cevap:
+          "Süre; kapsamdaki lokasyon ve sistem sayısına, BT altyapısının karmaşıklığına, mevcut güvenlik uygulamalarının olgunluğuna ve ekibin çalışmaya ayırabildiği zamana göre değişir. Kesin süre, ön değerlendirmeden sonra hazırlanan iş planıyla verilir.",
+      },
+      {
+        soru: "Danışmanlık ISO 27001 belgesi alınmasını garanti eder mi?",
+        cevap:
+          "Hayır. Belgelendirme kararını denetimi yapan bağımsız belgelendirme kuruluşu verir. Danışmanlığın sağladığı güvence, sistemin ISO/IEC 27001 şartlarına uygun kurulması ve denetime hazır hale gelmesidir.",
+      },
+    ],
+  },
+  {
+    slug: "iso-22000-danismanligi",
+    kod: "ISO 22000",
+    kategori: "Danışmanlık",
+    baslik: "ISO 22000 Danışmanlığı",
+    seoTitle: "ISO 22000 Danışmanlığı: Gıda Güvenliği Yönetim Sistemi ve HACCP",
+    seoAciklama:
+      "ISO 22000 danışmanlığı nedir, HACCP ile farkı ne? Ön gereksinim programları, tehlike analizi, kritik kontrol noktaları ve gıda güvenliği yönetim sisteminin belgelendirme denetimine hazırlanması.",
+    kisaAciklama:
+      "Gıda güvenliği yönetim sisteminizi ISO 22000 ve HACCP ilkelerine göre kurmanız, gıda güvenliği tehlikelerini kontrol altına almanız ve belgelendirme denetimine hazırlanmanız için uzman danışmanlık.",
+    ikon: "gida",
+    guncellenme: "2026-12-22",
+    alternatifAdlar: ["ISO 22000 danışmanlık", "Gıda güvenliği yönetim sistemi danışmanlığı", "HACCP danışmanlığı", "FSSC 22000 danışmanlığı"],
+    hedefKitle: ["Gıda üreticileri", "Ambalaj üreticileri", "Toplu yemek, restoran ve otel işletmeleri", "Gıda depolama, lojistik ve perakende firmaları"],
+    giris:
+      "ISO 22000 danışmanlığı, gıda zincirindeki bir kuruluşun gıda güvenliği yönetim sistemini ISO 22000 standardına ve HACCP ilkelerine göre kurması, uygulaması ve belgelendirme denetimine hazırlanması için verilen uzman desteğidir. Çalışmanın sonunda kuruluş; ürün ve proseslerindeki biyolojik, kimyasal, fiziksel ve alerjen tehlikeleri bilen, bunları ön gereksinim programları ve kritik kontrol noktalarıyla kontrol eden bir sisteme sahip olur.\n\n" +
+      "DVN Cert çalışmaya ön gereksinim programlarından başlar: hijyen, temizlik ve dezenfeksiyon, haşere kontrolü, bakım, su, atık ve personel hijyeni gibi temel şartlar sahada kurulur. Ardından HACCP ekibiyle akış şemaları doğrulanır, tehlike analizi yapılır, operasyonel ön gereksinim programları ve kritik kontrol noktaları belirlenir, izleme ve doğrulama kayıtları oluşturulur. Geri çağırma, izlenebilirlik ve acil durum hazırlığı tatbikatlarla test edilir.\n\n" +
+      "Perakende zincirleri veya uluslararası müşteriler GFSI tarafından tanınan bir şema istiyorsa sistem, ISO 22000 üzerine sektörel ön gereksinim programları ve ek şartlar eklenerek FSSC 22000'e uygun hale getirilebilir. Ekip eğitimleri için [ISO 22000 temel eğitimi](/egitimler/iso-22000-temel-egitimi), [ISO 22000 iç tetkikçi eğitimi](/egitimler/iso-22000-ic-tetkikci-egitimi) ve [HACCP eğitimi](/egitimler/haccp-egitimi) sayfalarımıza bakabilirsiniz.",
+    faydalar: [
+      "Gıda güvenliği tehlikelerinin bilimsel bir tehlike analiziyle kontrol altına alınması",
+      "Sahada uygulanan hijyen ve ön gereksinim programları",
+      "İzlenebilirlik ve geri çağırma süreçlerinin tatbikatla doğrulanması",
+      "Alerjen ve yabancı madde kaynaklı şikâyetlerin azaltılması",
+      "Perakende zincirlerinin ve ihracat müşterilerinin şartlarına uyum",
+      "İstenirse FSSC 22000'e geçiş için hazır altyapı",
+    ],
+    surec: [
+      { baslik: "Ön Değerlendirme", aciklama: "Tesis, prosesler, mevcut hijyen uygulamaları ve kayıtlar ISO 22000 şartlarıyla karşılaştırılır." },
+      { baslik: "Ön Gereksinim Programları", aciklama: "Hijyen, temizlik, haşere kontrolü, bakım, alerjen yönetimi ve tedarikçi onayı gibi temel şartlar kurulur." },
+      { baslik: "Tehlike Analizi ve HACCP", aciklama: "Akış şemaları doğrulanır, tehlike analizi yapılır, operasyonel ÖGP'ler ve kritik kontrol noktaları belirlenir." },
+      { baslik: "Doğrulama ve Denetime Hazırlık", aciklama: "İzleme kayıtları, geri çağırma tatbikatı, iç tetkik ve yönetimin gözden geçirmesi tamamlanır." },
+    ],
+    karsilastirma: {
+      baslik: "HACCP, ISO 22000 ve FSSC 22000 arasındaki fark",
+      aciklama: "Üçü de gıda güvenliğini hedefler; kapsamları ve tanınırlıkları farklıdır.",
+      sutunlar: ["Konu", "HACCP", "ISO 22000", "FSSC 22000"],
+      satirlar: [
+        ["Niteliği", "Tehlike analizi ve kritik kontrol noktaları yöntemi", "HACCP ilkelerini içeren gıda güvenliği yönetim sistemi standardı", "ISO 22000 üzerine kurulan belgelendirme şeması"],
+        ["Yönetim sistemi", "Sınırlı", "Politika, hedefler, iç tetkik ve yönetimin gözden geçirmesi dahil", "ISO 22000'e ek sektörel ÖGP ve ek şartlar"],
+        ["GFSI tanınırlığı", "Yok", "Yok", "Var"],
+        ["Kimler için uygun", "Temel gıda güvenliği kontrolü isteyen işletmeler", "Gıda zincirinin her halkasındaki kuruluşlar", "GFSI şeması isteyen müşterilere tedarik yapan üreticiler"],
+      ],
+    },
+    sss: [
+      {
+        soru: "ISO 22000 danışmanlığı nedir?",
+        cevap:
+          "ISO 22000 danışmanlığı, gıda zincirindeki bir kuruluşun gıda güvenliği yönetim sistemini ISO 22000 standardına ve HACCP ilkelerine göre kurması, uygulaması ve belgelendirme denetimine hazırlanması için aldığı uzman desteğidir. Danışman ön gereksinim programlarının kurulmasına, tehlike analizine, kritik kontrol noktalarının belirlenmesine ve ekibin eğitilmesine destek olur.",
+      },
+      {
+        soru: "ISO 22000 ile HACCP arasındaki fark nedir?",
+        cevap:
+          "HACCP, gıda güvenliği tehlikelerini analiz edip kritik kontrol noktalarında kontrol eden bir yöntemdir. ISO 22000 ise HACCP ilkelerini içine alan ve bunlara politika, hedefler, iletişim, iç tetkik, yönetimin gözden geçirmesi ve sürekli iyileştirme gibi yönetim sistemi şartlarını ekleyen bir standarttır.",
+      },
+      {
+        soru: "Ön gereksinim programları (ÖGP) nedir?",
+        cevap:
+          "Ön gereksinim programları, gıda güvenliği için gerekli temel hijyen koşullarını sağlayan uygulamalardır: bina ve ekipman düzeni, temizlik ve dezenfeksiyon, haşere kontrolü, su ve hava kalitesi, atık yönetimi, bakım, personel hijyeni ve tedarikçi kontrolü gibi. HACCP planı bu temelin üzerine kurulur.",
+      },
+      {
+        soru: "FSSC 22000 nedir, ne zaman gerekir?",
+        cevap:
+          "FSSC 22000, ISO 22000'e sektörel ön gereksinim programları ve ek şartlar ekleyen, GFSI tarafından tanınan bir belgelendirme şemasıdır. Perakende zincirleri veya uluslararası gıda şirketleri tedarikçilerinden GFSI tanınırlığı olan bir belge istediğinde tercih edilir.",
+      },
+      {
+        soru: "ISO 22000 danışmanlığı ne kadar sürer?",
+        cevap:
+          "Süre; ürün grubu ve hat sayısına, tesisin altyapı durumuna, mevcut hijyen uygulamalarının olgunluğuna ve ekibin çalışmaya ayırabildiği zamana göre değişir. Altyapıda düzenleme gerekiyorsa bu süre plana eklenir. Kesin süre, ön değerlendirmeden sonra verilir.",
+      },
+      {
+        soru: "Danışmanlık ISO 22000 belgesi alınmasını garanti eder mi?",
+        cevap:
+          "Hayır. Belgelendirme kararını denetimi yapan bağımsız belgelendirme kuruluşu verir. Danışmanlığın sağladığı güvence, sistemin ISO 22000 şartlarına uygun kurulması ve denetime hazır hale gelmesidir.",
+      },
+    ],
+  },
+  {
+    slug: "iso-13485-danismanligi",
+    kod: "ISO 13485",
+    kategori: "Danışmanlık",
+    baslik: "ISO 13485 Danışmanlığı",
+    seoTitle: "ISO 13485 Danışmanlığı: Tıbbi Cihaz Kalite Yönetim Sistemi Kurulumu",
+    seoAciklama:
+      "ISO 13485 danışmanlığı nedir, kimler için gerekir? Tıbbi cihaz kalite yönetim sistemi, risk yönetimi, tasarım kontrolü, validasyon, izlenebilirlik ve belgelendirme denetimine hazırlık.",
+    kisaAciklama:
+      "Tıbbi cihaz üreten, dağıtan veya hizmet veren kuruluşların kalite yönetim sistemini ISO 13485 şartlarına göre kurması ve belgelendirme denetimine hazırlanması için uzman danışmanlık.",
+    ikon: "lab",
+    guncellenme: "2026-12-22",
+    alternatifAdlar: ["ISO 13485 danışmanlık", "Tıbbi cihaz kalite yönetim sistemi danışmanlığı", "ISO 13485 belgesi danışmanlığı"],
+    hedefKitle: ["Tıbbi cihaz üreticileri", "Tıbbi cihaz bileşeni ve ambalajı üreten fason üreticiler", "Tıbbi cihaz ithalatçıları ve dağıtıcıları", "Sterilizasyon, bakım ve servis hizmeti verenler"],
+    giris:
+      "ISO 13485 danışmanlığı, tıbbi cihazların yaşam döngüsünün herhangi bir aşamasında yer alan bir kuruluşun kalite yönetim sistemini ISO 13485 standardının şartlarına göre kurması, uygulaması ve belgelendirme denetimine hazırlanması için verilen uzman desteğidir. Standardın odağı, cihazın güvenli ve amaçlanan performansta olmasını sağlayan süreçlerin kontrol altında ve kayıtlı yürütülmesidir.\n\n" +
+      "ISO 13485, ISO 9001'den farklı olarak müşteri memnuniyetinden çok yasal şartlara uyum ve ürün güvenliğine odaklanır; daha fazla dokümante edilmiş prosedür ve kayıt ister. DVN Cert çalışmalarında tıbbi cihaz dosyası, ISO 14971'e dayalı risk yönetimi, tasarım ve geliştirme kontrolleri, proses ve sterilizasyon validasyonları, temiz oda ve kontaminasyon kontrolü, izlenebilirlik, şikâyet yönetimi ve olumsuz olay bildirimleri kuruluşun ürün sınıfına göre kurulur.\n\n" +
+      "Avrupa Birliği pazarında MDR (2017/745) ve Türkiye'de Tıbbi Cihaz Yönetmeliği kapsamında faaliyet gösteren üreticiler için ISO 13485, mevzuatın istediği kalite yönetim sistemi şartlarını karşılamanın en yaygın yoludur. ISO 13485 belgesi tek başına CE işareti anlamına gelmez; uygunluk değerlendirmesi ilgili mevzuata göre ayrıca yürütülür.",
+    faydalar: [
+      "Tıbbi cihaz mevzuatının istediği kalite yönetim sistemi şartlarına uyum",
+      "ISO 14971'e dayalı, ürün yaşam döngüsünü kapsayan risk yönetimi",
+      "Tasarım, proses ve sterilizasyon validasyonlarının kayıtlı yürütülmesi",
+      "Seri, lot ve bileşen düzeyinde izlenebilirlik",
+      "Şikâyet, düzeltici faaliyet ve olumsuz olay bildirim süreçlerinin tanımlanması",
+      "Hastane ihalelerinde ve uluslararası dağıtıcıların şartlarında kabul",
+    ],
+    surec: [
+      { baslik: "Boşluk Analizi", aciklama: "Ürün sınıfı, mevcut süreçler ve dokümantasyon ISO 13485 ve ilgili mevzuat şartlarıyla karşılaştırılır." },
+      { baslik: "Sistem Kurulumu", aciklama: "Prosedürler, tıbbi cihaz dosyası, risk yönetimi, tasarım kontrolü ve izlenebilirlik düzeni oluşturulur." },
+      { baslik: "Validasyon ve Eğitim", aciklama: "Proses ve gerekiyorsa sterilizasyon validasyonları planlanır; ekiplere ISO 13485 ve iç tetkik eğitimleri verilir." },
+      { baslik: "Denetime Hazırlık", aciklama: "İç tetkik, yönetimin gözden geçirmesi ve kayıtların gözden geçirilmesi tamamlanır; bulgular kapatılır." },
+    ],
+    karsilastirma: {
+      baslik: "ISO 13485 ile ISO 9001 arasındaki fark",
+      aciklama: "İki standart da kalite yönetim sistemidir; ISO 13485 tıbbi cihaz mevzuatına ve ürün güvenliğine odaklanır.",
+      sutunlar: ["Konu", "ISO 9001", "ISO 13485"],
+      satirlar: [
+        ["Odak", "Müşteri memnuniyeti ve sürekli iyileştirme", "Yasal şartlara uyum ve ürün güvenliği"],
+        ["Yapı", "Ortak üst yapı (Annex SL)", "Kendine özgü madde yapısı"],
+        ["Dokümantasyon", "Kuruluşun ihtiyacına göre", "Çok sayıda zorunlu prosedür ve tıbbi cihaz dosyası"],
+        ["Risk yönetimi", "Risk ve fırsatlar", "Ürün yaşam döngüsü boyunca risk yönetimi (ISO 14971)"],
+        ["Validasyon", "Genel şart", "Proses, yazılım ve sterilizasyon validasyonları ayrıntılı istenir"],
+      ],
+    },
+    sss: [
+      {
+        soru: "ISO 13485 danışmanlığı nedir?",
+        cevap:
+          "ISO 13485 danışmanlığı, tıbbi cihaz sektöründeki bir kuruluşun kalite yönetim sistemini ISO 13485 standardının şartlarına göre kurması, uygulaması ve belgelendirme denetimine hazırlanması için aldığı uzman desteğidir. Danışmanlık; boşluk analizi, prosedürlerin ve tıbbi cihaz dosyasının hazırlanması, risk yönetimi, validasyon planları, eğitim ve iç tetkik çalışmalarını kapsar.",
+      },
+      {
+        soru: "ISO 13485 belgesini kimler alabilir?",
+        cevap:
+          "Tıbbi cihaz üreticileri, tasarımcıları, bileşen ve ambalaj üreten fason üreticiler, ithalatçılar, dağıtıcılar, sterilizasyon ve servis hizmeti verenler gibi tıbbi cihaz yaşam döngüsünün herhangi bir aşamasında yer alan kuruluşlar ISO 13485 uygulayabilir.",
+      },
+      {
+        soru: "ISO 13485 belgesi CE işareti için yeterli midir?",
+        cevap:
+          "Hayır. ISO 13485 kalite yönetim sistemine ilişkindir. CE işareti için cihazın sınıfına göre ilgili mevzuatta tanımlanan uygunluk değerlendirmesi, teknik dosya ve gerekiyorsa onaylanmış kuruluş değerlendirmesi ayrıca gerekir. ISO 13485 bu sürecin kalite yönetim sistemi ayağını karşılamanın en yaygın yoludur.",
+      },
+      {
+        soru: "ISO 13485 ile ISO 9001 arasındaki fark nedir?",
+        cevap:
+          "ISO 9001 müşteri memnuniyeti ve sürekli iyileştirmeye odaklanır; ISO 13485 ise tıbbi cihaz mevzuatına uyum ve ürün güvenliğini esas alır. ISO 13485 daha fazla zorunlu prosedür, ürün yaşam döngüsü boyunca risk yönetimi ve ayrıntılı validasyon şartları içerir.",
+      },
+      {
+        soru: "ISO 13485 danışmanlığı ne kadar sürer?",
+        cevap:
+          "Süre; ürün sayısına ve sınıfına, tasarım faaliyeti olup olmadığına, steril ürün üretilip üretilmediğine, gereken validasyonlara ve mevcut dokümantasyonun olgunluğuna göre değişir. Kesin süre, boşluk analizinden sonra hazırlanan iş planıyla verilir.",
+      },
+      {
+        soru: "Danışmanlık ISO 13485 belgesi alınmasını garanti eder mi?",
+        cevap:
+          "Hayır. Belgelendirme kararını denetimi yapan bağımsız belgelendirme kuruluşu verir. Danışmanlığın sağladığı güvence, sistemin ISO 13485 şartlarına uygun kurulması ve denetime hazır hale gelmesidir.",
+      },
+    ],
+  },
+  {
+    slug: "entegre-yonetim-sistemi-danismanligi",
+    kategori: "Danışmanlık",
+    baslik: "Entegre Yönetim Sistemi Danışmanlığı",
+    seoTitle: "Entegre Yönetim Sistemi Danışmanlığı: ISO 9001, 14001, 45001 ve 50001 Birlikte",
+    seoAciklama:
+      "Entegre yönetim sistemi danışmanlığı nedir? ISO 9001, ISO 14001, ISO 45001, ISO 50001 ve ISO 27001'i tek sistemde kurmanın avantajları, süreci ve belgelendirme denetimine hazırlık.",
+    kisaAciklama:
+      "ISO 9001, ISO 14001, ISO 45001, ISO 50001 ve diğer yönetim sistemlerini ortak süreçlerle tek bir sistemde kurmanız ve birlikte denetime hazırlanmanız için uzman danışmanlık.",
+    ikon: "sistem",
+    guncellenme: "2026-12-22",
+    alternatifAdlar: ["Entegre yönetim sistemi kurulumu", "EYS danışmanlığı", "Bütünleşik yönetim sistemi danışmanlığı", "ISO 9001 14001 45001 danışmanlığı"],
+    hedefKitle: ["Birden fazla ISO belgesi olan veya almak isteyen kuruluşlar", "Üretim ve inşaat firmaları", "Ayrı ayrı kurulmuş sistemlerini sadeleştirmek isteyen kuruluşlar"],
+    giris:
+      "Entegre yönetim sistemi danışmanlığı, bir kuruluşun ISO 9001, ISO 14001, ISO 45001, ISO 50001 veya ISO 27001 gibi birden fazla yönetim sistemi standardını ortak süreçlerle tek bir sistem olarak kurması ve birlikte belgelendirme denetimine hazırlanması için verilen uzman desteğidir. Bu standartlar aynı üst yapıyı (Annex SL, güncel adıyla harmonize yapı) kullandığı için bağlam analizi, politika, risk ve fırsatlar, doküman kontrolü, iç tetkik ve yönetimin gözden geçirmesi gibi süreçler bir kez kurulur.\n\n" +
+      "DVN Cert, entegre sistemde her standardı ayrı bir dosya olarak değil, kuruluşun iş süreçlerine yerleştirilmiş şartlar olarak ele alır. Örneğin bir satın alma süreci kalite, çevre ve iş sağlığı ve güvenliği şartlarını aynı anda karşılayacak biçimde tanımlanır; tek bir iç tetkik programı ve tek bir yönetimin gözden geçirmesi toplantısıyla tüm standartlar birlikte değerlendirilir.\n\n" +
+      "Ayrı ayrı kurulmuş sistemleri olan kuruluşlar için mevcut dokümanlar birleştirilir, tekrarlayan kayıtlar kaldırılır ve sistem sadeleştirilir. Her standardın kendine özgü şartları için [ISO 9001](/hizmetler/iso-9001-danismanligi), [ISO 14001](/hizmetler/iso-14001-danismanligi), [ISO 45001](/hizmetler/iso-45001-danismanligi) ve [ISO 50001](/hizmetler/iso-50001-danismanligi) danışmanlığı sayfalarımıza, ekip eğitimi için [entegre yönetim sistemi eğitimi](/egitimler/entegre-yonetim-sistemi-egitimi) sayfamıza bakabilirsiniz.",
+    faydalar: [
+      "Ortak süreçlerin tek seferde kurulmasıyla daha az doküman ve kayıt",
+      "Tek iç tetkik programı ve tek yönetimin gözden geçirmesi",
+      "Kalite, çevre, İSG ve enerji risklerinin birlikte değerlendirilmesi",
+      "Süreç sahiplerinin tek bir sistemle çalışması",
+      "Birleşik belgelendirme denetimiyle denetim günlerinde ve hazırlık yükünde azalma",
+      "Yeni bir standardın mevcut sisteme kolayca eklenebilmesi",
+    ],
+    surec: [
+      { baslik: "Ön Değerlendirme", aciklama: "Kapsama alınacak standartlar ve mevcut sistemler değerlendirilir; ortak ve standarda özgü şartlar ayrıştırılır." },
+      { baslik: "Ortak Yapının Kurulması", aciklama: "Bağlam, politika, risk ve fırsatlar, doküman kontrolü, iç tetkik ve yönetimin gözden geçirmesi tek sistemde kurulur." },
+      { baslik: "Standarda Özgü Şartlar", aciklama: "Çevre boyutları, İSG riskleri, enerji gözden geçirmesi gibi şartlar süreçlere yerleştirilir; ekipler eğitilir." },
+      { baslik: "Denetime Hazırlık", aciklama: "Tüm standartları kapsayan entegre iç tetkik ve yönetimin gözden geçirmesi tamamlanır." },
+    ],
+    karsilastirma: {
+      baslik: "Ayrı sistemler ile entegre yönetim sistemi arasındaki fark",
+      aciklama: "Aynı standartlar iki farklı yaklaşımla kurulabilir; entegre yaklaşım tekrarı ortadan kaldırır.",
+      sutunlar: ["Konu", "Ayrı ayrı kurulan sistemler", "Entegre yönetim sistemi"],
+      satirlar: [
+        ["Dokümantasyon", "Her standart için ayrı el kitabı, prosedür ve kayıt", "Ortak süreçler için tek doküman seti"],
+        ["İç tetkik", "Her standart için ayrı program", "Tek entegre iç tetkik programı"],
+        ["Yönetimin gözden geçirmesi", "Ayrı toplantılar", "Tek toplantıda tüm standartlar"],
+        ["Belgelendirme denetimi", "Ayrı denetimler", "Birleşik denetim imkânı"],
+        ["Yeni standart ekleme", "Yeni bir sistem kurmak gerekir", "Mevcut yapıya standarda özgü şartlar eklenir"],
+      ],
+    },
+    sss: [
+      {
+        soru: "Entegre yönetim sistemi nedir?",
+        cevap:
+          "Entegre yönetim sistemi, bir kuruluşun ISO 9001, ISO 14001, ISO 45001, ISO 50001 veya ISO 27001 gibi birden fazla yönetim sistemi standardının şartlarını ortak süreçlerle tek bir sistemde karşılamasıdır. Politika, risk yönetimi, doküman kontrolü, iç tetkik ve yönetimin gözden geçirmesi gibi süreçler her standart için ayrı ayrı değil, bir kez kurulur.",
+      },
+      {
+        soru: "Hangi standartlar entegre edilebilir?",
+        cevap:
+          "Ortak üst yapıyı (Annex SL) kullanan ISO 9001, ISO 14001, ISO 45001, ISO 50001, ISO 27001 ve ISO 22000 gibi standartlar en kolay entegre edilenlerdir. Farklı madde yapısına sahip ISO 13485 veya IATF 16949 da ortak süreçler üzerinden aynı sisteme bağlanabilir.",
+      },
+      {
+        soru: "Entegre sistem kurmanın avantajı nedir?",
+        cevap:
+          "Ortak süreçler bir kez kurulduğu için doküman ve kayıt sayısı azalır, tek iç tetkik ve tek yönetimin gözden geçirmesiyle tüm standartlar değerlendirilir. Birleşik belgelendirme denetimi yapılabildiği için hazırlık yükü de azalır.",
+      },
+      {
+        soru: "Ayrı ayrı kurulmuş sistemler entegre hale getirilebilir mi?",
+        cevap:
+          "Evet. Mevcut dokümanlar karşılaştırılır, ortak süreçler birleştirilir, tekrarlayan kayıtlar kaldırılır ve iç tetkik programı tek programda toplanır. Bu çalışma genellikle sistemi sadeleştirir.",
+      },
+      {
+        soru: "Entegre yönetim sistemi danışmanlığı ne kadar sürer?",
+        cevap:
+          "Süre; kapsama alınan standart sayısına, saha ve çalışan sayısına, mevcut sistemlerin olgunluğuna ve ekibin çalışmaya ayırabildiği zamana göre değişir. Kesin süre, ön değerlendirmeden sonra hazırlanan iş planıyla verilir.",
+      },
+      {
+        soru: "Danışmanlık belgelerin alınmasını garanti eder mi?",
+        cevap:
+          "Hayır. Belgelendirme kararını denetimi yapan bağımsız belgelendirme kuruluşu verir. Danışmanlığın sağladığı güvence, entegre sistemin her standardın şartlarına uygun kurulması ve denetime hazır hale gelmesidir.",
       },
     ],
   },

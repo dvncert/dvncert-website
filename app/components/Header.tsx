@@ -43,7 +43,17 @@ const hizmetlerMenu: {
     baslik: "Danışmanlık",
     href: "/hizmetler/danismanlik",
     ikon: "analiz",
-    alt: [{ baslik: "ISO 9001 Danışmanlığı", href: "/hizmetler/iso-9001-danismanligi" }],
+    alt: [
+      { baslik: "ISO 9001 Danışmanlığı", href: "/hizmetler/iso-9001-danismanligi" },
+      { baslik: "ISO 14001 Danışmanlığı", href: "/hizmetler/iso-14001-danismanligi" },
+      { baslik: "ISO 45001 Danışmanlığı", href: "/hizmetler/iso-45001-danismanligi" },
+      { baslik: "ISO 50001 Danışmanlığı", href: "/hizmetler/iso-50001-danismanligi" },
+      { baslik: "IATF 16949 Danışmanlığı", href: "/hizmetler/iatf-16949-danismanligi" },
+      { baslik: "ISO 27001 Danışmanlığı", href: "/hizmetler/iso-27001-danismanligi" },
+      { baslik: "ISO 22000 Danışmanlığı", href: "/hizmetler/iso-22000-danismanligi" },
+      { baslik: "ISO 13485 Danışmanlığı", href: "/hizmetler/iso-13485-danismanligi" },
+      { baslik: "Entegre Yönetim Sistemi Danışmanlığı", href: "/hizmetler/entegre-yonetim-sistemi-danismanligi" },
+    ],
   },
   {
     baslik: "Sistem Belgelendirme",
@@ -319,38 +329,47 @@ export default function Header({ ekstraOgeler = [] }: { ekstraOgeler?: EkstraOge
                 </svg>
               </Link>
 
-              <div className="dvn-dd-menu" style={{ position: "absolute", top: "100%", left: 0, paddingTop: 14, zIndex: 200 }}>
+              {/* İki sütun: solda Danışmanlık ve konuları, sağda diğer hizmet grupları (uzun liste ekrandan taşmasın diye). */}
+              <div className="dvn-dd-menu" style={{ position: "absolute", top: "100%", right: -280, paddingTop: 14, zIndex: 200 }}>
                 <div
+                  className="dvn-dd-iki-sutun"
                   style={{
                     background: "white",
                     borderRadius: 14,
                     padding: 8,
-                    minWidth: 300,
+                    width: 640,
+                    display: "grid",
+                    gridTemplateColumns: "1fr 1fr",
+                    gap: 4,
                     boxShadow: "0 16px 40px rgba(2,35,152,0.16)",
                     border: "0.5px solid var(--dvn-gri-300)",
                   }}
                 >
-                  {hizmetlerMenu.map((item) => (
-                    <div key={item.href}>
-                      <Link href={item.href} className="dvn-dd-oge">
-                        <span className="dvn-dd-ikon">
-                          <HizmetIkon ad={item.ikon} size={18} />
-                        </span>
-                        <span>{item.baslik}</span>
-                        <svg className="dvn-dd-ok" width="14" height="14" viewBox="0 0 24 24" fill="none">
-                          <path d="M9 6l6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                        </svg>
-                      </Link>
+                  {[hizmetlerMenu.slice(0, 1), hizmetlerMenu.slice(1)].map((sutun, si) => (
+                    <div key={si}>
+                      {sutun.map((item) => (
+                        <div key={item.href}>
+                          <Link href={item.href} className="dvn-dd-oge">
+                            <span className="dvn-dd-ikon">
+                              <HizmetIkon ad={item.ikon} size={18} />
+                            </span>
+                            <span>{item.baslik}</span>
+                            <svg className="dvn-dd-ok" width="14" height="14" viewBox="0 0 24 24" fill="none">
+                              <path d="M9 6l6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                            </svg>
+                          </Link>
 
-                      {item.alt.length > 0 && (
-                        <div className="dvn-dd-altgrup">
-                          {item.alt.map((a) => (
-                            <Link key={a.href} href={a.href} className="dvn-dd-alt">
-                              {a.baslik}
-                            </Link>
-                          ))}
+                          {item.alt.length > 0 && (
+                            <div className="dvn-dd-altgrup">
+                              {item.alt.map((a) => (
+                                <Link key={a.href} href={a.href} className="dvn-dd-alt">
+                                  {a.baslik}
+                                </Link>
+                              ))}
+                            </div>
+                          )}
                         </div>
-                      )}
+                      ))}
                     </div>
                   ))}
                 </div>
