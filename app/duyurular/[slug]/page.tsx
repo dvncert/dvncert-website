@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import SayfaBaslik from "../../components/SayfaBaslik";
 import KapakGorsel from "../../components/KapakGorsel";
 import IcerikMetin from "../../components/IcerikMetin";
+import { icerikBloklari } from "../../components/IcerikBloklari";
 import { duyuruSeoAciklamalari, tarihiBicimle } from "@/lib/duyurular";
 import { duyurulariGetir, duyuruDetay } from "@/lib/icerik";
 import { hizmetGetir } from "@/lib/hizmetler";
@@ -94,8 +95,8 @@ export default async function DuyuruDetaySayfasi({ params }: Params) {
             {tarihiBicimle(duyuru.tarih)}
           </div>
 
-          {/* Gövde */}
-          <IcerikMetin metin={duyuru.icerik} />
+          {/* Gövde: ara başlıklı duyurular blogla aynı biçimde (başlık, tablo, liste) gösterilir */}
+          {/^## /m.test(duyuru.icerik) ? icerikBloklari(duyuru.icerik.replace(/\r\n/g, "\n")) : <IcerikMetin metin={duyuru.icerik} />}
 
           {/* İlgili hizmetler */}
           {ilgiliHizmetler.length > 0 && (

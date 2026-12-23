@@ -12,6 +12,7 @@ import { Fragment, type CSSProperties, type ReactNode } from "react";
  *
  * Link tanıma:
  *  - Markdown stili [metin](url)  — tercih edilen
+ *  - **metin** kalın gösterilir
  *  - Düz URL'ler (http:// veya https:// ile başlayan) otomatik linklenir
  */
 
@@ -23,7 +24,7 @@ const baglantiStili: CSSProperties = {
   wordBreak: "break-word",
 };
 
-const BAGLANTI_REGEX = /\[([^\]]+)\]\(([^)\s]+)\)|(https?:\/\/[^\s<>"')]+)/g;
+const BAGLANTI_REGEX = /\[([^\]]+)\]\(([^)\s]+)\)|(https?:\/\/[^\s<>"')]+)|\*\*([^*]+)\*\*/g;
 
 export function metniBaglantiyaCevir(metin: string): ReactNode[] {
   const parcalar: ReactNode[] = [];
@@ -52,6 +53,8 @@ export function metniBaglantiyaCevir(metin: string): ReactNode[] {
           {m[3]}
         </a>,
       );
+    } else if (m[4]) {
+      parcalar.push(<strong key={key++}>{m[4]}</strong>);
     }
     sonuncu = m.index + m[0].length;
   }
