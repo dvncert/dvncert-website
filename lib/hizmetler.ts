@@ -7,6 +7,7 @@
 
 import { ceHizmetleri, ceKartlari } from "./hizmetler-ce";
 import { uluslararasiHizmetler } from "./hizmetler-uluslararasi";
+import { belgelendirmeHizmetleri, belgelendirmeSluglari } from "./hizmetler-belgelendirme";
 
 export type SurecAdimi = { baslik: string; aciklama: string };
 
@@ -1744,27 +1745,45 @@ export const hizmetler: Hizmet[] = [
     slug: "sistem-belgelendirme",
     kategori: "Sistem Belgelendirme",
     baslik: "Sistem Belgelendirme",
+    seoTitle: "Sistem Belgelendirme: ISO 9001, 27001, 22000 ve Diğerleri",
+    seoAciklama: "ISO belgelendirme hangi standartları kapsar? Kalite, çevre, bilgi güvenliği, gıda ve uyum sistemleri ile karbon ve su ayak izi doğrulaması, süreç ve karşılaştırma tablosu.",
     kisaAciklama:
-      "ISO 9001, 14001, 45001 ve 50001 yönetim sistemleri belgelendirmesini şeffaf ve etkin bir süreçle yönetiyoruz.",
+      "Kalite, çevre, iş güvenliği, enerji, bilgi güvenliği, gıda ve uyum sistemlerinde belgelendirme; karbon ve su ayak izinde doğrulama.",
     ikon: "sistem",
     gorsel: "/gorseller/hizmetler/sistem-belgelendirme.webp",
     giris:
       "DVN Cert olarak tarafsız ve profesyonel belgelendirme çözümleri sunuyoruz. Deneyimli denetçi kadromuzla yönetim sistemi belgelendirme süreçlerinizi şeffaf ve etkin bir şekilde yönetiyoruz.\n\n" +
-      "Kapsamımızdaki dört temel yönetim sistemi standardında, kuruluşunuzun uluslararası standartlara uyumunu bağımsızlık ve gizlilik ilkeleriyle değerlendiriyoruz.",
+      "Kalite, çevre, iş sağlığı ve güvenliği, enerji, bilgi güvenliği, gıda güvenliği, tıbbi cihaz, iş sürekliliği ve uyum alanlarındaki yönetim sistemi standartlarında, kuruluşunuzun uluslararası standartlara uyumunu bağımsızlık ve gizlilik ilkeleriyle değerlendiriyoruz. Kurumsal karbon ayak izi, ürün karbon ayak izi ve su ayak izi çalışmaları ise yönetim sistemi belgesiyle değil, doğrulama beyanıyla sonuçlanır.",
     faydalar: [
-      "Tek noktadan dört yönetim sistemi belgelendirmesi",
+      "Farklı yönetim sistemi standartları için tek başvuru noktası",
       "Uluslararası standartlara göre düzenlenen sertifikalar",
       "Tarafsız, bağımsız ve gizlilik esaslı süreç",
       "Deneyimli denetçi kadrosu",
       "Şeffaf ve izlenebilir denetim adımları",
     ],
     surec: isoSurec,
-    altStandartlar: ["iso-9001", "iso-14001", "iso-45001", "iso-50001"],
+    altStandartlar: ["iso-9001", "iso-14001", "iso-45001", "iso-50001", ...belgelendirmeSluglari],
+    karsilastirma: {
+      baslik: "Hangi ihtiyaç için hangi standart uygundur?",
+      sutunlar: ["İhtiyaç", "Standart", "Sonuç"],
+      satirlar: [
+        ["Kalite, çevre, iş güvenliği, enerji", "ISO 9001, ISO 14001, ISO 45001, ISO 50001", "Yönetim sistemi belgesi"],
+        ["Bilgi güvenliği ve kişisel veriler", "ISO 27001, ISO 27701", "Yönetim sistemi belgesi"],
+        ["Bulut hizmetleri", "ISO 27017, ISO 27018", "ISO 27001 ile birlikte değerlendirme"],
+        ["BT hizmetleri ve yapay zekâ", "ISO 20000-1, ISO 42001", "Yönetim sistemi belgesi"],
+        ["İş sürekliliği", "ISO 22301", "Yönetim sistemi belgesi"],
+        ["Gıda ve tıbbi cihaz", "ISO 22000, ISO 13485", "Yönetim sistemi belgesi"],
+        ["Rüşvetle mücadele ve uyum", "ISO 37001, ISO 37301", "Yönetim sistemi belgesi"],
+        ["Müşteri şikâyetleri", "ISO 10002", "Kılavuza göre değerlendirme"],
+        ["Karbon ayak izi", "ISO 14064-1, ISO 14067", "Doğrulama beyanı"],
+        ["Su ayak izi", "ISO 14046", "Doğrulama beyanı"],
+      ],
+    },
     sss: [
       {
         soru: "Sistem belgelendirmesi hangi standartları kapsıyor?",
         cevap:
-          "DVN Cert, dört yönetim sistemi standardında belgelendirme yapar: ISO 9001 (Kalite), ISO 14001 (Çevre), ISO 45001 (İş Sağlığı ve Güvenliği) ve ISO 50001 (Enerji). Bu standartların her biri için ayrı ayrı veya birlikte başvurabilirsiniz.",
+          "Kalite (ISO 9001), çevre (ISO 14001), iş sağlığı ve güvenliği (ISO 45001), enerji (ISO 50001), bilgi güvenliği (ISO 27001 ve ISO 27701), BT hizmetleri (ISO 20000-1), yapay zekâ (ISO 42001), iş sürekliliği (ISO 22301), gıda güvenliği (ISO 22000), tıbbi cihaz (ISO 13485), rüşvetle mücadele (ISO 37001) ve uyum (ISO 37301) standartlarını kapsar. Karbon ve su ayak izi için doğrulama yapılır.",
       },
       {
         soru: "Birden fazla standardı tek denetimde birlikte belgelendirebilir miyiz?",
@@ -1863,6 +1882,8 @@ export const hizmetler: Hizmet[] = [
     ],
     surec: isoSurec,
   },
+  // ISO 27001 ailesi, süreklilik, gıda, uyum, karbon ve su ayak izi (lib/hizmetler-belgelendirme.ts)
+  ...belgelendirmeHizmetleri,
   {
     slug: "ikinci-taraf-denetim",
     kategori: "İkinci Taraf Denetim",

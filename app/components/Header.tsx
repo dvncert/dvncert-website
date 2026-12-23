@@ -113,10 +113,25 @@ const hizmetlerMenu: {
     href: "/hizmetler/sistem-belgelendirme",
     ikon: "sistem",
     alt: [
-      { baslik: "ISO 9001 Kalite Yönetim Sistemi", href: "/hizmetler/iso-9001" },
-      { baslik: "ISO 14001 Çevre Yönetim Sistemi", href: "/hizmetler/iso-14001" },
-      { baslik: "ISO 45001 İSG Yönetim Sistemi", href: "/hizmetler/iso-45001" },
-      { baslik: "ISO 50001 Enerji Yönetim Sistemi", href: "/hizmetler/iso-50001" },
+      { baslik: "ISO 9001 Kalite", href: "/hizmetler/iso-9001" },
+      { baslik: "ISO 14001 Çevre", href: "/hizmetler/iso-14001" },
+      { baslik: "ISO 45001 İSG", href: "/hizmetler/iso-45001" },
+      { baslik: "ISO 50001 Enerji", href: "/hizmetler/iso-50001" },
+      { baslik: "ISO 27001 Bilgi Güv.", href: "/hizmetler/iso-27001" },
+      { baslik: "ISO 27701 Kişisel Veri", href: "/hizmetler/iso-27701" },
+      { baslik: "ISO 27017 Bulut", href: "/hizmetler/iso-27017" },
+      { baslik: "ISO 27018 Bulut Veri", href: "/hizmetler/iso-27018" },
+      { baslik: "ISO 20000-1 BT", href: "/hizmetler/iso-20000-1" },
+      { baslik: "ISO 42001 Yapay Zekâ", href: "/hizmetler/iso-42001" },
+      { baslik: "ISO 22301 Süreklilik", href: "/hizmetler/iso-22301" },
+      { baslik: "ISO 22000 Gıda", href: "/hizmetler/iso-22000" },
+      { baslik: "ISO 13485 Tıbbi Cihaz", href: "/hizmetler/iso-13485" },
+      { baslik: "ISO 37001 Rüşvet", href: "/hizmetler/iso-37001" },
+      { baslik: "ISO 37301 Uyum", href: "/hizmetler/iso-37301" },
+      { baslik: "ISO 10002 Şikâyet", href: "/hizmetler/iso-10002" },
+      { baslik: "Karbon Ayak İzi", href: "/hizmetler/iso-14064-1-kurumsal-karbon-ayak-izi" },
+      { baslik: "Ürün Karbon Ayak İzi", href: "/hizmetler/iso-14067-urun-karbon-ayak-izi" },
+      { baslik: "Su Ayak İzi", href: "/hizmetler/iso-14046-su-ayak-izi" },
     ],
   },
   {
@@ -382,7 +397,7 @@ export default function Header({ ekstraOgeler = [] }: { ekstraOgeler?: EkstraOge
                 </svg>
               </Link>
 
-              {/* Solda Danışmanlık ve konuları (kendi içinde iki sütun), yanında CE mevzuatı ile UKCA/EAC, sonra uluslararası belgeler, sağda diğer hizmet grupları; uzun liste ekrandan taşmasın diye. */}
+              {/* Solda Danışmanlık ve konuları (kendi içinde iki sütun), yanında CE mevzuatı ile UKCA/EAC, altında ikinci taraf denetim, sonra uluslararası belgeler, sağda sistem belgelendirme ve eğitimler; uzun liste ekrandan taşmasın diye. */}
               <div className="dvn-dd-menu" style={{ position: "absolute", top: "100%", right: -350, paddingTop: 14, zIndex: 200 }}>
                 <div
                   className="dvn-dd-iki-sutun"
@@ -390,16 +405,16 @@ export default function Header({ ekstraOgeler = [] }: { ekstraOgeler?: EkstraOge
                     background: "white",
                     borderRadius: 14,
                     padding: 8,
-                    width: "min(1190px, calc(100vw - 80px))",
+                    width: "min(1240px, calc(100vw - 80px))",
                     display: "grid",
-                    gridTemplateColumns: "1.6fr 1.5fr 1fr 1.1fr",
+                    gridTemplateColumns: "1.5fr 1.45fr 0.8fr 1.45fr",
                     gap: 4,
                     boxShadow: "0 16px 40px rgba(2,35,152,0.16)",
                     border: "0.5px solid var(--dvn-gri-300)",
                   }}
                 >
-                  {[hizmetlerMenu.slice(0, 1), hizmetlerMenu.slice(1, 2), hizmetlerMenu.slice(2, 3), hizmetlerMenu.slice(3)].map((sutun, si) => (
-                    <div key={si} className={si < 2 ? "dvn-dd-sutun-genis" : undefined}>
+                  {[[0], [1, 4], [2], [3, 5]].map((sira) => sira.map((i) => hizmetlerMenu[i])).map((sutun, si) => (
+                    <div key={si} className={si !== 2 ? "dvn-dd-sutun-genis" : undefined}>
                       {sutun.map((item) => (
                         <div key={item.href}>
                           <Link href={item.href} className="dvn-dd-oge">
@@ -876,6 +891,10 @@ export default function Header({ ekstraOgeler = [] }: { ekstraOgeler?: EkstraOge
           display: grid;
           grid-template-columns: 1fr 1fr;
           column-gap: 4px;
+        }
+        .dvn-dd-iki-sutun .dvn-dd-alt {
+          padding-top: 5px !important;
+          padding-bottom: 5px !important;
         }
         .dvn-dd-alt {
           padding: 7px 10px;

@@ -5,6 +5,7 @@ import HizmetHero from "../../components/HizmetHero";
 import HizmetIkon from "../../components/HizmetIkon";
 import IcerikMetin from "../../components/IcerikMetin";
 import IlgiliYazilar from "../../components/IlgiliYazilar";
+import { dogrulamaSluglari } from "@/lib/hizmetler-belgelendirme";
 import { hizmetler, hizmetGetir, HIZMET_TABAN_GUNCELLEME } from "@/lib/hizmetler";
 import { hizmetIcerikGetirDB, sayfaKapakGetir } from "@/lib/sayfa-icerigi";
 import { sayfaMetadataUret } from "@/lib/seo-yardimci";
@@ -99,7 +100,7 @@ export default async function HizmetDetaySayfasi({ params }: Params) {
         adimlar={hizmet.surec}
         baglantilar={altStandartlar.map((s) => ({ baslik: s.baslik, href: `/hizmetler/${s.slug}` }))}
         platformOzellikleri={hizmet.platform?.ozellikler.map((o) => o.baslik)}
-        kartBaslik={hizmet.kategori === "Sistem Belgelendirme" ? "Belgelendirme akışı" : hizmet.kategori === "Danışmanlık" ? "Danışmanlık akışı" : hizmet.kategori === "Ürün Belgelendirme" ? "Uygunluk süreci akışı" : hizmet.kategori === "Uluslararası Belgeler" ? "Hazırlık süreci akışı" : "Denetim akışı"}
+        kartBaslik={dogrulamaSluglari.includes(slug) ? "Doğrulama akışı" : hizmet.kategori === "Sistem Belgelendirme" ? "Belgelendirme akışı" : hizmet.kategori === "Danışmanlık" ? "Danışmanlık akışı" : hizmet.kategori === "Ürün Belgelendirme" ? "Uygunluk süreci akışı" : hizmet.kategori === "Uluslararası Belgeler" ? "Hazırlık süreci akışı" : "Denetim akışı"}
       />
 
       {/* Giriş */}

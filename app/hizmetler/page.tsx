@@ -335,7 +335,7 @@ export default function HizmetlerSayfasi() {
               SİSTEM BELGELENDİRME
             </p>
             <h2 className="dvn-gradyan-metin--koyu" style={{ fontSize: 28, fontWeight: 600, margin: 0, lineHeight: 1.3, display: "inline-block" }}>
-              ISO yönetim sistemi belgelendirmesi
+              ISO belgelendirme ve doğrulama
             </h2>
           </div>
 
