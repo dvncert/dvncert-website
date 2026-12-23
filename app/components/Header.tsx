@@ -69,7 +69,22 @@ const hizmetlerMenu: {
     baslik: "Ürün Belgelendirme",
     href: "/hizmetler/ce-belgesi-danismanligi",
     ikon: "uyum",
-    alt: [{ baslik: "CE Belgesi Danışmanlığı", href: "/hizmetler/ce-belgesi-danismanligi" }],
+    // lib/hizmetler-ce.ts ile aynı sıra (istemci paketine tüm metin girmesin diye burada elle yazılır).
+    alt: [
+      { baslik: "CE Belgesi Danışmanlığı", href: "/hizmetler/ce-belgesi-danismanligi" },
+      { baslik: "Makine", href: "/hizmetler/makine-ce-belgesi" },
+      { baslik: "Alçak Gerilim (LVD)", href: "/hizmetler/alcak-gerilim-lvd-ce-belgesi" },
+      { baslik: "Elektromanyetik Uyumluluk (EMC)", href: "/hizmetler/emc-ce-belgesi" },
+      { baslik: "Telsiz Ekipmanları (RED)", href: "/hizmetler/radyo-ekipmanlari-red-ce-belgesi" },
+      { baslik: "Kişisel Koruyucu Donanım (KKD)", href: "/hizmetler/kkd-ce-belgesi" },
+      { baslik: "Basınçlı Ekipman (PED)", href: "/hizmetler/basincli-ekipman-ce-belgesi" },
+      { baslik: "Gaz Yakan Cihazlar (GAR)", href: "/hizmetler/gaz-yakan-cihaz-ce-belgesi" },
+      { baslik: "Tıbbi Cihaz (MDR)", href: "/hizmetler/tibbi-cihaz-ce-belgesi" },
+      { baslik: "Oyuncak", href: "/hizmetler/oyuncak-ce-belgesi" },
+      { baslik: "Asansör", href: "/hizmetler/asansor-ce-belgesi" },
+      { baslik: "ATEX", href: "/hizmetler/atex-ce-belgesi" },
+      { baslik: "Yapı Malzemeleri (CPR)", href: "/hizmetler/yapi-malzemeleri-ce-belgesi" },
+    ],
   },
   {
     baslik: "Sistem Belgelendirme",
@@ -345,23 +360,23 @@ export default function Header({ ekstraOgeler = [] }: { ekstraOgeler?: EkstraOge
                 </svg>
               </Link>
 
-              {/* Solda Danışmanlık ve konuları (kendi içinde iki sütun), sağda diğer hizmet grupları; uzun liste ekrandan taşmasın diye. */}
-              <div className="dvn-dd-menu" style={{ position: "absolute", top: "100%", right: -280, paddingTop: 14, zIndex: 200 }}>
+              {/* Solda Danışmanlık ve konuları (kendi içinde iki sütun), ortada CE mevzuatı, sağda diğer hizmet grupları; uzun liste ekrandan taşmasın diye. */}
+              <div className="dvn-dd-menu" style={{ position: "absolute", top: "100%", right: -350, paddingTop: 14, zIndex: 200 }}>
                 <div
                   className="dvn-dd-iki-sutun"
                   style={{
                     background: "white",
                     borderRadius: 14,
                     padding: 8,
-                    width: 900,
+                    width: "min(1040px, calc(100vw - 64px))",
                     display: "grid",
-                    gridTemplateColumns: "2fr 1fr",
+                    gridTemplateColumns: "1.9fr 1.1fr 1fr",
                     gap: 4,
                     boxShadow: "0 16px 40px rgba(2,35,152,0.16)",
                     border: "0.5px solid var(--dvn-gri-300)",
                   }}
                 >
-                  {[hizmetlerMenu.slice(0, 1), hizmetlerMenu.slice(1)].map((sutun, si) => (
+                  {[hizmetlerMenu.slice(0, 1), hizmetlerMenu.slice(1, 2), hizmetlerMenu.slice(2)].map((sutun, si) => (
                     <div key={si} className={si === 0 ? "dvn-dd-sutun-genis" : undefined}>
                       {sutun.map((item) => (
                         <div key={item.href}>

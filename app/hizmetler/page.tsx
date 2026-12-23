@@ -31,6 +31,7 @@ const anaHizmetler = [
 
 const isoStandartlari = hizmetler.filter((h) => h.kod && h.kategori === "Sistem Belgelendirme");
 const danismanlikHizmetleri = hizmetlerKategoriye("Danışmanlık").filter((h) => h.slug !== "danismanlik");
+const urunHizmetleri = hizmetlerKategoriye("Ürün Belgelendirme").filter((h) => h.slug !== "ce-belgesi-danismanligi");
 const denetimHizmetleri = hizmetlerKategoriye("Denetim");
 
 export default function HizmetlerSayfasi() {
@@ -148,6 +149,60 @@ export default function HizmetlerSayfasi() {
                   boxShadow: "0 4px 16px rgba(2,35,152,0.06)",
                   border: "0.5px solid var(--dvn-gri-300)",
                   borderLeft: "3px solid var(--dvn-lacivert)",
+                  textDecoration: "none",
+                  color: "inherit",
+                  transition: "all 0.3s ease",
+                }}
+              >
+                <h3 style={{ color: "var(--dvn-lacivert)", fontSize: 16.5, fontWeight: 600, margin: "0 0 8px", lineHeight: 1.3 }}>
+                  {d.baslik}
+                </h3>
+                <p style={{ fontSize: 13, color: "var(--dvn-gri-500)", lineHeight: 1.6, margin: 0 }}>{d.kisaAciklama}</p>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Ürün belgelendirme (CE) sayfaları */}
+      <section className="dvn-reveal" style={{ background: "var(--dvn-gri-50)", padding: "40px 32px 20px" }}>
+        <div style={{ maxWidth: 1280, margin: "0 auto" }}>
+          <div style={{ textAlign: "center", marginBottom: 40 }}>
+            <p style={{ fontSize: 11, color: "var(--dvn-turuncu)", fontWeight: 500, letterSpacing: "1.5px", margin: "0 0 8px" }}>
+              ÜRÜN BELGELENDİRME
+            </p>
+            <h2 className="dvn-gradyan-metin--koyu" style={{ fontSize: 28, fontWeight: 600, margin: 0, lineHeight: 1.3, display: "inline-block" }}>
+              CE belgesi danışmanlığı
+            </h2>
+            <p style={{ fontSize: 14, color: "var(--dvn-gri-500)", lineHeight: 1.7, maxWidth: 720, margin: "12px auto 0" }}>
+              Ürününüzün girdiği direktif veya yönetmeliği belirliyor, risk değerlendirmesini ve teknik dosyayı
+              hazırlıyor, gerektiğinde onaylanmış kuruluş sürecinde destek veriyoruz.
+            </p>
+            <Link
+              href="/hizmetler/ce-belgesi-danismanligi"
+              style={{ display: "inline-flex", alignItems: "center", gap: 4, marginTop: 14, fontSize: 13.5, color: "var(--dvn-turuncu)", fontWeight: 500 }}
+            >
+              CE belgesi nedir, hangi ürünler için gerekir?
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden>
+                <path d="M5 12h14M13 5l7 7-7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </Link>
+          </div>
+
+          <div className="dvn-denetim-grid" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 20 }}>
+            {urunHizmetleri.map((d) => (
+              <Link
+                key={d.slug}
+                href={`/hizmetler/${d.slug}`}
+                className="dvn-hub-kart"
+                style={{
+                  display: "block",
+                  background: "white",
+                  borderRadius: 14,
+                  padding: "26px 26px",
+                  boxShadow: "0 4px 16px rgba(2,35,152,0.06)",
+                  border: "0.5px solid var(--dvn-gri-300)",
+                  borderLeft: "3px solid var(--dvn-turuncu)",
                   textDecoration: "none",
                   color: "inherit",
                   transition: "all 0.3s ease",

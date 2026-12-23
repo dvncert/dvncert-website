@@ -42,6 +42,12 @@ export async function GET() {
       .filter((h) => h.kategori === "Danışmanlık")
       .map((h) => satir(h.baslik, `/hizmetler/${h.slug}`, h.kisaAciklama)),
     "",
+    "## Ürün belgelendirme: CE mevzuatı",
+    "",
+    ...hizmetler
+      .filter((h) => h.kategori === "Ürün Belgelendirme")
+      .map((h) => satir(h.baslik, `/hizmetler/${h.slug}`, h.kisaAciklama)),
+    "",
     "## Belgelendirme hizmetleri",
     "",
     ...hizmetler

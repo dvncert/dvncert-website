@@ -5,13 +5,15 @@
  * bu listeden beslenir. İçerik değişirse SADECE burası değişir.
  */
 
+import { ceHizmetleri, ceKartlari } from "./hizmetler-ce";
+
 export type SurecAdimi = { baslik: string; aciklama: string };
 
 export type Hizmet = {
   slug: string;
   /** Standart kodu, ör. "ISO 9001:2026" (varsa) */
   kod?: string;
-  /** Gruplama için: "Danışmanlık" | "Sistem Belgelendirme" | "İkinci Taraf Denetim" | "Denetim" */
+  /** Gruplama için: "Danışmanlık" | "Ürün Belgelendirme" | "Sistem Belgelendirme" | "İkinci Taraf Denetim" | "Denetim" */
   kategori: string;
   baslik: string;
   /** Kart ve meta açıklaması için kısa metin */
@@ -1578,7 +1580,7 @@ export const hizmetler: Hizmet[] = [
   {
     slug: "ce-belgesi-danismanligi",
     kod: "CE İşareti",
-    kategori: "Danışmanlık",
+    kategori: "Ürün Belgelendirme",
     baslik: "CE Belgesi Danışmanlığı",
     seoTitle: "CE Belgesi Danışmanlığı: CE İşareti, Teknik Dosya ve Risk Değerlendirmesi",
     seoAciklama: "CE belgesi nedir, hangi ürünler için zorunlu? Yönetmelik tespiti, risk değerlendirmesi, teknik dosya, AB uygunluk beyanı ve onaylanmış kuruluş süreci.",
@@ -1614,6 +1616,12 @@ export const hizmetler: Hizmet[] = [
         aciklama: "Gerekiyorsa onaylanmış kuruluş süreci tamamlanır; AB uygunluk beyanı düzenlenir ve CE işareti ürüne iliştirilir.",
       },
     ],
+    altKartlar: {
+      etiket: "CE MEVZUATI",
+      baslik: "Ürününüz hangi direktif veya yönetmeliğe giriyor?",
+      aciklama: "Her mevzuatın kapsamı, uygunluk değerlendirme yolu ve teknik dosya şartları ayrı sayfada anlatılıyor.",
+      kartlar: ceKartlari,
+    },
     karsilastirma: {
       baslik: "Hangi ürünlerde CE işareti gerekir, onaylanmış kuruluş ne zaman devreye girer?",
       aciklama: "Tablo sık karşılaşılan ürün gruplarını özetler. Bir ürün aynı anda birden fazla yönetmeliğe girebilir; kesin yol, ürünün özelliklerine göre belirlenir.",
@@ -1628,6 +1636,9 @@ export const hizmetler: Hizmet[] = [
         ["Gaz yakan cihazlar", "(AB) 2016/426", "Evet"],
         ["Tıbbi cihazlar", "(AB) 2017/745", "Sınıf I cihazların çoğu dışında evet"],
         ["Oyuncaklar", "2009/48/AT", "Uyumlaştırılmış standartlar tam uygulanmadığında evet"],
+        ["Asansörler", "2014/33/AB", "Evet"],
+        ["Patlayıcı ortam ekipmanı (ATEX)", "2014/34/AB", "Kategori 1 için evet; Kategori 2 için ekipman türüne göre değişir; Kategori 3 için hayır"],
+        ["Yapı malzemeleri", "305/2011/AB; AB'de aşamalı olarak (AB) 2024/3110", "Sistem 1+, 1, 2+ ve 3 için evet, Sistem 4 için hayır"],
       ],
     },
     sss: [
@@ -1665,6 +1676,8 @@ export const hizmetler: Hizmet[] = [
       },
     ],
   },
+  // CE direktif ve yönetmelik sayfaları (lib/hizmetler-ce.ts)
+  ...ceHizmetleri,
   {
     slug: "sistem-belgelendirme",
     kategori: "Sistem Belgelendirme",
