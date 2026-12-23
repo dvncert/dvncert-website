@@ -65,6 +65,13 @@ const hizmetlerMenu: {
     ],
   },
   {
+    // UKCA ve EAC sayfaları eklenince bu grubun altına yazılır.
+    baslik: "Ürün Belgelendirme",
+    href: "/hizmetler/ce-belgesi-danismanligi",
+    ikon: "uyum",
+    alt: [{ baslik: "CE Belgesi Danışmanlığı", href: "/hizmetler/ce-belgesi-danismanligi" }],
+  },
+  {
     baslik: "Sistem Belgelendirme",
     href: "/hizmetler/sistem-belgelendirme",
     ikon: "sistem",

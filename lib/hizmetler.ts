@@ -152,6 +152,7 @@ export const hizmetler: Hizmet[] = [
         { baslik: "SKDM (CBAM) Danışmanlığı", aciklama: "AB Sınırda Karbon Düzenleme Mekanizması için gömülü emisyon hesabı.", href: "/hizmetler/skdm-cbam-danismanligi", ikon: "karbon" },
         { baslik: "TSRS Raporlama Danışmanlığı", aciklama: "TSRS 1 ve TSRS 2 sürdürülebilirlik raporu ve güvence denetimine hazırlık.", href: "/hizmetler/tsrs-surdurulebilirlik-raporlama-danismanligi", ikon: "analiz" },
         { baslik: "AS9100 Danışmanlığı", aciklama: "Havacılık, uzay ve savunma kalite yönetim sistemi.", href: "/hizmetler/as9100-danismanligi", ikon: "kalite" },
+        { baslik: "CE Belgesi Danışmanlığı", aciklama: "CE işareti için yönetmelik tespiti, risk değerlendirmesi, teknik dosya ve AB uygunluk beyanı.", href: "/hizmetler/ce-belgesi-danismanligi", ikon: "uyum" },
       ],
     },
     sss: [
@@ -1571,6 +1572,96 @@ export const hizmetler: Hizmet[] = [
         soru: "Danışmanlık AS9100 belgesi alınmasını garanti eder mi?",
         cevap:
           "Hayır. Belgelendirme kararını, denetimi yapan ve IAQG şeması kapsamında tanınan bağımsız belgelendirme kuruluşu verir. Danışmanlığın sağladığı güvence, sistemin AS9100 şartlarına uygun kurulması ve denetime hazır hale gelmesidir.",
+      },
+    ],
+  },
+  {
+    slug: "ce-belgesi-danismanligi",
+    kod: "CE İşareti",
+    kategori: "Danışmanlık",
+    baslik: "CE Belgesi Danışmanlığı",
+    seoTitle: "CE Belgesi Danışmanlığı: CE İşareti, Teknik Dosya ve Risk Değerlendirmesi",
+    seoAciklama: "CE belgesi nedir, hangi ürünler için zorunlu? Yönetmelik tespiti, risk değerlendirmesi, teknik dosya, AB uygunluk beyanı ve onaylanmış kuruluş süreci.",
+    kisaAciklama: "Ürününüzün hangi yönetmeliğe girdiğini belirlemeniz, risk değerlendirmesini ve teknik dosyasını hazırlamanız, AB uygunluk beyanını düzenleyip CE işaretini doğru şekilde iliştirmeniz için uzman danışmanlık.",
+    ikon: "uyum",
+    guncellenme: "2026-12-23",
+    alternatifAdlar: ["CE danışmanlığı", "CE işareti danışmanlığı", "CE teknik dosya hazırlama", "CE belgelendirme danışmanlığı"],
+    hedefKitle: ["Makine ve ekipman üreticileri", "Elektrikli ve elektronik ürün üreticileri", "Ürünlerini AB'ye ihraç eden firmalar", "CE işaretli ürün ithal eden firmalar"],
+    giris: "CE belgesi danışmanlığı, bir ürünün tabi olduğu teknik mevzuatın belirlenmesi, risk değerlendirmesinin ve teknik dosyasının hazırlanması, AB uygunluk beyanının düzenlenmesi ve CE işaretinin kurallara uygun iliştirilmesi için üreticiye verilen uzman desteğidir. CE işareti, ürünün ilgili mevzuatın güvenlik, sağlık ve çevre şartlarını karşıladığını gösterir; ürünü piyasaya arz eden üretici bu uygunluğun sorumluluğunu üstlenir.\n\nPiyasada \"CE belgesi\" denilen şey çoğu zaman tek bir belge değildir. Uygunluğun temelini teknik dosya ve üreticinin imzaladığı AB uygunluk beyanı oluşturur. Bazı ürün gruplarında bunlara, ilgili mevzuat kapsamında yetkilendirilmiş bir onaylanmış kuruluşun değerlendirmesi ve düzenlediği belge de eklenir. Bu nedenle ilk adım, ürünün hangi yönetmeliğe girdiğini ve hangi uygunluk değerlendirme yolunun geçerli olduğunu doğru belirlemektir.\n\nMakine üreticileri için önemli bir değişiklik var: 16 Ekim 2026'da Resmî Gazete'de yayımlanan [Makine Emniyeti Yönetmeliği (2023/1230/AB)](https://www.resmigazete.gov.tr/eskiler/2026/10/20261016-12.htm), 20 Ocak 2027'de 2006/42/AT sayılı eski yönetmeliğin yerini alıyor. Bu tarihten önce eski yönetmeliğe uygun olarak piyasaya arz edilmiş makineler piyasada bulundurulmaya devam edebilir; sonrasında arz edilecek makinelerin teknik dosyası ve uygunluk beyanı yeni yönetmeliğe göre hazırlanmalıdır.\n\nDVN Cert çalışmalarında ürün ve kullanım amacı incelenir, geçerli yönetmelikler ile uyumlaştırılmış standartlar belirlenir, risk değerlendirmesi yapılır, gerekli testler planlanır ve teknik dosya oluşturulur. Onaylanmış kuruluş gereken ürünlerde başvuru dosyası hazırlanır ve değerlendirme sürecinde üreticiye destek verilir. Seri üretimde uygunluğun korunması için çalışma [ISO 9001 kalite yönetim sistemi](/hizmetler/iso-9001-danismanligi), tıbbi cihazlarda ise [ISO 13485](/hizmetler/iso-13485-danismanligi) ile birlikte yürütülebilir.",
+    faydalar: [
+      "Ürünün tabi olduğu yönetmeliklerin ve standartların baştan doğru belirlenmesi",
+      "Piyasa gözetimi ve denetiminde sunulabilecek eksiksiz bir teknik dosya",
+      "Tasarım aşamasında görülen riskler sayesinde sonradan yapılacak değişikliklerin azalması",
+      "Gereksiz test ve onaylanmış kuruluş başvurularından kaçınma",
+      "Makinelerde 20 Ocak 2027'de uygulanmaya başlayacak yeni yönetmeliğe hazırlık",
+      "AB'li alıcıların istediği uygunluk beyanı, kılavuz ve etiket bilgilerinin hazır olması",
+    ],
+    surec: [
+      {
+        baslik: "Mevzuat Tespiti",
+        aciklama: "Ürün, kullanım amacı ve hedef pazar incelenir; geçerli yönetmelikler, standartlar ve uygunluk değerlendirme yolu belirlenir.",
+      },
+      {
+        baslik: "Risk Değerlendirmesi ve Testler",
+        aciklama: "Tehlikeler ve alınacak önlemler belirlenir; gerekli testler planlanır, sonuçlar değerlendirilir.",
+      },
+      {
+        baslik: "Teknik Dosya",
+        aciklama: "Çizimler, hesaplar, test raporları, risk değerlendirmesi, kullanım kılavuzu ve etiket bilgileri tek dosyada toplanır.",
+      },
+      {
+        baslik: "Uygunluk Beyanı ve CE İşareti",
+        aciklama: "Gerekiyorsa onaylanmış kuruluş süreci tamamlanır; AB uygunluk beyanı düzenlenir ve CE işareti ürüne iliştirilir.",
+      },
+    ],
+    karsilastirma: {
+      baslik: "Hangi ürünlerde CE işareti gerekir, onaylanmış kuruluş ne zaman devreye girer?",
+      aciklama: "Tablo sık karşılaşılan ürün gruplarını özetler. Bir ürün aynı anda birden fazla yönetmeliğe girebilir; kesin yol, ürünün özelliklerine göre belirlenir.",
+      sutunlar: ["Ürün grubu", "İlgili AB mevzuatı", "Onaylanmış kuruluş gerekir mi?"],
+      satirlar: [
+        ["Makineler", "2006/42/AT; 20 Ocak 2027'den itibaren 2023/1230/AB", "Makinelerin çoğunda hayır; yönetmelik ekinde sayılan yüksek riskli gruplarda gerekebilir"],
+        ["Alçak gerilimli elektrikli ürünler", "2014/35/AB", "Hayır, üretici kendi değerlendirmesini yapar"],
+        ["Elektromanyetik uyumluluk (EMC)", "2014/30/AB", "Zorunlu değildir, üretici isterse başvurabilir"],
+        ["Telsiz ve kablosuz ürünler", "2014/53/AB", "İlgili uyumlaştırılmış standartlar tam uygulanmadığında gerekebilir"],
+        ["Kişisel koruyucu donanımlar", "(AB) 2016/425", "Kategori I için hayır, Kategori II ve III için evet"],
+        ["Basınçlı ekipmanlar", "2014/68/AB", "Kategori I için hayır, Kategori II, III ve IV için evet"],
+        ["Gaz yakan cihazlar", "(AB) 2016/426", "Evet"],
+        ["Tıbbi cihazlar", "(AB) 2017/745", "Sınıf I cihazların çoğu dışında evet"],
+        ["Oyuncaklar", "2009/48/AT", "Uyumlaştırılmış standartlar tam uygulanmadığında evet"],
+      ],
+    },
+    sss: [
+      {
+        soru: "CE belgesi nedir?",
+        cevap: "CE belgesi, ürünün ilgili teknik mevzuata uygunluğunu gösteren belgeler için kullanılan yaygın addır. Resmî karşılığı, üreticinin düzenlediği AB uygunluk beyanıdır ve bu beyan teknik dosyaya dayanır. Mevzuatın üçüncü taraf değerlendirmesi istediği ürünlerde, onaylanmış kuruluşun düzenlediği belge de gerekir.",
+      },
+      {
+        soru: "CE işareti hangi ürünler için zorunludur?",
+        cevap: "CE işareti, yalnızca CE işaretlemesi öngören bir teknik mevzuatın kapsamındaki ürünler için zorunludur. Makineler, elektrikli ve elektronik ürünler, kişisel koruyucu donanımlar, basınçlı ekipmanlar, gaz yakan cihazlar, tıbbi cihazlar, oyuncaklar ve piller başlıca örneklerdir. Kapsam dışındaki bir ürüne CE işareti konulması yasaktır.",
+      },
+      {
+        soru: "CE teknik dosyasında neler bulunur?",
+        cevap: "Teknik dosyada genel olarak ürün tanımı, tasarım ve imalat çizimleri, risk değerlendirmesi, uygulanan standartların listesi, hesaplar ve test raporları, kullanım kılavuzu, etiket bilgileri ve AB uygunluk beyanı bulunur. Ayrıntılı içerik, ürünün tabi olduğu yönetmelikte belirlenir.",
+      },
+      {
+        soru: "Üretici CE işaretini kendisi koyabilir mi?",
+        cevap: "Evet. Mevzuatın onaylanmış kuruluş zorunluluğu getirmediği ürünlerde üretici uygunluk değerlendirmesini kendisi yapar, teknik dosyayı hazırlar, AB uygunluk beyanını imzalar ve CE işaretini iliştirir. Onaylanmış kuruluş gereken ürünlerde işaret, değerlendirme olumlu tamamlandıktan sonra konulur.",
+      },
+      {
+        soru: "CE belgesinin geçerlilik süresi var mı?",
+        cevap: "AB uygunluk beyanının genel bir bitiş tarihi yoktur; ürün, mevzuat veya uygulanan standartlar değiştiğinde güncellenmesi gerekir. Onaylanmış kuruluşların düzenlediği belgelerde ise süre belirtilebilir. Teknik dosya ve uygunluk beyanı, ilgili yönetmelik farklı bir süre öngörmüyorsa ürünün piyasaya arzından itibaren on yıl saklanır.",
+      },
+      {
+        soru: "Makineler için yeni yönetmelik ne zaman uygulanacak?",
+        cevap: "Makine Emniyeti Yönetmeliği (2023/1230/AB) 16 Ekim 2026'da yayımlandı ve temel hükümleri 20 Ocak 2027'de yürürlüğe girecek. Bu tarihten önce eski yönetmeliğe uygun olarak piyasaya arz edilmiş ürünler piyasada bulundurulmaya devam edebilir. Bu tarihten sonra arz edilecek makinelerin yeni yönetmeliğe uygun olması gerekir.",
+      },
+      {
+        soru: "CE işareti ürüne nasıl konulur?",
+        cevap: "CE işareti ürüne görünür, okunaklı ve silinmez biçimde, ürün piyasaya arz edilmeden önce konulur. İlgili mevzuatta farklı bir hüküm yoksa yüksekliği en az 5 mm olmalıdır. Mevzuat gerektiriyorsa onaylanmış kuruluşun kimlik numarası da işaretin yanında yer alır.",
+      },
+      {
+        soru: "CE belgesi danışmanlığının maliyeti ve süresi neye bağlıdır?",
+        cevap: "Maliyet ve süre; ürünün tabi olduğu yönetmelik sayısına, risk düzeyine, gereken testlere, mevcut teknik dokümanların durumuna ve onaylanmış kuruluş gerekip gerekmediğine bağlıdır. Ürün bilgileri incelendikten sonra kapsam ve iş planı netleştirilir.",
       },
     ],
   },
