@@ -438,7 +438,7 @@ const sayfalar: Sayfa[] = [
     alternatifAdlar: ["ISO 37001 belgelendirme", "ISO 37001 sertifikası", "Rüşvetle mücadele belgesi", "Yolsuzlukla mücadele belgesi"],
     hedefKitle: ["Kamu ihalelerine katılan firmalar", "İnşaat, enerji ve savunma şirketleri", "Aracı ve bayi ağıyla çalışan kuruluşlar", "Uluslararası şirketlerin tedarikçileri"],
     giris:
-      "ISO 37001 belgesi, bir kuruluşun rüşvet riskini değerlendirdiğini ve önleyici kontrolleri uyguladığını gösterir. Güncel sürüm ISO 37001:2025'tir. 2016 sürümüne göre düzenlenen belgeler en geç 28 Şubat 2027'ye kadar geçerlidir; bu tarihten önce geçişin tamamlanması gerekir.\n\n" +
+      "ISO 37001 belgesi, bir kuruluşun rüşvet riskini değerlendirdiğini ve önleyici kontrolleri uyguladığını gösterir. Güncel sürüm ISO 37001:2025'tir. 2016 sürümüne göre düzenlenen belgeler en geç 28 Şubat 2027'ye kadar geçerlidir; bu tarihten önce geçişin tamamlanması gerekir. Takvim ve yapılacaklar için [ISO 37001:2025 geçiş duyurumuza](/duyurular/iso-37001-2025-gecis-son-tarih) bakabilirsiniz.\n\n" +
       "Denetimde rüşvet riski değerlendirmesi, üst yönetimin tutumu, rüşvetle mücadele fonksiyonunun bağımsızlığı, iş ortaklarına yönelik durum tespiti, hediye ve ağırlama kuralları, mali kontroller ve ihbar kanalı incelenir.\n\n" +
       "Belge, kuruluşta hiçbir zaman rüşvet yaşanmayacağı anlamına gelmez; riske uygun önlemlerin alındığını gösterir. Tüm yasal ve etik yükümlülükler için [ISO 37301](/hizmetler/iso-37301) ile birlikte uygulanabilir. Hazırlık için [ISO 37001 danışmanlığı](/hizmetler/iso-37001-danismanligi) sayfamıza bakabilirsiniz.",
     faydalar: [

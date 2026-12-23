@@ -32,6 +32,8 @@ export type Duyuru = {
  * meta açıklamada bu kısa metin kullanılır.
  */
 export const duyuruSeoAciklamalari: Record<string, string> = {
+  "iso-37001-2025-gecis-son-tarih":
+    "ISO 37001:2016 belgeleri 28 Şubat 2027'den sonra geçerli değil. ISO 37001:2025 geçiş takvimi, değişiklikler ve belgeli kuruluşların atması gereken adımlar.",
   "iso-9001-2026-gecis-sureci":
     "ISO 9001:2026 geçişi için son tarih 30 Eylül 2029. Geçiş takvimi, değişen maddeler ve belgeli kuruluşların atması gereken adımlar.",
   "iso-14001-2026-gecis-takvimi":
@@ -43,6 +45,32 @@ export const duyuruSeoAciklamalari: Record<string, string> = {
 };
 
 export const duyurular: Duyuru[] = [
+  {
+    slug: "iso-37001-2025-gecis-son-tarih",
+    baslik: "ISO 37001:2025 Geçişi İçin Son Tarih 28 Şubat 2027",
+    tarih: "2026-12-23",
+    kategori: "Standart Güncellemesi",
+    ozet:
+      "ISO 37001:2016'ya göre verilen akredite belgeler 28 Şubat 2027'den sonra geçerli değildir. Belgeli kuruluşların ISO 37001:2025 geçiş tetkikini bu tarihten önce tamamlaması gerekiyor.",
+    icerik:
+      "ISO 37001:2016'ya göre verilen akredite rüşvetle mücadele yönetim sistemi belgeleri 28 Şubat 2027'den sonra geçerli değildir. Bu belgeye sahip kuruluşların ISO 37001:2025'e geçişi bu tarihten önce tamamlaması gerekiyor. Tarih, International Accreditation Forum (IAF) tarafından yayımlanan ve akredite belgelendirme için bağlayıcı olan IAF MD 30:2025 dokümanına dayanır.\n\n" +
+      "## ISO 37001:2025 geçiş takvimi nasıl?\n\n" +
+      "| Tarih | Ne oluyor? |\n|---|---|\n| Şubat 2025 | ISO 37001:2025 yayımlandı, iki yıllık geçiş süreci başladı |\n| 31 Ağustos 2026 | İlk belgelendirme ve yeniden belgelendirme tetkiklerinin yalnızca ISO 37001:2025'e göre yapılmasına başlanması için son tarih |\n| 28 Şubat 2027 | Geçiş süresinin sonu; ISO 37001:2016'ya göre verilen akredite belgeler bu tarihten sonra geçerli değildir |\n\n" +
+      "## Belgemin üzerinde daha ileri bir tarih yazıyorsa ne olur?\n\n" +
+      "Belgenin üzerinde 28 Şubat 2027'den sonraki bir bitiş tarihi yazsa bile, 2016 sürümüne göre verilen akredite belge bu tarihten sonra geçerli sayılmaz. Belgenizde ISO 37001:2016 ifadesi yer alıyorsa geçişin tamamlanıp tamamlanmadığını kontrol etmeniz gerekir. Belgenizde ISO 37001:2025 yazıyorsa geçiş için ek bir işlem gerekmez.\n\n" +
+      "## ISO 37001:2025 ile neler değişti?\n\n" +
+      "IAF dokümanında öne çıkan değişiklikler şunlardır:\n\n" +
+      "- İklim değişikliğine ve uyum kültürünün önemine ilişkin alt maddeler eklendi\n- Çıkar çatışması konusu ele alındı\n- Rüşvetle mücadele fonksiyonu kavramı netleştirildi\n- İfadeler, uygun olan yerlerde diğer standartlarla uyumlu hâle getirildi\n- Yönetim sistemi standartlarının güncel ortak yapısına geçildi\n\n" +
+      "## Geçiş tetkiki nasıl yapılır?\n\n" +
+      "Geçiş tetkiki; gözetim tetkiki veya yeniden belgelendirme tetkikiyle birlikte ya da ayrı bir tetkik olarak yapılabilir. Tetkik hedeflerinin karşılanması sağlanıyorsa uzaktan yapılması da mümkündür. Tetkikte iki sürüm arasındaki tüm değişiklikler ve yönetim sisteminde gereken güncellemeler incelenir. Ek süre gerekip gerekmediği, sistemdeki değişikliğe ve tetkikin türüne göre belirlenir.\n\n" +
+      "## Gözetim tetkiki 28 Şubat 2027'den sonra olan kuruluşlar ne yapmalı?\n\n" +
+      "Bir sonraki gözetim tetkiki 28 Şubat 2027'den sonraya planlanmışsa o tetkik beklenmemelidir. Geçişin, tetkikin öne alınmasıyla veya ayrı bir geçiş tetkikiyle son tarihten önce tamamlanması gerekir. Bunun için belgeyi düzenleyen kuruluşla görüşülmelidir.\n\n" +
+      "## Belgeli kuruluşlar şimdi ne yapmalı?\n\n" +
+      "1. Belgenizin hangi sürüme göre düzenlendiğini kontrol edin.\n2. Belge 2016 sürümüne göre düzenlenmişse geçiş tetkiki için belgelendirme kuruluşunuzdan tarih alın.\n3. Mevcut sistemi ISO 37001:2025 ile karşılaştıran bir fark analizi yapın.\n4. Çıkar çatışması, uyum kültürü ve rüşvetle mücadele fonksiyonuna ilişkin dokümanlarınızı gözden geçirin.\n5. İç tetkiki ve yönetimin gözden geçirmesini yeni sürümü kapsayacak şekilde tamamlayın.\n6. Tetkikte çıkabilecek uygunsuzlukların kapatılması ve belgelendirme kararı için son tarihten önce yeterli süre bırakın.\n\n" +
+      "Fark analizi ve sistem güncellemesi için [ISO 37001 danışmanlığı](/hizmetler/iso-37001-danismanligi) sayfamızı, standardın kapsamı için [ISO 37001 belgelendirme](/hizmetler/iso-37001) sayfamızı, ekip yetkinliği için [ISO 37001 rüşvetle mücadele eğitimini](/egitimler/iso-37001-rusvetle-mucadele-egitimi) inceleyebilir, sorularınız için [bizimle iletişime geçebilirsiniz](/iletisim).\n\n" +
+      "Kaynak: [IAF MD 30:2025, ISO 37001:2025 geçiş şartları](https://iaf.nu/iaf_system/uploads/documents/IAF_MD_30_Transition_Requirements_for_ISO_37001_2025_Issue_1.pdf)",
+    ilgiliHizmetler: ["iso-37001-danismanligi", "iso-37001"],
+  },
   {
     slug: "iso-9001-2026-gecis-sureci",
     baslik: "ISO 9001:2026 Yayımlandı: Geçiş İçin Son Tarih 30 Eylül 2029",
