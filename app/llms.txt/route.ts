@@ -48,6 +48,12 @@ export async function GET() {
       .filter((h) => h.kategori === "Ürün Belgelendirme")
       .map((h) => satir(h.baslik, `/hizmetler/${h.slug}`, h.kisaAciklama)),
     "",
+    "## Uluslararası belgeler: gıda, tekstil, sosyal uygunluk, orman ürünleri",
+    "",
+    ...hizmetler
+      .filter((h) => h.kategori === "Uluslararası Belgeler")
+      .map((h) => satir(h.baslik, `/hizmetler/${h.slug}`, h.kisaAciklama)),
+    "",
     "## Belgelendirme hizmetleri",
     "",
     ...hizmetler

@@ -65,7 +65,6 @@ const hizmetlerMenu: {
     ],
   },
   {
-    // UKCA ve EAC sayfaları eklenince bu grubun altına yazılır.
     baslik: "Ürün Belgelendirme",
     href: "/hizmetler/ce-belgesi-danismanligi",
     ikon: "uyum",
@@ -86,6 +85,26 @@ const hizmetlerMenu: {
       { baslik: "Yapı Malzemeleri (CPR)", href: "/hizmetler/yapi-malzemeleri-ce-belgesi" },
       { baslik: "UKCA (Birleşik Krallık)", href: "/hizmetler/ukca-isareti-danismanligi" },
       { baslik: "EAC (Rusya, Kazakistan)", href: "/hizmetler/eac-belgesi-danismanligi" },
+    ],
+  },
+  {
+    // lib/hizmetler-uluslararasi.ts ile aynı sıra
+    baslik: "Uluslararası Belgeler",
+    href: "/hizmetler/uluslararasi-belgeler",
+    ikon: "kalite",
+    alt: [
+      { baslik: "BRCGS", href: "/hizmetler/brcgs-danismanligi" },
+      { baslik: "IFS Food", href: "/hizmetler/ifs-food-danismanligi" },
+      { baslik: "GLOBALG.A.P.", href: "/hizmetler/globalgap-danismanligi" },
+      { baslik: "Helal Belgesi", href: "/hizmetler/helal-belgesi-danismanligi" },
+      { baslik: "SMETA (Sedex)", href: "/hizmetler/smeta-sedex-danismanligi" },
+      { baslik: "BSCI (amfori)", href: "/hizmetler/bsci-danismanligi" },
+      { baslik: "FSC", href: "/hizmetler/fsc-belgesi-danismanligi" },
+      { baslik: "Tekstil Belgeleri", href: "/hizmetler/tekstil-belgeleri" },
+      { baslik: "GOTS", href: "/hizmetler/gots-danismanligi" },
+      { baslik: "OCS", href: "/hizmetler/ocs-danismanligi" },
+      { baslik: "GRS ve RCS", href: "/hizmetler/grs-rcs-danismanligi" },
+      { baslik: "OEKO-TEX", href: "/hizmetler/oeko-tex-danismanligi" },
     ],
   },
   {
@@ -362,7 +381,7 @@ export default function Header({ ekstraOgeler = [] }: { ekstraOgeler?: EkstraOge
                 </svg>
               </Link>
 
-              {/* Solda Danışmanlık ve konuları (kendi içinde iki sütun), ortada CE mevzuatı ile UKCA/EAC, sağda diğer hizmet grupları; uzun liste ekrandan taşmasın diye. */}
+              {/* Solda Danışmanlık ve konuları (kendi içinde iki sütun), yanında CE mevzuatı ile UKCA/EAC, sonra uluslararası belgeler, sağda diğer hizmet grupları; uzun liste ekrandan taşmasın diye. */}
               <div className="dvn-dd-menu" style={{ position: "absolute", top: "100%", right: -350, paddingTop: 14, zIndex: 200 }}>
                 <div
                   className="dvn-dd-iki-sutun"
@@ -370,15 +389,15 @@ export default function Header({ ekstraOgeler = [] }: { ekstraOgeler?: EkstraOge
                     background: "white",
                     borderRadius: 14,
                     padding: 8,
-                    width: "min(1040px, calc(100vw - 64px))",
+                    width: "min(1190px, calc(100vw - 80px))",
                     display: "grid",
-                    gridTemplateColumns: "1.6fr 1.6fr 1fr",
+                    gridTemplateColumns: "1.6fr 1.5fr 1fr 1.1fr",
                     gap: 4,
                     boxShadow: "0 16px 40px rgba(2,35,152,0.16)",
                     border: "0.5px solid var(--dvn-gri-300)",
                   }}
                 >
-                  {[hizmetlerMenu.slice(0, 1), hizmetlerMenu.slice(1, 2), hizmetlerMenu.slice(2)].map((sutun, si) => (
+                  {[hizmetlerMenu.slice(0, 1), hizmetlerMenu.slice(1, 2), hizmetlerMenu.slice(2, 3), hizmetlerMenu.slice(3)].map((sutun, si) => (
                     <div key={si} className={si < 2 ? "dvn-dd-sutun-genis" : undefined}>
                       {sutun.map((item) => (
                         <div key={item.href}>
@@ -848,7 +867,7 @@ export default function Header({ ekstraOgeler = [] }: { ekstraOgeler?: EkstraOge
         .dvn-dd-altgrup {
           display: flex;
           flex-direction: column;
-          margin: 2px 0 6px 46px;
+          margin: 2px 0 6px 28px;
           padding-left: 12px;
           border-left: 1.5px solid var(--dvn-gri-300);
         }

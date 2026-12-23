@@ -6,6 +6,7 @@
  */
 
 import { ceHizmetleri, ceKartlari } from "./hizmetler-ce";
+import { uluslararasiHizmetler } from "./hizmetler-uluslararasi";
 
 export type SurecAdimi = { baslik: string; aciklama: string };
 
@@ -13,7 +14,7 @@ export type Hizmet = {
   slug: string;
   /** Standart kodu, ör. "ISO 9001:2026" (varsa) */
   kod?: string;
-  /** Gruplama için: "Danışmanlık" | "Ürün Belgelendirme" | "Sistem Belgelendirme" | "İkinci Taraf Denetim" | "Denetim" */
+  /** Gruplama için: "Danışmanlık" | "Ürün Belgelendirme" | "Uluslararası Belgeler" | "Sistem Belgelendirme" | "İkinci Taraf Denetim" | "Denetim" */
   kategori: string;
   baslik: string;
   /** Kart ve meta açıklaması için kısa metin */
@@ -155,6 +156,8 @@ export const hizmetler: Hizmet[] = [
         { baslik: "TSRS Raporlama Danışmanlığı", aciklama: "TSRS 1 ve TSRS 2 sürdürülebilirlik raporu ve güvence denetimine hazırlık.", href: "/hizmetler/tsrs-surdurulebilirlik-raporlama-danismanligi", ikon: "analiz" },
         { baslik: "AS9100 Danışmanlığı", aciklama: "Havacılık, uzay ve savunma kalite yönetim sistemi.", href: "/hizmetler/as9100-danismanligi", ikon: "kalite" },
         { baslik: "CE Belgesi Danışmanlığı", aciklama: "CE işareti için yönetmelik tespiti, risk değerlendirmesi, teknik dosya ve AB uygunluk beyanı.", href: "/hizmetler/ce-belgesi-danismanligi", ikon: "uyum" },
+        { baslik: "Uluslararası Belgeler", aciklama: "BRCGS, IFS, GLOBALG.A.P., helal, SMETA, BSCI ve FSC denetimlerine hazırlık.", href: "/hizmetler/uluslararasi-belgeler", ikon: "uyum" },
+        { baslik: "Tekstil Belgeleri", aciklama: "GOTS, OCS, GRS, RCS ve OEKO-TEX belgelerinin seçimi ve hazırlığı.", href: "/hizmetler/tekstil-belgeleri", ikon: "kalite" },
       ],
     },
     sss: [
@@ -1679,6 +1682,8 @@ export const hizmetler: Hizmet[] = [
   },
   // CE direktif ve yönetmelik sayfaları (lib/hizmetler-ce.ts)
   ...ceHizmetleri,
+  // Gıda, tekstil, sosyal uygunluk ve orman ürünleri programları (lib/hizmetler-uluslararasi.ts)
+  ...uluslararasiHizmetler,
   {
     slug: "sistem-belgelendirme",
     kategori: "Sistem Belgelendirme",

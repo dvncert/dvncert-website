@@ -83,7 +83,7 @@ export function organizationSchema() {
     hasOfferCatalog: {
       "@type": "OfferCatalog",
       name: "Danışmanlık ve Denetim Hizmetleri",
-      itemListElement: [...hizmetlerKategoriye("Danışmanlık"), ...hizmetlerKategoriye("Ürün Belgelendirme"), ...hizmetlerKategoriye("Denetim")].map((h) => ({
+      itemListElement: [...hizmetlerKategoriye("Danışmanlık"), ...hizmetlerKategoriye("Ürün Belgelendirme"), ...hizmetlerKategoriye("Uluslararası Belgeler"), ...hizmetlerKategoriye("Denetim")].map((h) => ({
         "@type": "Offer",
         itemOffered: {
           "@type": "Service",

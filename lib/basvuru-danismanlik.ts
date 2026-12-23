@@ -43,6 +43,21 @@ export const DANISMANLIK_GRUPLARI: { baslik: string; konular: readonly (readonly
     ["EAC belgesi", "Avrasya Ekonomik Birliği pazarı için uygunluk"],
     ["Ürün uygunluk planlaması", "Standartlar, testler ve teknik gereklilikler"],
   ] },
+  { baslik: "Gıda ve Sosyal Uygunluk Belgeleri", konular: [
+    ["BRCGS", "Gıda üretiminde ürün güvenliği"],
+    ["IFS Food", "Gıda üretiminde ürün ve proses değerlendirmesi"],
+    ["GLOBALG.A.P.", "Tarımsal üretim ve üretici grupları"],
+    ["Helal belgesi", "Helal üretim şartları ve denetime hazırlık"],
+    ["SMETA (Sedex)", "Sosyal uygunluk denetimi"],
+    ["amfori BSCI", "Sosyal uygunluk denetimi"],
+    ["FSC gözetim zinciri", "Kâğıt, ambalaj, mobilya ve ahşap ürünler"],
+  ] },
+  { baslik: "Tekstil Belgeleri", konular: [
+    ["GOTS", "Organik tekstil üretimi"],
+    ["OCS", "Organik içerik doğrulaması"],
+    ["GRS ve RCS", "Geri dönüştürülmüş içerik"],
+    ["OEKO-TEX", "Zararlı madde testi ve üretim tesisi"],
+  ] },
   { baslik: "Sürdürülebilirlik ve Enerji", konular: [
     ["Kurumsal karbon ayak izi", "ISO 14064-1 sera gazı envanteri"],
     ["Ürün karbon ayak izi", "ISO 14067 ürün bazlı hesaplama"],

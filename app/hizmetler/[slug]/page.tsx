@@ -99,7 +99,7 @@ export default async function HizmetDetaySayfasi({ params }: Params) {
         adimlar={hizmet.surec}
         baglantilar={altStandartlar.map((s) => ({ baslik: s.baslik, href: `/hizmetler/${s.slug}` }))}
         platformOzellikleri={hizmet.platform?.ozellikler.map((o) => o.baslik)}
-        kartBaslik={hizmet.kategori === "Sistem Belgelendirme" ? "Belgelendirme akışı" : hizmet.kategori === "Danışmanlık" ? "Danışmanlık akışı" : hizmet.kategori === "Ürün Belgelendirme" ? "Uygunluk süreci akışı" : "Denetim akışı"}
+        kartBaslik={hizmet.kategori === "Sistem Belgelendirme" ? "Belgelendirme akışı" : hizmet.kategori === "Danışmanlık" ? "Danışmanlık akışı" : hizmet.kategori === "Ürün Belgelendirme" ? "Uygunluk süreci akışı" : hizmet.kategori === "Uluslararası Belgeler" ? "Hazırlık süreci akışı" : "Denetim akışı"}
       />
 
       {/* Giriş */}
@@ -526,7 +526,7 @@ export default async function HizmetDetaySayfasi({ params }: Params) {
           </div>
           <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
             <Link
-              href={["Danışmanlık", "Ürün Belgelendirme"].includes(hizmet.kategori) ? "/basvuru?tur=danismanlik" : ["ikinci-taraf-denetim", "tedarikci-denetimi", "sube-denetimi", "bayi-denetimi"].includes(slug) ? "/basvuru?tur=denetim" : "/basvuru"}
+              href={["Danışmanlık", "Ürün Belgelendirme", "Uluslararası Belgeler"].includes(hizmet.kategori) ? "/basvuru?tur=danismanlik" : ["ikinci-taraf-denetim", "tedarikci-denetimi", "sube-denetimi", "bayi-denetimi"].includes(slug) ? "/basvuru?tur=denetim" : "/basvuru"}
               style={{
                 background: "var(--dvn-gradient-turuncu)",
                 color: "white",

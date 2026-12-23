@@ -69,6 +69,8 @@ export default function Footer() {
               <Link href="/hizmetler/danismanlik" style={{ fontSize: 12, color: "#94a3b8" }}>Danışmanlık</Link>
               <Link href="/hizmetler/iso-9001-danismanligi" style={{ fontSize: 12, color: "#94a3b8" }}>ISO 9001 Danışmanlığı</Link>
               <Link href="/hizmetler/ce-belgesi-danismanligi" style={{ fontSize: 12, color: "#94a3b8" }}>CE Belgesi Danışmanlığı</Link>
+              <Link href="/hizmetler/uluslararasi-belgeler" style={{ fontSize: 12, color: "#94a3b8" }}>Uluslararası Belgeler</Link>
+              <Link href="/hizmetler/tekstil-belgeleri" style={{ fontSize: 12, color: "#94a3b8" }}>Tekstil Belgeleri</Link>
               <Link href="/hizmetler/iso-9001" style={{ fontSize: 12, color: "#94a3b8" }}>ISO 9001</Link>
               <Link href="/hizmetler/iso-14001" style={{ fontSize: 12, color: "#94a3b8" }}>ISO 14001</Link>
               <Link href="/hizmetler/iso-45001" style={{ fontSize: 12, color: "#94a3b8" }}>ISO 45001</Link>
