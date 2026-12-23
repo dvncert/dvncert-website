@@ -1,7 +1,8 @@
+import Image from "next/image";
 import Link from "next/link";
 import { siteConfig } from "@/lib/site-config";
 
-const kapsamStandartlari = ["ISO 9001:2026", "ISO 14001:2026", "ISO 45001:2018", "ISO 50001:2018"];
+const kapsamStandartlari = ["ISO 9001", "ISO 14001", "ISO 45001", "ISO 50001", "ISO 27001", "ISO 22000"];
 
 const guclerimiz = [
   "Denetim deneyimine dayanan danışmanlık",
@@ -68,10 +69,6 @@ export default function Hakkimizda() {
               </div>
             ))}
           </div>
-          <p style={{ fontSize: 13, color: "var(--dvn-gri-500)", lineHeight: 1.6, margin: "0 0 24px" }}>
-            {siteConfig.rakamlarCumle}
-          </p>
-
           <ul style={{ listStyle: "none", margin: "0 0 28px", padding: 0, display: "grid", gap: 12 }}>
             {guclerimiz.map((g, i) => (
               <li key={i} style={{ display: "flex", alignItems: "flex-start", gap: 10 }}>
@@ -111,73 +108,21 @@ export default function Hakkimizda() {
           </Link>
         </div>
 
-        {/* Sağ kolon: belgelendirme kapsamı kartı */}
-        <div className="dvn-hakkimizda-kart">
-          <div className="dvn-grid-desen" aria-hidden style={{ opacity: 0.5 }} />
-          <span className="dvn-glow-orb dvn-glow-orb--altin dvn-hakkimizda-orb" aria-hidden />
-
-          <div style={{ position: "relative", zIndex: 1 }}>
-            <p
-              style={{
-                fontSize: 11,
-                color: "var(--dvn-altin-acik)",
-                fontWeight: 500,
-                letterSpacing: "1.5px",
-                margin: "0 0 6px",
-              }}
-            >
-              HİZMET KAPSAMI
-            </p>
-            <h3 style={{ color: "white", fontSize: 19, fontWeight: 500, margin: "0 0 4px", lineHeight: 1.3 }}>
-              Hizmet verdiğimiz yönetim sistemi standartları
-            </h3>
-            <p style={{ fontSize: 12.5, color: "#9aa5b1", margin: "0 0 22px", lineHeight: 1.6 }}>
-              DVN Cert; ISO 9001, ISO 14001, ISO 45001 ve ISO 50001 yönetim sistemlerinde danışmanlık ve belgelendirme,
-              tedarikçi, şube ve bayi denetimi ile eğitim hizmetlerini açık kriterler ve izlenebilir kayıtlarla yürütür.
-            </p>
-
-            <div style={{ display: "grid", gap: 10 }}>
-              {kapsamStandartlari.map((standart, i) => (
-                <div
-                  key={i}
-                  data-standart
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 12,
-                    background: "rgba(255,255,255,0.06)",
-                    border: "0.5px solid rgba(255,255,255,0.12)",
-                    borderRadius: 10,
-                    padding: "12px 14px",
-                  }}
-                >
-                  <span
-                    style={{
-                      flexShrink: 0,
-                      width: 32,
-                      height: 32,
-                      borderRadius: 8,
-                      background: "var(--dvn-gradient-altin)",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                    }}
-                  >
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-                      <path
-                        d="M12 2l8 4v6c0 5.5-3.5 10-8 12-4.5-2-8-6.5-8-12V6l8-4z"
-                        stroke="white"
-                        strokeWidth="1.8"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                      <path d="M9 12l2 2 4-4" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </span>
-                  <span style={{ fontSize: 13.5, fontWeight: 500, color: "white" }}>{standart}</span>
-                </div>
+        {/* Sağ kolon: fotoğraf + standart rozetleri */}
+        <div className="dvn-hakkimizda-foto">
+          <Image
+            src="/gorseller/ana-sayfa/kurumsal-saha.webp"
+            alt="Üretim hatlarının bulunduğu fabrika sahası"
+            fill
+            sizes="(max-width: 900px) 100vw, 560px"
+          />
+          <div className="dvn-hakkimizda-foto-metin">
+            <h3>Hizmet verdiğimiz başlıca standartlar</h3>
+            <ul>
+              {kapsamStandartlari.map((standart) => (
+                <li key={standart}>{standart}</li>
               ))}
-            </div>
+            </ul>
           </div>
         </div>
       </div>
@@ -187,7 +132,7 @@ export default function Hakkimizda() {
           display: grid;
           grid-template-columns: repeat(4, 1fr);
           gap: 10px;
-          margin: 0 0 10px;
+          margin: 0 0 24px;
         }
         .dvn-rakamlar div {
           border: 1px solid var(--dvn-gri-300);
@@ -211,38 +156,40 @@ export default function Hakkimizda() {
         @media (max-width: 560px) {
           .dvn-rakamlar { grid-template-columns: repeat(2, 1fr); }
         }
-        .dvn-hakkimizda-kart {
+        .dvn-hakkimizda-foto {
           position: relative;
           overflow: hidden;
-          background: var(--dvn-gradient-lacivert);
+          align-self: stretch;
+          min-height: 460px;
           border-radius: 18px;
-          padding: 34px 30px;
+          background: var(--dvn-lacivert);
+          box-shadow: 0 18px 50px rgba(2, 35, 152, 0.2);
+        }
+        .dvn-hakkimizda-foto img { object-fit: cover; }
+        .dvn-hakkimizda-foto::after {
+          content: "";
+          position: absolute;
+          inset: 0;
+          background: linear-gradient(180deg, rgba(1, 15, 67, 0) 25%, rgba(1, 15, 67, 0.78) 62%, rgba(1, 15, 67, 0.94) 100%);
+        }
+        .dvn-hakkimizda-foto-metin { position: absolute; z-index: 1; left: 28px; right: 28px; bottom: 26px; }
+        .dvn-hakkimizda-foto-metin h3 { color: #fff; font-size: 18px; font-weight: 600; margin: 0 0 14px; }
+        .dvn-hakkimizda-foto-metin ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+        .dvn-hakkimizda-foto-metin li {
           color: #fff;
-          box-shadow: 0 18px 50px rgba(2, 35, 152, 0.26), 0 0 0 1px rgba(212, 169, 63, 0.16);
-          animation: dvn-float 9s ease-in-out infinite;
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .dvn-hakkimizda-kart { animation: none; }
-        }
-        .dvn-hakkimizda-orb {
-          top: -120px;
-          right: -90px;
-          width: 280px;
-          height: 280px;
-          opacity: 0.5;
-        }
-        .dvn-hakkimizda-kart [data-standart] {
-          transition: background 0.3s ease, transform 0.3s ease;
-        }
-        .dvn-hakkimizda-kart [data-standart]:hover {
-          background: rgba(255, 255, 255, 0.12) !important;
-          transform: translateX(4px);
+          font-size: 13px;
+          font-weight: 600;
+          padding: 6px 13px;
+          border-radius: 999px;
+          background: rgba(255, 255, 255, 0.16);
+          border: 1px solid rgba(255, 255, 255, 0.34);
         }
         @media (max-width: 900px) {
           .dvn-hakkimizda-grid {
             grid-template-columns: 1fr !important;
             gap: 32px !important;
           }
+          .dvn-hakkimizda-foto { min-height: 340px; }
         }
       `}</style>
     </section>

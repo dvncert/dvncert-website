@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -37,14 +38,18 @@ const hizmetler = [
     aciklama:
       "ISO 9001 başta olmak üzere yönetim sistemlerinin kurulması, sahada uygulanması ve belgelendirme denetimine hazırlanması.",
     maddeler: ["Ön değerlendirme", "Sistem kurulumu", "Denetime hazırlık"],
+    gorsel: "/gorseller/ana-sayfa/danismanlik.webp",
+    alt: "Masa başında yönetim sistemi danışmanlığı görüşmesi",
     link: "/hizmetler/danismanlik",
   },
   {
     ikon: "belge",
     baslik: "Belgelendirme",
     aciklama:
-      "ISO 9001, 14001, 45001 ve 50001 yönetim sistemleri için başvuru, denetim planlama ve belge durumu süreçleri.",
+      "ISO 9001, 14001, 45001 ve 27001 başta olmak üzere yönetim sistemleri için başvuru, denetim planlama ve belge durumu süreçleri.",
     maddeler: ["Kapsam teyidi", "Aşama 1 / Aşama 2", "Belge durumu takibi"],
+    gorsel: "/gorseller/ana-sayfa/belgelendirme.webp",
+    alt: "Sahada kayıtları inceleyen baretli iki çalışan",
     link: "/hizmetler/sistem-belgelendirme",
   },
   {
@@ -53,6 +58,8 @@ const hizmetler = [
     aciklama:
       "Tedarikçi, şube ve bayi ağınızda kurumunuza özel kontrol kriterleriyle bağımsız ikinci taraf denetim.",
     maddeler: ["Tedarikçi riski", "Şube ve bayi uyumu", "Puanlı raporlama"],
+    gorsel: "/gorseller/ana-sayfa/denetim.webp",
+    alt: "Mağazada tablet ile şube denetimi yapan denetçi",
     link: "/hizmetler/ikinci-taraf-denetim",
   },
   {
@@ -61,6 +68,8 @@ const hizmetler = [
     aciklama:
       "Yönetim sistemi, iç denetçi ve uygulama eğitimleriyle ekiplerin standart gerekliliklerini sahada yorumlaması.",
     maddeler: ["İç denetçi", "Uygulama eğitimi", "Kuruma özel içerik"],
+    gorsel: "/gorseller/ana-sayfa/egitim.webp",
+    alt: "Toplantı odasında ekran önünde eğitim veren eğitmen",
     link: "/egitimler",
   },
 ];
@@ -78,15 +87,20 @@ export default function Hizmetler() {
         <div className="dvn-hizmet-grid-yeni">
           {hizmetler.map((h) => (
             <Link key={h.link} href={h.link} className="dvn-hizmet-kart-yeni">
-              <div className="dvn-hizmet-ikon">{ikonlar[h.ikon]}</div>
-              <h3>{h.baslik}</h3>
-              <p>{h.aciklama}</p>
-              <ul>
-                {h.maddeler.map((m) => (
-                  <li key={m}>{m}</li>
-                ))}
-              </ul>
-              <span>Detayları gör</span>
+              <div className="dvn-hizmet-foto">
+                <Image src={h.gorsel} alt={h.alt} fill sizes="(max-width: 700px) 100vw, (max-width: 1180px) 50vw, 310px" />
+              </div>
+              <div className="dvn-hizmet-govde">
+                <div className="dvn-hizmet-ikon">{ikonlar[h.ikon]}</div>
+                <h3>{h.baslik}</h3>
+                <p>{h.aciklama}</p>
+                <ul>
+                  {h.maddeler.map((m) => (
+                    <li key={m}>{m}</li>
+                  ))}
+                </ul>
+                <span className="dvn-hizmet-detay">Detayları gör →</span>
+              </div>
             </Link>
           ))}
         </div>
@@ -110,117 +124,59 @@ export default function Hizmetler() {
           line-height: 1.7;
           margin: 0;
         }
-        .dvn-hizmet-grid-yeni {
-          display: grid;
-          grid-template-columns: repeat(4, 1fr);
-          border: 1px solid var(--dvn-gri-300);
-          border-radius: 14px;
-          overflow: hidden;
-          box-shadow: var(--dvn-shadow-md);
-        }
+        .dvn-hizmet-grid-yeni { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
         .dvn-hizmet-kart-yeni {
-          position: relative;
           display: flex;
           flex-direction: column;
-          min-height: 340px;
-          padding: 32px 28px;
+          overflow: hidden;
           color: inherit;
           background: white;
-          border-right: 1px solid var(--dvn-gri-300);
+          border: 1px solid var(--dvn-gri-300);
+          border-radius: 18px;
+          box-shadow: var(--dvn-shadow-md);
           text-decoration: none;
-          transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+          transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
         }
-        .dvn-hizmet-kart-yeni::after {
-          content: "";
-          position: absolute;
-          inset: 0;
-          background: radial-gradient(120% 80% at 50% 0%, rgba(245, 130, 32, 0.08), transparent 60%);
-          opacity: 0;
-          transition: opacity 0.3s ease;
-          pointer-events: none;
-        }
-        .dvn-hizmet-kart-yeni:last-child { border-right: 0; }
         .dvn-hizmet-kart-yeni:hover {
-          background: white;
           color: inherit;
           transform: translateY(-6px);
-          box-shadow: 0 20px 44px rgba(2, 35, 152, 0.14), 0 0 0 1px rgba(212, 169, 63, 0.2);
-          z-index: 1;
+          border-color: rgba(212, 169, 63, 0.5);
+          box-shadow: 0 20px 44px rgba(2, 35, 152, 0.14);
         }
-        .dvn-hizmet-kart-yeni:hover::after { opacity: 1; }
+        .dvn-hizmet-foto { position: relative; overflow: hidden; aspect-ratio: 16 / 11; background: var(--dvn-gri-200); }
+        .dvn-hizmet-foto img { object-fit: cover; transition: transform 0.6s ease; }
+        .dvn-hizmet-kart-yeni:hover .dvn-hizmet-foto img { transform: scale(1.05); }
+        .dvn-hizmet-govde { position: relative; flex: 1; display: flex; flex-direction: column; padding: 42px 24px 24px; }
         .dvn-hizmet-ikon {
-          position: relative;
-          overflow: hidden;
-          width: 60px;
-          height: 60px;
+          position: absolute;
+          top: -28px;
+          left: 22px;
+          width: 56px;
+          height: 56px;
           display: inline-flex;
           align-items: center;
           justify-content: center;
+          border: 3px solid #fff;
           border-radius: 16px;
           background: var(--dvn-gradient-lacivert);
           color: #fff;
-          margin-bottom: 24px;
-          box-shadow: 0 10px 24px rgba(2, 35, 152, 0.28);
-          transition: transform 0.35s ease, box-shadow 0.35s ease, background 0.35s ease;
         }
-        .dvn-hizmet-ikon::after {
-          content: "";
-          position: absolute;
-          inset: 0;
-          border-radius: 16px;
-          background: radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.35), transparent 60%);
-          pointer-events: none;
-        }
-        .dvn-hizmet-ikon svg {
-          width: 30px;
-          height: 30px;
-        }
-        .dvn-hizmet-kart-yeni:hover .dvn-hizmet-ikon {
-          background: var(--dvn-gradient-turuncu);
-          transform: scale(1.08) rotate(-3deg);
-          box-shadow: 0 14px 30px rgba(245, 130, 32, 0.35);
-        }
-        .dvn-hizmet-kart-yeni h3 {
-          color: var(--dvn-lacivert);
-          font-size: 21px;
-          font-weight: 600;
-          line-height: 1.25;
-          margin: 0 0 12px;
-        }
-        .dvn-hizmet-kart-yeni p {
-          color: var(--dvn-gri-500);
-          font-size: 14px;
-          line-height: 1.7;
-          margin: 0 0 18px;
-        }
-        .dvn-hizmet-kart-yeni ul {
-          list-style: none;
-          padding: 0;
-          margin: auto 0 22px;
-          display: grid;
-          gap: 8px;
-        }
+        .dvn-hizmet-ikon svg { width: 27px; height: 27px; }
+        .dvn-hizmet-kart-yeni:hover .dvn-hizmet-ikon { background: var(--dvn-gradient-turuncu); }
+        .dvn-hizmet-kart-yeni h3 { color: var(--dvn-lacivert); font-size: 20px; font-weight: 600; line-height: 1.25; margin: 0 0 10px; }
+        .dvn-hizmet-kart-yeni p { color: var(--dvn-gri-500); font-size: 14px; line-height: 1.6; margin: 0 0 16px; }
+        .dvn-hizmet-kart-yeni ul { list-style: none; padding: 0; margin: auto 0 18px; display: flex; flex-wrap: wrap; gap: 6px; }
         .dvn-hizmet-kart-yeni li {
-          color: var(--dvn-gri-700);
-          font-size: 13.5px;
-          border-top: 1px solid var(--dvn-gri-200);
-          padding-top: 8px;
+          color: var(--dvn-lacivert);
+          background: var(--dvn-gri-50);
+          border: 1px solid var(--dvn-gri-200);
+          border-radius: 999px;
+          font-size: 12.5px;
+          padding: 4px 11px;
         }
-        .dvn-hizmet-kart-yeni span {
-          color: var(--dvn-turuncu);
-          font-size: 13.5px;
-          font-weight: 700;
-        }
-        @media (max-width: 1180px) and (min-width: 901px) {
-          .dvn-hizmet-grid-yeni { grid-template-columns: repeat(2, 1fr); }
-          .dvn-hizmet-kart-yeni:nth-child(2n) { border-right: 0; }
-          .dvn-hizmet-kart-yeni:nth-child(-n+2) { border-bottom: 1px solid var(--dvn-gri-300); }
-        }
-        @media (max-width: 900px) {
-          .dvn-hizmet-grid-yeni { grid-template-columns: 1fr; }
-          .dvn-hizmet-kart-yeni { border-right: 0; border-bottom: 1px solid var(--dvn-gri-300); min-height: auto; }
-          .dvn-hizmet-kart-yeni:last-child { border-bottom: 0; }
-        }
+        .dvn-hizmet-detay { color: var(--dvn-turuncu); font-size: 13.5px; font-weight: 700; }
+        @media (max-width: 1180px) { .dvn-hizmet-grid-yeni { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 700px) { .dvn-hizmet-grid-yeni { grid-template-columns: 1fr; } }
       `}</style>
     </section>
   );

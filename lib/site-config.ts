@@ -17,7 +17,7 @@ export const siteConfig = {
 
   /** Ana sayfa içeriğinin son anlamlı güncellenme tarihi (YYYY-MM-DD): WebPage şemasında
    *  dateModified olarak verilir. Ana sayfa metinleri değiştiğinde güncelleyin. */
-  anaSayfaGuncellenme: "2026-12-22",
+  anaSayfaGuncellenme: "2026-12-23",
 
   /** Kurumsal rakamlar: ana sayfada görünür, llms.txt ve şema açıklamasında da kullanılır.
    *  Değerler yönetimden alınmıştır (2026-11); değişirse yalnızca burayı güncelleyin. */

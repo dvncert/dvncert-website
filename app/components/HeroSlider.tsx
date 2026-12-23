@@ -10,6 +10,9 @@ type Slayt = {
   baslikVurgu: string;
   baslikSon: string;
   aciklama: string;
+  gorsel: string;
+  /** Fotoğrafta kişinin/konunun kadrajda kalması için object-position */
+  konum: string;
   cta: { etiket: string; href: string; disHref?: boolean };
 };
 
@@ -21,6 +24,8 @@ const slaytlar: Slayt[] = [
     baslikSon: " bir düzene kavuşturun",
     aciklama:
       "ISO 9001 başta olmak üzere yönetim sistemlerinin kurulması, uygulanması ve belgelendirme denetimine hazırlanması için danışmanlık ve eğitim desteği veriyoruz.",
+    gorsel: "/gorseller/hizmetler/sistem-belgelendirme.webp",
+    konum: "center 30%",
     cta: { etiket: "Danışmanlık hizmetini incele", href: "/hizmetler/danismanlik" },
   },
   {
@@ -30,6 +35,8 @@ const slaytlar: Slayt[] = [
     baslikSon: " değerlendirin",
     aciklama:
       "Tedarikçi, şube ve operasyon denetimlerinde kurumunuza özel kontrol kriterleriyle saha değerlendirmesi yapar; riskleri kanıta dayalı raporlarız.",
+    gorsel: "/gorseller/hizmetler/tedarikci-denetimi.webp",
+    konum: "center 35%",
     cta: { etiket: "Denetim hizmetini incele", href: "/hizmetler/tedarikci-denetimi" },
   },
   {
@@ -39,6 +46,8 @@ const slaytlar: Slayt[] = [
     baslikSon: " yetkinliğe taşıyın",
     aciklama:
       "Yönetim sistemi, iç denetçi ve uygulama eğitimleriyle ekiplerinizin standart gerekliliklerini sahada doğru yorumlamasını sağlarız.",
+    gorsel: "/gorseller/blog/ic-denetci-ic-tetkikci-egitimi-nedir.webp",
+    konum: "0% 30%",
     cta: { etiket: "Eğitimleri görüntüle", href: "/egitimler" },
   },
 ];
@@ -84,14 +93,19 @@ export default function HeroSlider() {
         aria-roledescription="carousel"
         aria-label="DVN Cert hizmet tanıtımı"
       >
-        <Image
-          src="/gorseller/dvn-cert-kurumsal-kapak.webp"
-          alt=""
-          fill
-          priority
-          sizes="100vw"
-          className="dvn-hero-gorsel"
-        />
+        {slaytlar.map((sl, i) => (
+          <Image
+            key={sl.gorsel}
+            src={sl.gorsel}
+            alt=""
+            fill
+            sizes="100vw"
+            className={`dvn-hero-gorsel${i === aktif ? " aktif" : ""}`}
+            style={{ objectPosition: sl.konum }}
+            // Yalnızca ilk slayt LCP görselidir; diğerleri düşük öncelikle yüklenir.
+            {...(i === 0 ? { fetchPriority: "high" as const, loading: "eager" as const } : { fetchPriority: "low" as const })}
+          />
+        ))}
         <div className="dvn-hero-kaplama" />
         <div className="dvn-grid-desen" aria-hidden />
         <span className="dvn-glow-orb dvn-glow-orb--altin dvn-hero-orb-1" aria-hidden />

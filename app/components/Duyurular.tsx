@@ -24,7 +24,7 @@ function Kapak({ d, buyuk = false }: { d: Duyuru; buyuk?: boolean }) {
           src={d.gorsel}
           alt={d.gorselAlt || d.baslik}
           fill
-          sizes={buyuk ? "(max-width: 900px) 100vw, 700px" : "(max-width: 900px) 100vw, 320px"}
+          sizes={buyuk ? "(max-width: 900px) 100vw, 700px" : "(max-width: 900px) 50vw, 640px"}
           className="dvn-haber-img"
           unoptimized={harici}
         />
@@ -135,7 +135,7 @@ export default async function Duyurular() {
           display: grid;
           grid-template-columns: 1.25fr 1fr;
           gap: 22px;
-          align-items: start;
+          align-items: stretch;
         }
 
         /* Ortak kapak */
@@ -205,7 +205,7 @@ export default async function Duyurular() {
         .dvn-haber-kart {
           position: relative;
           display: grid;
-          grid-template-columns: 132px 1fr;
+          grid-template-columns: 42% 1fr;
           background: #fff;
           border: 1px solid var(--dvn-gri-300);
           border-radius: 16px;
@@ -217,6 +217,7 @@ export default async function Duyurular() {
           transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
         }
         .dvn-haber-kart .dvn-haber-kapak { height: 100%; min-height: 130px; }
+        .dvn-haber-kart .dvn-haber-rozet { top: 10px; left: 10px; font-size: 10px; padding: 4px 9px; white-space: nowrap; }
         .dvn-haber-kart .dvn-haber-watermark { width: 78px; height: 78px; }
         .dvn-haber-kart-govde {
           padding: 16px 18px;
@@ -260,7 +261,8 @@ export default async function Duyurular() {
           .dvn-haber-grid { grid-template-columns: 1fr; }
         }
         @media (max-width: 480px) {
-          .dvn-haber-kart { grid-template-columns: 100px 1fr; }
+          .dvn-haber-kart { grid-template-columns: 38% 1fr; }
+          .dvn-haber-kart .dvn-haber-rozet { display: none; }
         }
       `}</style>
     </section>

@@ -19,6 +19,7 @@ import {
 } from "./db/schema";
 
 import { duyurular as duyurularStatik, type Duyuru } from "./duyurular";
+import { kapakEkle } from "./duyuru-kapak";
 import { blogYazilari as blogStatik, type BlogYazisi } from "./blog";
 import { musteriYorumlari as yorumlarStatik, type MusteriYorumu } from "./yorumlar";
 import { referanslar as referanslarStatik, type Referans } from "./referanslar";
@@ -44,7 +45,7 @@ export const duyurulariGetir = onbellekli<Duyuru[]>("duyurulariGetir", ["duyurul
     .from(duyurularTbl)
     .where(eq(duyurularTbl.yayinda, true))
     .orderBy(desc(duyurularTbl.tarih));
-  return rows.map((r) => ({
+  return rows.map((r) => kapakEkle({
     slug: r.slug,
     baslik: r.baslik,
     tarih: r.tarih,
@@ -55,7 +56,7 @@ export const duyurulariGetir = onbellekli<Duyuru[]>("duyurulariGetir", ["duyurul
     gorselAlt: r.gorselAlt ?? undefined,
     ilgiliHizmetler: r.ilgiliHizmetler ?? [],
   }));
-}, () => duyurularStatik);
+}, () => duyurularStatik.map(kapakEkle));
 
 export async function duyuruDetay(slug: string): Promise<Duyuru | undefined> {
   return (await duyurulariGetir()).find((d) => d.slug === slug);

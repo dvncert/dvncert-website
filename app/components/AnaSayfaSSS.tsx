@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { sssSorular } from "@/lib/sss";
 
@@ -11,8 +12,17 @@ export default function AnaSayfaSSS() {
 
   return (
     <section style={{ background: "var(--dvn-gri-50)", padding: "60px 32px" }}>
-      <div style={{ maxWidth: 820, margin: "0 auto" }}>
-        <div style={{ textAlign: "center", marginBottom: 32 }}>
+      <div className="dvn-sss-duzen">
+        <div className="dvn-sss-foto">
+          <Image
+            src="/gorseller/ana-sayfa/sorular.webp"
+            alt="Elinde dosyayla görüşme yapan uzman"
+            fill
+            sizes="(max-width: 900px) 100vw, 480px"
+          />
+        </div>
+        <div>
+        <div style={{ marginBottom: 24 }}>
           <span className="dvn-bolum-etiket">SIKÇA SORULAN SORULAR</span>
           <h2 className="dvn-bolum-baslik" style={{ fontSize: 25 }}>
             Aklınızdaki sorular
@@ -36,7 +46,7 @@ export default function AnaSayfaSSS() {
           ))}
         </div>
 
-        <div style={{ textAlign: "center", marginTop: 28 }}>
+        <div style={{ marginTop: 24 }}>
           <Link
             href="/sss"
             style={{
@@ -55,9 +65,17 @@ export default function AnaSayfaSSS() {
             Tüm soruları gör →
           </Link>
         </div>
+        </div>
       </div>
 
       <style>{`
+        .dvn-sss-duzen { max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: 0.75fr 1.25fr; gap: 44px; }
+        .dvn-sss-foto { position: relative; overflow: hidden; min-height: 420px; border-radius: 18px; background: var(--dvn-gri-200); box-shadow: var(--dvn-shadow-md); }
+        .dvn-sss-foto img { object-fit: cover; object-position: 52% center; }
+        @media (max-width: 900px) {
+          .dvn-sss-duzen { grid-template-columns: 1fr; gap: 28px; }
+          .dvn-sss-foto { min-height: 240px; }
+        }
         .dvn-sss {
           position: relative;
           background: #fff;

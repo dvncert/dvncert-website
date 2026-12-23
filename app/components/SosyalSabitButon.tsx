@@ -103,6 +103,12 @@ export default async function SosyalSabitButon() {
           transform: scale(1.08);
           box-shadow: 0 10px 26px rgba(2,35,152,0.30) !important;
         }
+        /* 1280px içerik alanının kenar boşluğu 32px'e indiğinde metnin üstüne binmesin */
+        @media (max-width: 1500px) {
+          .dvn-sosyal-rail { left: 0 !important; gap: 4px !important; }
+          .dvn-sosyal-rail-btn { width: 28px !important; height: 38px !important; border-radius: 0 8px 8px 0 !important; }
+          .dvn-sosyal-rail-btn svg { width: 15px; height: 15px; }
+        }
         @media (max-width: 720px) {
           .dvn-sosyal-rail { display: none !important; }
         }

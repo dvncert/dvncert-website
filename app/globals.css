@@ -101,14 +101,18 @@ html {
 .dvn-hero-gorsel {
   object-fit: cover;
   object-position: center;
-  filter: saturate(0.92) contrast(1.04) brightness(0.86);
+  filter: saturate(0.96) contrast(1.03) brightness(0.94);
+  opacity: 0;
+  transition: opacity 1s ease;
 }
+
+.dvn-hero-gorsel.aktif { opacity: 1; }
 
 .dvn-hero-kaplama {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, rgba(1, 15, 67, 0.94) 0%, rgba(2, 35, 152, 0.82) 42%, rgba(2, 35, 152, 0.28) 76%, rgba(1, 15, 67, 0.2) 100%),
+    linear-gradient(90deg, rgba(1, 15, 67, 0.94) 0%, rgba(2, 35, 152, 0.8) 40%, rgba(2, 35, 152, 0.16) 72%, rgba(1, 15, 67, 0.06) 100%),
     linear-gradient(180deg, rgba(0, 0, 0, 0.12), rgba(1, 15, 67, 0.4));
 }
 
@@ -158,7 +162,7 @@ html {
 }
 
 .dvn-hero-metin {
-  max-width: 780px;
+  max-width: 700px;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -175,7 +179,7 @@ html {
   transform: translateX(-50%);
   bottom: 26px;
   width: 100%;
-  max-width: 1280px;
+  max-width: 1344px;
   padding: 0 32px;
   display: flex;
   align-items: center;
@@ -1019,3 +1023,8 @@ img {
 .dvn-ehv-tamam p { font-size: 14px; line-height: 1.6; color: var(--dvn-gri-500); margin: 0 0 20px; }
 .dvn-ehv-tamam-ikon { display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 50%; background: #e7f6ec; color: #16a34a; }
 @media (prefers-reduced-motion: reduce) { .dvn-ehv[open] { animation: none; } }
+
+/* Mobilde slayt okları çağrı butonunun altında kalsın */
+@media (max-width: 760px) {
+  .dvn-hero-yeni { padding-bottom: 96px; }
+}
