@@ -3,6 +3,7 @@ import { BASVURU_STANDARTLARI } from "./basvuru-standartlari";
 export const DANISMANLIK_GRUPLARI: { baslik: string; konular: readonly (readonly [string, string])[] }[] = [
   { baslik: "Sistem Belgelendirme", konular: [
     ...BASVURU_STANDARTLARI,
+    ["ISO 9001:2026 geçişi", "2015 sürümünden yeni sürüme geçiş hazırlığı"],
     ["IATF 16949", "Otomotiv kalite yönetimi"],
     ["AS9100", "Havacılık, uzay ve savunma kalite yönetimi"],
     ["ISO 13485", "Tıbbi cihazlarda kalite yönetimi"],

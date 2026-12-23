@@ -138,6 +138,7 @@ export const hizmetler: Hizmet[] = [
       aciklama: "Her standart için kapsamı, süreci ve sık sorulan soruları ayrı sayfada bulabilirsiniz.",
       kartlar: [
         { baslik: "ISO 9001 Danışmanlığı", aciklama: "Kalite yönetim sisteminin kurulması, uygulanması ve belgelendirme denetimine hazırlanması.", href: "/hizmetler/iso-9001-danismanligi", ikon: "kalite" },
+        { baslik: "ISO 9001:2026 Geçiş Danışmanlığı", aciklama: "2015 sürümünden yeni sürüme fark analizi, güncelleme ve geçiş tetkikine hazırlık.", href: "/hizmetler/iso-9001-2026-gecis-danismanligi", ikon: "sureklilik" },
         { baslik: "ISO 14001 Danışmanlığı", aciklama: "Çevre yönetim sistemi, çevre boyutları ve uyum yükümlülükleri.", href: "/hizmetler/iso-14001-danismanligi", ikon: "cevre" },
         { baslik: "ISO 45001 Danışmanlığı", aciklama: "İş sağlığı ve güvenliği yönetim sistemi, tehlike ve risk yönetimi.", href: "/hizmetler/iso-45001-danismanligi", ikon: "isg" },
         { baslik: "ISO 50001 Danışmanlığı", aciklama: "Enerji yönetim sistemi, enerji gözden geçirmesi ve performans göstergeleri.", href: "/hizmetler/iso-50001-danismanligi", ikon: "enerji" },
@@ -210,7 +211,7 @@ export const hizmetler: Hizmet[] = [
     giris:
       "ISO 9001 danışmanlığı, bir kuruluşun kalite yönetim sistemini ISO 9001 standardının şartlarına göre kurması, sahada uygulaması ve belgelendirme denetimine hazırlanması için verilen uzman desteğidir. Çalışmanın sonunda kuruluş; tanımlı süreçleri, ölçülen kalite hedefleri, eğitimli bir ekibi ve denetimde sunabileceği kayıtları olan bir sisteme sahip olur.\n\n" +
       "DVN Cert, ISO 9001 denetimlerinde edindiği saha deneyimiyle danışmanlık verir. Standardın her maddesini kuruluşunuzun gerçek iş akışına uyarlarız; sistemi doküman yığını olarak değil, müşteri şikâyetlerini azaltan, hataları erken yakalayan ve kararları veriye dayandıran bir çalışma düzeni olarak kurarız.\n\n" +
-      "ISO 9001 belgesini yenilemek ya da standardın yeni sürümüne geçmek isteyen kuruluşlar için de mevcut sistemi gözden geçirir, eksikleri kapatır ve ekipleri yeni şartlara göre eğitiriz. Belgelendirme sürecinin kendisi hakkında bilgi için [ISO 9001 belgelendirme](/hizmetler/iso-9001) sayfamıza bakabilirsiniz.",
+      "ISO 9001 belgesini yenilemek ya da standardın yeni sürümüne geçmek isteyen kuruluşlar için de mevcut sistemi gözden geçirir, eksikleri kapatır ve ekipleri yeni şartlara göre eğitiriz; ayrıntılar [ISO 9001:2026 geçiş danışmanlığı](/hizmetler/iso-9001-2026-gecis-danismanligi) sayfamızda. Belgelendirme sürecinin kendisi hakkında bilgi için [ISO 9001 belgelendirme](/hizmetler/iso-9001) sayfamıza bakabilirsiniz.",
     faydalar: [
       "Kuruluşunuzun iş akışına uyarlanmış, sahada uygulanan kalite yönetim sistemi",
       "Müşteri şikâyetlerinin ve tekrarlayan hataların sistematik olarak azaltılması",
@@ -278,6 +279,61 @@ export const hizmetler: Hizmet[] = [
         cevap:
           "ISO 9001 her büyüklükte ve her sektördeki kuruluşa uygulanabilir. Üretim, inşaat, lojistik, gıda, sağlık hizmetleri, eğitim, yazılım ve profesyonel hizmetler gibi sektörlerde sistem, kuruluşun kendi ürün ve hizmet süreçlerine göre kurulur.",
       },
+    ],
+  },
+  {
+    // Takvim ve madde bilgisi: Global ACI ISO 9001:2026 geçiş dokümanı (bkz. lib/duyurular.ts, iso-9001-2026-gecis-sureci)
+    slug: "iso-9001-2026-gecis-danismanligi",
+    kod: "ISO 9001:2026",
+    kategori: "Danışmanlık",
+    baslik: "ISO 9001:2026 Geçiş Danışmanlığı",
+    seoTitle: "ISO 9001:2026 Geçiş Danışmanlığı: Fark Analizi ve Hazırlık",
+    seoAciklama:
+      "ISO 9001:2015'ten ISO 9001:2026'ya geçiş nasıl yapılır? Fark analizi, güncellenecek kayıtlar, iç tetkik ve 30 Eylül 2029'a kadar geçiş tetkikine hazırlık.",
+    kisaAciklama:
+      "ISO 9001:2015 belgesi olan kuruluşların sistemini ISO 9001:2026 şartlarına göre güncellemesi ve geçiş tetkikine hazırlanması için uzman danışmanlık.",
+    ikon: "sureklilik",
+    guncellenme: "2026-12-23",
+    alternatifAdlar: ["ISO 9001 revizyon geçişi", "ISO 9001:2026 danışmanlığı", "ISO 9001 yeni versiyon geçişi", "ISO 9001:2015'ten 2026'ya geçiş"],
+    hedefKitle: ["ISO 9001:2015 belgesi olan kuruluşlar", "2015 sürümüne göre sistem kurmakta olan firmalar", "Entegre yönetim sistemi kullanan işletmeler", "Kalite yöneticileri ve iç tetkikçiler"],
+    giris:
+      "ISO 9001:2026 geçişi, ISO 9001:2015'e göre kurulmuş bir kalite yönetim sisteminin yeni sürümün değişen şartlarına göre güncellenmesi ve geçiş tetkikiyle doğrulanmasıdır. Belgeli kuruluşların geçişi 30 Eylül 2029'a kadar tamamlaması gerekir. Sistemin baştan kurulması gerekmez; çalışma, değişen maddelere ve bunların kayıtlarına odaklanır.\n\n" +
+      "Yeni sürümde öne çıkan konular kalite kültürü ve etik davranış, risk ile fırsatların ayrı ele alınması, değişikliklerin planlanması ve yönetimin gözden geçirmesi girdileridir. Takvimin tamamı ve değişen maddeler [ISO 9001:2026 geçiş duyurumuzda](/duyurular/iso-9001-2026-gecis-sureci) yer alıyor.\n\n" +
+      "DVN Cert mevcut sisteminizi yeni sürümle madde madde karşılaştırır, yalnızca gerekli dokümanları günceller, ekibinizi eğitir ve yeni sürüme göre iç tetkik yapar. Geçiş tetkikini ve belgelendirme kararını bağımsız belgelendirme kuruluşu yürütür. Sistemini ilk kez kuracak kuruluşlar için [ISO 9001 danışmanlığı](/hizmetler/iso-9001-danismanligi), ISO 14001 belgesi de bulunanlar için [ISO 14001:2026 geçiş takvimi](/duyurular/iso-14001-2026-gecis-takvimi) sayfalarımıza bakabilirsiniz.",
+    faydalar: [
+      "Değişen ve değişmeyen şartların net olarak ayrılması",
+      "Çalışan dokümanların korunması, gereksiz yeniden yazımın önlenmesi",
+      "Geçişin gözetim veya yeniden belgelendirme tetkikiyle birlikte planlanması",
+      "Üst yönetim ve iç tetkikçiler için yeni sürüm eğitimi",
+      "Geçiş tetkikinde sunulacak kanıtların önceden hazırlanması",
+      "ISO 14001:2026 geçişiyle ortak çalışma imkânı",
+    ],
+    surec: [
+      { baslik: "Fark Analizi", aciklama: "Mevcut sistem ISO 9001:2026 ile madde madde karşılaştırılır, eksikler ve iş planı çıkarılır." },
+      { baslik: "Sistem Güncellemesi", aciklama: "Risk ve fırsat, değişiklik planlama, farkındalık ve yönetimin gözden geçirmesi uygulamaları güncellenir." },
+      { baslik: "Eğitim", aciklama: "Yönetim ekibi, süreç sorumluları ve iç tetkikçiler değişen şartlara göre eğitilir." },
+      { baslik: "Geçiş Tetkikine Hazırlık", aciklama: "Yeni sürüme göre iç tetkik ve yönetimin gözden geçirmesi yapılır, bulgular kapatılır." },
+    ],
+    karsilastirma: {
+      baslik: "ISO 9001:2026 geçişinde neler güncellenmeli?",
+      aciklama: "Son sütundaki çalışmalar uygulama önerisidir; kapsamı fark analizi belirler.",
+      sutunlar: ["Madde", "Değişiklik", "Yapılacak çalışma"],
+      satirlar: [
+        ["5.1.1 Liderlik", "Kalite kültürünün ve etik davranışın teşvik edilmesi", "Üst yönetimin yaklaşımını ve bunu gösteren uygulamaları belirlemek"],
+        ["6.1 Risk ve fırsatlar", "Risklere ve fırsatlara yönelik faaliyetler ayrı alt maddelerde", "Risk ve fırsat kayıtlarını ayırmak, faaliyetleri ayrı izlemek"],
+        ["6.3 Değişikliklerin planlanması", "Etkinliğin izlenmesi, duyurma ve sonuçların gözden geçirilmesi", "Değişiklik planına izleme, duyuru ve sonuç adımlarını eklemek"],
+        ["7.3 Farkındalık", "Kalite kültürü ve etik davranış farkındalığı", "Farkındalık ve işe giriş eğitimlerini güncellemek"],
+        ["9.3.2 Yönetimin gözden geçirmesi", "İlgili tarafların ihtiyaç ve beklentilerindeki değişiklikler", "Toplantı gündemine ve tutanağına bu girdiyi eklemek"],
+      ],
+    },
+    sss: [
+      { soru: "ISO 9001:2026'ya geçiş için son tarih nedir?", cevap: "Son tarih 30 Eylül 2029'dur. ISO 9001:2015'e göre verilen akredite belgeler bu tarihten sonra geçerli sayılmaz. Yalnızca tetkikin değil, yeni belgenin düzenlenmesinin de bu tarihten önce tamamlanması gerekir." },
+      { soru: "ISO 9001:2026 için kalite yönetim sistemini baştan kurmak gerekir mi?", cevap: "Hayır. Geçiş dokümanına göre değişiklikler genel olarak sınırlıdır. Çalışan bir sistemde değişen maddeler belirlenir, ilgili uygulama ve kayıtlar güncellenir, diğer dokümanlar kullanılmaya devam eder." },
+      { soru: "Geçiş tetkiki gözetim tetkikiyle birlikte yapılabilir mi?", cevap: "Evet. Geçiş tetkiki gözetim veya yeniden belgelendirme tetkikiyle birlikte ya da ayrı bir özel tetkik olarak yapılabilir. Ek süre gerekip gerekmediğini belgelendirme kuruluşu belirler." },
+      { soru: "Şimdi ISO 9001 belgesi alacak kuruluş hangi sürüme göre hazırlanmalı?", cevap: "Doğrudan ISO 9001:2026'ya göre hazırlanması uygundur. 31 Mart 2028'e kadar 2015 sürümüne göre ilk belgelendirme yapılabilir, ancak bu durumda kısa süre sonra ayrıca geçiş çalışması gerekir." },
+      { soru: "Dokümanlardaki ISO 9001:2015 ifadeleri değiştirilmeli mi?", cevap: "Standardın sürümüne atıf yapan güncel dokümanlar geçiş sırasında yenilenmelidir. Geçmişe ait kayıtlar değiştirilmez, çünkü düzenlendikleri tarihte geçerli olan sürümü gösterir." },
+      { soru: "ISO 9001 ve ISO 14001 geçişi birlikte yapılabilir mi?", cevap: "Evet. Fark analizi, eğitim, iç tetkik ve yönetimin gözden geçirmesi ortak planlanabilir. ISO 14001:2026 için son tarih 30 Nisan 2029 olduğundan ortak programda bu tarih esas alınmalıdır." },
+      { soru: "Geçiş danışmanlığı ne kadar sürer?", cevap: "Süre; kuruluşun büyüklüğüne, lokasyon sayısına ve mevcut sistemin durumuna göre değişir. Kesin takvim, fark analizinden sonra hazırlanan iş planıyla belirlenir." },
     ],
   },
   {

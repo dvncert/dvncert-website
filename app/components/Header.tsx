@@ -45,6 +45,7 @@ const hizmetlerMenu: {
     ikon: "analiz",
     alt: [
       { baslik: "ISO 9001 Danışmanlığı", href: "/hizmetler/iso-9001-danismanligi" },
+      { baslik: "ISO 9001:2026 Geçişi", href: "/hizmetler/iso-9001-2026-gecis-danismanligi" },
       { baslik: "ISO 14001 Danışmanlığı", href: "/hizmetler/iso-14001-danismanligi" },
       { baslik: "ISO 45001 Danışmanlığı", href: "/hizmetler/iso-45001-danismanligi" },
       { baslik: "ISO 50001 Danışmanlığı", href: "/hizmetler/iso-50001-danismanligi" },
