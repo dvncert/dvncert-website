@@ -39,6 +39,8 @@ export const DANISMANLIK_GRUPLARI: { baslik: string; konular: readonly (readonly
   { baslik: "Ürün Güvenliği ve CE", konular: [
     ["CE teknik dosyası", "Ürün dokümanlarının hazırlanması"],
     ["Makine risk değerlendirmesi", "Tehlikelerin belirlenmesi ve önlemler"],
+    ["UKCA işareti", "Birleşik Krallık pazarı için uygunluk"],
+    ["EAC belgesi", "Avrasya Ekonomik Birliği pazarı için uygunluk"],
     ["Ürün uygunluk planlaması", "Standartlar, testler ve teknik gereklilikler"],
   ] },
   { baslik: "Sürdürülebilirlik ve Enerji", konular: [

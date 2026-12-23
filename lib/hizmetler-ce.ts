@@ -656,8 +656,125 @@ export const ceSayfalari: CeSayfasi[] = [
   },
 ];
 
+/**
+ * AB dışı pazar işaretleri. Kaynaklar (23.12.2026): gov.uk "Placing UKCA or CE marked
+ * products on the market in Great Britain", "Product regulations by sector", "Fast-Track
+ * UKCA", MHRA tıbbi cihaz rehberi; AEB Antlaşması Ek 9, AEK Konseyi Kararı 44 (2018),
+ * TR CU 004/2011, 010/2011, 020/2011 ve EAC işareti yönetmeliği (Karar 711).
+ */
+export const digerPazarSayfalari: CeSayfasi[] = [
+  {
+    slug: "ukca-isareti-danismanligi",
+    kisaAd: "UKCA (Birleşik Krallık)",
+    kartAciklama: "Büyük Britanya pazarı: UKCA veya CE seçimi, teknik dosya ve İngiltere'ye ihracat şartları.",
+    kod: "UKCA",
+    baslik: "UKCA İşareti Danışmanlığı",
+    seoTitle: "UKCA Belgesi: CE ile İngiltere'ye Satış ve UKCA İşareti",
+    seoAciklama:
+      "UKCA belgesi zorunlu mu? Birleşik Krallık'ta CE işareti hangi ürünlerde geçerli, UKCA ne zaman gerekir, Kuzey İrlanda kuralları, teknik dosya ve ithalatçı bilgileri.",
+    kisaAciklama:
+      "Birleşik Krallık'a satacağınız ürünlerde CE işaretinin yeterli olup olmadığının belirlenmesi, UKCA teknik dosyası, uygunluk beyanı ve etiket bilgilerinin hazırlanması için uzman danışmanlık.",
+    alternatifAdlar: ["UKCA belgesi", "UKCA danışmanlığı", "İngiltere CE belgesi", "UK Conformity Assessed"],
+    hedefKitle: ["Birleşik Krallık'a ihracat yapan üreticiler", "İngiltere pazarına ilk kez girecek firmalar", "Tıbbi cihaz ve yapı malzemesi ihracatçıları", "İngiliz alıcısı UKCA isteyen tedarikçiler"],
+    giris:
+      "UKCA işareti, bir ürünün İngiltere, İskoçya ve Galler'den oluşan Büyük Britanya pazarındaki ürün mevzuatını karşıladığını gösterir. CE işareti de çoğu ürün grubunda kabul edildiği için, geçerli CE işareti olan bir ürün için ayrıca UKCA almak çoğu zaman zorunlu değildir.\n\n" +
+      "Birleşik Krallık, makine, elektrikli ekipman, EMC, telsiz ekipmanı, KKD, basınçlı ekipman, gaz yakan cihaz, asansör, ATEX ve oyuncak gibi ürünlerde CE işaretini tanımaya devam ediyor. Hangi ürün için hangi işaretin geçerli olduğu, Birleşik Krallık hükümetinin [ürün gruplarına göre işaret listesinde](https://www.gov.uk/government/publications/product-regulations-by-sector-and-current-approaches-to-product-marking-ukca-and-ce-regimes) yer alır. Tanıma ürün mevzuatına göre belirlendiği için sevkiyattan önce güncel durum kontrol edilmelidir.\n\n" +
+      "Kuzey İrlanda'da kurallar farklıdır: ürünlerde CE işareti aranır ve UKCA tek başına kullanılmaz. Zorunlu değerlendirmeyi Birleşik Krallık'ta yerleşik bir kuruluş yaptıysa CE işaretinin yanına UKNI işareti eklenir.\n\n" +
+      "DVN Cert, ürününüz için CE ve UKCA seçeneklerini karşılaştırır, gereksiz ikinci değerlendirmeden kaçınan yolu belirler, teknik dosya ile Birleşik Krallık uygunluk beyanını hazırlar.",
+    faydalar: [
+      "CE işaretinin yeterli olup olmadığının baştan netleşmesi",
+      "Mevcut CE dosyasının Birleşik Krallık için kullanılması",
+      "İngilizce kılavuz ve etiket bilgilerinin tamamlanması",
+      "İthalatçının sorumluluk ve bilgilerinin belirlenmesi",
+      "Büyük Britanya ve Kuzey İrlanda kurallarının ayrılması",
+      "Mevzuat değişikliklerine hazır belge düzeni",
+    ],
+    surec: [
+      { baslik: "Pazar ve Mevzuat", aciklama: "Ürünün gideceği bölge, girdiği Birleşik Krallık mevzuatı ve kabul edilen işaretler belirlenir." },
+      { baslik: "Yol Seçimi", aciklama: "CE işaretiyle devam etme, Fast-Track UKCA veya UKCA değerlendirmesi karşılaştırılır." },
+      { baslik: "Dosya ve Beyan", aciklama: "Teknik dosya, risk değerlendirmesi, test raporları ve uygunluk beyanı tamamlanır." },
+      { baslik: "Etiket ve Sevkiyat", aciklama: "İşaret, üretici ve ithalatçı bilgileri ile İngilizce kılavuz kontrol edilir." },
+    ],
+    karsilastirma: {
+      baslik: "Birleşik Krallık'ta hangi ürün için hangi işaret geçerli?",
+      aciklama: "Birleşik Krallık hükümetinin güncel listesinden seçilen ürün grupları.",
+      sutunlar: ["Ürün grubu", "Büyük Britanya", "Kuzey İrlanda"],
+      satirlar: [
+        ["Makine, elektrikli ekipman, EMC, telsiz, KKD, basınçlı ekipman, gaz yakan cihaz, asansör, ATEX, oyuncak", "UKCA veya CE", "CE ya da CE ve UKNI"],
+        ["Yapı malzemeleri", "UKCA veya CE", "CE ya da CE ve UKNI"],
+        ["Tıbbi cihazlar", "UKCA veya süreyle sınırlı olarak CE; ayrıca MHRA kaydı", "CE ya da CE ve UKNI"],
+        ["Aerosoller", "UKCA veya ters epsilon", "Ters epsilon ya da UKNI ile ters epsilon"],
+        ["Taşınabilir basınçlı ekipman", "Rho işareti", "Pi işareti"],
+        ["Piller", "Ürün işareti istenmez", "CE ya da CE ve UKNI"],
+      ],
+    },
+    sss: [
+      { soru: "UKCA belgesi zorunlu mu?", cevap: "Çoğu ürün grubunda zorunlu değildir. Büyük Britanya'da makine, elektrikli ekipman, KKD ve oyuncak gibi ürünler UKCA veya CE işaretiyle piyasaya arz edilebilir. Bazı ürünlerde ise farklı işaretler veya süre sınırları geçerlidir, bu nedenle ürün grubuna göre kontrol yapılmalıdır." },
+      { soru: "CE belgesi İngiltere'de geçerli mi?", cevap: "Evet, birçok ürün grubunda geçerlidir. Ürünün AB şartlarını karşılaması, gereken durumlarda AB onaylanmış kuruluşunca değerlendirilmiş olması ve ürün mevzuatının CE işaretini tanıması gerekir." },
+      { soru: "Fast-Track UKCA nedir?", cevap: "Fast-Track UKCA, Birleşik Krallık'ın tanıdığı AB şartlarını karşılayan ürüne UKCA işareti konulmasını sağlayan isteğe bağlı yoldur. Üretici, ürüne uygulanan her mevzuat için AB veya Birleşik Krallık değerlendirmesini kullanabilir." },
+      { soru: "UKCA için hangi kuruluşa başvurulur?", cevap: "Bağımsız değerlendirme gereken ürünlerde UKCA için Birleşik Krallık onaylı kuruluşuna (Approved Body) başvurulur. Fast-Track UKCA yolunda AB onaylanmış kuruluşunun değerlendirmesi de kullanılabilir. Düşük riskli birçok üründe üretici beyanı yeterlidir." },
+      { soru: "UKCA işareti ürünün üzerine mi konur?", cevap: "UKCA işareti en az 5 mm yüksekliğinde, görünür ve okunaklı olmalıdır. Çoğu sektörde 31 Aralık 2027'ye kadar etikete veya ürüne eşlik eden belgeye konulabilir. Yapı malzemesi ve tıbbi cihaz gibi bazı gruplarda ayrı kurallar vardır." },
+      { soru: "Tıbbi cihazlar İngiltere'ye CE ile satılabilir mi?", cevap: "Evet, süreyle sınırlı olarak. MDR'ye uygun CE işaretli cihazlar Büyük Britanya'da 30 Haziran 2030'a kadar piyasaya arz edilebilir. Eski direktife göre belgeli genel tıbbi cihazlarda sınır, sertifika süresinin sonu veya 30 Haziran 2028'den önce olanıdır. Türkiye'deki üretici, Birleşik Krallık sorumlu kişisi atamalı ve cihazını MHRA'ya kaydettirmelidir." },
+      { soru: "UKCA belgeleri ne kadar saklanır?", cevap: "Süre ürün mevzuatına göre belirlenir ve genellikle her ürünün piyasaya arzından sonra 10 yıldır. Teknik dosya ve uygunluk beyanı, denetim makamı istediğinde sunulabilir durumda tutulur." },
+    ],
+  },
+  {
+    slug: "eac-belgesi-danismanligi",
+    kisaAd: "EAC (Avrasya Ekonomik Birliği)",
+    kartAciklama: "Rusya, Kazakistan, Belarus, Ermenistan ve Kırgızistan: EAC sertifikası ve uygunluk beyanı.",
+    kod: "EAC",
+    baslik: "EAC Belgesi Danışmanlığı",
+    seoTitle: "EAC Belgesi: Rusya ve Kazakistan'a İhracatta TR CU Uygunluğu",
+    seoAciklama:
+      "EAC belgesi nedir, nasıl alınır? Rusya, Kazakistan, Belarus, Ermenistan ve Kırgızistan için EAC sertifikası ile beyanı arasındaki fark, yetkili temsilci ve belgeler.",
+    kisaAciklama:
+      "Rusya, Kazakistan, Belarus, Ermenistan ve Kırgızistan'a ihraç edeceğiniz ürünler için teknik düzenlemenin belirlenmesi, teknik dosya ve EAC sertifikası veya beyanı sürecine hazırlık danışmanlığı.",
+    alternatifAdlar: ["EAC sertifikası", "TR CU belgesi", "EAC uygunluk beyanı", "Gümrük Birliği uygunluk belgesi", "Avrasya uygunluk belgesi"],
+    hedefKitle: ["Rusya ve Kazakistan'a ihracat yapan üreticiler", "Makine ve elektrikli ekipman ihracatçıları", "Tekstil, oyuncak ve kozmetik ihracatçıları", "Gıda ve ambalaj ihracatçıları"],
+    giris:
+      "EAC belgesi, bir ürünün Avrasya Ekonomik Birliği teknik düzenlemelerini karşıladığını gösteren uygunluk sertifikası veya uygunluk beyanıdır. Birliğin üyeleri Rusya, Kazakistan, Belarus, Ermenistan ve Kırgızistan'dır; ortak teknik düzenlemeye göre alınan belge beş ülkede de geçerlidir.\n\n" +
+      "Hangi belgenin gerektiğini, ürünün girdiği teknik düzenleme (TR CU veya TR EAEU) belirler. Sertifikada değerlendirmeyi Birlik içinde akredite bir belgelendirme kuruluşu yapar. Beyanda ise başvuru sahibi uygunluğu kendi kanıtlarına ve gerektiğinde akredite laboratuvar testlerine dayanarak beyan eder ve beyanı kaydettirir.\n\n" +
+      "Türkiye'deki üretici doğrudan başvuru sahibi olamaz. [Avrasya Ekonomik Birliği Antlaşması'nın 9 numaralı ekine](https://www.translation-centre.am/pdf/Trans_ru/EVRAZES/Annex_9_ru.pdf) göre başvuru sahibinin üye ülkelerden birinde kayıtlı olması gerekir. Bu nedenle üretici, Birlik içinde kayıtlı bir yetkili temsilciyle sözleşme yapar; belirli bir parti için başvuruyu ithalatçı da yapabilir.\n\n" +
+      "DVN Cert; teknik düzenlemenin belirlenmesi, teknik dosya ve güvenlik gerekçesinin hazırlanması, yetkili temsilciyle paylaşılacak belgelerin düzenlenmesi ve üretim yeri incelemesine hazırlık konularında destek verir. İhracat kontrolü ve yaptırım kuralları EAC'den ayrı bir konudur ve sevkiyattan önce ayrıca incelenmelidir.",
+    faydalar: [
+      "Ürünün girdiği teknik düzenlemenin doğru belirlenmesi",
+      "Sertifika mı beyan mı gerektiğinin baştan netleşmesi",
+      "CE teknik dosyasındaki bilgilerin EAC dosyasında kullanılması",
+      "Rusça çeviriye hazır, tutarlı teknik belgeler",
+      "Yetkili temsilciyle sorumlulukların yazılı hâle gelmesi",
+      "Üretim yeri incelemesine ve yıllık kontrollere hazırlık",
+    ],
+    surec: [
+      { baslik: "Düzenleme Tespiti", aciklama: "Ürün, kullanım amacı ve gümrük koduna göre ilgili teknik düzenlemeler belirlenir." },
+      { baslik: "Şema ve Temsilci", aciklama: "Sertifika veya beyan şeması seçilir, Birlik içindeki başvuru sahibi netleştirilir." },
+      { baslik: "Teknik Dosya", aciklama: "Güvenlik gerekçesi, kullanım belgeleri, standart listesi ve test raporları hazırlanır." },
+      { baslik: "Değerlendirme ve İşaret", aciklama: "Testler ve gerekiyorsa üretim yeri incelemesi tamamlanır, belge kaydedilir ve EAC işareti konulur." },
+    ],
+    karsilastirma: {
+      baslik: "EAC sertifikası ile EAC beyanı arasındaki fark nedir?",
+      sutunlar: ["Konu", "EAC uygunluk sertifikası", "EAC uygunluk beyanı"],
+      satirlar: [
+        ["Kim düzenler?", "Birlik içinde akredite belgelendirme kuruluşu", "Birlik içinde kayıtlı başvuru sahibi, beyan kaydettirilir"],
+        ["Test", "Akredite laboratuvarda", "Şemaya göre akredite laboratuvarda veya başvuru sahibinin kanıtlarıyla"],
+        ["Üretim yeri incelemesi", "Seri üretimde şemaya göre yapılır (örneğin 1c)", "Çoğu şemada yapılmaz"],
+        ["Makinelerde örnek ürünler (TR CU 010/2011)", "Tarım makineleri, elektrikli el aletleri, garaj ekipmanı", "Metal işleme tezgâhları, pompalar, konveyörler, gıda işleme makineleri"],
+        ["Seri üretimde geçerlilik", "Makine, alçak gerilim ve EMC düzenlemelerinde en fazla 5 yıl", "Makine, alçak gerilim ve EMC düzenlemelerinde en fazla 5 yıl"],
+      ],
+    },
+    sss: [
+      { soru: "EAC belgesi nedir?", cevap: "EAC belgesi, ürünün Avrasya Ekonomik Birliği teknik düzenlemelerine uygun olduğunu gösteren sertifika veya beyandır. EAC, Avrasya Uygunluğu anlamına gelen Eurasian Conformity ifadesinin kısaltmasıdır. Uygunluğu kanıtlanan ürüne EAC işareti konulur." },
+      { soru: "EAC belgesi hangi ülkelerde geçerlidir?", cevap: "Rusya, Kazakistan, Belarus, Ermenistan ve Kırgızistan'da geçerlidir. Ortak teknik düzenlemeye göre alınan sertifika veya beyan Birliğin gümrük bölgesinin tamamında kullanılır. Ortak düzenlemesi olmayan ürünlerde ülkelerin ulusal kuralları uygulanabilir." },
+      { soru: "CE belgesi EAC yerine geçer mi?", cevap: "Hayır. CE işareti Avrasya Ekonomik Birliği'nde uygunluk belgesi olarak kabul edilmez. CE teknik dosyasındaki çizimler, risk değerlendirmesi ve test raporları ise EAC dosyasını hazırlarken destekleyici belge olarak kullanılabilir." },
+      { soru: "Türkiye'deki üretici EAC belgesini kendi adına alabilir mi?", cevap: "Üretici belgede üretici olarak yer alır, ancak başvuruyu Birlik üyesi bir ülkede kayıtlı başvuru sahibi yapar. Seri üretimde bu, üreticiyle sözleşmesi olan yetkili temsilcidir. Belirli bir parti için ithalatçı da başvurabilir." },
+      { soru: "Hangi ürünler EAC belgesi gerektirir?", cevap: "Makineler (TR CU 010/2011), alçak gerilimli ekipman (004/2011), EMC kapsamındaki cihazlar (020/2011), basınçlı ekipman (032/2013), KKD (019/2011), oyuncak (008/2011), tekstil ve hafif sanayi ürünleri (017/2011), kozmetik (009/2011), ambalaj (005/2011) ve gıda (021/2011) başlıca gruplardır." },
+      { soru: "EAC belgesi kaç yıl geçerlidir?", cevap: "Süre teknik düzenlemeye göre değişir. Makine, alçak gerilim ve EMC düzenlemelerinde seri üretim için en fazla 5 yıldır. 1c şemasıyla verilen sertifikalarda, düzenleme farklı bir süre öngörmedikçe yılda bir periyodik değerlendirme yapılır." },
+      { soru: "EAC için hangi belgeler hazırlanır?", cevap: "Teknik belgeler, kullanım kılavuzu, uygulanan standartların listesi, test raporları, varsa kalite yönetim sistemi sertifikası ve yetkili temsilciyle yapılan sözleşme hazırlanır. Makinelerde ayrıca güvenlik gerekçesi istenir. Yabancı dildeki belgelere Rusça çeviri eklenir." },
+    ],
+  },
+];
+
 /** `hizmetler` dizisine eklenen tam kayıtlar. */
-export const ceHizmetleri: Hizmet[] = ceSayfalari.map((h) => ({
+export const ceHizmetleri: Hizmet[] = [...ceSayfalari, ...digerPazarSayfalari].map((h) => ({
   ...h,
   ikon: h.ikon ?? "uyum",
   kategori: "Ürün Belgelendirme",

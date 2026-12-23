@@ -99,7 +99,7 @@ export default async function HizmetDetaySayfasi({ params }: Params) {
         adimlar={hizmet.surec}
         baglantilar={altStandartlar.map((s) => ({ baslik: s.baslik, href: `/hizmetler/${s.slug}` }))}
         platformOzellikleri={hizmet.platform?.ozellikler.map((o) => o.baslik)}
-        kartBaslik={hizmet.kategori === "Sistem Belgelendirme" ? "Belgelendirme akışı" : hizmet.kategori === "Danışmanlık" ? "Danışmanlık akışı" : hizmet.kategori === "Ürün Belgelendirme" ? "CE süreci akışı" : "Denetim akışı"}
+        kartBaslik={hizmet.kategori === "Sistem Belgelendirme" ? "Belgelendirme akışı" : hizmet.kategori === "Danışmanlık" ? "Danışmanlık akışı" : hizmet.kategori === "Ürün Belgelendirme" ? "Uygunluk süreci akışı" : "Denetim akışı"}
       />
 
       {/* Giriş */}

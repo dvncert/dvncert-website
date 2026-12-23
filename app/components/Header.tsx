@@ -84,6 +84,8 @@ const hizmetlerMenu: {
       { baslik: "Asansör", href: "/hizmetler/asansor-ce-belgesi" },
       { baslik: "ATEX", href: "/hizmetler/atex-ce-belgesi" },
       { baslik: "Yapı Malzemeleri (CPR)", href: "/hizmetler/yapi-malzemeleri-ce-belgesi" },
+      { baslik: "UKCA (Birleşik Krallık)", href: "/hizmetler/ukca-isareti-danismanligi" },
+      { baslik: "EAC (Rusya, Kazakistan)", href: "/hizmetler/eac-belgesi-danismanligi" },
     ],
   },
   {
@@ -360,7 +362,7 @@ export default function Header({ ekstraOgeler = [] }: { ekstraOgeler?: EkstraOge
                 </svg>
               </Link>
 
-              {/* Solda Danışmanlık ve konuları (kendi içinde iki sütun), ortada CE mevzuatı, sağda diğer hizmet grupları; uzun liste ekrandan taşmasın diye. */}
+              {/* Solda Danışmanlık ve konuları (kendi içinde iki sütun), ortada CE mevzuatı ile UKCA/EAC, sağda diğer hizmet grupları; uzun liste ekrandan taşmasın diye. */}
               <div className="dvn-dd-menu" style={{ position: "absolute", top: "100%", right: -350, paddingTop: 14, zIndex: 200 }}>
                 <div
                   className="dvn-dd-iki-sutun"
@@ -370,14 +372,14 @@ export default function Header({ ekstraOgeler = [] }: { ekstraOgeler?: EkstraOge
                     padding: 8,
                     width: "min(1040px, calc(100vw - 64px))",
                     display: "grid",
-                    gridTemplateColumns: "1.9fr 1.1fr 1fr",
+                    gridTemplateColumns: "1.6fr 1.6fr 1fr",
                     gap: 4,
                     boxShadow: "0 16px 40px rgba(2,35,152,0.16)",
                     border: "0.5px solid var(--dvn-gri-300)",
                   }}
                 >
                   {[hizmetlerMenu.slice(0, 1), hizmetlerMenu.slice(1, 2), hizmetlerMenu.slice(2)].map((sutun, si) => (
-                    <div key={si} className={si === 0 ? "dvn-dd-sutun-genis" : undefined}>
+                    <div key={si} className={si < 2 ? "dvn-dd-sutun-genis" : undefined}>
                       {sutun.map((item) => (
                         <div key={item.href}>
                           <Link href={item.href} className="dvn-dd-oge">

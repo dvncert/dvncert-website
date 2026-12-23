@@ -172,7 +172,7 @@ export default function HizmetlerSayfasi() {
               ÜRÜN BELGELENDİRME
             </p>
             <h2 className="dvn-gradyan-metin--koyu" style={{ fontSize: 28, fontWeight: 600, margin: 0, lineHeight: 1.3, display: "inline-block" }}>
-              CE belgesi danışmanlığı
+              CE, UKCA ve EAC danışmanlığı
             </h2>
             <p style={{ fontSize: 14, color: "var(--dvn-gri-500)", lineHeight: 1.7, maxWidth: 720, margin: "12px auto 0" }}>
               Ürününüzün girdiği direktif veya yönetmeliği belirliyor, risk değerlendirmesini ve teknik dosyayı
