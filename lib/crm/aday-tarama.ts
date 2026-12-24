@@ -240,7 +240,7 @@ export function belgeBul(sayfalar: Sayfa[]): { ad: string; kaynak: string }[] {
   return [...l.values()].slice(0, 12);
 }
 
-const URUN_DEGIL = /^(urun\w*|products?|tum .*|kategori\w*|detay\w*|incele\w*|devami\w*|daha fazla.*|anasayfa|ana sayfa|home|katalog\w*|sepet\w*|teklif.*|iletisim|hakkimizda|kurumsal|uretim|imalat|hizmet\w*|referans\w*|galeri|blog|haber\w*|english|turkce|en|tr|ileri|geri|goruntule|yeni urun\w*|urun grup\w*|.*oku|.*tikla\w*|markalar\w*|kampanya\w*|giris.*|uye.*|.*galeri.*|.*parkuru|.*kabiliyet.*|.*kapasite.*|see .*|view .*|all .*|read .*|.*detay.*|.*incele.*|.*goz atin.*|diger .*|geri.*|teknik destek|ihale .*|.*basladik|.*firmamiz.*|.*nedir|fason uretim|.*surec\w*|gizlilik.*|.*politika\w*|.*kvkk.*)$/;
+const URUN_DEGIL = /^(urun\w*|products?|tum .*|kategori\w*|detay\w*|incele\w*|devami\w*|daha fazla.*|anasayfa|ana sayfa|home|katalog\w*|sepet\w*|teklif.*|iletisim|hakkimizda|kurumsal|uretim|imalat|hizmet\w*|referans\w*|galeri|blog|haber\w*|english|turkce|en|tr|ileri|geri|goruntule|yeni urun\w*|urun grup\w*|.*oku|.*tikla\w*|markalar\w*|kampanya\w*|giris.*|uye.*|.*galeri.*|.*parkuru|.*kabiliyet.*|.*kapasite.*|see .*|view .*|all .*|read .*|.*detay.*|.*incele.*|.*goz atin.*|diger .*|geri.*|teknik destek|ihale .*|.*basladik|.*firmamiz.*|.*nedir|fason uretim|.*\d+ (parca|urun|product)s?|tumu|.*katalog\w*|.*surec\w*|gizlilik.*|.*politika\w*|.*kvkk.*)$/;
 export function urunBul(linkler: Baglanti[]): string[] {
   const l = new Map<string, string>();
   for (const b of linkler) {
