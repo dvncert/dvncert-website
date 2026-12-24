@@ -19,8 +19,8 @@ const FIYAT = { girdi: 4, yazma: 5, okuma: 0.2, cikti: 20, arama: 0.01 };
 /** Yarıda kesilen isteğin faturası yanıtta gelmez; günlük sınır aşılmasın diye bu tutar yazılır. */
 const KESILEN = 0.5;
 const ADIM_ALT_SINIRI = 130_000;
-const GUNLUK_KESIF = 4;
-const PARALEL = 3;
+const GUNLUK_KESIF = 16;
+const PARALEL = 5;
 
 type Mesaj = Anthropic.Beta.Messages.BetaMessage;
 type Blok = Anthropic.Beta.Messages.BetaContentBlock;
@@ -111,16 +111,13 @@ async function kayitliMusteriler() {
 const SITE_DEGIL = /(^|\.)(facebook|instagram|linkedin|twitter|x|youtube|google|wikipedia|alibaba|europages|kompass|sahibinden|hepsiburada|trendyol|n11|amazon|yandex|bing)\.[a-z.]+$|\.(gov|edu|org|bel|k12)\.tr$/;
 
 async function kesfet(a: AdayAyarlari, gun: string, bitis: number): Promise<void> {
-  const [sira, bilinen, musteri] = await Promise.all([
-    db.$count(crmAdayCalismalari, eq(crmAdayCalismalari.tur, "kesif")),
-    db.select({ ad: crmAdaylar.alanAdi }).from(crmAdaylar).orderBy(desc(crmAdaylar.id)).limit(150),
-    kayitliMusteriler(),
-  ]);
+  const [sira, musteri] = await Promise.all([db.$count(crmAdayCalismalari, eq(crmAdayCalismalari.tur, "kesif")), kayitliMusteriler()]);
   const sektor = a.sektorler[sira % a.sektorler.length];
   const il = a.iller[(sira + Math.floor(sira / a.sektorler.length)) % a.iller.length];
+  const bilinen = await db.select({ ad: crmAdaylar.alanAdi }).from(crmAdaylar).where(eq(crmAdaylar.sektor, sektor)).orderBy(desc(crmAdaylar.id)).limit(200);
   const { veri, maliyet } = await sor<{ firmalar: { ad: string; web: string }[] }>({
     sistem: `Türkiye'deki üretici firmaları web aramasıyla bulursun. ${VERI_KURALI}`,
-    istek: `Sektör: ${sektor}\nİl: ${il}\n\nBu sektörde ve ilde üretim yapan, kendi kurumsal internet sitesi olan 12 firma bul. Küçük ve orta ölçekli firmaları öne al; holdingleri, yalnızca ticaret yapanları, belgelendirme ve danışmanlık kuruluşlarını, dernekleri ve firma rehberlerini alma. Türkçe arama yap. Her firma için arama sonuçlarında gördüğün kendi sitesinin ana sayfa adresini ver; adres tahmin etme. Yeterli firma bulamazsan bulduğun kadarını ver.\n\nŞu siteler zaten kayıtlı, bunları verme: ${bilinen.map((b) => b.ad).join(", ") || "yok"}`,
+    istek: `Sektör: ${sektor}\nİl: ${il}\n\nBu sektörde ve ilde üretim yapan, kendi kurumsal internet sitesi olan 20 firma bul. Küçük ve orta ölçekli firmaları öne al; holdingleri, yalnızca ticaret yapanları, belgelendirme ve danışmanlık kuruluşlarını, dernekleri ve firma rehberlerini alma. Türkçe arama yap. Her firma için arama sonuçlarında gördüğün kendi sitesinin ana sayfa adresini ver; adres tahmin etme. Yeterli firma bulamazsan bulduğun kadarını ver.\n\nŞu siteler zaten kayıtlı, bunları verme: ${bilinen.map((b) => b.ad).join(", ") || "yok"}`,
     sema: nesne({ firmalar: { type: "array", items: nesne({ ad: metin("Firmanın adı"), web: metin("Firmanın kendi sitesinin adresi") }) } }),
     araclar: [{ type: "web_search_20260318", name: "web_search", max_uses: 6, allowed_callers: ["direct"] }],
     effort: "low",
@@ -278,7 +275,10 @@ export async function raporHakki(gun: string): Promise<boolean> {
   return !(await db.$count(crmAdayCalismalari, and(eq(crmAdayCalismalari.gun, gun), eq(crmAdayCalismalari.tur, "rapor"), eq(crmAdayCalismalari.basarili, true))));
 }
 export const raporKaydet = (gun: string, basarili: boolean) => kaydet(gun, "rapor", basarili ? "Rapor e-postası gönderildi" : "Rapor e-postası gönderilemedi", basarili);
-export const sonHata = async (gun: string) => {
+/** Raporun altındaki uyarı: hedef maliyet sınırı yüzünden dolmadıysa o, yoksa son adımın hatası. */
+export const raporUyarisi = async (gun: string) => {
+  const [d, a] = await Promise.all([gunDurumu(gun), adayAyarlari()]);
+  if (d.hazir < a.gunluk && d.maliyet >= a.sinir) return `Günlük ${a.sinir} dolarlık maliyet sınırına ulaşıldığı için araştırma ${a.gunluk} firmaya tamamlanmadan durdu. Sınırı CRM'deki Ayarlar sayfasından değiştirebilirsiniz.`;
   const [r] = await db.select().from(crmAdayCalismalari).where(eq(crmAdayCalismalari.gun, gun)).orderBy(desc(crmAdayCalismalari.id)).limit(1);
   return r && !r.basarili ? r.sonuc : "";
 };

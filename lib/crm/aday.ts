@@ -24,7 +24,7 @@ export const belgeAdi = (slug: string) => ADLAR.get(slug) ?? slug;
 export type AdayAyarlari = { acik: boolean; gunluk: number; sinir: number; sektorler: string[]; iller: string[] };
 const VARSAYILAN: AdayAyarlari = {
   acik: true,
-  gunluk: 5,
+  gunluk: 50,
   sinir: 3,
   sektorler: ["Makine imalatı", "Metal işleme ve metal eşya", "Plastik ve kauçuk ürünleri", "Elektrik ve elektronik ekipman", "Gıda üretimi", "Tekstil ve hazır giyim", "Yapı malzemeleri", "Mobilya ve ahşap ürünleri", "Ambalaj ve kâğıt", "Otomotiv yan sanayi", "Kimya, boya ve kozmetik", "Tıbbi cihaz"],
   iller: ["İstanbul", "Kocaeli", "Bursa", "Ankara", "İzmir", "Tekirdağ", "Konya", "Gaziantep", "Kayseri", "Manisa", "Sakarya", "Eskişehir"],
@@ -42,7 +42,8 @@ export const ajanHazir = () => Boolean(process.env.ANTHROPIC_API_KEY);
 // ---------- Kayıtlar ----------
 export const SEKMELER = { yeni: ["yeni"], yazildi: ["yazildi"], ilgilendi: ["ilgilendi", "musteri"], reddetti: ["reddetti"], elendi: ["elendi", "gecildi"] } as const;
 export type Sekme = keyof typeof SEKMELER;
-export const adaylar = (s: Sekme) => db.select().from(crmAdaylar).where(inArray(crmAdaylar.durum, [...SEKMELER[s]])).orderBy(desc(crmAdaylar.arastirmaGunu), desc(crmAdaylar.guncellenme)).limit(100);
+export const SAYFA_BOYU = 25;
+export const adaylar = (s: Sekme, sayfa: number) => db.select().from(crmAdaylar).where(inArray(crmAdaylar.durum, [...SEKMELER[s]])).orderBy(desc(crmAdaylar.arastirmaGunu), desc(crmAdaylar.guncellenme), desc(crmAdaylar.id)).limit(SAYFA_BOYU).offset((sayfa - 1) * SAYFA_BOYU);
 export const gununAdaylari = (gun: string) => db.select().from(crmAdaylar).where(eq(crmAdaylar.arastirmaGunu, gun)).orderBy(crmAdaylar.id);
 
 export async function adayOzeti() {

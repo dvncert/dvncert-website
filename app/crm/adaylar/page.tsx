@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Ban, Building2, CircleOff, Coins, ExternalLink, Hourglass, KeyRound, Lightbulb, Mail, MapPin, Package, Phone, Radar, Send, ThumbsUp, UserPlus, type LucideIcon } from "lucide-react";
-import { type Aday, adayAyarlari, adaylar, adayOzeti, adaySablonu, adayYazisi, ajanHazir, belgeAdi, type Sekme } from "@/lib/crm/aday";
+import { type Aday, adayAyarlari, adaylar, adayOzeti, adaySablonu, adayYazisi, ajanHazir, belgeAdi, SAYFA_BOYU, type Sekme } from "@/lib/crm/aday";
 import { tarihYaz } from "@/lib/crm/hesap";
 import type { Yazi } from "@/lib/crm/yazilar";
 import { oturumGerekli } from "@/lib/crm/yetki";
@@ -64,16 +64,18 @@ function Kart({ a, sablon }: { a: Aday; sablon: Yazi }) {
   );
 }
 
-export default async function Adaylar({ searchParams }: { searchParams: Promise<{ sekme?: string }> }) {
+export default async function Adaylar({ searchParams }: { searchParams: Promise<{ sekme?: string; sayfa?: string }> }) {
   await oturumGerekli();
-  const q = (await searchParams).sekme;
+  const { sekme: q, sayfa: s } = await searchParams;
+  const sayfa = Math.min(1000, Math.max(1, Math.trunc(Number(s)) || 1));
   const secili = SEKME.find((s) => s.kod === q) ?? SEKME[0];
-  const [liste, ozet, ayar, sablon] = await Promise.all([adaylar(secili.kod), adayOzeti(), adayAyarlari(), adaySablonu()]);
+  const [liste, ozet, ayar, sablon] = await Promise.all([adaylar(secili.kod, sayfa), adayOzeti(), adayAyarlari(), adaySablonu()]);
   const hazir = ajanHazir();
+  const sayfaSayisi = Math.ceil(ozet.sayi(secili.kod) / SAYFA_BOYU);
   return (
     <>
       <div className="crm-baslik">
-        <div><Ikon ikon={Radar} /><div><h1>Firma Araştırma</h1><p>{ayar.acik ? `Her gün ${ayar.gunluk} firma araştırılır, rapor 08.00'de e-postanıza gelir` : "Günlük araştırma kapalı"}</p></div></div>
+        <div><Ikon ikon={Radar} /><div><h1>Firma Araştırma</h1><p>{ayar.acik ? `Günlük hedef ${ayar.gunluk} firma, rapor 08.00'de e-postanıza gelir` : "Günlük araştırma kapalı"}</p></div></div>
         <div className="crm-dugmeler"><Link href="/crm/ayarlar#aday" className="crm-btn">Ayarlar</Link>{hazir && <form action={adayArastir}><Gonder bekle="Başlatılıyor"><Radar size={15} /> Şimdi araştır</Gonder></form>}</div>
       </div>
       {!hazir && (
@@ -99,6 +101,13 @@ export default async function Adaylar({ searchParams }: { searchParams: Promise<
           </section>
         )
         : liste.map((a) => <Kart key={a.id} a={a} sablon={sablon} />)}
+      {sayfaSayisi > 1 && (
+        <nav className="crm-dugmeler" aria-label="Sayfalar" style={{ justifyContent: "center", marginBottom: 16 }}>
+          {sayfa > 1 && <Link href={`/crm/adaylar?sekme=${secili.kod}&sayfa=${sayfa - 1}`} className="crm-btn">Önceki</Link>}
+          <span className="crm-soluk">{sayfa} / {sayfaSayisi}</span>
+          {sayfa < sayfaSayisi && <Link href={`/crm/adaylar?sekme=${secili.kod}&sayfa=${sayfa + 1}`} className="crm-btn">Sonraki</Link>}
+        </nav>
+      )}
       {ozet.sonlar.length > 0 && (
         <details className="crm-kart crm-aday-gunluk">
           <summary>Son çalışmalar</summary>
