@@ -6,7 +6,7 @@ import { bugun } from "@/lib/crm/hesap";
 
 export const maxDuration = 60;
 
-/** Vercel Schedules tarafından her gün 08.00'de (İstanbul) çağrılır (bkz. vercel.json). */
+/** Vercel Schedules tarafından 08.00 ve 23.00'te (İstanbul) çağrılır; günde bir rapor gider, 23.00 yalnızca sabah raporu gitmediyse gönderir. */
 export const POST = handleSchedule(async () => {
   const gun = bugun();
   if (!ajanHazir() || !(await adayAyarlari()).acik || !(await raporHakki(gun))) return;

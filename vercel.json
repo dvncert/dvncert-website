@@ -26,12 +26,12 @@
       "function": "api/gorev/crm-parasut"
     },
     "crm-aday": {
-      "schedule": "*/15 2-7 * * *",
+      "schedule": "*/15 2-7,15-22 * * *",
       "timezone": "Europe/Istanbul",
       "function": "api/gorev/crm-aday"
     },
     "crm-aday-rapor": {
-      "schedule": "0 8 * * *",
+      "schedule": "0 8,23 * * *",
       "timezone": "Europe/Istanbul",
       "function": "api/gorev/crm-aday-rapor"
     }
