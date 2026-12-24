@@ -38,8 +38,8 @@ const hizmetler = [
     aciklama:
       "ISO 9001 başta olmak üzere yönetim sistemlerinin kurulması, sahada uygulanması ve belgelendirme denetimine hazırlanması.",
     maddeler: ["Ön değerlendirme", "Sistem kurulumu", "Denetime hazırlık"],
-    gorsel: "/gorseller/ana-sayfa/danismanlik.webp",
-    alt: "Masa başında yönetim sistemi danışmanlığı görüşmesi",
+    gorsel: "/gorseller/ana-sayfa/danismanlik-toplantisi.webp",
+    alt: "Ofiste toplantı masasında yürütülen danışmanlık görüşmesi",
     link: "/hizmetler/danismanlik",
   },
   {
@@ -48,8 +48,8 @@ const hizmetler = [
     aciklama:
       "ISO 9001, 14001, 45001 ve 27001 başta olmak üzere yönetim sistemleri için başvuru, denetim planlama ve belge durumu süreçleri.",
     maddeler: ["Kapsam teyidi", "Aşama 1 / Aşama 2", "Belge durumu takibi"],
-    gorsel: "/gorseller/ana-sayfa/belgelendirme.webp",
-    alt: "Sahada kayıtları inceleyen baretli iki çalışan",
+    gorsel: "/gorseller/ana-sayfa/belgelendirme-denetimi.webp",
+    alt: "Üretim tesisinde elinde dosyayla ekipmanı inceleyen kişi",
     link: "/hizmetler/sistem-belgelendirme",
   },
   {
