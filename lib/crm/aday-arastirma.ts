@@ -150,7 +150,7 @@ const ARASTIRMA_SISTEMI = `Bir belgelendirme ve danışmanlık firması için T�
 Kurallar:
 - Ünvan, adres, e-posta, telefon ve belgeleri yalnızca okuduğun sayfalarda yazdığı gibi ver. Tahmin etme, tamamlama; bulamadığını boş bırak.
 - Önce ana sayfayı, sonra iletişim, hakkımızda, ürünler ve kalite/belgeler sayfalarını oku.
-- Belge önerirken firmanın ürettiği ürüne bak. Ürün bir CE yönetmeliği kapsamına giriyorsa ilgili CE belgesini önceliklendir. Kapsama girdiğinden emin değilsen gerekçede "ürün kapsama giriyorsa" de.
+- Belge önerirken firmanın ürettiği ürüne bak. Önce firmaya en uygun ISO standartlarını, ardından ürün bir CE yönetmeliği kapsamına giriyorsa ilgili CE belgesini ver; ikisi de uygunsa ikisi de listede olsun. Kapsama girdiğinden emin değilsen gerekçede "ürün kapsama giriyorsa" de.
 - Gerekçeyi sade kurumsal Türkçe ile yaz. Belgenin sitede görünmemesi firmanın belgesiz olduğu anlamına gelmez; firmanın eksiği, uygunsuzluğu ya da yasal ihlali olduğunu ileri sürme. Süre, fiyat, ceza tutarı ya da istatistik yazma.
 - ${VERI_KURALI}
 

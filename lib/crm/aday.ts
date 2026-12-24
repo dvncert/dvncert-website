@@ -62,11 +62,41 @@ export async function adayOzeti() {
 export const retVar = async (email: string) =>
   (await db.$count(crmAdaylar, and(eq(crmAdaylar.durum, "reddetti"), sql`lower(${email}) in (lower(coalesce(${crmAdaylar.email}, '')), lower(coalesce(${crmAdaylar.yazilanAdres}, '')))`))) > 0;
 
+// ---------- Tanıtım yazısının ISO ve CE bölümleri: cümleler sabittir, belge seçimi araştırmadan gelir ----------
+const ISO_CUMLE: Record<string, string> = {
+  "iso-9001": "müşteri onaylarında, ihalelerde ve ihracatta en sık istenen belge.",
+  "iso-9001-2026-gecis-danismanligi": "2015 sürümüne göre alınmış belgelerin geçişi 30 Eylül 2029'a kadar tamamlanmalıdır.",
+  "iso-14001": "atık, emisyon ve yasal çevre yükümlülüklerinin düzenli yönetimi.",
+  "iso-45001": "üretim sahasındaki risklerin ve iş kazalarının önlenmesi.",
+  "iso-50001": "enerji tüketiminin izlenmesi ve iyileştirilmesi.",
+  "iso-27001": "müşteri ve üretim bilgilerinin korunması.",
+  "iso-22000": "gıda zincirindeki üretim ve ambalaj süreçlerinin güvenliği.",
+  "iso-13485": "tıbbi cihaz üretiminde aranan kalite sistemi.",
+  "iatf-16949-danismanligi": "otomotiv ana sanayisinin tedarikçilerinden istediği kalite sistemi.",
+  "as9100-danismanligi": "havacılık ve savunma tedarikçilerinden istenen kalite sistemi.",
+};
+/** ISO 9001 başta, en çok dört satır. Sitesinde görünen belge yeniden önerilmez; ISO 9001 varsa sürüm geçişi yazılır. */
+function isoSatirlari(a: Aday): string {
+  const var_ = (no: string) => a.belgeler.some((b) => b.ad.includes(no));
+  const ilk = !var_("9001") ? ["iso-9001"] : a.belgeler.some((b) => /9001\D+2026/.test(b.ad)) ? [] : ["iso-9001-2026-gecis-danismanligi"];
+  const ek = [...a.oneriler.map((o) => o.slug), "iso-14001", "iso-45001"].filter((s) => s in ISO_CUMLE && !s.startsWith("iso-9001") && !var_(s.match(/\d{4,5}/)![0]));
+  return [...new Set([...ilk, ...ek])].slice(0, 4).map((s) => `- ${belgeAdi(s)}: ${ISO_CUMLE[s]}`).join("\n");
+}
+function ceYazisi(a: Aday): string {
+  const ce = a.oneriler.map((o) => o.slug).filter((s) => s.endsWith("-ce-belgesi"));
+  if (!ce.length) return "CE işareti: Ürünlerinizden CE işareti kapsamına girenler varsa uygun yönetmeliğin belirlenmesi, risk değerlendirmesi, teknik dosya ve AB uygunluk beyanı için de destek veriyoruz.";
+  return `CE işareti: Ürünleriniz için ${ce.map(belgeAdi).join(", ").replace(/, ([^,]*)$/, " ve $1")} konusunda da destek veriyoruz. Risk değerlendirmesini, teknik dosyayı ve AB uygunluk beyanını birlikte hazırlıyoruz.${ce.includes("makine-ce-belgesi") ? " Makine Emniyeti Yönetmeliği'nin temel hükümleri 20 Ocak 2027'de yürürlüğe girer; bu tarihten sonra piyasaya arz edilen makinelerde dosya ve beyan yeni yönetmeliğe göre hazırlanır." : ""}`;
+}
+
 /** Firmaya özel tanıtım yazısı: Ayarlar'daki metin, araştırmanın bulgularıyla. */
 export const adayYazisi = (sablon: Yazi, a: Aday): Yazi =>
   yaziDoldur(sablon, {
     firma: a.unvan,
-    urunler: a.urunler ?? "",
+    urunler: (a.urunler ?? "").replace(/[.\s]+$/, ""),
+    iso: isoSatirlari(a),
+    ce: ceYazisi(a),
+    katalog: `${siteConfig.url}/dokumanlar/dvn-cert-hizmet-katalogu.pdf`,
+    basvuru: `${siteConfig.url}/basvuru`,
     oneriler: a.oneriler.map((o) => `- ${belgeAdi(o.slug)}: ${o.neden}\n  ${siteConfig.url}/hizmetler/${o.slug}`).join("\n"),
   });
 export const adaySablonu = () => yaziSablonu("aday");

@@ -11,7 +11,7 @@ export const metadata = {
 
 export default async function Basvuru({ searchParams }: { searchParams: Promise<{ tur?: string }> }) {
   const { tur } = await searchParams;
-  const ilkTur = tur === "danismanlik" || tur === "denetim" || tur === "egitim" ? tur : "";
+  const ilkTur = tur && ["sistem", "urun", "danismanlik", "denetim", "egitim"].includes(tur) ? tur : "";
   return <>
     <SayfaBaslik etiket="DVN CERT" baslik="Hizmet başvurusu" kirintilar={[{ etiket: "Başvuru" }]}
       aciklama="Teklifinizi hazırlayabilmemiz için kuruluşunuzu tanıyalım. Bu aşamada belge yüklemeniz gerekmiyor." />
