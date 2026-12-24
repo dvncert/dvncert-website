@@ -1,5 +1,5 @@
 import "server-only";
-import { and, count, desc, eq, inArray, like, sql } from "drizzle-orm";
+import { and, count, desc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { crmAdayCalismalari, crmAdaylar, siteAyarlari } from "@/lib/db/schema";
 import { hizmetler } from "@/lib/hizmetler";
@@ -21,14 +21,10 @@ const ADLAR = new Map(BELGELER.map((b) => [b.slug, b.ad]));
 export const belgeAdi = (slug: string) => ADLAR.get(slug) ?? slug;
 
 // ---------- Ayarlar ----------
-/** ajan: Claude API ile araştırma. tarama: yapay zekâsız, ücretsiz site taraması (aday-tarama.ts). */
-export type Yontem = "ajan" | "tarama";
-export type AdayAyarlari = { acik: boolean; yontem: Yontem; gunluk: number; sinir: number; sektorler: string[]; iller: string[] };
+export type AdayAyarlari = { acik: boolean; gunluk: number; sektorler: string[]; iller: string[] };
 const VARSAYILAN: AdayAyarlari = {
   acik: true,
-  yontem: "tarama",
   gunluk: 50,
-  sinir: 3,
   sektorler: ["Makine imalatı", "Metal işleme ve metal eşya", "Plastik ve kauçuk ürünleri", "Elektrik ve elektronik ekipman", "Gıda üretimi", "Tekstil ve hazır giyim", "Yapı malzemeleri", "Mobilya ve ahşap ürünleri", "Ambalaj ve kâğıt", "Otomotiv yan sanayi", "Kimya, boya ve kozmetik", "Tıbbi cihaz"],
   iller: ["İstanbul", "Kocaeli", "Bursa", "Ankara", "İzmir", "Tekirdağ", "Konya", "Gaziantep", "Kayseri", "Manisa", "Sakarya", "Eskişehir"],
 };
@@ -40,8 +36,6 @@ export async function adayAyarYaz(a: AdayAyarlari): Promise<void> {
   const deger = JSON.stringify(a);
   await db.insert(siteAyarlari).values({ anahtar: "crm.aday", deger }).onConflictDoUpdate({ target: siteAyarlari.anahtar, set: { deger, guncellenme: new Date() } });
 }
-/** Ücretsiz tarama anahtar istemez. */
-export const ajanHazir = (y: Yontem) => y === "tarama" || Boolean(process.env.ANTHROPIC_API_KEY);
 
 // ---------- Kayıtlar ----------
 export const SEKMELER = { yeni: ["yeni"], yazildi: ["yazildi"], ilgilendi: ["ilgilendi", "musteri"], reddetti: ["reddetti"], elendi: ["elendi", "gecildi"] } as const;
@@ -52,14 +46,13 @@ export const gununAdaylari = (gun: string) => db.select().from(crmAdaylar).where
 
 export async function adayOzeti() {
   const gun = bugun();
-  const [durumlar, [ay], sonlar, [bugunku]] = await Promise.all([
+  const [durumlar, sonlar, [bugunku]] = await Promise.all([
     db.select({ durum: crmAdaylar.durum, n: count() }).from(crmAdaylar).groupBy(crmAdaylar.durum),
-    db.select({ t: sql<string>`coalesce(sum(${crmAdayCalismalari.maliyet}), 0)` }).from(crmAdayCalismalari).where(like(crmAdayCalismalari.gun, `${gun.slice(0, 7)}%`)),
     db.select().from(crmAdayCalismalari).orderBy(desc(crmAdayCalismalari.id)).limit(12),
     db.select({ n: count() }).from(crmAdaylar).where(eq(crmAdaylar.arastirmaGunu, gun)),
   ]);
   const sayi = (s: Sekme) => durumlar.filter((d) => (SEKMELER[s] as readonly string[]).includes(d.durum)).reduce((t, d) => t + d.n, 0);
-  return { sayi, sirada: durumlar.filter((d) => ["sirada", "arastiriliyor"].includes(d.durum)).reduce((t, d) => t + d.n, 0), havuz: durumlar.find((d) => d.durum === "havuz")?.n ?? 0, ayMaliyet: Number(ay.t), bugunku: bugunku.n, sonlar };
+  return { sayi, sirada: durumlar.filter((d) => ["sirada", "arastiriliyor"].includes(d.durum)).reduce((t, d) => t + d.n, 0), havuz: durumlar.find((d) => d.durum === "havuz")?.n ?? 0, bugunku: bugunku.n, sonlar };
 }
 
 /** Ret bildiren adrese, başka bir firma kaydıyla da olsa yeniden yazılmaz. */
@@ -96,7 +89,7 @@ function ceYazisi(a: Aday): string {
 export const adayYazisi = (sablon: Yazi, a: Aday): Yazi =>
   yaziDoldur(sablon, {
     firma: a.unvan,
-    // Ücretsiz tarama ürün adı bulamadığında bu alanda sektör yazar.
+    // Tarama ürün adı bulamadığında bu alanda sektör yazar.
     urunler: a.urunler && a.urunler === a.sektor ? `${a.sektor.toLocaleLowerCase("tr-TR")} alanındaki çalışmalarınız` : (a.urunler ?? "").replace(/[.\s]+$/, ""),
     iso: isoSatirlari(a),
     ce: ceYazisi(a),

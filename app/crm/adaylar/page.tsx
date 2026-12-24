@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { Ban, Building2, CircleOff, Coins, ExternalLink, Hourglass, KeyRound, Lightbulb, Mail, MapPin, Package, Phone, Radar, Send, ThumbsUp, UserPlus, type LucideIcon } from "lucide-react";
-import { type Aday, adayAyarlari, adaylar, adayOzeti, adaySablonu, adayYazisi, ajanHazir, belgeAdi, SAYFA_BOYU, type Sekme } from "@/lib/crm/aday";
+import { Ban, Building2, CircleOff, ExternalLink, Hourglass, Lightbulb, Mail, MapPin, Package, Phone, Radar, Send, ThumbsUp, UserPlus, type LucideIcon } from "lucide-react";
+import { type Aday, adayAyarlari, adaylar, adayOzeti, adaySablonu, adayYazisi, belgeAdi, SAYFA_BOYU, type Sekme } from "@/lib/crm/aday";
 import { tarihYaz } from "@/lib/crm/hesap";
 import type { Yazi } from "@/lib/crm/yazilar";
 import { oturumGerekli } from "@/lib/crm/yetki";
@@ -70,22 +70,18 @@ export default async function Adaylar({ searchParams }: { searchParams: Promise<
   const sayfa = Math.min(1000, Math.max(1, Math.trunc(Number(s)) || 1));
   const secili = SEKME.find((s) => s.kod === q) ?? SEKME[0];
   const [liste, ozet, ayar, sablon] = await Promise.all([adaylar(secili.kod, sayfa), adayOzeti(), adayAyarlari(), adaySablonu()]);
-  const hazir = ajanHazir(ayar.yontem);
   const sayfaSayisi = Math.ceil(ozet.sayi(secili.kod) / SAYFA_BOYU);
   return (
     <>
       <div className="crm-baslik">
         <div><Ikon ikon={Radar} /><div><h1>Firma Araştırma</h1><p>{ayar.acik ? `Günlük hedef ${ayar.gunluk} firma, rapor 08.00'de e-postanıza gelir` : "Günlük araştırma kapalı"}</p></div></div>
-        <div className="crm-dugmeler"><Link href="/crm/ayarlar#aday" className="crm-btn">Ayarlar</Link>{hazir && <form action={adayArastir}><Gonder bekle="Başlatılıyor"><Radar size={15} /> Şimdi araştır</Gonder></form>}</div>
+        <div className="crm-dugmeler"><Link href="/crm/ayarlar#aday" className="crm-btn">Ayarlar</Link><form action={adayArastir}><Gonder bekle="Başlatılıyor"><Radar size={15} /> Şimdi araştır</Gonder></form></div>
       </div>
-      {!hazir && (
-        <section className="crm-kart"><div className="crm-kart-ic crm-aday-kurulum"><Ikon ikon={KeyRound} renk="turuncu" /><div><b>Araştırma için Claude API anahtarı gerekiyor</b><p>Claude Console&apos;da bir anahtar oluşturup Vercel&apos;de ANTHROPIC_API_KEY adıyla kaydedin ve siteyi yeniden yayınlayın. Araştırma ertesi sabah kendiliğinden başlar.</p></div></div></section>
-      )}
       <div className="crm-kpi">
         <Kpi ad="Bugün eklenen" deger={ozet.bugunku} alt={`Hedef ${ayar.gunluk}`} ikon={Building2} />
         <Kpi ad="Yazı bekleyen" deger={ozet.sayi("yeni")} ikon={Mail} renk="turuncu" />
-        <Kpi ad="Taranacak firma" deger={(ozet.sirada + ozet.havuz).toLocaleString("tr-TR")} alt={ayar.yontem === "tarama" ? "Ücretsiz tarama" : "Claude ile araştırma"} ikon={Hourglass} renk="mavi" />
-        <Kpi ad="Bu ayın maliyeti" deger={`${ozet.ayMaliyet.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} $`} alt="Hesaplanan API kullanımı" ikon={Coins} renk="mor" />
+        <Kpi ad="Taranacak firma" deger={(ozet.sirada + ozet.havuz).toLocaleString("tr-TR")} ikon={Hourglass} renk="mavi" />
+        <Kpi ad="Yazılanlar" deger={ozet.sayi("yazildi")} ikon={Send} renk="mor" />
       </div>
       <Sekmeler yol="/crm/adaylar" secili={secili.kod} sekmeler={SEKME.map((s) => ({ kod: s.kod, ad: s.ad, ikon: s.ikon, rozet: s.kod === "elendi" ? undefined : ozet.sayi(s.kod) }))} />
       {!liste.length && <section className="crm-kart crm-sekme-ic"><Bos ikon={secili.ikon}>{secili.bos}</Bos></section>}
@@ -111,7 +107,7 @@ export default async function Adaylar({ searchParams }: { searchParams: Promise<
       {ozet.sonlar.length > 0 && (
         <details className="crm-kart crm-aday-gunluk">
           <summary>Son çalışmalar</summary>
-          {ozet.sonlar.map((s) => <div key={s.id} className="crm-olay"><div><b>{s.sonuc}</b><small>{zaman(s.olusturulma)} · {Number(s.maliyet).toLocaleString("tr-TR", { maximumFractionDigits: 3 })} $</small></div>{!s.basarili && <span className="crm-etiket crm-etiket-kotu">Tamamlanamadı</span>}</div>)}
+          {ozet.sonlar.map((s) => <div key={s.id} className="crm-olay"><div><b>{s.sonuc}</b><small>{zaman(s.olusturulma)}</small></div>{!s.basarili && <span className="crm-etiket crm-etiket-kotu">Tamamlanamadı</span>}</div>)}
         </details>
       )}
     </>

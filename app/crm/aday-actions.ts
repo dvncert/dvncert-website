@@ -6,7 +6,7 @@ import { after } from "next/server";
 import { and, eq, inArray, ne } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { crmAdaylar, crmCariler } from "@/lib/db/schema";
-import { adayAyarlari, adayAyarYaz, ajanHazir, retVar } from "@/lib/crm/aday";
+import { adayAyarYaz, retVar } from "@/lib/crm/aday";
 import { adayCalistir } from "@/lib/crm/aday-arastirma";
 import { yetkiKontrol } from "@/lib/crm/yetki";
 
@@ -24,7 +24,6 @@ const kimlik = (fd: FormData) => {
 /** Zamanlanmış çalışmayı beklemeden araştırır; iş, yanıt döndükten sonra arka planda sürer. */
 export async function adayArastir() {
   await yetkiKontrol();
-  if (!ajanHazir((await adayAyarlari()).yontem)) don("ajananahtar");
   const bitis = Date.now() + 280_000;
   after(() => adayCalistir(bitis, true));
   don("ajanbasladi");
@@ -73,8 +72,8 @@ export async function adayAyarKaydet(fd: FormData) {
     const n = Number(fd.get(ad));
     return Number.isInteger(n) && n >= 1 && n <= ust ? n : null;
   };
-  const gunluk = sayi("gunluk", 500), sinir = sayi("sinir", 100), sektorler = liste("sektorler"), iller = liste("iller");
-  if (!gunluk || !sinir || !sektorler.length || !iller.length) don("adayayar", "/crm/ayarlar");
-  await adayAyarYaz({ acik: fd.get("acik") === "1", yontem: fd.get("yontem") === "ajan" ? "ajan" : "tarama", gunluk, sinir, sektorler, iller });
+  const gunluk = sayi("gunluk", 500), sektorler = liste("sektorler"), iller = liste("iller");
+  if (!gunluk || !sektorler.length || !iller.length) don("adayayar", "/crm/ayarlar");
+  await adayAyarYaz({ acik: fd.get("acik") === "1", gunluk, sektorler, iller });
   don("kaydedildi", "/crm/ayarlar");
 }

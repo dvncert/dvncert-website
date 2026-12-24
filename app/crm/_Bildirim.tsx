@@ -39,10 +39,9 @@ const IYI: Record<string, string> = {
 };
 const HATA: Record<string, string> = {
   unvan: "Ünvan zorunludur.",
-  ajananahtar: "Claude API anahtarı tanımlı değil.",
   adayiys: "Göndermeden önce adresi İYS'de kontrol edip kutuyu işaretleyin.",
   adayret: "Bu adres daha önce ret bildirdi, yeniden yazılamaz.",
-  adayayar: "Günlük firma sayısı 1-500, günlük maliyet sınırı 1-100 dolar olmalı; en az bir sektör ve bir il yazın.",
+  adayayar: "Günlük firma sayısı 1-500 olmalı; en az bir sektör ve bir il yazın.",
   wanumara: "WhatsApp numarası okunamadı. Örnek: 0532 123 45 67",
   wametin: "WhatsApp mesajının metnini yazın.",
   kullaniciad: "Ad soyad yazın.",
