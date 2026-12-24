@@ -73,7 +73,7 @@ export async function adayAyarKaydet(fd: FormData) {
     const n = Number(fd.get(ad));
     return Number.isInteger(n) && n >= 1 && n <= ust ? n : null;
   };
-  const gunluk = sayi("gunluk", 60), sinir = sayi("sinir", 100), sektorler = liste("sektorler"), iller = liste("iller");
+  const gunluk = sayi("gunluk", 500), sinir = sayi("sinir", 100), sektorler = liste("sektorler"), iller = liste("iller");
   if (!gunluk || !sinir || !sektorler.length || !iller.length) don("adayayar", "/crm/ayarlar");
   await adayAyarYaz({ acik: fd.get("acik") === "1", gunluk, sinir, sektorler, iller });
   don("kaydedildi", "/crm/ayarlar");

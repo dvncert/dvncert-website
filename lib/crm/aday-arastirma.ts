@@ -19,7 +19,9 @@ const FIYAT = { girdi: 4, yazma: 5, okuma: 0.2, cikti: 20, arama: 0.01 };
 /** Yarıda kesilen isteğin faturası yanıtta gelmez; günlük sınır aşılmasın diye bu tutar yazılır. */
 const KESILEN = 0.5;
 const ADIM_ALT_SINIRI = 130_000;
-const GUNLUK_KESIF = 16;
+const GUNLUK_KESIF = 60;
+/** Sırada bundan az firma varsa araştırmayla aynı anda yeni firma da aranır. */
+const KUYRUK = 150;
 const PARALEL = 5;
 
 type Mesaj = Anthropic.Beta.Messages.BetaMessage;
@@ -255,18 +257,18 @@ export async function adayCalistir(bitis: number, elle = false): Promise<void> {
     const eksik = a.gunluk - d.hazir - d.suren;
     if (eksik <= 0 || d.maliyet >= a.sinir) return;
     const secilen = await ayir(Math.min(eksik, PARALEL));
-    if (secilen.length) {
-      const sonuc = await Promise.allSettled(secilen.map((x) => arastir(x, gun, bitis)));
-      if (sonuc.some((s) => s.status === "rejected")) return;
-      continue;
-    }
-    if (d.kesif >= GUNLUK_KESIF) return;
-    try {
-      await kesfet(a, gun, bitis);
-    } catch (e) {
-      await kaydet(gun, "kesif", e instanceof Error ? e.message : "Bilinmeyen hata", false, e instanceof AjanHatasi ? e.maliyet : 0);
-      return;
-    }
+    const ara = d.kesif < GUNLUK_KESIF && (!secilen.length || (await db.$count(crmAdaylar, eq(crmAdaylar.durum, "sirada"))) < Math.min(KUYRUK, eksik * 2));
+    if (!secilen.length && !ara) return;
+    const kesif = async () => {
+      try {
+        await kesfet(a, gun, bitis);
+      } catch (e) {
+        await kaydet(gun, "kesif", e instanceof Error ? e.message : "Bilinmeyen hata", false, e instanceof AjanHatasi ? e.maliyet : 0);
+        throw e;
+      }
+    };
+    const sonuc = await Promise.allSettled([...secilen.map((x) => arastir(x, gun, bitis)), ...(ara ? [kesif()] : [])]);
+    if (sonuc.some((s) => s.status === "rejected")) return;
   }
 }
 
