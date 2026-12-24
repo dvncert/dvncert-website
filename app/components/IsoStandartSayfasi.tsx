@@ -1,8 +1,10 @@
 import Link from "next/link";
 import HizmetHero from "./HizmetHero";
+import HizmetGiris from "./HizmetGiris";
 import Akordeon from "./Akordeon";
 import IlgiliYazilar from "./IlgiliYazilar";
 import { hizmetGetir } from "@/lib/hizmetler";
+import { hizmetGorseli } from "@/lib/hizmet-gorselleri";
 import { schemaScript, faqSchema } from "@/lib/seo-schemas";
 import { isoTumStandartlar } from "@/lib/iso-icerik";
 import { isoIcerikGetirDB } from "@/lib/sayfa-icerigi";
@@ -156,6 +158,8 @@ export default async function IsoStandartSayfasi({ slug }: { slug: string }) {
     },
   ];
 
+  const gorsel = hizmetGorseli(slug);
+
   const serviceLd = {
     "@context": "https://schema.org",
     "@type": "Service",
@@ -163,6 +167,7 @@ export default async function IsoStandartSayfasi({ slug }: { slug: string }) {
     description: `${stdKod} ${sistem.i} belgelendirmesi için başvuru, denetim ve belge durumu süreçleri.`,
     provider: { "@type": "Organization", name: "DVN Cert Belgelendirme", url: siteConfig.url },
     serviceType: "Sistem Belgelendirme",
+    ...(gorsel ? { image: `${siteConfig.url}${gorsel.src}` } : {}),
     areaServed: { "@type": "Country", name: "Türkiye" },
     url: `${siteConfig.url}/hizmetler/${slug}`,
   };
@@ -201,7 +206,7 @@ export default async function IsoStandartSayfasi({ slug }: { slug: string }) {
         baslik={hizmet.baslik}
         aciklama={hizmet.kisaAciklama}
         kirintilar={[{ etiket: "Hizmetler", href: "/hizmetler" }, { etiket: hizmet.baslik }]}
-        gorsel={hizmet.gorsel}
+        gorsel={gorsel?.src}
         kartBaslik="Belgelendirme akışı"
         surecHref="#nasil-alinir"
         adimlar={[
@@ -215,7 +220,7 @@ export default async function IsoStandartSayfasi({ slug }: { slug: string }) {
 
       {/* İçerik girişi + hızlı bağlantılar */}
       <section style={{ background: "white", padding: "48px 32px 10px" }}>
-        <div style={{ maxWidth: 900, margin: "0 auto" }}>
+        <HizmetGiris gorsel={gorsel} kisa>
           <p style={{ ...P, margin: 0 }}>
             {`${hizmet.baslik} belgelendirmesi hakkında bilmek istediklerinizi aşağıdaki bölümlerden öğrenebilirsiniz. Standardın tanımından belgelendirme sürecine, geçerlilik koşullarından sertifika doğrulamaya kadar tüm konuları detaylı şekilde ele aldık.`}
           </p>
@@ -241,7 +246,7 @@ export default async function IsoStandartSayfasi({ slug }: { slug: string }) {
               </a>
             ))}
           </nav>
-        </div>
+        </HizmetGiris>
       </section>
 
       {/* Akordeon bölümleri */}

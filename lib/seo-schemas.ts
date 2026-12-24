@@ -181,6 +181,8 @@ export function serviceSchema(params: {
   hedefKitle?: string[];
   /** Merkez hizmet sayfalarında alt hizmetler — hasOfferCatalog olarak verilir. */
   altHizmetler?: { ad: string; url: string; aciklama?: string }[];
+  /** Hizmetin fotoğrafı (site içi yol). */
+  gorsel?: string;
 }) {
   return {
     "@context": "https://schema.org",
@@ -203,6 +205,7 @@ export function serviceSchema(params: {
         }
       : {}),
     "@id": `${siteConfig.url}${params.url}#service`,
+    ...(params.gorsel ? { image: `${siteConfig.url}${params.gorsel}` } : {}),
     name: params.ad,
     ...(params.alternatifAdlar?.length ? { alternateName: params.alternatifAdlar } : {}),
     description: params.aciklama,

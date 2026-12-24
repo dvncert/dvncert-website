@@ -196,10 +196,10 @@ export default function HizmetHero({
           padding: 44px 32px 56px;
           color: #fff;
         }
-        .dvn-hh-foto { object-fit: cover; opacity: 0.22; }
+        .dvn-hh-foto { object-fit: cover; opacity: 0.6; }
         .dvn-hh-ortu {
           position: absolute; inset: 0;
-          background: linear-gradient(100deg, rgba(1,26,112,0.97) 0%, rgba(2,35,152,0.9) 48%, rgba(2,35,152,0.72) 100%);
+          background: linear-gradient(100deg, rgba(1,26,112,0.95) 0%, rgba(1,26,112,0.84) 45%, rgba(2,35,152,0.35) 100%);
         }
         .dvn-hh-ic {
           position: relative; z-index: 1;
