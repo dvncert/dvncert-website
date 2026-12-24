@@ -70,7 +70,7 @@ export default async function Adaylar({ searchParams }: { searchParams: Promise<
   const sayfa = Math.min(1000, Math.max(1, Math.trunc(Number(s)) || 1));
   const secili = SEKME.find((s) => s.kod === q) ?? SEKME[0];
   const [liste, ozet, ayar, sablon] = await Promise.all([adaylar(secili.kod, sayfa), adayOzeti(), adayAyarlari(), adaySablonu()]);
-  const hazir = ajanHazir();
+  const hazir = ajanHazir(ayar.yontem);
   const sayfaSayisi = Math.ceil(ozet.sayi(secili.kod) / SAYFA_BOYU);
   return (
     <>
@@ -84,7 +84,7 @@ export default async function Adaylar({ searchParams }: { searchParams: Promise<
       <div className="crm-kpi">
         <Kpi ad="Bugün eklenen" deger={ozet.bugunku} alt={`Hedef ${ayar.gunluk}`} ikon={Building2} />
         <Kpi ad="Yazı bekleyen" deger={ozet.sayi("yeni")} ikon={Mail} renk="turuncu" />
-        <Kpi ad="Araştırma sırasında" deger={ozet.sirada} ikon={Hourglass} renk="mavi" />
+        <Kpi ad="Taranacak firma" deger={(ozet.sirada + ozet.havuz).toLocaleString("tr-TR")} alt={ayar.yontem === "tarama" ? "Ücretsiz tarama" : "Claude ile araştırma"} ikon={Hourglass} renk="mavi" />
         <Kpi ad="Bu ayın maliyeti" deger={`${ozet.ayMaliyet.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} $`} alt="Hesaplanan API kullanımı" ikon={Coins} renk="mor" />
       </div>
       <Sekmeler yol="/crm/adaylar" secili={secili.kod} sekmeler={SEKME.map((s) => ({ kod: s.kod, ad: s.ad, ikon: s.ikon, rozet: s.kod === "elendi" ? undefined : ozet.sayi(s.kod) }))} />

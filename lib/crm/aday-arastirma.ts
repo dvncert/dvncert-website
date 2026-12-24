@@ -1,17 +1,20 @@
 import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
-import { and, count, desc, eq, inArray, lt, sql } from "drizzle-orm";
+import { and, count, desc, eq, ilike, inArray, lt, ne, or, sql } from "drizzle-orm";
 import type { PgUpdateSetSource } from "drizzle-orm/pg-core";
 import { db } from "@/lib/db";
 import { crmAdayCalismalari, crmAdaylar, crmCariler } from "@/lib/db/schema";
-import { type Aday, type AdayAyarlari, adayAyarlari, ajanHazir, BELGELER, retVar } from "./aday";
+import { type Aday, type AdayAyarlari, adayAyarlari, adayAyarYaz, ajanHazir, BELGELER, retVar } from "./aday";
 import { alanAdi, epostaGeciyor, ortusme, unvanOzu } from "./aday-metin";
+import { tara } from "./aday-tarama";
 import { bugun } from "./hesap";
 
 /**
  * Firma araştırma ajanı. İki adım vardır: keşif (web aramasıyla yeni üretici firmaların adresi bulunur) ve
  * araştırma (firmanın sitesi okunur). Ajanın yazdığı ünvan, adres ve e-posta, okunan sayfaların metninde
- * aranır; bulunamayan firma rapora girmez. Ajan e-posta gönderemez ve CRM'deki müşteri bilgilerini görmez.
+ * aranır; bulunamayan firma rapora girmez. Claude bakiyesi bitince ücretsiz taramaya geçilir (aday-tarama.ts):
+ * firmalar açık veriden yüklenen havuzdan (durum: havuz) alınır, siteler yapay zekâsız okunur, doğrulama aynıdır.
+ * Ajan e-posta gönderemez ve CRM'deki müşteri bilgilerini görmez.
  */
 const MODEL = "claude-opus-5-6";
 /** Milyon token başına dolar: girdi, önbelleğe yazma, önbellekten okuma, çıktı; ayrıca arama başına dolar. */
@@ -23,6 +26,9 @@ const GUNLUK_KESIF = 60;
 /** Sırada bundan az firma varsa araştırmayla aynı anda yeni firma da aranır. */
 const KUYRUK = 150;
 const PARALEL = 5;
+/** Ücretsiz taramada aynı anda okunan site ve site başına en uzun süre. */
+const TARAMA_PARALEL = 10;
+const SITE_SURESI = 20_000;
 
 type Mesaj = Anthropic.Beta.Messages.BetaMessage;
 type Blok = Anthropic.Beta.Messages.BetaContentBlock;
@@ -40,11 +46,12 @@ function maliyetHesapla(m: Mesaj): number {
   return ((u.input_tokens * FIYAT.girdi + (u.cache_creation_input_tokens ?? 0) * FIYAT.yazma + (u.cache_read_input_tokens ?? 0) * FIYAT.okuma + u.output_tokens * FIYAT.cikti) / 1e6) + (u.server_tool_use?.web_search_requests ?? 0) * FIYAT.arama;
 }
 
+const BAKIYE_YOK = "Claude API hesabında bakiye kalmadı";
 /** API hatasının ekranda görünecek açıklaması. */
 function hataMetni(e: unknown): string {
   if (e instanceof Anthropic.AuthenticationError) return "Claude API anahtarı geçersiz. Vercel'deki ANTHROPIC_API_KEY değerini kontrol edin.";
   if (e instanceof Anthropic.RateLimitError) return "Claude API kullanım sınırına ulaşıldı; sonraki adımda yeniden denenecek.";
-  if (e instanceof Anthropic.APIError) return /credit balance/i.test(e.message) ? "Claude API hesabında bakiye kalmadı. Claude Console'dan bakiye yükleyin." : `Claude API hatası: ${e.message}`.slice(0, 300);
+  if (e instanceof Anthropic.APIError) return /credit balance/i.test(e.message) ? BAKIYE_YOK : `Claude API hatası: ${e.message}`.slice(0, 300);
   return e instanceof Error ? e.message.slice(0, 300) : "Bilinmeyen hata";
 }
 
@@ -116,7 +123,7 @@ async function kesfet(a: AdayAyarlari, gun: string, bitis: number): Promise<void
   const [sira, musteri] = await Promise.all([db.$count(crmAdayCalismalari, eq(crmAdayCalismalari.tur, "kesif")), kayitliMusteriler()]);
   const sektor = a.sektorler[sira % a.sektorler.length];
   const il = a.iller[(sira + Math.floor(sira / a.sektorler.length)) % a.iller.length];
-  const bilinen = await db.select({ ad: crmAdaylar.alanAdi }).from(crmAdaylar).where(eq(crmAdaylar.sektor, sektor)).orderBy(desc(crmAdaylar.id)).limit(200);
+  const bilinen = await db.select({ ad: crmAdaylar.alanAdi }).from(crmAdaylar).where(and(eq(crmAdaylar.sektor, sektor), ne(crmAdaylar.durum, "havuz"))).orderBy(desc(crmAdaylar.id)).limit(200);
   const { veri, maliyet } = await sor<{ firmalar: { ad: string; web: string }[] }>({
     sistem: `Türkiye'deki üretici firmaları web aramasıyla bulursun. ${VERI_KURALI}`,
     istek: `Sektör: ${sektor}\nİl: ${il}\n\nBu sektörde ve ilde üretim yapan, kendi kurumsal internet sitesi olan 20 firma bul. Küçük ve orta ölçekli firmaları öne al; holdingleri, yalnızca ticaret yapanları, belgelendirme ve danışmanlık kuruluşlarını, dernekleri ve firma rehberlerini alma. Türkçe arama yap. Her firma için arama sonuçlarında gördüğün kendi sitesinin ana sayfa adresini ver; adres tahmin etme. Yeterli firma bulamazsan bulduğun kadarını ver.\n\nŞu siteler zaten kayıtlı, bunları verme: ${bilinen.map((b) => b.ad).join(", ") || "yok"}`,
@@ -131,7 +138,7 @@ async function kesfet(a: AdayAyarlari, gun: string, bitis: number): Promise<void
     if (!ad || SITE_DEGIL.test(ad) || musteri.alanlar.has(ad) || musteri.unvanlar.has(unvanOzu(f.ad))) continue;
     yeni.set(ad, { alanAdi: ad, web: `https://${new URL(/^https?:/i.test(f.web) ? f.web : `https://${f.web}`).hostname}`, unvan: f.ad.slice(0, 300), sektor });
   }
-  const eklenen = yeni.size ? await db.insert(crmAdaylar).values([...yeni.values()]).onConflictDoNothing().returning({ id: crmAdaylar.id }) : [];
+  const eklenen = yeni.size ? await db.insert(crmAdaylar).values([...yeni.values()]).onConflictDoUpdate({ target: crmAdaylar.alanAdi, set: { durum: "sirada" }, setWhere: eq(crmAdaylar.durum, "havuz") }).returning({ id: crmAdaylar.id }) : [];
   await kaydet(gun, "kesif", `${sektor}, ${il}: ${eklenen.length} firma sıraya alındı`, true, maliyet);
 }
 
@@ -198,6 +205,32 @@ export function dogrula(b: Bulgu, sayfalar: { url: string; metin: string }[]): {
   return { neden: null, veri: { unvan: unvan.slice(0, 300), adres: adres.slice(0, 500), email, telefon: rakam.length === 10 && hepsi.replace(/\D/g, "").includes(rakam) ? telefon : null, urunler: b.urunler.trim().slice(0, 400), belgeler, oneriler: oneriler.slice(0, 4), iletisimKaynagi: kaynak.url } };
 }
 
+/** Doğrulanan firmayı rapora ekler; müşteri ya da ret bildirmiş firma elenir. */
+async function sonuclandir(aday: Aday, gun: string, s: ReturnType<typeof dogrula>, maliyet = 0): Promise<void> {
+  const yaz = (v: PgUpdateSetSource<typeof crmAdaylar>) => db.update(crmAdaylar).set({ ...v, guncellenme: new Date() }).where(eq(crmAdaylar.id, aday.id));
+  let neden = s.neden;
+  if (s.neden === null) {
+    const musteri = await kayitliMusteriler();
+    if (musteri.unvanlar.has(unvanOzu(s.veri.unvan)) || musteri.alanlar.has(aday.alanAdi)) neden = "CRM'de kayıtlı";
+    else if (await retVar(s.veri.email!)) neden = "Bu adres daha önce ret bildirdi";
+    else await yaz({ ...s.veri, durum: "yeni", arastirmaGunu: gun });
+  }
+  if (neden) await yaz({ durum: "elendi", elemeNedeni: neden });
+  await kaydet(gun, "arastirma", `${aday.unvan}: ${neden ?? "rapora eklendi"}`, true, maliyet);
+}
+
+/** Ücretsiz yol: site okunamazsa ya da bilgi doğrulanamazsa firma elenir, yeniden denenmez. */
+async function tarayarakArastir(aday: Aday, gun: string): Promise<void> {
+  let s: ReturnType<typeof dogrula>;
+  try {
+    const r = await Promise.race([tara(aday), new Promise<never>((_, ret) => setTimeout(() => ret(new Error("süre")), SITE_SURESI))]);
+    s = dogrula(r.bulgu, r.sayfalar);
+  } catch {
+    s = { neden: "Site okunamadı" };
+  }
+  await sonuclandir(aday, gun, s);
+}
+
 async function arastir(aday: Aday, gun: string, bitis: number): Promise<void> {
   const yaz = (v: PgUpdateSetSource<typeof crmAdaylar>) => db.update(crmAdaylar).set({ ...v, guncellenme: new Date() }).where(eq(crmAdaylar.id, aday.id));
   try {
@@ -209,16 +242,7 @@ async function arastir(aday: Aday, gun: string, bitis: number): Promise<void> {
       effort: "medium",
       bitis,
     });
-    const s = dogrula(veri, okunanlar(bloklar));
-    let neden = s.neden;
-    if (s.neden === null) {
-      const musteri = await kayitliMusteriler();
-      if (musteri.unvanlar.has(unvanOzu(s.veri.unvan)) || musteri.alanlar.has(aday.alanAdi)) neden = "CRM'de kayıtlı";
-      else if (await retVar(s.veri.email!)) neden = "Bu adres daha önce ret bildirdi";
-      else await yaz({ ...s.veri, durum: "yeni", arastirmaGunu: gun });
-    }
-    if (neden) await yaz({ durum: "elendi", elemeNedeni: neden });
-    await kaydet(gun, "arastirma", `${aday.unvan}: ${neden ?? "rapora eklendi"}`, true, maliyet);
+    await sonuclandir(aday, gun, dogrula(veri, okunanlar(bloklar)), maliyet);
   } catch (e) {
     const h = e instanceof AjanHatasi ? e : new AjanHatasi(hataMetni(e), 0, false);
     // API kaynaklı hata firmanın deneme hakkından düşmez.
@@ -230,11 +254,14 @@ async function arastir(aday: Aday, gun: string, bitis: number): Promise<void> {
 }
 
 /** Sıradaki firmaları bu çalışmaya ayırır; aynı anda çalışan iki görev aynı firmayı almaz. */
-async function ayir(n: number): Promise<Aday[]> {
+async function ayir(n: number, a?: AdayAyarlari): Promise<Aday[]> {
   const eski = sql`now() - interval '10 minutes'`;
   await db.update(crmAdaylar).set({ durum: "sirada" }).where(and(eq(crmAdaylar.durum, "arastiriliyor"), lt(crmAdaylar.guncellenme, eski)));
   await db.update(crmAdaylar).set({ durum: "elendi", elemeNedeni: "Araştırma tamamlanamadı" }).where(and(eq(crmAdaylar.durum, "sirada"), sql`${crmAdaylar.deneme} >= 2`));
-  const sec = db.select({ id: crmAdaylar.id }).from(crmAdaylar).where(eq(crmAdaylar.durum, "sirada")).orderBy(crmAdaylar.id).limit(n).for("update", { skipLocked: true });
+  const sec = db.select({ id: crmAdaylar.id }).from(crmAdaylar)
+    // Ücretsiz taramada sıra bitince açık veri havuzundan, ayarlardaki sektör ve illere göre firma alınır.
+    .where(a ? or(eq(crmAdaylar.durum, "sirada"), and(eq(crmAdaylar.durum, "havuz"), inArray(crmAdaylar.sektor, a.sektorler), or(...a.iller.map((il) => ilike(crmAdaylar.adres, `%${il}%`))))) : eq(crmAdaylar.durum, "sirada"))
+    .orderBy(sql`${crmAdaylar.durum} = 'havuz'`, crmAdaylar.id).limit(n).for("update", { skipLocked: true });
   return db.update(crmAdaylar).set({ durum: "arastiriliyor", deneme: sql`${crmAdaylar.deneme} + 1`, guncellenme: new Date() }).where(inArray(crmAdaylar.id, sec)).returning();
 }
 
@@ -247,10 +274,28 @@ async function gunDurumu(gun: string) {
   return { maliyet: Number(c.maliyet), kesif: c.kesif, hazir, suren: suren[0].n };
 }
 
+async function taramaCalistir(a: AdayAyarlari, bitis: number, elle: boolean): Promise<void> {
+  if (!(a.acik || elle) || !a.sektorler.length || !a.iller.length) return;
+  const gun = bugun();
+  while (bitis - Date.now() > SITE_SURESI + 15_000) {
+    const d = await gunDurumu(gun);
+    const eksik = a.gunluk - d.hazir - d.suren;
+    if (eksik <= 0) return;
+    const secilen = await ayir(Math.min(eksik * 2, TARAMA_PARALEL), a);
+    if (!secilen.length) {
+      if (!d.suren && !(await db.$count(crmAdayCalismalari, and(eq(crmAdayCalismalari.gun, gun), eq(crmAdayCalismalari.sonuc, HAVUZ_BOS))))) await kaydet(gun, "kesif", HAVUZ_BOS, false);
+      return;
+    }
+    await Promise.all(secilen.map((x) => tarayarakArastir(x, gun)));
+  }
+}
+const HAVUZ_BOS = "Seçili sektör ve illerde taranacak firma kalmadı. Ayarlar'dan sektör ya da il ekleyin.";
+
 /** Günün hedefine, maliyet sınırına ya da verilen süreye ulaşana kadar çalışır. */
 export async function adayCalistir(bitis: number, elle = false): Promise<void> {
   const a = await adayAyarlari();
-  if (!ajanHazir() || !(a.acik || elle) || !a.sektorler.length || !a.iller.length) return;
+  if (a.yontem === "tarama") return taramaCalistir(a, bitis, elle);
+  if (!ajanHazir(a.yontem) || !(a.acik || elle) || !a.sektorler.length || !a.iller.length) return;
   const gun = bugun();
   while (bitis - Date.now() > ADIM_ALT_SINIRI) {
     const d = await gunDurumu(gun);
@@ -268,7 +313,13 @@ export async function adayCalistir(bitis: number, elle = false): Promise<void> {
       }
     };
     const sonuc = await Promise.allSettled([...secilen.map((x) => arastir(x, gun, bitis)), ...(ara ? [kesif()] : [])]);
-    if (sonuc.some((s) => s.status === "rejected")) return;
+    const hatalar = sonuc.flatMap((s) => (s.status === "rejected" ? [String((s.reason as Error)?.message)] : []));
+    if (hatalar.includes(BAKIYE_YOK)) {
+      const yeni: AdayAyarlari = { ...a, yontem: "tarama" };
+      await adayAyarYaz(yeni);
+      return taramaCalistir(yeni, bitis, elle);
+    }
+    if (hatalar.length) return;
   }
 }
 
@@ -280,7 +331,7 @@ export const raporKaydet = (gun: string, basarili: boolean) => kaydet(gun, "rapo
 /** Raporun altındaki uyarı: hedef maliyet sınırı yüzünden dolmadıysa o, yoksa son adımın hatası. */
 export const raporUyarisi = async (gun: string) => {
   const [d, a] = await Promise.all([gunDurumu(gun), adayAyarlari()]);
-  if (d.hazir < a.gunluk && d.maliyet >= a.sinir) return `Günlük ${a.sinir} dolarlık maliyet sınırına ulaşıldığı için araştırma ${a.gunluk} firmaya tamamlanmadan durdu. Sınırı CRM'deki Ayarlar sayfasından değiştirebilirsiniz.`;
+  if (a.yontem === "ajan" && d.hazir < a.gunluk && d.maliyet >= a.sinir) return `Günlük ${a.sinir} dolarlık maliyet sınırına ulaşıldığı için araştırma ${a.gunluk} firmaya tamamlanmadan durdu. Sınırı CRM'deki Ayarlar sayfasından değiştirebilirsiniz.`;
   const [r] = await db.select().from(crmAdayCalismalari).where(eq(crmAdayCalismalari.gun, gun)).orderBy(desc(crmAdayCalismalari.id)).limit(1);
   return r && !r.basarili ? r.sonuc : "";
 };

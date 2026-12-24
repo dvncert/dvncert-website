@@ -56,8 +56,9 @@ export default async function Ayarlar() {
     aday: (
       <>
         <label className="crm-onay crm-tam"><input type="checkbox" name="acik" value="1" defaultChecked={aday.acik} /> Her gün araştırma yap ve rapor gönder</label>
+        <label className="crm-tam">Araştırma yöntemi<select name="yontem" defaultValue={aday.yontem} className="crm-girdi"><option value="tarama">Ücretsiz tarama</option><option value="ajan">Claude ile araştırma (ücretli, bakiye bitince ücretsiz taramaya geçer)</option></select></label>
         <label>Günlük firma sayısı<input type="number" name="gunluk" required min={1} max={500} defaultValue={aday.gunluk} className="crm-girdi" /></label>
-        <label>Günlük maliyet sınırı ($)<input type="number" name="sinir" required min={1} max={100} defaultValue={aday.sinir} className="crm-girdi" /></label>
+        <label>Claude için günlük maliyet sınırı ($)<input type="number" name="sinir" required min={1} max={100} defaultValue={aday.sinir} className="crm-girdi" /></label>
         <label className="crm-tam">Sektörler (her satıra bir tane, sırayla araştırılır)<textarea name="sektorler" required rows={6} defaultValue={aday.sektorler.join("\n")} className="crm-girdi" /></label>
         <label className="crm-tam">İller<textarea name="iller" required rows={3} defaultValue={aday.iller.join(", ")} className="crm-girdi" /></label>
         <p className="crm-not crm-tam" style={{ margin: 0 }}>Sınıra ulaşıldığında yeni araştırma başlatılmaz; başlamış olanlar tamamlandığı için tutar bir miktar aşılabilir.</p>

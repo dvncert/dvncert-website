@@ -21,9 +21,12 @@ const ADLAR = new Map(BELGELER.map((b) => [b.slug, b.ad]));
 export const belgeAdi = (slug: string) => ADLAR.get(slug) ?? slug;
 
 // ---------- Ayarlar ----------
-export type AdayAyarlari = { acik: boolean; gunluk: number; sinir: number; sektorler: string[]; iller: string[] };
+/** ajan: Claude API ile araştırma. tarama: yapay zekâsız, ücretsiz site taraması (aday-tarama.ts). */
+export type Yontem = "ajan" | "tarama";
+export type AdayAyarlari = { acik: boolean; yontem: Yontem; gunluk: number; sinir: number; sektorler: string[]; iller: string[] };
 const VARSAYILAN: AdayAyarlari = {
   acik: true,
+  yontem: "tarama",
   gunluk: 50,
   sinir: 3,
   sektorler: ["Makine imalatı", "Metal işleme ve metal eşya", "Plastik ve kauçuk ürünleri", "Elektrik ve elektronik ekipman", "Gıda üretimi", "Tekstil ve hazır giyim", "Yapı malzemeleri", "Mobilya ve ahşap ürünleri", "Ambalaj ve kâğıt", "Otomotiv yan sanayi", "Kimya, boya ve kozmetik", "Tıbbi cihaz"],
@@ -37,7 +40,8 @@ export async function adayAyarYaz(a: AdayAyarlari): Promise<void> {
   const deger = JSON.stringify(a);
   await db.insert(siteAyarlari).values({ anahtar: "crm.aday", deger }).onConflictDoUpdate({ target: siteAyarlari.anahtar, set: { deger, guncellenme: new Date() } });
 }
-export const ajanHazir = () => Boolean(process.env.ANTHROPIC_API_KEY);
+/** Ücretsiz tarama anahtar istemez. */
+export const ajanHazir = (y: Yontem) => y === "tarama" || Boolean(process.env.ANTHROPIC_API_KEY);
 
 // ---------- Kayıtlar ----------
 export const SEKMELER = { yeni: ["yeni"], yazildi: ["yazildi"], ilgilendi: ["ilgilendi", "musteri"], reddetti: ["reddetti"], elendi: ["elendi", "gecildi"] } as const;
@@ -55,7 +59,7 @@ export async function adayOzeti() {
     db.select({ n: count() }).from(crmAdaylar).where(eq(crmAdaylar.arastirmaGunu, gun)),
   ]);
   const sayi = (s: Sekme) => durumlar.filter((d) => (SEKMELER[s] as readonly string[]).includes(d.durum)).reduce((t, d) => t + d.n, 0);
-  return { sayi, sirada: durumlar.filter((d) => ["sirada", "arastiriliyor"].includes(d.durum)).reduce((t, d) => t + d.n, 0), ayMaliyet: Number(ay.t), bugunku: bugunku.n, sonlar };
+  return { sayi, sirada: durumlar.filter((d) => ["sirada", "arastiriliyor"].includes(d.durum)).reduce((t, d) => t + d.n, 0), havuz: durumlar.find((d) => d.durum === "havuz")?.n ?? 0, ayMaliyet: Number(ay.t), bugunku: bugunku.n, sonlar };
 }
 
 /** Ret bildiren adrese, başka bir firma kaydıyla da olsa yeniden yazılmaz. */
@@ -92,7 +96,8 @@ function ceYazisi(a: Aday): string {
 export const adayYazisi = (sablon: Yazi, a: Aday): Yazi =>
   yaziDoldur(sablon, {
     firma: a.unvan,
-    urunler: (a.urunler ?? "").replace(/[.\s]+$/, ""),
+    // Ücretsiz tarama ürün adı bulamadığında bu alanda sektör yazar.
+    urunler: a.urunler && a.urunler === a.sektor ? `${a.sektor.toLocaleLowerCase("tr-TR")} alanındaki çalışmalarınız` : (a.urunler ?? "").replace(/[.\s]+$/, ""),
     iso: isoSatirlari(a),
     ce: ceYazisi(a),
     katalog: `${siteConfig.url}/dokumanlar/dvn-cert-hizmet-katalogu.pdf`,
