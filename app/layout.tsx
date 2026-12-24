@@ -74,6 +74,8 @@ export const metadata: Metadata = {
   // NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ortam değişkenine koyun (build sırasında okunur).
   verification: {
     google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,
+    // Bing Webmaster Tools
+    other: { "msvalidate.01": "2D50CE2FE17BD1C68956CFC5CB44AAC0" },
   },
 
   // Kategori (Google için)
