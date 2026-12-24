@@ -1,4 +1,5 @@
-import { AlarmClock, Award, CalendarClock, FilePenLine, Landmark, Pencil, ReceiptText, Settings2, SlidersHorizontal, Stamp, type LucideIcon, Users, Wallet } from "lucide-react";
+import { AlarmClock, Award, CalendarClock, FilePenLine, Landmark, Pencil, Radar, ReceiptText, Settings2, SlidersHorizontal, Stamp, type LucideIcon, Users, Wallet } from "lucide-react";
+import { adayAyarlari } from "@/lib/crm/aday";
 import { crmAyarlari, waSablonu, yaziSablonu } from "@/lib/crm/ayarlar";
 import { bankaSatirlari, ibanYaz } from "@/lib/crm/banka";
 import { kaseImza, kaseUrl } from "@/lib/crm/kase";
@@ -6,6 +7,7 @@ import { WA_YAZILAR, type WaKodu } from "@/lib/crm/whatsapp";
 import { type Kim, KIMLER, type YaziKodu, YAZILAR, yaziTanimi } from "@/lib/crm/yazilar";
 import { oturumGerekli } from "@/lib/crm/yetki";
 import { kullanicilar } from "@/lib/sifre";
+import { adayAyarKaydet } from "../aday-actions";
 import { ayarlariKaydet, kaseKaydet, kullaniciEkle, kullaniciSil } from "../actions";
 import { Ikon } from "../_parcalar";
 import Pencere, { FormKoru } from "../_Pencere";
@@ -18,6 +20,7 @@ type Modul = { kod: string; ad: string; alt: string; ikon: LucideIcon; renk: Rea
 const MODULLER: Modul[] = [
   { kod: "genel", ad: "Genel ayarlar", alt: "Bildirim ve test adresleri", ikon: SlidersHorizontal, renk: "mavi", mailler: ["ulasmadi"] },
   { kod: "banka", ad: "Ödeme bilgileri", alt: "Teklif, fatura, ödeme hatırlatma ve gözetim maillerinde görünür", ikon: Landmark, renk: "yesil", mailler: [] },
+  { kod: "aday", ad: "Firma araştırma ayarları", alt: "Günlük araştırma, rapor ve tanıtım yazısı", ikon: Radar, renk: "teal", mailler: ["aday", "adayRapor"] },
   { kod: "teklif", ad: "Teklif ayarları", alt: "Teklif gönderimi ve yanıtları", ikon: FilePenLine, renk: "turuncu", mailler: ["teklif", "teklifHatirlatma", "teklifYanit", "teklifEvrak", "teklifSure"], whatsapp: ["teklif", "teklifHatirlatma"] },
   { kod: "gozetim", ad: "Gözetim ayarları", alt: "Yıllık gözetim ve belge yenileme", ikon: CalendarClock, renk: "teal", mailler: ["gozetim", "yenileme", "sertifikaSure", "iptal", "gozetimOzet"], whatsapp: ["gozetim", "yenileme"] },
   { kod: "sertifika", ad: "Sertifika ve tedarikçi ayarları", alt: "Belge basımı ve sertifika gönderimi", ikon: Award, renk: "yesil", mailler: ["basim", "sertifika"] },
@@ -28,8 +31,9 @@ const MODULLER: Modul[] = [
 
 export default async function Ayarlar() {
   const ben = await oturumGerekli();
-  const [a, kase, kisiler, yazilar, mesajlar] = await Promise.all([
+  const [a, aday, kase, kisiler, yazilar, mesajlar] = await Promise.all([
     crmAyarlari(),
+    adayAyarlari(),
     kaseImza(),
     kullanicilar(),
     Promise.all((Object.keys(YAZILAR) as YaziKodu[]).map(async (kod) => [kod, await yaziSablonu(kod)] as const)).then((l) => new Map(l)),
@@ -49,6 +53,16 @@ export default async function Ayarlar() {
         {!a.iban && <p className="crm-not crm-tam" style={{ margin: 0 }}>IBAN girilene kadar bu bölüm maillerde ve tekliflerde görünmez.</p>}
       </>
     ),
+    aday: (
+      <>
+        <label className="crm-onay crm-tam"><input type="checkbox" name="acik" value="1" defaultChecked={aday.acik} /> Her gün araştırma yap ve rapor gönder</label>
+        <label>Günlük firma sayısı<input type="number" name="gunluk" required min={1} max={15} defaultValue={aday.gunluk} className="crm-girdi" /></label>
+        <label>Günlük maliyet sınırı ($)<input type="number" name="sinir" required min={1} max={50} defaultValue={aday.sinir} className="crm-girdi" /></label>
+        <label className="crm-tam">Sektörler (her satıra bir tane, sırayla araştırılır)<textarea name="sektorler" required rows={6} defaultValue={aday.sektorler.join("\n")} className="crm-girdi" /></label>
+        <label className="crm-tam">İller<textarea name="iller" required rows={3} defaultValue={aday.iller.join(", ")} className="crm-girdi" /></label>
+        <p className="crm-not crm-tam" style={{ margin: 0 }}>Sınıra ulaşıldığında yeni araştırma başlatılmaz; başlamış olanlar tamamlandığı için tutar bir miktar aşılabilir.</p>
+      </>
+    ),
     fatura: eposta("muhasebeEposta", "Muhasebe e-postası"),
   };
   return (
@@ -56,10 +70,10 @@ export default async function Ayarlar() {
       <div className="crm-baslik"><div><Ikon ikon={Settings2} /><div><h1>Ayarlar</h1><p>Her modülün ayarları ve gönderdiği mailler kendi kartında</p></div></div></div>
       <div className="crm-ayarlar">
         {MODULLER.map((m) => (
-          <section key={m.kod} className="crm-kart" aria-label={m.ad}>
+          <section key={m.kod} id={m.kod} className="crm-kart" aria-label={m.ad}>
             <header className="crm-ayar-ust"><Ikon ikon={m.ikon} renk={m.renk} /><h2>{m.ad}<small>{m.alt}</small></h2></header>
             {alanlar[m.kod] && (
-              <FormKoru anahtar={`ayar:${m.kod}`}><form action={ayarlariKaydet} className="crm-ayar-form">
+              <FormKoru anahtar={`ayar:${m.kod}`}><form action={m.kod === "aday" ? adayAyarKaydet : ayarlariKaydet} className="crm-ayar-form">
                 <input type="hidden" name="kart" value={m.kod} />
                 <div className="crm-izgara" style={{ marginTop: 0 }}>{alanlar[m.kod]}</div>
                 <button type="submit" className="crm-btn crm-btn-ana">Kaydet</button>

@@ -33,10 +33,16 @@ const IYI: Record<string, string> = {
   faturavazgec: "Fatura işleminden vazgeçildi. Hizmetler yeniden fatura bekleyenlere alındı.",
   takipcikti: "Firma takipten çıkarıldı. Gözetim takibinde \"Devam etmeyenler\" filtresinden geri alabilirsiniz.",
   takipgeri: "Firma yeniden takibe alındı.",
+  ajanbasladi: "Araştırma başladı. Firmalar birkaç dakika içinde listeye eklenir; sayfayı yenileyerek izleyebilirsiniz.",
+  adayyazildi: "Yazı gönderildi olarak kaydedildi.",
   yenileme: "Yenileme için yeni iş açıldı. Yeni belge çıkınca bilgilerini buraya girin.",
 };
 const HATA: Record<string, string> = {
   unvan: "Ünvan zorunludur.",
+  ajananahtar: "Claude API anahtarı tanımlı değil.",
+  adayiys: "Göndermeden önce adresi İYS'de kontrol edip kutuyu işaretleyin.",
+  adayret: "Bu adres daha önce ret bildirdi, yeniden yazılamaz.",
+  adayayar: "Günlük firma sayısı 1-15, günlük maliyet sınırı 1-50 dolar olmalı; en az bir sektör ve bir il yazın.",
   wanumara: "WhatsApp numarası okunamadı. Örnek: 0532 123 45 67",
   wametin: "WhatsApp mesajının metnini yazın.",
   kullaniciad: "Ad soyad yazın.",

@@ -2,7 +2,7 @@ import "server-only";
 import { and, asc, desc, eq, gte, inArray, isNull, like, lte, ne, notInArray, or, sql, type SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { db } from "@/lib/db";
-import { crmCariHareketleri as h, crmCariler, crmEvrakParcalari, crmEvraklar, crmGozetimler, crmIsler, crmTedarikciUrunleri, crmTeklifler } from "@/lib/db/schema";
+import { crmAdaylar, crmCariHareketleri as h, crmCariler, crmEvrakParcalari, crmEvraklar, crmGozetimler, crmIsler, crmTedarikciUrunleri, crmTeklifler } from "@/lib/db/schema";
 import { coz } from "@/lib/kripto";
 import { gunEkle, ayEkle, BORC_TURLERI, bugun, dbKurus, isKodu, danismanMi, kartKodu, type KartTuru, kartTuru, kdvHesapla, kurusDb, ZORUNLU_EVRAKLAR, KAPALI_GOZETIM } from "./hesap";
 import { cepMi, waNumara } from "./whatsapp";
@@ -152,17 +152,18 @@ const acikGozetim = and(eq(crmIsler.durum, "belgelendi"), notInArray(crmGozetiml
 
 /** Menüdeki sayaçlar: onaylanıp işleme alınmamış teklif, belgesi beklenen iş ve 90 gün içinde tarihi gelen gözetim. */
 export async function menuSayilari() {
-  const [acik, teklif, yazi, gozetim] = await Promise.all([
+  const [acik, teklif, yazi, aday, gozetim] = await Promise.all([
     db.$count(crmIsler, eq(crmIsler.durum, "acik")),
     db.$count(crmTeklifler, and(ne(crmTeklifler.tur, "gozetim"), eq(crmTeklifler.durum, "onaylandi"), isNull(crmTeklifler.islenme))),
     db.$count(crmTeklifler, and(eq(crmTeklifler.tur, "gozetim"), eq(crmTeklifler.durum, "onaylandi"), isNull(crmTeklifler.islenme))),
+    db.$count(crmAdaylar, eq(crmAdaylar.durum, "yeni")),
     db
       .select({ n: sql<number>`count(*)::int` })
       .from(crmGozetimler)
       .innerJoin(crmIsler, eq(crmGozetimler.isId, crmIsler.id))
       .where(and(acikGozetim, lte(crmGozetimler.planlananTarih, gunEkle(bugun(), 90)))),
   ]);
-  return { acik, teklif, yazi, gozetim: gozetim[0].n };
+  return { acik, teklif, yazi, aday, gozetim: gozetim[0].n };
 }
 
 /** İş id → tamamlanmamış en yakın gözetim tarihi. */

@@ -743,3 +743,43 @@ export const basvuruDosyalari = pgTable("basvuru_dosyalari", {
   ip: varchar("ip", { length: 45 }).notNull(),
   tarih: timestamp("tarih", { withTimezone: true }).defaultNow().notNull(),
 }, t => [index("basvuru_dosya_form_idx").on(t.basvuruId), index("basvuru_dosya_ip_idx").on(t.ip, t.tarih)]);
+
+/** Araştırma ajanının bulduğu firmalar (bkz. lib/crm/aday-arastirma.ts). Alan adı benzersizdir; elenen firma yeniden araştırılmaz. */
+export const crmAdaylar = pgTable("crm_adaylar", {
+  id: serial("id").primaryKey(),
+  alanAdi: varchar("alan_adi", { length: 255 }).notNull().unique(),
+  web: text("web").notNull(),
+  unvan: text("unvan").notNull(),
+  adres: text("adres"),
+  email: varchar("email", { length: 255 }),
+  telefon: varchar("telefon", { length: 60 }),
+  sektor: text("sektor"),
+  urunler: text("urunler"),
+  /** Firmanın sitesinde görülen belgeler ve görüldükleri sayfa. */
+  belgeler: jsonb("belgeler").$type<{ ad: string; kaynak: string }[]>().default([]).notNull(),
+  oneriler: jsonb("oneriler").$type<{ slug: string; neden: string }[]>().default([]).notNull(),
+  iletisimKaynagi: text("iletisim_kaynagi"),
+  /** sirada | arastiriliyor | elendi | yeni | yazildi | ilgilendi | reddetti | gecildi | musteri */
+  durum: varchar("durum", { length: 14 }).notNull().default("sirada"),
+  elemeNedeni: text("eleme_nedeni"),
+  deneme: integer("deneme").notNull().default(0),
+  /** Rapora girdiği gün (YYYY-MM-DD). */
+  arastirmaGunu: varchar("arastirma_gunu", { length: 10 }),
+  yazilmaTarihi: timestamp("yazilma_tarihi", { withTimezone: true }),
+  yazilanAdres: varchar("yazilan_adres", { length: 255 }),
+  cariId: integer("cari_id").references(() => crmCariler.id, { onDelete: "set null" }),
+  olusturulma: timestamp("olusturulma", { withTimezone: true }).defaultNow().notNull(),
+  guncellenme: timestamp("guncellenme", { withTimezone: true }).defaultNow().notNull(),
+});
+
+/** Araştırma ajanının her adımı ve dolar olarak maliyeti. */
+export const crmAdayCalismalari = pgTable("crm_aday_calismalari", {
+  id: serial("id").primaryKey(),
+  gun: varchar("gun", { length: 10 }).notNull(),
+  /** kesif | arastirma | rapor */
+  tur: varchar("tur", { length: 10 }).notNull(),
+  sonuc: text("sonuc").notNull(),
+  basarili: boolean("basarili").notNull(),
+  maliyet: numeric("maliyet", { precision: 10, scale: 4 }).notNull().default("0"),
+  olusturulma: timestamp("olusturulma", { withTimezone: true }).defaultNow().notNull(),
+});

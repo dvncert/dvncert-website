@@ -7,6 +7,7 @@ import { crmBildirimler, crmCariler, crmEvraklar, crmFaturalar, crmIsler, crmMut
 import { epostaGonder } from "@/lib/email";
 import { paragraflaraBol } from "@/lib/eposta-sablon";
 import { siteConfig } from "@/lib/site-config";
+import { type Aday, belgeAdi } from "./aday";
 import { crmAyarlari, waSablonu, yaziSablonu } from "./ayarlar";
 import { bankaSatirlari } from "./banka";
 import { EKSTRE_DUGMESI, EKSTRE_NOTU, ekstreOzeti } from "./ekstre";
@@ -347,4 +348,23 @@ export async function teklifFaturaBildir(t: Teklif, musteri: Cari, tarih: string
     ],
     buton: { ad: "Teklifi CRM'de aç", url: `${siteConfig.url}/crm/teklifler/${t.id}` },
   }, t.id);
+}
+
+/** Her sabah ekibe: araştırma ajanının o gün bulduğu firmalar. */
+export async function adayRaporBildir(gun: string, liste: Aday[], hata: string): Promise<boolean> {
+  const { ekipEposta } = await crmAyarlari();
+  return gonderVeKaydet("adayrapor", null, {
+    alici: ekipEposta,
+    ...(await hazirYazi("adayRapor", { sayi: String(liste.length), tarih: tarihYaz(gun) })),
+    baslik: YAZILAR.adayRapor.baslik,
+    satirlar: [
+      ...liste.map((a): [string, string] => [a.unvan, [
+        `Adres: ${a.adres}`, `E-posta: ${a.email}`, a.telefon && `Telefon: ${a.telefon}`, `Site: ${a.web}`, `Ürünler: ${a.urunler}`,
+        `Mevcut belgeler: ${a.belgeler.map((b) => b.ad).join(", ") || "Sitesinde belge bilgisi görülmedi"}`,
+        `Önerilen belgeler:\n${a.oneriler.map((o) => `- ${belgeAdi(o.slug)}: ${o.neden}`).join("\n")}`,
+      ].filter(Boolean).join("\n")]),
+      ...(hata ? [["Uyarı", hata] as [string, string]] : []),
+    ],
+    buton: { ad: "CRM'de aç", url: `${siteConfig.url}/crm/adaylar` },
+  });
 }

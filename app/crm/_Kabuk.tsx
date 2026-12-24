@@ -5,14 +5,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  AlarmClock, Award, Building2, CalendarClock, ChevronsLeft, FileX2, ChevronsRight, ExternalLink, FileSignature, Handshake, LayoutDashboard,
+  AlarmClock, Award, Building2, CalendarClock, ChevronsLeft, FileX2, ChevronsRight, ExternalLink, FileSignature, Radar, Handshake, LayoutDashboard,
   LogOut, Menu as MenuIkon, ReceiptText, RefreshCw, Search, Settings2, Tags, UserRoundCheck, Wallet, type LucideIcon,
 } from "lucide-react";
 
-type Oge = { href: string; ad: string; ikon: LucideIcon; sayi?: "gozetim" | "acik" | "teklif" | "yazi" | "iptal" };
+type Oge = { href: string; ad: string; ikon: LucideIcon; sayi?: "gozetim" | "acik" | "teklif" | "yazi" | "iptal" | "aday" };
 const MENU: { baslik?: string; ogeler: Oge[] }[] = [
   { ogeler: [{ href: "/crm", ad: "Ana Sayfa", ikon: LayoutDashboard }] },
-  { baslik: "Satış", ogeler: [{ href: "/crm/basvurular", ad: "Web Başvuruları", ikon: Building2 }, { href: "/crm/teklifler", ad: "Teklifler", ikon: FileSignature, sayi: "teklif" }, { href: "/crm/gozetim-yazilari", ad: "Gözetim Yazıları", ikon: AlarmClock, sayi: "yazi" }] },
+  { baslik: "Satış", ogeler: [{ href: "/crm/adaylar", ad: "Firma Araştırma", ikon: Radar, sayi: "aday" }, { href: "/crm/basvurular", ad: "Web Başvuruları", ikon: Building2 }, { href: "/crm/teklifler", ad: "Teklifler", ikon: FileSignature, sayi: "teklif" }, { href: "/crm/gozetim-yazilari", ad: "Gözetim Yazıları", ikon: AlarmClock, sayi: "yazi" }] },
   {
     baslik: "Kayıtlar",
     ogeler: [
@@ -106,7 +106,7 @@ export default function Kabuk({
   email: string;
   selam: string;
   tarih: string;
-  sayilar: { gozetim: number; acik: number; teklif: number; yazi: number; iptal: number };
+  sayilar: { gozetim: number; acik: number; teklif: number; yazi: number; iptal: number; aday: number };
   cikis: () => Promise<void>;
   children: React.ReactNode;
 }) {
