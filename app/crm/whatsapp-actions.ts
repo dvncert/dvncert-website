@@ -9,7 +9,7 @@ import { waSablonuYaz } from "@/lib/crm/ayarlar";
 import { cariGetir, odemesiGecikenler } from "@/lib/crm/gonderim";
 import { teklifiGonderildiYap } from "@/lib/crm/gozetim";
 import { bugun } from "@/lib/crm/hesap";
-import { teklifGetir } from "@/lib/crm/teklif-veri";
+import { beklenenEvraklar, teklifGetir } from "@/lib/crm/teklif-veri";
 import { WA_YAZILAR, waBilinmeyenAlanlar, type WaKodu, waNumara, waYaz } from "@/lib/crm/whatsapp";
 import { yetkiKontrol } from "@/lib/crm/yetki";
 
@@ -39,6 +39,17 @@ export async function teklifWhatsApp(fd: FormData) {
   await teklifiGonderildiYap(k.t);
   await kaydet(k.musteri, "teklif", numara, `${k.t.no} WhatsApp ${fd.get("hatirlatma") ? "hatırlatması" : "mesajı"}`, k.t.id);
   don(k.t.tur === "gozetim" ? "/crm/gozetimler" : geri, "wateklif");
+}
+
+export async function evrakWhatsApp(fd: FormData) {
+  await yetkiKontrol();
+  const k = await teklifGetir(Number(fd.get("id")));
+  if (!k) return;
+  const geri = `/crm/teklifler/${k.t.id}`, numara = waNumara(s(fd, "telefon"));
+  if (!numara) don(geri, "wanumara");
+  if (!(await beklenenEvraklar(k.t)).length) don(geri, "evrakyok");
+  await kaydet(k.musteri, "teklif", numara, `${k.t.no} WhatsApp evrak talebi`, k.t.id);
+  don(geri, "wakayit");
 }
 
 export async function faturaWhatsApp(fd: FormData) {

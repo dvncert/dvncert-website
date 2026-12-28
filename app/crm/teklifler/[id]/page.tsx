@@ -1,5 +1,5 @@
-import { evrakKontrol } from "../../teklif-actions";
-import { alanlar, alanAdlari, gerekenler, mevcutBilgi } from "@/lib/crm/kurulus";
+import { evrakIste, evrakKontrol } from "../../teklif-actions";
+import { alanlar, alanAdlari, mevcutBilgi } from "@/lib/crm/kurulus";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -9,12 +9,12 @@ import { db } from "@/lib/db";
 import { crmBildirimler, crmEvraklar, crmIsler } from "@/lib/db/schema";
 import { crmAyarlari } from "@/lib/crm/ayarlar";
 import { bankaSatirlari } from "@/lib/crm/banka";
-import { teklifUrl, teklifWaMetni, teklifYazisi } from "@/lib/crm/bildirim";
+import { evrakIsteOzeti, evrakIsteYazilari, teklifUrl, teklifWaMetni, teklifYazisi } from "@/lib/crm/bildirim";
 import { bugun, gozetimAdi, isKodu, paraYaz, tarihYaz, TESLIM_DURUMLARI, type TeslimDurumu } from "@/lib/crm/hesap";
 import { dogrudanTedarikci, teklifGozetimleri } from "@/lib/crm/gozetim";
 import { EN_DUSUK_KAR, isAcilir, karOrani, mevcutIsler, TEKLIF_TURLERI, teklifBasligi, teklifDurumu, teklifHesapla, teklifOzeti, type TeklifTuru } from "@/lib/crm/teklif";
 import { teklifPdfAdi } from "@/lib/crm/teklif-pdf";
-import { evrakiHicYok, teklifGetir } from "@/lib/crm/teklif-veri";
+import { beklenenEvraklar, evrakiHicYok, teklifGetir } from "@/lib/crm/teklif-veri";
 import { isSatirlari, muhatap } from "@/lib/crm/veri";
 import { oturumGerekli } from "@/lib/crm/yetki";
 import Gonder from "../../_Gonder";
@@ -29,10 +29,12 @@ import { sertifikaPlanlari } from "@/lib/crm/sertifika-hatirlatma";
 import { teslimleriYenile } from "@/lib/crm/teslim";
 import { sadeceBilgi } from "@/lib/crm/gozetim-eposta";
 import TeklifGonder from "../../_TeklifGonder";
+import EpostaFormu from "../../_EpostaFormu";
+import { EVRAK_DUGMESI, EVRAK_NOTU, YAZILAR } from "@/lib/crm/yazilar";
 import WhatsAppFormu from "../../_WhatsApp";
 import Yazdir from "../../_Yazdir";
 import { gozetimHatirlatmaDurdur, sertifikaTakibiDurdur, teklifGonder, teklifGozetimleriniTamamla, teklifiCariyeIsle, teklifKopyala, tekliftenIsAc, teklifSil, teklifYanitiIsle } from "../../teklif-actions";
-import { teklifWhatsApp } from "../../whatsapp-actions";
+import { evrakWhatsApp, teklifWhatsApp } from "../../whatsapp-actions";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -64,7 +66,8 @@ export default async function TeklifSayfasi({ params }: Props) {
   const yeniIs = t.kalemler.length - mevcut.length;
   const yuklenen = t.durum === "inceleme" || t.durum === "evrak" || t.durum === "onaylandi" ? await db.select({ id: crmEvraklar.id, ad: crmEvraklar.ad, tur: crmEvraklar.tur, dosyaAdi: crmEvraklar.dosyaAdi, olusturulma: crmEvraklar.olusturulma }).from(crmEvraklar).where(and(eq(crmEvraklar.teklifId, t.id), eq(crmEvraklar.tamam, true))).orderBy(desc(crmEvraklar.id)) : [];
   const evrakYok = t.durum === "onaylandi" && await evrakiHicYok(t);
-  const eksikEvrak = gerekenler(tur === "gozetim", t.detay.teyit, evrakYok).filter(([x]) => !yuklenen.some((e) => e.tur === x)).map(([, ad]) => ad);
+  const eksikEvrak = await beklenenEvraklar(t);
+  const evrakYazisi = eksikEvrak.length ? await evrakIsteYazilari(t, musteri, kime, eksikEvrak) : null;
   const gozetimler = await teklifGozetimleri(t.kalemler);
   const isEmrilik = gozetimler.filter(({ g, is }) => g.durum === "onaylandi" && !dogrudanTedarikci(is));
   const isEmri = isEmrilik.length > 0, isEmriTam = isEmrilik.every(({ g }) => g.isEmriTarihi);
@@ -193,6 +196,14 @@ export default async function TeklifSayfasi({ params }: Props) {
           <div className="crm-kart-ic crm-teklif-serit">
             <div>{t.durum === "evrak" && <p>{[t.yanitlayan, t.yanitGorev, t.yanitNotu].filter(Boolean).join(" · ")}</p>}<b>Evrak yükleme bağlantısı</b><code>{teklifUrl(t.token)}</code><small style={{ display: "block", marginTop: 4 }}>{t.durum === "evrak" ? "Onay yanıtı kaydedildi. Gerekli evraklar bekleniyor." : t.durum === "inceleme" ? "Evraklar incelenmeyi bekliyor." : evrakYok && eksikEvrak.length ? `Müşterinin kartında resmî evrak yoktu, bu bağlantıdan isteniyor. Eksik: ${eksikEvrak.join(", ")}.` : tur === "gozetim" && !yuklenen.length ? "Değişiklik bildirilmedi. Yeni evrak gerekmiyor." : "Müşteri aynı bağlantıdan ek evrak yükleyebilir."}{t.evrakBildirimi && ` Son iletim: ${zaman(t.evrakBildirimi)}`}</small></div>
             <Kopyala metin={teklifUrl(t.token)} />
+            {evrakYazisi && <>
+              <Pencere baslik="Evrak yükleme bağlantısını gönder" sinif="crm-btn crm-btn-ana" dugme={<><Mail size={15} /> Evrak bağlantısını gönder</>}>
+                <EpostaFormu key={evrakYazisi.yazi.metin} action={evrakIste} gizli={{ id: t.id }} alici={kime.email} danisman={kime.danisman?.unvan ?? null} adresKaydedilir yazi={evrakYazisi.yazi} baslik={YAZILAR.evrakIste.baslik} ozet={evrakIsteOzeti(musteri, eksikEvrak)} dugme={EVRAK_DUGMESI} dipnot={EVRAK_NOTU} denemeAdresi={ayar.denemeEposta} />
+              </Pencere>
+              <Pencere baslik="Evrak bağlantısını WhatsApp’tan gönder" sinif="crm-btn crm-btn-wa" dugme={<><MessageCircle size={15} /> WhatsApp</>}>
+                <WhatsAppFormu action={evrakWhatsApp} gizli={{ id: t.id }} numara={kime.whatsapp} danisman={kime.danisman?.unvan ?? null} metin={evrakYazisi.wa} />
+              </Pencere>
+            </>}
           </div>
           <div className="crm-kart-ic">
             <b>Unvan ve adres kontrolü</b>

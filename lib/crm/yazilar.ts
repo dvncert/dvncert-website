@@ -5,6 +5,9 @@ import { dbKurus, gozetimAdi, paraYaz, tarihYaz } from "./hesap";
 import { TEKLIF_EPOSTA_DUGMESI, TEKLIF_EPOSTA_NOTU } from "./teklif";
 
 
+export const EVRAK_DUGMESI = "Evraklarımı yükle";
+export const EVRAK_NOTU = "PDF, JPG, PNG, WEBP, DOCX veya XLSX yükleyebilirsiniz; dosya başına en fazla 20 MB. Bağlantı firmanıza özeldir, lütfen yetkili olmayan kişilerle paylaşmayınız.";
+
 /** Ayarlar'dan değiştirilebilen e-posta yazıları (saf; istemcide de kullanılır). */
 export type Yazi = { konu: string; metin: string };
 
@@ -41,6 +44,7 @@ export const ALANLAR = {
   sonuc: ["Yanıtın sonucu", "onaylandı"],
   sayi: ["Listedeki kayıt sayısı", "2"],
   alici: ["E-postanın alıcısı", "ayse@ornek.com"],
+  evraklar: ["Müşteriden istenen evraklar", "Vergi Levhası, Faaliyet Belgesi, İmza Sirküsü, Ticaret Sicil Kaydı"],
   baglanti: ["Müşteriye özel bağlantı", "https://www.dvncert.com/ornek-baglanti"],
   faturalar: ["Fatura listesi", "DV02026000000001: 30.000,00 TL, vade 10.11.2026\nDV02026000000002: 12.000,00 TL, vade 01.12.2026"],
   odemeBilgisi: ["Ticari ünvan ve banka bilgileri", "Ödeme bilgilerimiz\nTicari ünvan: Ayarlar'daki ünvan\nIBAN: Ayarlar'daki IBAN"],
@@ -154,6 +158,19 @@ export const YAZILAR = {
     zaman: "Gözetim bildirimi gibi; seçilen belgelerin tamamı yenilemedeyse",
     konu: "{bildirimKonusu} | {firma}",
     metin: "Sayın {yetkili},\n\n{bildirimGirisi}\n\n{belgeTakvimi}\n\n{odemeRicasi}\n\nSaygılarımızla,\nDVN CERT Belgelendirme",
+  },
+  evrakIste: {
+    ad: "Evrak yükleme bağlantısı",
+    baslik: "Resmî Evrak Talebi",
+    kime: "musteri",
+    zaman: "Onay veren ama evrakı eksik müşteriye, teklif ya da gözetim sayfasındaki Evrak bağlantısını gönder düğmesiyle",
+    kutu: "teklif",
+    alanlar: ["yetkili", "firma", "teklifNo", "evraklar"],
+    satirlar: [FIRMA, ["Beklenen evraklar", "Vergi Levhası\nFaaliyet Belgesi\nİmza Sirküsü\nTicaret Sicil Kaydı"]],
+    dugme: EVRAK_DUGMESI,
+    dipnot: EVRAK_NOTU,
+    konu: "Resmî evraklarınızı bekliyoruz | {firma}",
+    metin: "Sayın {yetkili},\n\n{firma} adına verdiğiniz onay için teşekkür ederiz. İşlemlere başlayabilmemiz için aşağıda yazılı resmî evrakların güncel hallerine ihtiyacımız var.\n\nEvrakları aşağıdaki düğmeye tıklayarak yükleyebilirsiniz. Üyelik veya şifre gerekmez. Yüklemeyi bitirdiğinizde sayfadaki “Evraklarımı ilet” düğmesine basmanız yeterlidir.\n\nSaygılarımızla,\nDVN CERT Belgelendirme",
   },
   sertifikaSure: {
     ad: "Sertifika süresi doluyor",

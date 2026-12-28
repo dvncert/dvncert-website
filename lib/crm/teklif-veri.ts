@@ -5,6 +5,7 @@ import { and, desc, eq, inArray, isNull, ne, or, type SQL } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { crmGozetimler, crmIsler, crmCariler, crmEvraklar, crmTedarikciUrunleri, crmTeklifler } from "@/lib/db/schema";
 import { egitimler } from "@/lib/egitimler";
+import { gerekenler } from "./kurulus";
 import { gozetimAdi, dbKurus, ZORUNLU_EVRAKLAR } from "./hesap";
 import { type Alis, listeMaliyetleri, teklifDurumu, teklifHesapla, type TeklifKalemi, type TeklifTuru } from "./teklif";
 
@@ -108,6 +109,13 @@ export async function evrakiHicYok(t: Teklif): Promise<boolean> {
     eq(crmEvraklar.cariId, t.musteriId), eq(crmEvraklar.tamam, true), inArray(crmEvraklar.tur, ZORUNLU_EVRAKLAR.map(([tur]) => tur)),
     or(isNull(crmEvraklar.teklifId), ne(crmEvraklar.teklifId, t.id)))).limit(1);
   return !e;
+}
+
+/** Onay veren müşterinin bu bağlantıdan yüklemesi beklenen, henüz gelmemiş evraklar. */
+export async function beklenenEvraklar(t: Teklif): Promise<string[]> {
+  if (t.islenme || (t.durum !== "evrak" && t.durum !== "onaylandi")) return [];
+  const yuklenen = new Set((await teklifEvraklari(t.id, t.musteriId)).map((e) => e.tur));
+  return gerekenler(t.tur === "gozetim", t.detay.teyit, await evrakiHicYok(t)).filter(([tur]) => !yuklenen.has(tur)).map(([, ad]) => ad);
 }
 
 /** /teklif-onay/{token} token'ı httpOnly çereze alır; token adreste kalmaz. */

@@ -70,6 +70,7 @@ const HATA: Record<string, string> = {
   epostametin: "E-postanın konusunu ve metnini yazın.",
   isemriyok: "Bu gözetim için iş emri açılamaz. Müşteri onayını ve gözetimin durumunu kontrol edin.",
   isemritedarikci: "Tedarikçi seçin.",
+  evrakyok: "Bu müşteriden beklenen evrak kalmadı, bağlantı gönderilmedi.",
   talepis: "En az bir standart seçin.",
   talepkapsam: "Seçtiğiniz her standart için kapsam yazın.",
   talepadres: "Sertifikada yazacak adresi girin.",

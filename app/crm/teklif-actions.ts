@@ -11,13 +11,13 @@ import { crmEvraklar, crmCariHareketleri, crmCariler, crmIsler, crmTeklifler } f
 import { takipAyir } from "@/lib/crm/gozetim-hatirlatma";
 import { sertifikaHatirlatmaDurdur } from "@/lib/crm/sertifika-hatirlatma";
 import { sadeceBilgi } from "@/lib/crm/gozetim-eposta";
-import { teklifBildir, teklifFaturaBildir } from "@/lib/crm/bildirim";
+import { evrakIsteBildir, teklifBildir, teklifFaturaBildir } from "@/lib/crm/bildirim";
 import { crmAyarlari } from "@/lib/crm/ayarlar";
 import { gonderimOku } from "@/lib/crm/gonderim";
 import { bugun, dbKurus, KDV_ORANI, kurusDb, paraYaz, tarihGecerli } from "@/lib/crm/hesap";
 import { parasutHazir } from "@/lib/crm/fatura-kes";
 import { cariyeIslenir, isAcilir, mevcutIsler, otomatikTutar, TEKLIF_TURLERI, teklifHesapla, teklifOku, tutariDagit, type TeklifGirdisi, type TeklifTuru } from "@/lib/crm/teklif";
-import { kalemleriTamamla, teklifGetir } from "@/lib/crm/teklif-veri";
+import { beklenenEvraklar, kalemleriTamamla, teklifGetir } from "@/lib/crm/teklif-veri";
 import { gozetimiBitir, gozetimKalemleri, gozetimlereYansit, teklifGozetimleri, teklifiGonderildiYap } from "@/lib/crm/gozetim";
 import { gunEkle, isiCariyeIsle } from "@/lib/crm/veri";
 import { yetkiKontrol } from "@/lib/crm/yetki";
@@ -167,6 +167,19 @@ export async function teklifGonder(fd: FormData) {
   await teklifiGonderildiYap(k.t);
   if (paylas) don(geri, "baglanti");
   don(bitis, "gonderildi");
+}
+
+/** Onay veren ama evrakı eksik müşteriye yükleme bağlantısı. */
+export async function evrakIste(fd: FormData) {
+  await yetkiKontrol();
+  const k = await getir(fd);
+  if (!k) return;
+  const geri = yolu(k.t.id), evraklar = await beklenenEvraklar(k.t);
+  if (!evraklar.length) don(geri, "evrakyok");
+  const g = gonderimOku(fd, (await crmAyarlari()).denemeEposta);
+  if (typeof g === "string") don(geri, g);
+  if (!(await evrakIsteBildir(k.t, k.musteri, evraklar, g))) don(geri, "gonderilemedi");
+  don(geri, g.deneme ? "deneme" : "gonderildi");
 }
 
 /** Telefonla ya da imzalı nüshayla gelen yanıtın ekip tarafından işlenmesi. */

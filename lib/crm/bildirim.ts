@@ -13,7 +13,7 @@ import { bankaSatirlari } from "./banka";
 import { EKSTRE_DUGMESI, EKSTRE_NOTU, ekstreOzeti } from "./ekstre";
 import { ekstrePdf, ekstrePdfAdi } from "./ekstre-pdf";
 import { evrakIcerigi, muhatap } from "./veri";
-import { type AcikFatura, basimMetni, basimOzeti, type Degerler, faturaOzeti, ihtarOzeti, type IptalBelgesi, iptalOzeti, odemeOzeti, ornekDegerler, type Yazi, yaziDoldur, type YaziKodu, YAZILAR, yaziTanimi } from "./yazilar";
+import { EVRAK_DUGMESI, EVRAK_NOTU, type AcikFatura, basimMetni, basimOzeti, type Degerler, faturaOzeti, ihtarOzeti, type IptalBelgesi, iptalOzeti, odemeOzeti, ornekDegerler, type Yazi, yaziDoldur, type YaziKodu, YAZILAR, yaziTanimi } from "./yazilar";
 import { bildirimOzeti, TEKLIF_EPOSTA_DUGMESI, TEKLIF_EPOSTA_NOTU, TEKLIF_TURLERI, teklifBasligi, teklifHesapla, teklifOzeti, type TeklifTuru } from "./teklif";
 import { waDoldur } from "./whatsapp";
 import { teklifPdf, teklifPdfAdi } from "./teklif-pdf";
@@ -259,6 +259,22 @@ export async function teklifBildir(t: Teklif, musteri: Cari, p: Gonderim): Promi
       ekler: [{ ad: teklifPdfAdi(t), veri: await teklifPdf(t, musteri) }],
     }),
   }, t.id);
+}
+
+/** Onay veren müşteriye evrak yükleme bağlantısının önerilen e-postası ve WhatsApp mesajı. */
+export async function evrakIsteYazilari(t: Teklif, musteri: Cari, m: Muhatap, evraklar: string[]): Promise<{ yazi: Yazi; wa: string }> {
+  const d = { ...teklifDegerleri(t, musteri, m), evraklar: evraklar.join(", "), baglanti: teklifUrl(t.token) };
+  return { yazi: yaziDoldur(await yaziSablonu("evrakIste"), d, Boolean(m.danisman)), wa: waDoldur((await waSablonu("evrakIste")).metin, d, Boolean(m.danisman)) };
+}
+export const evrakIsteOzeti = (musteri: Cari, evraklar: string[]): [string, string][] => [["Firma", musteri.unvan], ["Beklenen evraklar", evraklar.join("\n")]];
+export async function evrakIsteBildir(t: Teklif, musteri: Cari, evraklar: string[], p: Gonderim): Promise<boolean> {
+  const ok = await gonderVeKaydet(p.deneme ? "deneme" : "teklif", null, {
+    alici: p.alici, cc: p.cc, konu: p.deneme ? `[Test] ${p.konu}` : p.konu, gonderenKutu: "teklif",
+    baslik: YAZILAR.evrakIste.baslik, paragraflar: paragraflaraBol(p.metin), satirlar: evrakIsteOzeti(musteri, evraklar),
+    buton: { ad: EVRAK_DUGMESI, url: teklifUrl(t.token) }, altParagraflar: [EVRAK_NOTU],
+  }, t.id);
+  if (ok && !p.deneme) await db.update(crmCariler).set({ email: p.alici }).where(and(eq(crmCariler.id, musteri.danismanId ?? musteri.id), isNull(crmCariler.email)));
+  return ok;
 }
 
 /** Sertifikanın bitişine az kala, gözetim yazısı gönderilmiş müşteriye. Çağrı, yazının durumuna göre değişir. */

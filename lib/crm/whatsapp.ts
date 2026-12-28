@@ -41,13 +41,19 @@ export const WA_YAZILAR = {
     ad: "Gözetim bildirimi",
     zaman: "Gözetim bildirimi sayfasındaki WhatsApp düğmesi",
     alanlar: GOZETIM,
-    metin: "Sayın {yetkili},\n\nSertifika takviminizi sizin için takip ediyoruz. İşlemlerinizi rahatça planlayabilmeniz için tarihleri paylaşmak istedik.\n\n{belgeTakvimi}\n\n{odemeRicasi}\n\n" + ODEME_SURECI + "\n\nToplam tutar: {tutar}\nBildirimi inceleyip onaylayabilir veya reddedebilirsiniz. Yalnızca unvan veya adres değiştiyse güncel belge yüklemeniz gerekir.\n{baglanti}\n\nBizi tercih ettiğiniz için teşekkür ederiz.\nDVN CERT Belgelendirme",
+    metin: "Sayın {yetkili},\n\nSertifika takviminizi sizin için takip ediyoruz. İşlemlerinizi rahatça planlayabilmeniz için tarihleri paylaşmak istedik.\n\n{belgeTakvimi}\n\n{odemeRicasi}\n\n" + ODEME_SURECI + "\n\nToplam tutar: {tutar}\nBildirimi inceleyip onaylayabilir veya reddedebilirsiniz. Resmî evraklarınız kayıtlarımızda yoksa onayınızın ardından aynı bağlantıdan yüklemeniz istenir.\n{baglanti}\n\nBizi tercih ettiğiniz için teşekkür ederiz.\nDVN CERT Belgelendirme",
   },
   yenileme: {
     ad: "Belge yenileme bildirimi",
     zaman: "Aynı düğme; seçilen belgelerin tamamı yenilemedeyse",
     alanlar: GOZETIM,
-    metin: "Sayın {yetkili},\n\nSertifika takviminizi sizin için takip ediyoruz. İşlemlerinizi rahatça planlayabilmeniz için tarihleri paylaşmak istedik.\n\n{belgeTakvimi}\n\n{odemeRicasi}\n\n" + ODEME_SURECI + "\n\nToplam tutar: {tutar}\nBildirimi inceleyip onaylayabilir veya reddedebilirsiniz. Yalnızca unvan veya adres değiştiyse güncel belge yüklemeniz gerekir.\n{baglanti}\n\nBizi tercih ettiğiniz için teşekkür ederiz.\nDVN CERT Belgelendirme",
+    metin: "Sayın {yetkili},\n\nSertifika takviminizi sizin için takip ediyoruz. İşlemlerinizi rahatça planlayabilmeniz için tarihleri paylaşmak istedik.\n\n{belgeTakvimi}\n\n{odemeRicasi}\n\n" + ODEME_SURECI + "\n\nToplam tutar: {tutar}\nBildirimi inceleyip onaylayabilir veya reddedebilirsiniz. Resmî evraklarınız kayıtlarımızda yoksa onayınızın ardından aynı bağlantıdan yüklemeniz istenir.\n{baglanti}\n\nBizi tercih ettiğiniz için teşekkür ederiz.\nDVN CERT Belgelendirme",
+  },
+  evrakIste: {
+    ad: "Evrak yükleme bağlantısı",
+    zaman: "Onay veren ama evrakı eksik müşterinin sayfasındaki WhatsApp düğmesi",
+    alanlar: ["yetkili", "firma", "teklifNo", "evraklar", "baglanti"],
+    metin: "Sayın {yetkili},\n\n{firma} adına verdiğiniz onay için teşekkür ederiz. İşlemlere başlayabilmemiz için şu evraklara ihtiyacımız var:\n{evraklar}\n\nAşağıdaki bağlantıya tıklayıp yükleyebilirsiniz, üyelik veya şifre gerekmez. Bitirdiğinizde sayfadaki “Evraklarımı ilet” düğmesine basmanız yeterlidir.\n{baglanti}\n\nDVN CERT Belgelendirme",
   },
   fatura: {
     ad: "Fatura",

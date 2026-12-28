@@ -22,7 +22,7 @@ const MODULLER: Modul[] = [
   { kod: "banka", ad: "Ödeme bilgileri", alt: "Teklif, fatura, ödeme hatırlatma ve gözetim maillerinde görünür", ikon: Landmark, renk: "yesil", mailler: [] },
   { kod: "aday", ad: "Firma araştırma ayarları", alt: "Günlük araştırma, rapor ve tanıtım yazısı", ikon: Radar, renk: "teal", mailler: ["aday", "adayRapor"] },
   { kod: "teklif", ad: "Teklif ayarları", alt: "Teklif gönderimi ve yanıtları", ikon: FilePenLine, renk: "turuncu", mailler: ["teklif", "teklifHatirlatma", "teklifYanit", "teklifEvrak", "teklifSure"], whatsapp: ["teklif", "teklifHatirlatma"] },
-  { kod: "gozetim", ad: "Gözetim ayarları", alt: "Yıllık gözetim ve belge yenileme", ikon: CalendarClock, renk: "teal", mailler: ["gozetim", "yenileme", "sertifikaSure", "iptal", "gozetimOzet"], whatsapp: ["gozetim", "yenileme"] },
+  { kod: "gozetim", ad: "Gözetim ayarları", alt: "Yıllık gözetim ve belge yenileme", ikon: CalendarClock, renk: "teal", mailler: ["gozetim", "yenileme", "evrakIste", "sertifikaSure", "iptal", "gozetimOzet"], whatsapp: ["gozetim", "yenileme", "evrakIste"] },
   { kod: "sertifika", ad: "Sertifika ve tedarikçi ayarları", alt: "Belge basımı ve sertifika gönderimi", ikon: Award, renk: "yesil", mailler: ["basim", "isEmri", "sertifika"] },
   { kod: "fatura", ad: "Fatura ayarları", alt: "Fatura gönderimi ve muhasebe", ikon: ReceiptText, renk: "mor", mailler: ["fatura", "faturaKes"], whatsapp: ["fatura"] },
   { kod: "odeme", ad: "Ödeme hatırlatma ayarları", alt: "Vadesi geçmiş faturalar için hatırlatma ve ihtar", ikon: AlarmClock, renk: "turuncu", mailler: ["odeme", "ihtar", "odemeOzet"], whatsapp: ["odeme"] },
