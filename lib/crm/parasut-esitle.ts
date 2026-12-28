@@ -273,7 +273,7 @@ export async function eslesmeyiKaldir(cariId: number) {
     for (const g of await db.select().from(crmGozetimler).where(and(eq(crmGozetimler.isId, is.id), eq(crmGozetimler.durum, "tamamlandi")))) {
       if (!g.tamamlanmaTarihi || (g.tur === "yenileme" && !dbKurus(g.satisFiyati) && !dbKurus(g.alisFiyati))) continue;
       await cariyeIsle({
-        ...ortak, kaynak: `gozetim:${g.id}`, tarih: g.tamamlanmaTarihi, aciklama: `${is.standart} ${gozetimAdi(g)}`,
+        ...ortak, tedarikciId: g.tedarikciId ?? is.tedarikciId, kaynak: `gozetim:${g.id}`, tarih: g.tamamlanmaTarihi, aciklama: `${is.standart} ${gozetimAdi(g)}`,
         satis: dbKurus(g.satisFiyati), satisFaturali: g.satisFaturali, alis: dbKurus(g.alisFiyati), alisFaturali: g.alisFaturali,
       });
     }

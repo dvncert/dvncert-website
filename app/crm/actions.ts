@@ -353,7 +353,7 @@ export async function gozetimTamamla(fd: FormData) {
   const satis = yenileme ? 0 : tutar(fd, "satisFiyati");
   const alis = yenileme || dogrudanTedarikci(is) ? 0 : tutar(fd, "alisFiyati");
   if (satis === null || alis === null) don(geri, "tutar");
-  if (alis > 0 && !is.tedarikciId) don(geri, "tedarikci");
+  if (alis > 0 && !(g.tedarikciId ?? is.tedarikciId)) don(geri, "tedarikci");
   const r = await gozetimiBitir(k, { tarih, satis, satisFaturali: s(fd, "satisFaturali") !== "0", alis, alisFaturali: s(fd, "alisFaturali") === "1" });
   if (!r) return;
   if ("yeniIs" in r) don(`/crm/isler/${r.yeniIs}`, "yenileme");

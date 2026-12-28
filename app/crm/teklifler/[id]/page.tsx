@@ -4,14 +4,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { and, desc, eq } from "drizzle-orm";
-import { BellRing, Briefcase, Building2, CalendarClock, ChevronLeft, CircleCheck, CircleX, Copy, Download, FileText, Link2, Mail, MessageCircle, Pencil, ReceiptText, Send, ThumbsDown, ThumbsUp, TrendingUp, Wallet } from "lucide-react";
+import { BellRing, Briefcase, Building2, CalendarClock, ChevronLeft, CircleCheck, CircleX, ClipboardList, Copy, Download, FileText, Link2, Mail, MessageCircle, Pencil, ReceiptText, Send, ThumbsDown, ThumbsUp, TrendingUp, Wallet } from "lucide-react";
 import { db } from "@/lib/db";
 import { crmBildirimler, crmEvraklar, crmIsler } from "@/lib/db/schema";
 import { crmAyarlari } from "@/lib/crm/ayarlar";
 import { bankaSatirlari } from "@/lib/crm/banka";
 import { teklifUrl, teklifWaMetni, teklifYazisi } from "@/lib/crm/bildirim";
 import { bugun, gozetimAdi, isKodu, paraYaz, tarihYaz, TESLIM_DURUMLARI, type TeslimDurumu } from "@/lib/crm/hesap";
-import { teklifGozetimleri } from "@/lib/crm/gozetim";
+import { dogrudanTedarikci, teklifGozetimleri } from "@/lib/crm/gozetim";
 import { EN_DUSUK_KAR, isAcilir, karOrani, mevcutIsler, TEKLIF_TURLERI, teklifBasligi, teklifDurumu, teklifHesapla, teklifOzeti, type TeklifTuru } from "@/lib/crm/teklif";
 import { teklifPdfAdi } from "@/lib/crm/teklif-pdf";
 import { teklifGetir } from "@/lib/crm/teklif-veri";
@@ -64,6 +64,8 @@ export default async function TeklifSayfasi({ params }: Props) {
   const yeniIs = t.kalemler.length - mevcut.length;
   const yuklenen = t.durum === "inceleme" || t.durum === "evrak" || t.durum === "onaylandi" ? await db.select({ id: crmEvraklar.id, ad: crmEvraklar.ad, tur: crmEvraklar.tur, dosyaAdi: crmEvraklar.dosyaAdi, olusturulma: crmEvraklar.olusturulma }).from(crmEvraklar).where(and(eq(crmEvraklar.teklifId, t.id), eq(crmEvraklar.tamam, true))).orderBy(desc(crmEvraklar.id)) : [];
   const gozetimler = await teklifGozetimleri(t.kalemler);
+  const isEmrilik = gozetimler.filter(({ g, is }) => g.durum === "onaylandi" && !dogrudanTedarikci(is));
+  const isEmri = isEmrilik.length > 0, isEmriTam = isEmrilik.every(({ g }) => g.isEmriTarihi);
   const [ayar, yazi, hatirlatmaYazisi, waMetni, waHatirlatma] = await Promise.all([crmAyarlari(), teklifYazisi(t, musteri, kime), teklifYazisi(t, musteri, kime, true), teklifWaMetni(t, musteri, kime), teklifWaMetni(t, musteri, kime, true)]);
   const whatsapp = (hatirlatma: boolean) => (
     <WhatsAppFormu hemen action={teklifWhatsApp} gizli={{ id: t.id, ...(hatirlatma ? { hatirlatma: 1 } : {}) }} numara={kime.whatsapp} danisman={kime.danisman?.unvan ?? null} metin={hatirlatma ? waHatirlatma : waMetni} />
@@ -166,8 +168,9 @@ export default async function TeklifSayfasi({ params }: Props) {
             </div>
             {t.durum === "onaylandi" && !t.islenme && (isAcilir(tur) ? (
               <form action={tekliftenIsAc}>{kimlik}<Gonder bekle="İşleniyor"><Briefcase size={15} /> {mevcut.length ? "İşlere işle" : `İşleri aç (${t.kalemler.length})`}</Gonder></form>
-            ) : (
-              <Pencere baslik={tur === "gozetim" ? "Gözetimler tamamlandı" : "Hizmet tamamlandı"} sinif="crm-btn crm-btn-ana" dugme={<><ReceiptText size={15} /> Tamamlandı, faturalandır</>}>
+            ) : (<>
+              {isEmri && <Link href={`/crm/is-emri?teklif=${t.id}`} className={`crm-btn ${isEmriTam ? "" : "crm-btn-ana"}`}><ClipboardList size={15} /> {isEmriTam ? "İş emrini tekrar gönder" : "İş emri oluştur"}</Link>}
+              <Pencere baslik={tur === "gozetim" ? "Gözetimler tamamlandı" : "Hizmet tamamlandı"} sinif={`crm-btn ${isEmri && !isEmriTam ? "" : "crm-btn-ana"}`} dugme={<><ReceiptText size={15} /> Tamamlandı, faturalandır</>}>
                 <form action={tur === "gozetim" ? teklifGozetimleriniTamamla : teklifiCariyeIsle}>
                   {kimlik}
                   {tur === "gozetim" ? <p className="crm-not">Bildirimdeki bütün belgelerin gözetimi tamamlandı olur, tutarlar anlaşılan fiyatla fatura bekleyenlere eklenir. Yenilemeler için yeni iş açılır. Yalnızca bir belge tamamlandıysa o işin Gözetim takvimi sekmesinden tamamlayın.</p> : <p className="crm-not">{paraYaz(h.toplam)} (KDV dahil) müşterinin cari hesabına satış olarak yazılır ve fatura bekleyenlere eklenir.</p>}
@@ -175,7 +178,7 @@ export default async function TeklifSayfasi({ params }: Props) {
                   <Gonder bekle="İşleniyor">{tur === "gozetim" ? "Gözetimleri tamamla" : "Cariye işle"}</Gonder>
                 </form>
               </Pencere>
-            ))}
+            </>))}
             {tur === "gozetim" && t.durum === "reddedildi" && <TakipDugmesi musteriId={musteri.id} isler={await isSatirlari(eq(crmIsler.musteriId, musteri.id))} geri={`/crm/teklifler/${t.id}`} />}
             {t.islenme && <Link href={`/crm/cariler/${musteri.id}?sekme=${isAcilir(tur) || tur === "gozetim" ? "isler" : "cari"}`} className="crm-btn">{tur === "gozetim" ? "Sertifikaları gör" : isAcilir(tur) ? "Açılan işleri gör" : "Cari hesabı gör"}</Link>}
           </section>
@@ -221,7 +224,7 @@ export default async function TeklifSayfasi({ params }: Props) {
           <div className="crm-kart-ust"><h2>Bildirimdeki belgeler<small>{gozetimler.length}</small></h2></div>
           <div className="crm-liste">
             {gozetimler.map(({ g, is }) => (
-              <Link key={g.id} href={`/crm/isler/${is.id}?sekme=gozetim`}><Ikon ikon={CalendarClock} renk="sari" /><div><b>{is.standart}</b><small>{gozetimAdi(g)} · {tarihYaz(g.planlananTarih)}</small></div><Durum kod={g.durum} /></Link>
+              <Link key={g.id} href={`/crm/isler/${is.id}?sekme=gozetim`}><Ikon ikon={CalendarClock} renk="sari" /><div><b>{is.standart}</b><small>{gozetimAdi(g)} · {tarihYaz(g.planlananTarih)}{g.isEmriTarihi && ` · iş emri gönderildi: ${zaman(g.isEmriTarihi)}`}</small></div><Durum kod={g.durum} /></Link>
             ))}
           </div>
         </section>

@@ -513,6 +513,11 @@ export const crmGozetimler = pgTable("crm_gozetimler", {
   yanitTarihi: timestamp("yanit_tarihi", { withTimezone: true }),
   yanitNotu: text("yanit_notu"),
   tamamlanmaTarihi: varchar("tamamlanma_tarihi", { length: 10 }),
+  /** İş emrinde seçilen tedarikçi ve akreditasyon; boşsa işteki geçerlidir (işteki tedarikçi ilk belgenin alışına aittir). */
+  tedarikciId: integer("tedarikci_id").references(() => crmCariler.id),
+  akreditasyon: varchar("akreditasyon", { length: 80 }),
+  /** İş emrinin tedarikçiye gönderildiği an. */
+  isEmriTarihi: timestamp("is_emri_tarihi", { withTimezone: true }),
   satisFiyati: numeric("satis_fiyati", { precision: 14, scale: 2 }).notNull().default("0"),
   alisFiyati: numeric("alis_fiyati", { precision: 14, scale: 2 }).notNull().default("0"),
   satisFaturali: boolean("satis_faturali").default(true).notNull(),

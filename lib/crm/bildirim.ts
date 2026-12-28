@@ -165,6 +165,22 @@ export async function basimTalebiBildir(p: { musteri: Cari; isler: Is[]; adresle
   return saglayiciId !== null;
 }
 
+/** Onaylanan gözetimin iş emri; her işin ve gözetim yazısının gönderim geçmişine yazılır. */
+export async function isEmriBildir(p: { musteri: Cari; isler: { isId: number; standart: string; akreditasyon: string; kapsam: string | null; kapsamEn: string | null; bilgi: string }[]; adresler: string[]; evraklar: { ad: string; dosyaAdi: string; veri: Buffer }[]; not: string; gonderim: Gonderim; teklifId: number | null }): Promise<boolean> {
+  const { alici, cc, deneme, metin } = p.gonderim;
+  const konu = deneme ? `[Test] ${p.gonderim.konu}` : p.gonderim.konu;
+  const saglayiciId = await epostaGonder({
+    alici, cc, konu,
+    baslik: YAZILAR.isEmri.baslik,
+    paragraflar: paragraflaraBol(basimMetni(metin, p.evraklar.length > 0, p.not)),
+    satirlar: basimOzeti({ unvan: p.musteri.unvan, adresler: p.adresler, isler: p.isler, evraklar: p.evraklar.map((e) => e.ad) }),
+    ekler: p.evraklar.map((e) => ({ ad: e.dosyaAdi, veri: e.veri })),
+  });
+  const kayit = { alici: [alici, ...cc].join(", "), konu, basarili: saglayiciId !== null, saglayiciId };
+  await db.insert(crmBildirimler).values(deneme ? [{ tur: "deneme", ...kayit }] : p.isler.map((i) => ({ tur: "isemri", isId: i.isId, teklifId: p.teklifId, ...kayit })));
+  return saglayiciId !== null;
+}
+
 /** Ayarlar'daki yazının örnek bilgilerle test maili. */
 export async function yaziTestGonder(kod: YaziKodu, y: Yazi, alici: string): Promise<boolean> {
   const t = yaziTanimi(kod), o = yaziDoldur(y, ornekDegerler);

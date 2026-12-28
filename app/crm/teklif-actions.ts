@@ -271,7 +271,7 @@ export async function teklifGozetimleriniTamamla(fd: FormData) {
   let mesaj = "kaydedildi";
   for (const x of await teklifGozetimleri(k.t.kalemler)) {
     if (x.g.durum === "tamamlandi") continue;
-    const alis = x.is.tedarikciId ? dbKurus(x.g.alisFiyati) : 0;
+    const alis = (x.g.tedarikciId ?? x.is.tedarikciId) ? dbKurus(x.g.alisFiyati) : 0;
     const r = await gozetimiBitir(x, { tarih, satis: dbKurus(x.g.satisFiyati), satisFaturali: x.g.satisFaturali, alis, alisFaturali: x.g.alisFaturali });
     if (r && "mesaj" in r && r.mesaj !== "kaydedildi") mesaj = r.mesaj;
   }

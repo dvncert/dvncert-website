@@ -6,7 +6,7 @@ import {
 } from "lucide-react";
 import { crmGozetimler } from "@/lib/db/schema";
 import { bugun, GOZETIM_BILDIRIM, GOZETIM_GORUNME, gozetimAdi, gunFarki, paraTam } from "@/lib/crm/hesap";
-import { gozetimTeklifleri } from "@/lib/crm/gozetim";
+import { dogrudanTedarikci, gozetimTeklifleri } from "@/lib/crm/gozetim";
 import { bekleyenIptal } from "@/lib/crm/iptal";
 import { gozetimGorevleri } from "@/lib/crm/gozetim-gorev";
 import { TEKLIF_TURLERI } from "@/lib/crm/teklif";
@@ -63,7 +63,7 @@ export default async function CrmPanel() {
       const ret = g.durum === "reddedildi";
       return {
         href: `/crm/isler/${is.id}?sekme=gozetim`, alt: `${musteri.unvan} · ${is.standart}`,
-        ad: ret ? `Müşteri ${gozetimAdi(g).toLocaleLowerCase("tr-TR")} için onay vermedi` : `${gozetimAdi(g)} onaylandı, planlayın`, ikon: ret ? ThumbsDown : ThumbsUp, renk: ret ? "kirmizi" : "yesil",
+        ad: ret ? `Müşteri ${gozetimAdi(g).toLocaleLowerCase("tr-TR")} için onay vermedi` : g.isEmriTarihi ? `${gozetimAdi(g)} tedarikçide, yapılınca tamamlayın` : `${gozetimAdi(g)} onaylandı, iş emrini gönderin`, ikon: ret ? ThumbsDown : ThumbsUp, renk: ret ? "kirmizi" : "yesil",
       };
     });
   const gozetimGorevi = (x: (typeof yaklasan)[number]): Gorev => {
@@ -83,9 +83,15 @@ export default async function CrmPanel() {
   // Müşterinin onayladığı ama evrakı süren teklifler; gözetim satırında ikinci kez yazılmaz.
   const evrakta = teklifler.filter((t) => t.durum === "inceleme" || t.durum === "evrak").sort((a, b) => Number(b.durum === "inceleme") - Number(a.durum === "inceleme"));
   const evraktaki = new Set(evrakta.map((t) => t.id));
+  const isEmriGiden = new Set(gozetimler.filter(({ g }) => g.isEmriTarihi).map(({ g }) => gozetimTeklifi.get(g.id)?.id));
+  const isEmriBekleyen = new Set(gozetimler.filter(({ g, is }) => g.durum === "onaylandi" && !g.isEmriTarihi && !dogrudanTedarikci(is)).map(({ g }) => gozetimTeklifi.get(g.id)?.id));
+  const onayGorevi = (t: (typeof teklifler)[number]): Gorev => {
+    const bekler = t.tur === "gozetim" && isEmriBekleyen.has(t.id);
+    return { href: bekler ? `/crm/is-emri?teklif=${t.id}` : `/crm/teklifler/${t.id}`, ad: t.tur !== "gozetim" ? "Teklif onaylandı, işleme alın" : bekler ? "Gözetim onaylandı, iş emrini tedarikçiye gönderin" : isEmriGiden.has(t.id) ? "Gözetim tedarikçide, yapılınca faturalandırın" : "Gözetim onaylandı, yapılınca faturalandırın", alt: `${t.musteri} · ${TEKLIF_TURLERI[t.tur].ad}`, ikon: FileSignature, renk: "yesil" };
+  };
   const gorevler: Gorev[] = [
     ...evrakta.map((t) => ({ href: `/crm/teklifler/${t.id}`, ad: t.durum === "inceleme" ? "Müşteri evrakını yükledi, inceleyin" : "Müşteri onayladı, evrakı bekleniyor", alt: `${t.musteri} · ${TEKLIF_TURLERI[t.tur].ad}`, ikon: t.durum === "inceleme" ? FileSearch : FileClock, renk: t.durum === "inceleme" ? "turuncu" : "sari" })),
-    ...teklifler.filter((t) => t.durum === "onaylandi").map((t) => ({ href: `/crm/teklifler/${t.id}`, ad: t.tur === "gozetim" ? "Gözetim onaylandı, yapılınca faturalandırın" : "Teklif onaylandı, işleme alın", alt: `${t.musteri} · ${TEKLIF_TURLERI[t.tur].ad}`, ikon: FileSignature, renk: "yesil" })),
+    ...teklifler.filter((t) => t.durum === "onaylandi").map(onayGorevi),
     ...itiraz.map(({ m, cari }) => ({ href: `/crm/cariler/${cari.id}?sekme=cari`, ad: "Mutabık olunmadı, inceleyin", alt: `${cari.unvan} · ${m.yanitNotu ?? ""}`, ikon: Scale, renk: "kirmizi" })),
     ...sertifika.map((x) => ({ href: `/crm/gonder/sertifika/${x.id}`, ad: "Sertifikaları müşteriye gönderin", alt: `${x.unvan} · ${x.standartlar.join(", ")}${x.kalan ? ` · ${x.kalan} belge daha bekleniyor` : ""}`, ikon: MailCheck, renk: "teal" })),
     ...gidecekFatura.map((x) => ({ href: `/crm/faturalar/${x.id}`, ad: "Faturayı müşteriye gönderin", alt: [x.unvan, x.no].filter(Boolean).join(" · "), ikon: Send, renk: "mor" })),

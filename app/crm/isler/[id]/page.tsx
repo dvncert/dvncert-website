@@ -62,7 +62,7 @@ function BelgeOmru({ bas, bit: gecerlilik, gozetimler }: { bas: string; bit: str
   );
 }
 
-function GozetimKarti({ g, musteriId, teklif, siradaki, kdvOrani, kime, komisyon, satisFaturali, belgeli }: { g: Gozetim; musteriId: number; teklif?: { id: number; no: string; durum: string }; siradaki: boolean; belgeli: boolean; kdvOrani: number; kime: { email: string | null; danisman: { unvan: string } | null }; komisyon: boolean; satisFaturali: boolean }) {
+function GozetimKarti({ g, musteriId, teklif, siradaki, kdvOrani, kime, komisyon, satisFaturali, belgeli, tedarikciler }: { tedarikciler: { id: number; unvan: string }[]; g: Gozetim; musteriId: number; teklif?: { id: number; no: string; durum: string }; siradaki: boolean; belgeli: boolean; kdvOrani: number; kime: { email: string | null; danisman: { unvan: string } | null }; komisyon: boolean; satisFaturali: boolean }) {
   const ad = gozetimAdi(g);
   const bitti = g.durum === "tamamlandi";
   const yenileme = g.tur === "yenileme";
@@ -93,6 +93,7 @@ function GozetimKarti({ g, musteriId, teklif, siradaki, kdvOrani, kime, komisyon
               {g.yanitTarihi && `Yanıt: ${zaman.format(g.yanitTarihi)}${g.yanitNotu ? ` — ${g.yanitNotu}` : ""}`}
             </p>
           )}
+          {g.isEmriTarihi && <p className="crm-not">İş emri {zaman.format(g.isEmriTarihi)} tarihinde {tedarikciler.find((t) => t.id === g.tedarikciId)?.unvan ?? "tedarikçiye"} için gönderildi ({g.akreditasyon || "Akreditesiz"}).</p>}
           <div className="crm-dugmeler">
             {teklif ? (
               <Link href={`/crm/teklifler/${teklif.id}`} className="crm-btn crm-btn-ana"><Send size={15} /> Bildirimi aç ({teklif.no})</Link>
@@ -106,6 +107,7 @@ function GozetimKarti({ g, musteriId, teklif, siradaki, kdvOrani, kime, komisyon
                 <button className="crm-btn">{d === "onaylandi" ? <><ThumbsUp size={15} /> Onayladı</> : <><ThumbsDown size={15} /> Onaylamadı</>}</button>
               </form>
             ))}
+            {!teklif && !komisyon && g.durum === "onaylandi" && <Link href={`/crm/is-emri?gozetim=${g.id}`} className="crm-btn crm-btn-ana"><ClipboardList size={15} /> {g.isEmriTarihi ? "İş emrini tekrar gönder" : "İş emri oluştur"}</Link>}
             {(!teklif || teklif.durum === "onaylandi") && <Pencere baslik={`${ad}: ${bitir.toLocaleLowerCase("tr-TR")}`} sinif={`crm-btn ${g.durum === "onaylandi" ? "crm-btn-ana" : ""}`} dugme={<><Check size={15} /> {bitir}</>}>
               <form action={gozetimTamamla}>
                 <input type="hidden" name="id" value={g.id} />
@@ -316,7 +318,7 @@ export default async function IsSayfasi({ params, searchParams }: { params: Prom
             (belgeli && is.belgeTarihi && is.gecerlilikTarihi ? (
               <>
                 <BelgeOmru bas={is.belgeTarihi} bit={is.gecerlilikTarihi} gozetimler={gozetimler} />
-                {gozetimler.map((g) => <GozetimKarti key={g.id} g={g} musteriId={is.musteriId} teklif={gozetimTeklifi.get(g.id)} siradaki={g.id === siradaki?.id} belgeli={belgeli} kdvOrani={is.kdvOrani} kime={kime} komisyon={komisyon} satisFaturali={is.satisFaturali} />)}
+                {gozetimler.map((g) => <GozetimKarti key={g.id} g={g} tedarikciler={tedarikciler} musteriId={is.musteriId} teklif={gozetimTeklifi.get(g.id)} siradaki={g.id === siradaki?.id} belgeli={belgeli} kdvOrani={is.kdvOrani} kime={kime} komisyon={komisyon} satisFaturali={is.satisFaturali} />)}
               </>
             ) : (
               <Bos ikon={CalendarClock}>Gözetim takvimi, belge bilgileri girildiğinde otomatik oluşur.</Bos>

@@ -1,7 +1,7 @@
 
 import { GOZETIM_DUGMESI, GOZETIM_NOTU } from "./gozetim-eposta";
 import { EKSTRE_DUGMESI, EKSTRE_NOTU } from "./ekstre";
-import { dbKurus, paraYaz, tarihYaz } from "./hesap";
+import { dbKurus, gozetimAdi, paraYaz, tarihYaz } from "./hesap";
 import { TEKLIF_EPOSTA_DUGMESI, TEKLIF_EPOSTA_NOTU } from "./teklif";
 
 
@@ -190,6 +190,17 @@ export const YAZILAR = {
     satirlar: [["Ticari ünvan", "ÖRNEK SANAYİ A.Ş."], ["Adres", "Örnek Mah. 1 Kartepe / Kocaeli"], ["ISO 9001:2015", "Akreditasyon: UAF\nKapsam: Makina imalatı\nScope: Machine manufacturing"], ["Ekler", "Vergi levhası\nTicaret sicil gazetesi"]],
     ek: "Seçtiğiniz resmi evraklar",
   },
+  isEmri: {
+    ad: "Gözetim iş emri",
+    baslik: "Gözetim İş Emri",
+    kime: "tedarikci",
+    zaman: "Müşterinin onayladığı gözetimde İş emri ekranından gönderdiğinizde",
+    alanlar: ["yetkili", "firma"],
+    konu: "Gözetim iş emri: {firma}",
+    metin: "Sayın {yetkili},\n\n{firma} belgelendirmenin devamını onaylamıştır. Aşağıda bilgileri yer alan standartlar için işlemlerin yapılmasını ve güncel belgelerin düzenlenmesini rica ederiz.",
+    satirlar: [["Ticari ünvan", "ÖRNEK SANAYİ A.Ş."], ["Adres", "Örnek Mah. 1 Kartepe / Kocaeli"], ["ISO 9001:2015", "Akreditasyon: UAF\nİşlem: 1. gözetim, planlanan 15.12.2027\nMevcut belge: Q-1, geçerlilik sonu 15.12.2027\nKapsam: Makina imalatı\nScope: Machine manufacturing"], ["Ekler", "Vergi levhası\nTicaret sicil gazetesi"]],
+    ek: "Seçtiğiniz resmi evraklar",
+  },
   faturaKes: {
     ad: "Fatura kesim bildirimi",
     baslik: "Fatura Kesim Bildirimi",
@@ -362,12 +373,15 @@ export const iptalDegerleri = (l: IptalBelgesi[], firma: string, yetkili: string
 /** WhatsApp mesajındaki fatura satırları. */
 export const faturaListesi = (l: AcikFatura[]) => l.map((f) => `${f.no ?? "Numarasız fatura"}: ${paraYaz(f.kalan)}, vade ${tarihYaz(f.vade)}`).join("\n");
 
-export type BasimTalebi = { unvan: string; adresler: string[]; isler: { standart: string; akreditasyon: string; kapsam: string | null; kapsamEn: string | null }[]; evraklar: string[] };
+export type BasimTalebi = { unvan: string; adresler: string[]; isler: { standart: string; akreditasyon: string; kapsam: string | null; kapsamEn: string | null; /** İş emrinde işlem ve mevcut belge. */ bilgi?: string }[]; evraklar: string[] };
 export const basimOzeti = (p: BasimTalebi): [string, string][] => [
   ["Ticari ünvan", p.unvan],
   ...p.adresler.map((a, i): [string, string] => [p.adresler.length > 1 ? `Adres ${i + 1}` : "Adres", a]),
-  ...p.isler.map((i): [string, string] => [i.standart, `Akreditasyon: ${i.akreditasyon || "Akreditesiz"}\nKapsam: ${i.kapsam ?? ""}${i.kapsamEn ? `\nScope: ${i.kapsamEn}` : ""}`]),
+  ...p.isler.map((i): [string, string] => [i.standart, `Akreditasyon: ${i.akreditasyon || "Akreditesiz"}${i.bilgi ? `\n${i.bilgi}` : ""}\nKapsam: ${i.kapsam ?? ""}${i.kapsamEn ? `\nScope: ${i.kapsamEn}` : ""}`]),
   ["Ekler", p.evraklar.join("\n")],
 ];
+/** İş emrinde standardın altında yazan işlem ve mevcut belge bilgisi. */
+export const belgeBilgisi = (g: { tur: string; sira: number; planlananTarih: string }, is: { belgeNo: string | null; gecerlilikTarihi: string | null }) =>
+  [`İşlem: ${gozetimAdi(g)}, planlanan ${tarihYaz(g.planlananTarih)}`, `Mevcut belge: ${[is.belgeNo, is.gecerlilikTarihi && `geçerlilik sonu ${tarihYaz(is.gecerlilikTarihi)}`].filter(Boolean).join(", ")}`].join("\n");
 /** Metnin sonuna, ek varsa ek cümlesi ve yazıldıysa not eklenir. */
 export const basimMetni = (metin: string, evrakVar: boolean, not: string) => [metin, evrakVar && "Kuruluşun resmi evrakları ektedir.", not].filter(Boolean).join("\n\n");

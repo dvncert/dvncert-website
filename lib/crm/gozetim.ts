@@ -114,14 +114,15 @@ export async function gozetimiBitir(
     const yeniIs = await db.transaction(async (tx) => {
       const [t] = await tx.update(crmGozetimler).set({ durum: "tamamlandi", tamamlanmaTarihi: p.tarih, satisFiyati: "0", alisFiyati: "0" }).where(bitir).returning({ id: crmGozetimler.id });
       if (!t) return null;
-      const { musteriId, tedarikciId, faturaCariId, standart, akreditasyon, kapsam, kapsamEn, belgeKurulusu, satisFaturali, alisFaturali, kdvOrani } = is;
+      const { musteriId, faturaCariId, standart, kapsam, kapsamEn, belgeKurulusu, satisFaturali, alisFaturali, kdvOrani } = is;
+      const tedarikciId = g.tedarikciId ?? is.tedarikciId, akreditasyon = g.akreditasyon ?? is.akreditasyon;
       const teklifli = dbKurus(g.satisFiyati) > 0;
       const [y] = await tx
         .insert(crmIsler)
         .values({
           musteriId, tedarikciId, faturaCariId, standart, akreditasyon, kapsam, kapsamEn, belgeKurulusu, satisFaturali, alisFaturali, kdvOrani,
           satisFiyati: teklifli ? g.satisFiyati : is.satisFiyati,
-          alisFiyati: teklifli ? g.alisFiyati : is.alisFiyati,
+          alisFiyati: teklifli || g.isEmriTarihi ? g.alisFiyati : is.alisFiyati,
           notlar: `Yenileme (önceki iş no: ${is.id})`,
         })
         .returning({ id: crmIsler.id });
@@ -139,7 +140,9 @@ export async function gozetimiBitir(
     .where(bitir)
     .returning({ id: crmGozetimler.id });
   if (!bitti) return null;
-  const { musteriId, tedarikciId, faturaCariId, kdvOrani } = is;
+  // Gözetim başka akreditasyonla yapıldıysa belge artık onu taşır; işteki tedarikçi ilk alışa ait olduğu için değişmez.
+  if (g.akreditasyon !== null && g.akreditasyon !== is.akreditasyon) await db.update(crmIsler).set({ akreditasyon: g.akreditasyon, guncellenme: new Date() }).where(eq(crmIsler.id, is.id));
+  const { musteriId, faturaCariId, kdvOrani } = is, tedarikciId = g.tedarikciId ?? is.tedarikciId;
   await cariyeIsle({ kaynak: `gozetim:${g.id}`, isId: is.id, musteriId, tedarikciId, faturaCariId, kdvOrani, aciklama: konu, ...p });
   await teklifiKapat(g.id);
   if (p.satis === 0 || !p.satisFaturali) return { mesaj: "kaydedildi" };
