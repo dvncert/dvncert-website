@@ -87,7 +87,8 @@ export default async function CrmPanel() {
   const isEmriBekleyen = new Set(gozetimler.filter(({ g, is }) => g.durum === "onaylandi" && !g.isEmriTarihi && !dogrudanTedarikci(is)).map(({ g }) => gozetimTeklifi.get(g.id)?.id));
   const onayGorevi = (t: (typeof teklifler)[number]): Gorev => {
     const bekler = t.tur === "gozetim" && isEmriBekleyen.has(t.id);
-    return { href: bekler ? `/crm/is-emri?teklif=${t.id}` : `/crm/teklifler/${t.id}`, ad: t.tur !== "gozetim" ? "Teklif onaylandı, işleme alın" : bekler ? "Gözetim onaylandı, iş emrini tedarikçiye gönderin" : isEmriGiden.has(t.id) ? "Gözetim tedarikçide, yapılınca faturalandırın" : "Gözetim onaylandı, yapılınca faturalandırın", alt: `${t.musteri} · ${TEKLIF_TURLERI[t.tur].ad}`, ikon: FileSignature, renk: "yesil" };
+    const eksik = bekler ? musteriler.find((m) => m.id === t.musteriId)?.eksikEvrak ?? 0 : 0;
+    return { href: bekler ? `/crm/is-emri?teklif=${t.id}` : `/crm/teklifler/${t.id}`, ad: t.tur !== "gozetim" ? "Teklif onaylandı, işleme alın" : bekler ? "Gözetim onaylandı, iş emrini tedarikçiye gönderin" : isEmriGiden.has(t.id) ? "Gözetim tedarikçide, yapılınca faturalandırın" : "Gözetim onaylandı, yapılınca faturalandırın", alt: `${t.musteri} · ${TEKLIF_TURLERI[t.tur].ad}${eksik ? ` · ${eksik} resmî evrak eksik` : ""}`, ikon: FileSignature, renk: "yesil" };
   };
   const gorevler: Gorev[] = [
     ...evrakta.map((t) => ({ href: `/crm/teklifler/${t.id}`, ad: t.durum === "inceleme" ? "Müşteri evrakını yükledi, inceleyin" : "Müşteri onayladı, evrakı bekleniyor", alt: `${t.musteri} · ${TEKLIF_TURLERI[t.tur].ad}`, ikon: t.durum === "inceleme" ? FileSearch : FileClock, renk: t.durum === "inceleme" ? "turuncu" : "sari" })),

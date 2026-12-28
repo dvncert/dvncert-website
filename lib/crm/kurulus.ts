@@ -11,8 +11,10 @@ export function farklar({ once, sonra }: Teyit) {
   const sade = (x: string) => x.trim().replace(/\s+/g, " ").toLocaleUpperCase("tr-TR");
   return alanlar.filter(k => sade(once[k]) !== sade(sonra[k]));
 }
-export function gerekenler(gozetim: boolean, teyit?: Teyit): [string,string][] {
-  const liste: [string,string][] = gozetim ? [] : ZORUNLU_EVRAKLAR.map(([tur, ad]) => [tur, ad]);
-  if (teyit && farklar(teyit).length) liste.push(["degisiklik", "Değişikliği doğrulayan güncel belge"]);
+/** evrakYok: gözetim müşterisinin kartında hiç resmî evrak yoktur (evrakiHicYok); değişiklik bildirmese de evrakları istenir. */
+export function gerekenler(gozetim: boolean, teyit?: Teyit, evrakYok = false): [string,string][] {
+  const degisti = !!teyit && farklar(teyit).length > 0;
+  const liste: [string,string][] = gozetim && (!evrakYok || degisti) ? [] : ZORUNLU_EVRAKLAR.map(([tur, ad]) => [tur, ad]);
+  if (degisti) liste.push(["degisiklik", "Değişikliği doğrulayan güncel belge"]);
   return liste;
 }

@@ -1,11 +1,11 @@
 import "server-only";
 import { alias } from "drizzle-orm/pg-core";
 import { cookies } from "next/headers";
-import { and, desc, eq, inArray, type SQL } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, ne, or, type SQL } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { crmGozetimler, crmIsler, crmCariler, crmEvraklar, crmTedarikciUrunleri, crmTeklifler } from "@/lib/db/schema";
 import { egitimler } from "@/lib/egitimler";
-import { gozetimAdi, dbKurus } from "./hesap";
+import { gozetimAdi, dbKurus, ZORUNLU_EVRAKLAR } from "./hesap";
 import { type Alis, listeMaliyetleri, teklifDurumu, teklifHesapla, type TeklifKalemi, type TeklifTuru } from "./teklif";
 
 export type Teklif = typeof crmTeklifler.$inferSelect;
@@ -99,6 +99,15 @@ export async function teklifEvraklari(teklifId: number, cariId: number) {
     .from(crmEvraklar)
     .where(and(eq(crmEvraklar.cariId, cariId), eq(crmEvraklar.tamam, true), eq(crmEvraklar.teklifId, teklifId)))
     .orderBy(desc(crmEvraklar.id));
+}
+
+/** Gözetim müşterisinin kartında bu bağlantı dışında yüklenmiş resmî evrak yoksa evraklar bu bağlantıdan istenir. İşlenmiş bildirimde istenmez. */
+export async function evrakiHicYok(t: Teklif): Promise<boolean> {
+  if (t.tur !== "gozetim" || t.islenme) return false;
+  const [e] = await db.select({ id: crmEvraklar.id }).from(crmEvraklar).where(and(
+    eq(crmEvraklar.cariId, t.musteriId), eq(crmEvraklar.tamam, true), inArray(crmEvraklar.tur, ZORUNLU_EVRAKLAR.map(([tur]) => tur)),
+    or(isNull(crmEvraklar.teklifId), ne(crmEvraklar.teklifId, t.id)))).limit(1);
+  return !e;
 }
 
 /** /teklif-onay/{token} token'ı httpOnly çereze alır; token adreste kalmaz. */

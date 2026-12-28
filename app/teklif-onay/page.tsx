@@ -4,7 +4,7 @@ import { gerekenler, mevcutBilgi } from "@/lib/crm/kurulus";
 import { tarihYaz } from "@/lib/crm/hesap";
 import { teklifDurumu } from "@/lib/crm/teklif";
 import { belgeGosterimi } from "@/lib/crm/gozetim-deneme";
-import { teklifEvraklari } from "@/lib/crm/teklif-veri";
+import { evrakiHicYok, teklifEvraklari } from "@/lib/crm/teklif-veri";
 import { siteConfig } from "@/lib/site-config";
 import MusteriEvraklari from "../crm/_MusteriEvraklari";
 import { Bos } from "../crm/_parcalar";
@@ -48,7 +48,8 @@ export default async function TeklifOnay({ searchParams }: { searchParams: Promi
   const evraklar = bekliyor || t.durum === "onaylandi" ? await teklifEvraklari(t.id, musteri.id) : [];
   const yuklenen = evraklar.filter((e) => e.teklifId === t.id);
   const kayitli = new Set(evraklar.map((e) => e.tur));
-  const gerekli = gerekenler(t.tur === "gozetim", t.detay.teyit);
+  const evrakYok = await evrakiHicYok(t);
+  const gerekli = gerekenler(t.tur === "gozetim", t.detay.teyit, evrakYok);
   const eksik = gerekli.filter(([tur]) => !kayitli.has(tur));
   const iletilecek = yuklenen.some((e) => !t.evrakBildirimi || e.olusturulma > t.evrakBildirimi);
   return (
@@ -60,21 +61,21 @@ export default async function TeklifOnay({ searchParams }: { searchParams: Promi
       {t.durum === "onaylandi" && !gerekli.length && <p className="crm-mesaj">Gözetim onayınız alındı. Teşekkür ederiz.</p>}
       {(bekliyor || t.durum === "onaylandi") && gerekli.length > 0 && (
         <div className="crm-yazdirma">
-          <p className="crm-mesaj" style={{ margin: "0 0 12px" }}><CircleCheck size={20} /> {bekliyor ? "Yanıtınız kaydedildi. Lütfen aşağıdaki bilgileri doğrulayan güncel evrakları yükleyin." : m === "evrak" ? "Evraklarınız bize ulaştı. İnceleme süreciniz başladı." : "Onayınız alındı. Gerekirse ek evrak yükleyebilirsiniz."}</p>
+          <p className="crm-mesaj" style={{ margin: "0 0 12px" }}><CircleCheck size={20} /> {bekliyor ? "Yanıtınız kaydedildi. Lütfen aşağıdaki bilgileri doğrulayan güncel evrakları yükleyin." : m === "evrak" ? "Evraklarınız bize ulaştı. Teşekkür ederiz." : evrakYok && eksik.length ? "Gözetim onayınız alındı. Lütfen aşağıdaki resmî evraklarınızı yükleyip iletin." : "Onayınız alındı. Gerekirse ek evrak yükleyebilirsiniz."}</p>
           <section className="crm-kart">
             <div className="crm-kart-ust"><h2 style={{ fontSize: 16 }}>Resmî evraklarınız · {gerekli.length - eksik.length}/{gerekli.length}</h2></div>
             <div className="crm-kart-ic">
               {t.detay.kontrolNotu && bekliyor && <p className="crm-not">{t.detay.kontrolNotu}</p>}
               {t.detay.teyit && <p style={{ whiteSpace: "pre-line" }}>{t.detay.teyit.sonra.unvan}<br />Merkez — {t.detay.teyit.sonra.merkez || "—"}<br />Belgelendirilecek adresler — {t.detay.teyit.sonra.adresler || "—"}</p>}
               <MusteriEvraklari gerekli={gerekli} yuklenen={yuklenen} teklifId={t.id} />
-              {bekliyor && eksik.length > 0 && <p className="crm-not">Beklenen evraklar — {eksik.map(([, ad]) => ad).join(", ")}</p>}
+              {(bekliyor || evrakYok) && eksik.length > 0 && <p className="crm-not">Beklenen evraklar — {eksik.map(([, ad]) => ad).join(", ")}</p>}
               {(bekliyor || iletilecek) && (
                 <form action={evraklariIlet} className="crm-dugmeler" style={{ marginTop: 14 }}>
                   <input type="hidden" name="id" value={t.id} />
-                  <button disabled={bekliyor && (eksik.length > 0 || (!!t.detay.kontrolNotu && !iletilecek))} className="crm-btn crm-btn-ana" style={{ padding: "12px 22px", fontSize: 14 }}><Send size={16} /> {bekliyor ? "Evraklarımı ilet ve süreci başlat" : "Ek evraklarımı ilet"}</button>
+                  <button disabled={bekliyor && (eksik.length > 0 || (!!t.detay.kontrolNotu && !iletilecek))} className="crm-btn crm-btn-ana" style={{ padding: "12px 22px", fontSize: 14 }}><Send size={16} /> {bekliyor ? "Evraklarımı ilet ve süreci başlat" : evrakYok ? "Evraklarımı ilet" : "Ek evraklarımı ilet"}</button>
                 </form>
               )}
-              <p className="crm-not">Aynı bağlantıdan daha sonra devam edebilirsiniz. Önceki dönemlerde ilettiğiniz belgeler bu başvuruya aktarılmaz.</p>
+              <p className="crm-not">Aynı bağlantıdan daha sonra devam edebilirsiniz.{!evrakYok && " Önceki dönemlerde ilettiğiniz belgeler bu başvuruya aktarılmaz."}</p>
             </div>
           </section>
         </div>
@@ -82,7 +83,7 @@ export default async function TeklifOnay({ searchParams }: { searchParams: Promi
       <TeklifBelgesi dis t={t} musteri={musteri} />
       <div className="crm-yazdirma" style={{ marginTop: 16 }}>
         {durum === "gonderildi" && (
-          <YanitFormu deneme={k.deneme} bilgi={mevcutBilgi(musteri, t.detay)} id={t.id} revizyon={t.revizyon} gozetim={t.tur === "gozetim"} />
+          <YanitFormu deneme={k.deneme} bilgi={mevcutBilgi(musteri, t.detay)} id={t.id} revizyon={t.revizyon} gozetim={t.tur === "gozetim"} istenen={evrakYok ? gerekli.map(([, ad]) => ad) : []} />
         )}
         {durum === "suredoldu" && <section className="crm-kart"><Bos ikon={CalendarX}>{t.tur === "gozetim" ? "Gözetim bildiriminin yanıt süresi" : "Teklifin yanıt süresi"} {tarihYaz(t.gecerlilik)} tarihinde doldu. Yeni bir bağlantı için {iletisim}</Bos></section>}
         {durum === "reddedildi" && <section className="crm-kart"><Bos ikon={ThumbsDown}>Yanıtınızı aldık. Zaman ayırdığınız için teşekkür ederiz. Kararınız değişirse {iletisim}</Bos></section>}

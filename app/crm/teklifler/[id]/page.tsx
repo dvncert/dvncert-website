@@ -1,5 +1,5 @@
 import { evrakKontrol } from "../../teklif-actions";
-import { alanlar, alanAdlari, mevcutBilgi } from "@/lib/crm/kurulus";
+import { alanlar, alanAdlari, gerekenler, mevcutBilgi } from "@/lib/crm/kurulus";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -14,7 +14,7 @@ import { bugun, gozetimAdi, isKodu, paraYaz, tarihYaz, TESLIM_DURUMLARI, type Te
 import { dogrudanTedarikci, teklifGozetimleri } from "@/lib/crm/gozetim";
 import { EN_DUSUK_KAR, isAcilir, karOrani, mevcutIsler, TEKLIF_TURLERI, teklifBasligi, teklifDurumu, teklifHesapla, teklifOzeti, type TeklifTuru } from "@/lib/crm/teklif";
 import { teklifPdfAdi } from "@/lib/crm/teklif-pdf";
-import { teklifGetir } from "@/lib/crm/teklif-veri";
+import { evrakiHicYok, teklifGetir } from "@/lib/crm/teklif-veri";
 import { isSatirlari, muhatap } from "@/lib/crm/veri";
 import { oturumGerekli } from "@/lib/crm/yetki";
 import Gonder from "../../_Gonder";
@@ -63,6 +63,8 @@ export default async function TeklifSayfasi({ params }: Props) {
   const mevcut = tur === "sistem" && t.durum === "onaylandi" && !t.islenme ? mevcutIsler(t.kalemler, await db.select().from(crmIsler).where(eq(crmIsler.musteriId, t.musteriId)).orderBy(crmIsler.id)).filter((i) => i !== null) : [];
   const yeniIs = t.kalemler.length - mevcut.length;
   const yuklenen = t.durum === "inceleme" || t.durum === "evrak" || t.durum === "onaylandi" ? await db.select({ id: crmEvraklar.id, ad: crmEvraklar.ad, tur: crmEvraklar.tur, dosyaAdi: crmEvraklar.dosyaAdi, olusturulma: crmEvraklar.olusturulma }).from(crmEvraklar).where(and(eq(crmEvraklar.teklifId, t.id), eq(crmEvraklar.tamam, true))).orderBy(desc(crmEvraklar.id)) : [];
+  const evrakYok = t.durum === "onaylandi" && await evrakiHicYok(t);
+  const eksikEvrak = gerekenler(tur === "gozetim", t.detay.teyit, evrakYok).filter(([x]) => !yuklenen.some((e) => e.tur === x)).map(([, ad]) => ad);
   const gozetimler = await teklifGozetimleri(t.kalemler);
   const isEmrilik = gozetimler.filter(({ g, is }) => g.durum === "onaylandi" && !dogrudanTedarikci(is));
   const isEmri = isEmrilik.length > 0, isEmriTam = isEmrilik.every(({ g }) => g.isEmriTarihi);
@@ -189,7 +191,7 @@ export default async function TeklifSayfasi({ params }: Props) {
         <section className="crm-kart crm-yazdirma">
           <div className="crm-kart-ust"><h2>Müşterinin yüklediği evraklar<small>{yuklenen.length}</small></h2></div>
           <div className="crm-kart-ic crm-teklif-serit">
-            <div>{t.durum === "evrak" && <p>{[t.yanitlayan, t.yanitGorev, t.yanitNotu].filter(Boolean).join(" · ")}</p>}<b>Evrak yükleme bağlantısı</b><code>{teklifUrl(t.token)}</code><small style={{ display: "block", marginTop: 4 }}>{t.durum === "evrak" ? "Onay yanıtı kaydedildi. Gerekli evraklar bekleniyor." : t.durum === "inceleme" ? "Evraklar incelenmeyi bekliyor." : tur === "gozetim" && !yuklenen.length ? "Değişiklik bildirilmedi. Yeni evrak gerekmiyor." : "Müşteri aynı bağlantıdan ek evrak yükleyebilir."}{t.evrakBildirimi && ` Son iletim: ${zaman(t.evrakBildirimi)}`}</small></div>
+            <div>{t.durum === "evrak" && <p>{[t.yanitlayan, t.yanitGorev, t.yanitNotu].filter(Boolean).join(" · ")}</p>}<b>Evrak yükleme bağlantısı</b><code>{teklifUrl(t.token)}</code><small style={{ display: "block", marginTop: 4 }}>{t.durum === "evrak" ? "Onay yanıtı kaydedildi. Gerekli evraklar bekleniyor." : t.durum === "inceleme" ? "Evraklar incelenmeyi bekliyor." : evrakYok && eksikEvrak.length ? `Müşterinin kartında resmî evrak yoktu, bu bağlantıdan isteniyor. Eksik: ${eksikEvrak.join(", ")}.` : tur === "gozetim" && !yuklenen.length ? "Değişiklik bildirilmedi. Yeni evrak gerekmiyor." : "Müşteri aynı bağlantıdan ek evrak yükleyebilir."}{t.evrakBildirimi && ` Son iletim: ${zaman(t.evrakBildirimi)}`}</small></div>
             <Kopyala metin={teklifUrl(t.token)} />
           </div>
           <div className="crm-kart-ic">

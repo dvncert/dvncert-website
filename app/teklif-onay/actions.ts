@@ -9,7 +9,7 @@ import { teklifEvrakBildir, teklifYanitBildir } from "@/lib/crm/bildirim";
 import { farklar, gerekenler, mevcutBilgi } from "@/lib/crm/kurulus";
 import { bugun } from "@/lib/crm/hesap";
 import { gozetimlereYansit } from "@/lib/crm/gozetim";
-import { cerezTeklifi, teklifEvraklari } from "@/lib/crm/teklif-veri";
+import { cerezTeklifi, evrakiHicYok, teklifEvraklari } from "@/lib/crm/teklif-veri";
 
 /** Müşteri yanıtı. Yalnızca ekranda gördüğü revizyon, süresi içinde ve bir kez yanıtlanabilir. */
 export async function teklifYanitla(fd: FormData) {
@@ -26,6 +26,7 @@ export async function teklifYanitla(fd: FormData) {
   const teyit = { once, sonra };
   if (yanit === "onay" && fd.has("degisti") && (!sonra.unvan || (once.merkez && !sonra.merkez) ||
       (once.adresler && !sonra.adresler) || !farklar(teyit).length)) redirect(yol + "?hata=bilgi");
+  // Evrakı hiç olmayan müşterinin gözetim onayı beklemeden kaydedilir; evraklar onaydan sonra aynı sayfada istenir.
   const durum = yanit === "red" ? "reddedildi" : gerekenler(k.t.tur === "gozetim", teyit).length ? "evrak" : "onaylandi";
   const neden = yanit === "red" ? RET_NEDENLERI.find(x => x === fd.get("neden")) : undefined;
   const yanitNotu = [neden, oku("not", 1000)].filter(Boolean).join(" · ") || null;
@@ -39,7 +40,7 @@ export async function teklifYanitla(fd: FormData) {
     return y;
   });
   if (!t) redirect(yol + "?hata=degisti");
-  await teklifYanitBildir(t, k.musteri);
+  await teklifYanitBildir(t, k.musteri, yanit === "onay" && await evrakiHicYok(t));
   redirect(yol);
 }
 
@@ -49,7 +50,7 @@ export async function evraklariIlet(fd: FormData) {
   const yol = k?.t.tur === "gozetim" ? "/gozetim-onay" : "/teklif-onay";
   if (!k || k.t.id !== Number(fd.get("id")) || !["evrak", "onaylandi"].includes(k.t.durum)) redirect(yol);
   const { t, musteri } = k;
-  const gerekli = gerekenler(t.tur === "gozetim", t.detay.teyit);
+  const gerekli = gerekenler(t.tur === "gozetim", t.detay.teyit, await evrakiHicYok(t));
   if (t.durum === "evrak") {
     const sonuc = await db.transaction(async tx => {
       const [bekleyen] = await tx.select({ id: crmTeklifler.id }).from(crmTeklifler)

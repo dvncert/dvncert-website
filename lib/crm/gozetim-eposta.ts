@@ -18,7 +18,7 @@ export function sadeceBilgi(t: Kayit, gun = bugun()) {
 }
 
 export const GOZETIM_DUGMESI = "Gözetim bildirimini incele ve yanıtla";
-export const GOZETIM_NOTU = "Bilgileriniz değişmediyse evrak yüklemeniz gerekmez. Unvan veya adres değişikliğini doğrulayan güncel belgeyi size özel bağlantıdan iletebilirsiniz.";
+export const GOZETIM_NOTU = "Resmî evraklarınız (vergi levhası, faaliyet belgesi, imza sirküsü, ticaret sicil kaydı) kayıtlarımızda yoksa onayınızın ardından size özel bağlantıdan yüklemeniz istenir. Unvan veya adresiniz değiştiyse değişikliği doğrulayan güncel belgeyi de aynı bağlantıdan iletebilirsiniz.";
 
 export function gozetimMetni(t: Kayit & { tarih: string }, firma: string, danisman: boolean, gun = bugun()) {
   const gruplar = new Map<string, string[]>();

@@ -321,7 +321,7 @@ export async function ulasmadiBildir(b: typeof crmBildirimler.$inferSelect): Pro
 }
 
 /** Müşteri yanıt verdiği anda ekibe bilgi. Evrak beklenen onayda da gider; müşteri evrakı hiç yüklemezse onay gözden kaçmasın. */
-export async function teklifYanitBildir(t: Teklif, musteri: Cari): Promise<boolean> {
+export async function teklifYanitBildir(t: Teklif, musteri: Cari, evrakYok = false): Promise<boolean> {
   const { ekipEposta } = await crmAyarlari();
   const evrak = t.durum === "evrak", onay = evrak || t.durum === "onaylandi";
   const teyit = onay ? t.detay.teyit : undefined;
@@ -335,7 +335,7 @@ export async function teklifYanitBildir(t: Teklif, musteri: Cari): Promise<boole
       ["Tutar", `${paraYaz(teklifHesapla(t).matrah)} + KDV`],
       ["Müşteri notu", t.yanitNotu ?? ""],
       ...(teyit ? farklar(teyit).map((a): [string, string] => [`Yeni ${alanAdlari[a].toLocaleLowerCase("tr-TR")}`, teyit.sonra[a]]) : []),
-      ...(evrak ? [["Müşteriden beklenen", gerekenler(t.tur === "gozetim", teyit).map(([, ad]) => ad).join("\n")] as [string, string]] : []),
+      ...(evrak || (onay && evrakYok) ? [["Müşteriden beklenen", gerekenler(t.tur === "gozetim", teyit, evrakYok).map(([, ad]) => ad).join("\n")] as [string, string]] : []),
       ...(onay && t.evrakBildirimi ? [["Resmî evraklar", "Müşteri kartına yüklendi"] as [string, string]] : []),
     ],
     buton: { ad: "Teklifi CRM'de aç", url: `${siteConfig.url}/crm/teklifler/${t.id}` },

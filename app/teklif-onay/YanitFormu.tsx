@@ -6,7 +6,7 @@ import { teklifYanitla } from "./actions";
 import { alanlar, alanAdlari, type Kurulus } from "@/lib/crm/kurulus";
 import { RET_NEDENLERI } from "./nedenler";
 
-export default function YanitFormu({ id, revizyon, gozetim, bilgi, deneme }: { deneme?: boolean; bilgi: Kurulus; id: number; revizyon: number; gozetim: boolean }) {
+export default function YanitFormu({ id, revizyon, gozetim, bilgi, deneme, istenen }: { /** Kartında hiç evrak olmayan gözetim müşterisinden onaydan sonra istenecekler; doluysa değişiklik sorulmaz. */ istenen: string[]; deneme?: boolean; bilgi: Kurulus; id: number; revizyon: number; gozetim: boolean }) {
   const [sonuc, sonucuYaz] = useState("");
   const [degisti, degistir] = useState(false);
   const [ret, setRet] = useState(false);
@@ -24,9 +24,12 @@ export default function YanitFormu({ id, revizyon, gozetim, bilgi, deneme }: { d
             <strong>Kuruluş bilgileriniz</strong>
             {alanlar.map(key => <div key={key} style={{ whiteSpace: "pre-line" }}>{alanAdlari[key]} — {bilgi[key] || "Kayıt yok"}</div>)}
             <p className="crm-not">Merkeziniz ve şubeniz farklı adreslerde olabilir. Her adresi kendi kaydıyla karşılaştırın.</p>
-            <label style={{ display: "flex", flexDirection: "row", gap: 10 }}>
+            {istenen.length > 0 ? <>
+              <strong>Onaydan sonra yükleyeceğiniz resmî evraklar</strong>
+              <ul style={{ margin: "4px 0 0", paddingLeft: 20, listStyle: "disc" }}>{istenen.map(ad => <li key={ad}>{ad}</li>)}</ul>
+            </> : <label style={{ display: "flex", flexDirection: "row", gap: 10 }}>
               <input type="checkbox" name="degisti" checked={degisti} onChange={e => degistir(e.target.checked)} /> Unvan veya adres bilgilerimi güncellemek istiyorum
-            </label>
+            </label>}
             {degisti && <>
               {alanlar.map(key => <label key={key}>{alanAdlari[key]}
                 <textarea className="crm-girdi" name={key} defaultValue={bilgi[key]} required={key === "unvan" || !!bilgi[key]} rows={key === "unvan" ? 1 : 2} maxLength={key === "unvan" ? 300 : 3000} />
@@ -44,14 +47,14 @@ export default function YanitFormu({ id, revizyon, gozetim, bilgi, deneme }: { d
           </fieldset>}
           <label className="crm-tam">{ret ? "Eklemek istediğiniz bir şey var mı?" : "Notunuz"} (isteğe bağlı)<textarea name="not" rows={2} maxLength={1000} className="crm-girdi" /></label>
         </div>
-        {!ret && <p className="crm-not">{gozetim ? "Bilgileriniz değişmediyse yeniden evrak yüklemeniz gerekmez." : "Onayınızın ardından resmî evraklarınızı yükleyin. Ekibimiz unvan ve adres bilgilerinizi kontrol edecektir."}</p>}
+        {!ret && <p className="crm-not">{istenen.length ? "Onayladığınızda evrak yükleme alanı bu sayfada açılır. Evraklarınız hazır değilse aynı bağlantıdan daha sonra da yükleyebilirsiniz." : gozetim ? "Bilgileriniz değişmediyse yeniden evrak yüklemeniz gerekmez." : "Onayınızın ardından resmî evraklarınızı yükleyin. Ekibimiz unvan ve adres bilgilerinizi kontrol edecektir."}</p>}
         {sonuc && <p role="status" className="crm-mesaj">{sonuc} denemesi tamamlandı. Müşteri kaydı değişmedi.</p>}
         <div className="crm-dugmeler">
           {ret ? <>
             <button name="yanit" value="red" className="crm-btn crm-btn-ana"><ThumbsDown size={17} /> Ret yanıtımı gönder</button>
             <button type="button" className="crm-btn" onClick={() => setRet(false)}>Geri dön</button>
           </> : <>
-            <button name="yanit" value="onay" className="crm-btn crm-btn-ana"><ThumbsUp size={17} /> {gozetim && !degisti ? "Onayla" : "Onayla ve evrak yükle"}</button>
+            <button name="yanit" value="onay" className="crm-btn crm-btn-ana"><ThumbsUp size={17} /> {gozetim && !degisti && !istenen.length ? "Onayla" : "Onayla ve evrak yükle"}</button>
             <button type="button" className="crm-btn" onClick={() => setRet(true)}><ThumbsDown size={17} /> Reddet</button>
           </>}
         </div>
