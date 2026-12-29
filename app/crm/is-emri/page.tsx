@@ -34,14 +34,15 @@ export default async function IsEmriSayfasi({ searchParams }: { searchParams: Pr
     <>
       <Link href={k.geri} className="crm-geri"><ChevronLeft size={15} /> {musteri.unvan}</Link>
       <div className="crm-baslik">
-        <div><Ikon ikon={ClipboardList} renk="teal" /><div><h1>Gözetim iş emri</h1><p>Tedarikçiyi ve akreditasyonu seçin; kapsam ve resmî evraklar e-postayla gider</p></div></div>
+        <div><Ikon ikon={ClipboardList} renk="teal" /><div><h1>Gözetim iş emri</h1><p>Her standardın akreditasyonunu ve tedarikçisini seçin; her tedarikçiye yalnızca kendi standartları gider</p></div></div>
       </div>
       <FormKoru anahtar="is-emri">
         <IsEmriFormu
+          key={satirlar.map(({ g }) => g.isEmriTarihi?.getTime() ?? 0).join("-")}
           gizli={k.teklifId ? { ad: "teklif", deger: k.teklifId } : { ad: "gozetim", deger: satirlar[0].g.id }}
           musteri={{ id: musteri.id, unvan: musteri.unvan, adresler: musteri.belgeAdresleri ?? musteri.adres ?? "" }}
           satirlar={satirlar.map(({ g, is }) => ({
-            id: is.id, standart: is.standart, akreditasyon: g.akreditasyon ?? is.akreditasyon, tedarikciId: g.tedarikciId ?? is.tedarikciId, alis: g.alisFiyati,
+            id: is.id, standart: is.standart, akreditasyon: g.akreditasyon ?? is.akreditasyon, tedarikciId: g.tedarikciId ?? is.tedarikciId, alis: g.alisFiyati, alisFaturali: g.alisFaturali, onaylanan: is.akreditasyon,
             kapsam: is.kapsam ?? "", kapsamEn: is.kapsamEn ?? "", islem: gozetimAdi(g), bilgi: belgeBilgisi(g, is),
             gonderildi: g.isEmriTarihi?.toLocaleDateString("tr-TR", { timeZone: "Europe/Istanbul" }) ?? null,
           }))}
@@ -49,7 +50,6 @@ export default async function IsEmriSayfasi({ searchParams }: { searchParams: Pr
           urunler={urunler}
           evraklar={evraklar.filter((e) => e.tur !== "belge").map(({ id, tur, ad, dosyaAdi, boyut }) => ({ id, tur, ad, dosyaAdi, boyut }))}
           sablon={sablon}
-          alisFaturali={satirlar[0].g.alisFaturali}
           denemeAdresi={denemeEposta}
         />
       </FormKoru>

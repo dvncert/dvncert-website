@@ -24,3 +24,24 @@ export async function isEmriKaydi(teklif: unknown, gozetim: unknown) {
     geri: teklifli ? `/crm/teklifler/${teklifId}` : `/crm/isler/${satirlar[0].is.id}?sekme=gozetim`,
   };
 }
+
+/** Standartlar tedarikçiye göre ayrılır; bir tedarikçinin e-postasına yalnızca kendi grubu girer. */
+export function tedarikciyeAyir<T extends { tedarikciId: number }>(isler: T[]): Map<number, T[]> {
+  const gruplar = new Map<number, T[]>();
+  for (const x of isler) gruplar.set(x.tedarikciId, [...(gruplar.get(x.tedarikciId) ?? []), x]);
+  return gruplar;
+}
+
+/** Formdaki "alici-{tedarikçi}" gibi alanlardan tek tedarikçinin gönderim formu. */
+export function tedarikciFormu(fd: FormData, tedarikciId: number): FormData {
+  const y = new FormData();
+  if (fd.get("deneme") === "1") y.set("deneme", "1");
+  for (const ad of ["alici", "cc", "konu", "metin"]) y.set(ad, String(fd.get(`${ad}-${tedarikciId}`) ?? ""));
+  return y;
+}
+
+/** Aynı adres iki tedarikçinin e-postasında (alıcı ya da CC) yer alıyorsa birbirlerinin işini görürler. */
+export function ortakAdres(gonderimler: { alici: string; cc: string[] }[]): boolean {
+  const adresler = gonderimler.flatMap((g) => [...new Set([g.alici, ...g.cc].map((a) => a.toLowerCase()))]);
+  return new Set(adresler).size !== adresler.length;
+}
