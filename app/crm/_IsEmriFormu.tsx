@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Award, Building2, FileText, Mail, Send, TriangleAlert } from "lucide-react";
 import { epostaHtml, paragraflaraBol } from "@/lib/eposta-sablon";
 import { boyutYaz, dbKurus, paraGirdi, paraYaz, ZORUNLU_EVRAKLAR } from "@/lib/crm/hesap";
-import { AKREDITASYONLAR } from "@/lib/crm/teklif";
+import { AKREDITESIZ, AKREDITASYONLAR } from "@/lib/crm/teklif";
 import { basimMetni, basimOzeti, YAZILAR, type Yazi, yaziDoldur } from "@/lib/crm/yazilar";
 import { DenemeDugmesi, EpostaOnizleme } from "./_EpostaFormu";
 import EvrakYukle from "./_EvrakYukle";
@@ -19,7 +19,7 @@ type Eposta = { alici: string; cc: string; konu: string; metin: string; not: str
 type Evrak = { id: number; tur: string; ad: string; dosyaAdi: string; boyut: number };
 
 const sade = (ad: string) => ad.replace("/IEC", "").replace(/\s+/g, " ").trim().toUpperCase();
-const akrAdi = (a: string) => a || "Akreditesiz";
+const akrAdi = (a: string) => a || AKREDITESIZ;
 
 /** Onaylanan gözetimin iş emri: her standardın akreditasyonu ve tedarikçisi seçilir, her tedarikçiye gidecek ayrı e-posta aynı ekranda görülür. */
 export default function IsEmriFormu({ gizli, musteri, satirlar, tedarikciler, urunler, evraklar, sablon, denemeAdresi }: {

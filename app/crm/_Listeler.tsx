@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronDown, Award, Building2, CalendarClock, Download, Eye, FileCheck2, FileWarning, Handshake, Hourglass, LayoutGrid, List, Mail, SearchX, UserRoundSearch, type LucideIcon } from "lucide-react";
 import { ayEkle, AYLAR, bugun, dbKurus, gunFarki, KAPALI_GOZETIM, KART_TURLERI, type KartTuru, KDV_ORANI, kdvHesapla, paraTam, paraYaz, standartNo, tarihYaz } from "@/lib/crm/hesap";
-import { TEKLIF_DURUMLARI, TEKLIF_TURLERI } from "@/lib/crm/teklif";
+import { AKREDITESIZ, TEKLIF_DURUMLARI, TEKLIF_TURLERI } from "@/lib/crm/teklif";
 import type { teklifSatirlari } from "@/lib/crm/teklif-veri";
 import type { cariFaturalari } from "@/lib/crm/parasut-esitle";
 import type { cariSatirlari, isSatirlari } from "@/lib/crm/veri";
@@ -251,7 +251,7 @@ export function SertifikaTablosu({ cariId, satirlar, dosyalar }: { cariId: numbe
           const d = dosyalar.find((e) => e.isId === s.id);
           return (
             <Satir key={s.id} href={`/crm/isler/${s.id}`}>
-              <td><div className="crm-firma-ad"><StdIkon ad={s.standart} /><div><Link href={`/crm/isler/${s.id}`}>{standartNo(s.standart)}</Link><small>{s.akreditasyon || "Akreditesiz"} · {s.kod}</small></div></div></td>
+              <td><div className="crm-firma-ad"><StdIkon ad={s.standart} /><div><Link href={`/crm/isler/${s.id}`}>{standartNo(s.standart)}</Link><small>{s.akreditasyon || AKREDITESIZ} · {s.kod}</small></div></div></td>
               <td>
                 {d ? (
                   <div className="crm-pdf">
@@ -427,7 +427,7 @@ export function UrunTablosu({ satirlar }: { satirlar: UrunSatiri[] }) {
           <tbody>
             {liste.map((s) => (
               <Satir key={s.id} href={`/crm/cariler/${s.tedarikciId}?sekme=urunler`}>
-                <td><div className="crm-firma-ad"><StdIkon ad={s.ad} /><div>{s.ad}<small>{s.akreditasyon || "Akreditesiz"}</small></div></div></td>
+                <td><div className="crm-firma-ad"><StdIkon ad={s.ad} /><div>{s.ad}<small>{s.akreditasyon || AKREDITESIZ}</small></div></div></td>
                 <Firma id={s.tedarikciId} ad={s.tedarikci} href={`/crm/cariler/${s.tedarikciId}?sekme=urunler`} />
                 <td className="sayi">{paraYaz(dbKurus(s.fiyat))}</td>
                 <td className="sayi">{paraYaz(kdvHesapla(dbKurus(s.fiyat), KDV_ORANI).toplam)}</td>

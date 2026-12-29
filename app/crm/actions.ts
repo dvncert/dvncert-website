@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { and, eq, inArray, isNull, ne, or } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { formGonderileri, adminKullanicilar, crmCariHareketleri, crmCariler, crmEvraklar, crmGozetimler, crmIsler, crmTedarikciUrunleri, crmTeklifler } from "@/lib/db/schema";
+import { akreditasyonOku } from "@/lib/crm/teklif";
 import { crmAyarlari, crmAyarYaz } from "@/lib/crm/ayarlar";
 import { ibanGecerli, ibanSade } from "@/lib/crm/banka";
 import { basimTalebiBildir, faturaBildir } from "@/lib/crm/bildirim";
@@ -133,7 +134,7 @@ export async function urunKaydet(fd: FormData) {
   const fiyat = kurusOku(s(fd, "fiyat"));
   const ad = s(fd, "ad").replace(/\s+/g, " ");
   if (!ad || fiyat === null) don(geri, "urun");
-  const temel = { ad, akreditasyon: s(fd, "akreditasyon").slice(0, 80), fiyat: kurusDb(fiyat), guncellenme: new Date() };
+  const temel = { ad, akreditasyon: akreditasyonOku(s(fd, "akreditasyon")).slice(0, 80), fiyat: kurusDb(fiyat), guncellenme: new Date() };
   if (id) {
     await db.update(crmTedarikciUrunleri).set(temel).where(and(eq(crmTedarikciUrunleri.id, id), eq(crmTedarikciUrunleri.tedarikciId, tedarikciId)));
   } else {
@@ -205,7 +206,7 @@ export async function isKaydet(fd: FormData) {
     tedarikciId,
     faturaCariId,
     standart,
-    akreditasyon: s(fd, "akreditasyon").slice(0, 80),
+    akreditasyon: akreditasyonOku(s(fd, "akreditasyon")).slice(0, 80),
     satisFiyati: kurusDb(satis),
     satisFaturali: s(fd, "satisFaturali") !== "0",
     alisFiyati: kurusDb(alis),

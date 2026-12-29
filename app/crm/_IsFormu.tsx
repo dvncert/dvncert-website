@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { AKREDITESIZ } from "@/lib/crm/teklif";
 import { dbKurus, kdvHesapla, kurusOku, paraGirdi, paraYaz } from "@/lib/crm/hesap";
 import { isKaydet } from "./actions";
 
@@ -91,7 +92,7 @@ export default function IsFormu({
             <option value="">{uygun.length ? "Ürün seçin" : "Tanımlı ürün yok"}</option>
             {uygun.map((u) => (
               <option key={u.id} value={u.id}>
-                {[u.ad, u.akreditasyon || "Akreditesiz", tedarikciId ? "" : tedarikciler.find((t) => t.id === u.tedarikciId)?.unvan, paraYaz(dbKurus(u.fiyat))].filter(Boolean).join(" · ")}
+                {[u.ad, u.akreditasyon || AKREDITESIZ, tedarikciId ? "" : tedarikciler.find((t) => t.id === u.tedarikciId)?.unvan, paraYaz(dbKurus(u.fiyat))].filter(Boolean).join(" · ")}
               </option>
             ))}
           </select>

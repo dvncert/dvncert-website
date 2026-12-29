@@ -4,6 +4,7 @@ import { and, asc, eq, isNotNull, ne } from "drizzle-orm";
 import { Award, Building2, ChevronLeft, FileText, Handshake, Mail, Send, TriangleAlert } from "lucide-react";
 import { db } from "@/lib/db";
 import { crmCariler, crmIsler } from "@/lib/db/schema";
+import { AKREDITESIZ } from "@/lib/crm/teklif";
 import { crmAyarlari } from "@/lib/crm/ayarlar";
 import { basimYazisi } from "@/lib/crm/bildirim";
 import { boyutYaz, isKodu, ZORUNLU_EVRAKLAR } from "@/lib/crm/hesap";
@@ -91,7 +92,7 @@ export default async function TalepSayfasi({ searchParams }: { searchParams: Pro
                   <input type="checkbox" name={`is-${i.id}`} defaultChecked={isSecili(i)} className="crm-anahtar" />
                   <StdIkon ad={i.standart} />
                   <span className="crm-talep-ad"><b>{i.standart}</b><small>{isKodu(i.id)}{i.durum === "belgelendi" ? " · belgesi çıkmış" : ""}</small></span>
-                  <span className={`crm-etiket ${i.akreditasyon ? "crm-etiket-iyi" : ""}`}>{i.akreditasyon || "Akreditesiz"}</span>
+                  <span className={`crm-etiket ${i.akreditasyon ? "crm-etiket-iyi" : ""}`}>{i.akreditasyon || AKREDITESIZ}</span>
                 </label>
                 <div className="crm-izgara" style={{ margin: 0 }}>
                   <label>Kapsam (Türkçe)<textarea name={`kapsam-${i.id}`} rows={3} defaultValue={i.kapsam ?? ""} className="crm-girdi" /></label>

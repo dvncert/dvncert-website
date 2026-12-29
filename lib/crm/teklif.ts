@@ -28,7 +28,10 @@ export const STANDARTLAR = [
   "ISO 50001:2018", "ISO 13485:2016", "ISO 20000-1:2018", "ISO 22301:2019", "ISO 37001:2025", "ISO 42001:2023",
 ];
 export const AKREDITASYONLAR = ["UAF", "IAS", "TÜRKAK"];
-export const AKREDITESIZ = "Akreditesiz";
+/** Akreditasyonsuz belgenin görünen adı; kayıtta boş durur. */
+export const AKREDITESIZ = "N/A";
+/** Elle yazılan "N/A" da boş kaydedilir; fiyat listesiyle eşleşme bozulmasın. */
+export const akreditasyonOku = (a: string) => (/^(n\s*\/?\s*a|akreditesiz)$/i.test(a.trim()) ? "" : a.trim());
 
 /** Kaynak: cert.devicert.com başvuru formu (Aralık 2026). */
 export const YONETMELIKLER = [
@@ -282,7 +285,7 @@ export function teklifOku(g: TeklifGirdisi): string | Sonuc {
       ad, miktar, fiyat: 0,
       ...(alis === undefined ? {} : { alis }),
       birim: g.tur === "egitim" && Object.hasOwn(BIRIMLER, k.birim) ? k.birim : "adet",
-      ...(g.tur === "sistem" ? { akreditasyon: akreditasyon === AKREDITESIZ ? "" : akreditasyon } : {}),
+      ...(g.tur === "sistem" ? { akreditasyon: akreditasyonOku(akreditasyon) } : {}),
       ...(g.tur === "urun" ? { urun: tek(k.urun, 300), marka: tek(k.marka, 200), tip: tek(k.tip, 300) } : {}),
       ...(g.tur === "egitim" ? { slug: tek(k.slug, 200) } : {}),
       ...(g.tur === "gozetim" ? { gozetimId: Number(k.gozetimId) } : {}),

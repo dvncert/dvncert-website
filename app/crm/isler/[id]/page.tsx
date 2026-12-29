@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { db } from "@/lib/db";
 import { crmBildirimler, crmCariler, crmGozetimler, crmIsler, crmTedarikciUrunleri } from "@/lib/db/schema";
+import { AKREDITESIZ } from "@/lib/crm/teklif";
 import { bugun, danismanMi, dbKurus, GOZETIM_BILDIRIM, gozetimAdi, gunFarki, isKodu, KAPALI_GOZETIM, KDV_ORANI, kdvHesapla, paraGirdi, paraYaz, tarihYaz, teslimMetni } from "@/lib/crm/hesap";
 import { gozetimTeklifleri } from "@/lib/crm/gozetim";
 import { teslimleriYenile } from "@/lib/crm/teslim";
@@ -93,7 +94,7 @@ function GozetimKarti({ g, musteriId, teklif, siradaki, kdvOrani, kime, komisyon
               {g.yanitTarihi && `Yanıt: ${zaman.format(g.yanitTarihi)}${g.yanitNotu ? ` — ${g.yanitNotu}` : ""}`}
             </p>
           )}
-          {g.isEmriTarihi && <p className="crm-not">İş emri {zaman.format(g.isEmriTarihi)} tarihinde {tedarikciler.find((t) => t.id === g.tedarikciId)?.unvan ?? "tedarikçiye"} için gönderildi ({g.akreditasyon || "Akreditesiz"}).</p>}
+          {g.isEmriTarihi && <p className="crm-not">İş emri {zaman.format(g.isEmriTarihi)} tarihinde {tedarikciler.find((t) => t.id === g.tedarikciId)?.unvan ?? "tedarikçiye"} için gönderildi ({g.akreditasyon || AKREDITESIZ}).</p>}
           <div className="crm-dugmeler">
             {teklif ? (
               <Link href={`/crm/teklifler/${teklif.id}`} className="crm-btn crm-btn-ana"><Send size={15} /> Bildirimi aç ({teklif.no})</Link>

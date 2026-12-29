@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { db } from "@/lib/db";
 import { crmCariHareketleri, crmCariler, crmIsler, crmTedarikciUrunleri, crmTeklifler } from "@/lib/db/schema";
+import { AKREDITESIZ } from "@/lib/crm/teklif";
 import { bakiyeAciklama, BORC_TURLERI, bugun, dbKurus, danismanMi, HAREKETLER, type HareketTuru, KART_TURLERI, kartKodu, kartTuru, KDV_ORANI, kdvHesapla, paraGirdi, paraYaz, tarihYaz, ZORUNLU_EVRAKLAR } from "@/lib/crm/hesap";
 import { crmAyarlari, waSablonu, yaziSablonu } from "@/lib/crm/ayarlar";
 import { faturaUrl } from "@/lib/crm/fatura-baglantisi";
@@ -207,7 +208,7 @@ export default async function CariSayfasi({ params, searchParams }: { params: Pr
                     {[...urunler].sort((x, y) => x.ad.localeCompare(y.ad, "tr", { numeric: true }) || x.akreditasyon.localeCompare(y.akreditasyon, "tr")).map((u) => (
                       <tr key={u.id}>
                         <td><b>{u.ad}</b></td>
-                        <td>{u.akreditasyon || "Akreditesiz"}</td>
+                        <td>{u.akreditasyon || AKREDITESIZ}</td>
                         <td className="sayi">{paraYaz(dbKurus(u.fiyat))}</td>
                         <td className="sayi">{paraYaz(kdvHesapla(dbKurus(u.fiyat), KDV_ORANI).toplam)}</td>
                         <td><div className="crm-urun-islem">
