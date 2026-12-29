@@ -198,12 +198,12 @@ export const YAZILAR = {
   },
   basim: {
     ad: "Belge basım talebi",
-    baslik: "Belge Basım Talebi",
+    baslik: "Belgelendirme Başvurusu",
     kime: "tedarikci",
     zaman: "Basım talebi ekranından gönderdiğinizde",
     alanlar: ["yetkili", "firma"],
-    konu: "Belge basım talebi: {firma}",
-    metin: "Sayın {yetkili},\n\nAşağıda bilgileri yer alan kuruluş için belge basımını rica ederiz.",
+    konu: "Belgelendirme Başvurusu: {firma}",
+    metin: "Sayın {yetkili},\n\nAşağıda bilgileri yer alan kuruluş için belgelendirme başvurumuz ektedir.",
     satirlar: [["Ticari ünvan", "ÖRNEK SANAYİ A.Ş."], ["Adres", "Örnek Mah. 1 Kartepe / Kocaeli"], ["ISO 9001:2015", "UAF\nKapsam: Makina imalatı\nScope: Machine manufacturing"], ["Ekler", "Vergi levhası\nTicaret sicil gazetesi"]],
     ek: "Seçtiğiniz resmi evraklar",
   },
@@ -400,5 +400,5 @@ export const basimOzeti = (p: BasimTalebi): [string, string][] => [
 /** İş emrinde standardın altında yazan işlem ve mevcut belge bilgisi. */
 export const belgeBilgisi = (g: { tur: string; sira: number; planlananTarih: string }, is: { belgeNo: string | null; gecerlilikTarihi: string | null }) =>
   [`İşlem: ${gozetimAdi(g)}, planlanan ${tarihYaz(g.planlananTarih)}`, `Mevcut belge: ${[is.belgeNo, is.gecerlilikTarihi && `geçerlilik sonu ${tarihYaz(is.gecerlilikTarihi)}`].filter(Boolean).join(", ")}`].join("\n");
-/** Metnin sonuna, ek varsa ek cümlesi ve yazıldıysa not eklenir. */
+/** Metnin sonuna, iş emrinde ek varsa ek cümlesi ve yazıldıysa not eklenir. Başvuru yazısı eki kendisi söyler. */
 export const basimMetni = (metin: string, evrakVar: boolean, not: string) => [metin, evrakVar && "Kuruluşun resmi evrakları ektedir.", not].filter(Boolean).join("\n\n");

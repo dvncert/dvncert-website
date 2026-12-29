@@ -13,7 +13,7 @@ import { isEmriGonder } from "./is-emri-actions";
 import { Ikon, StdIkon } from "./_parcalar";
 
 export type IsEmriSatiri = { id: number; standart: string; akreditasyon: string; tedarikciId: number | null; alis: string; alisFaturali: boolean; onaylanan: string; kapsam: string; kapsamEn: string; islem: string; bilgi: string; gonderildi: string | null };
-type Tedarikci = { id: number; unvan: string; email: string | null; yetkili: string | null };
+type Tedarikci = { id: number; unvan: string; email: string | null };
 type Urun = { tedarikciId: number; ad: string; akreditasyon: string; fiyat: string };
 type Eposta = { alici: string; cc: string; konu: string; metin: string; not: string; alisFaturali: string };
 type Evrak = { id: number; tur: string; ad: string; dosyaAdi: string; boyut: number };
@@ -69,7 +69,7 @@ export default function IsEmriFormu({ gizli, musteri, satirlar, tedarikciler, ur
   const secililer = isler.filter((s) => s.secili);
   const gruplar = [...new Set(secililer.map((s) => s.tid))].filter(Boolean).map((tid) => {
     const t = tedarikciler.find((x) => String(x.id) === tid)!, grup = secililer.filter((s) => s.tid === tid);
-    const eposta: Eposta = { alici: t.email ?? "", cc: "", not: "", alisFaturali: grup[0].alisFaturali ? "1" : "0", ...yaziDoldur(sablon, { firma: musteri.unvan, yetkili: t.yetkili || "Yetkili" }), ...yazilan[tid] };
+    const eposta: Eposta = { alici: t.email ?? "", cc: "", not: "", alisFaturali: grup[0].alisFaturali ? "1" : "0", ...yaziDoldur(sablon, { firma: musteri.unvan, yetkili: "Yetkili" }), ...yazilan[tid] };
     const html = epostaHtml({
       baslik: YAZILAR.isEmri.baslik,
       paragraflar: paragraflaraBol(basimMetni(eposta.metin, ekler.length > 0, eposta.not.trim())),

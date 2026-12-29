@@ -19,7 +19,7 @@ export default function TalepYazisi({ yazi, unvan, isler, evraklar }: Props) {
       const ekler = evraklar.filter((e) => fd.has(`evrak-${e.id}`)).map((e) => e.ad);
       setHtml(epostaHtml({
         baslik: YAZILAR.basim.baslik,
-        paragraflar: paragraflaraBol(basimMetni(oku("metin"), ekler.length > 0, oku("not"))),
+        paragraflar: paragraflaraBol(basimMetni(oku("metin"), false, oku("not"))),
         satirlar: basimOzeti({
           unvan,
           adresler: oku("belgeAdresleri").split(/\r?\n/).map((a) => a.trim()).filter(Boolean),

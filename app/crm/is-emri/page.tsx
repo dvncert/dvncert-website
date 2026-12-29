@@ -24,7 +24,7 @@ export default async function IsEmriSayfasi({ searchParams }: { searchParams: Pr
   if (!k) notFound();
   const { musteri, satirlar } = k;
   const [tedarikciler, urunler, evraklar, sablon, { denemeEposta }] = await Promise.all([
-    db.select({ id: crmCariler.id, unvan: crmCariler.unvan, email: crmCariler.email, yetkili: crmCariler.yetkili }).from(crmCariler).where(and(eq(crmCariler.tip, "tedarikci"), eq(crmCariler.aktif, true))).orderBy(asc(crmCariler.unvan)),
+    db.select({ id: crmCariler.id, unvan: crmCariler.unvan, email: crmCariler.email }).from(crmCariler).where(and(eq(crmCariler.tip, "tedarikci"), eq(crmCariler.aktif, true))).orderBy(asc(crmCariler.unvan)),
     db.select({ tedarikciId: crmTedarikciUrunleri.tedarikciId, ad: crmTedarikciUrunleri.ad, akreditasyon: crmTedarikciUrunleri.akreditasyon, fiyat: crmTedarikciUrunleri.fiyat }).from(crmTedarikciUrunleri).where(eq(crmTedarikciUrunleri.aktif, true)),
     evrakListesi(musteri.id),
     yaziSablonu("isEmri"),

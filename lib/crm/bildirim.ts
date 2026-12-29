@@ -156,7 +156,7 @@ export async function basimTalebiBildir(p: { musteri: Cari; isler: Is[]; adresle
     alici,
     konu,
     baslik: YAZILAR.basim.baslik,
-    paragraflar: paragraflaraBol(basimMetni(metin, p.evraklar.length > 0, p.not)),
+    paragraflar: paragraflaraBol(basimMetni(metin, false, p.not)),
     satirlar: basimOzeti({ unvan: p.musteri.unvan, adresler: p.adresler, isler: p.isler, evraklar: p.evraklar.map((e) => e.ad) }),
     ekler: p.evraklar.map((e) => ({ ad: e.dosyaAdi, veri: e.veri })),
   });
