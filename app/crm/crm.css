@@ -345,9 +345,8 @@ textarea.crm-girdi { resize: vertical; }
 .crm-evrak-ozet { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
 .crm-evrak-ozet strong { display: block; font-size: 15.5px; font-weight: 600; }
 .crm-evrak-ozet span { color: var(--soluk); font-size: 13px; }
-.crm-evraklar, .crm-urunler { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 350px), 1fr)); gap: 12px; align-items: start; }
-.crm-urunler { grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
-.crm-evrak, .crm-urun { border: 1px solid var(--cizgi); border-radius: 13px; padding: 14px; background: #fff; min-width: 0; }
+.crm-evraklar { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 350px), 1fr)); gap: 12px; align-items: start; }
+.crm-evrak { border: 1px solid var(--cizgi); border-radius: 13px; padding: 14px; background: #fff; min-width: 0; }
 .crm-evrak.eksik { border: 1.5px dashed #e3b65e; background: #fffcf5; }
 .crm-evrak.yeni { border: 1.5px dashed #9cc7cf; background: #f7fcfd; }
 .crm-evrak header { display: flex; align-items: center; gap: 12px; }
@@ -360,14 +359,10 @@ textarea.crm-girdi { resize: vertical; }
 .crm-dosya small { color: var(--soluk); font-size: 12px; }
 .crm-yukle { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .crm-yukle progress { flex: 1 1 100%; height: 6px; accent-color: var(--g1); }
-.crm-urun header { display: flex; align-items: center; gap: 12px; }
-.crm-urun h3 { font-size: 15px; font-weight: 600; margin: 0; }
-.crm-urun h3 small { display: block; font-weight: 500; color: var(--soluk); font-size: 12.5px; }
-.crm-urun dl { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 13px 0; }
-.crm-urun dl > div { background: #f5f9fa; border-radius: 10px; padding: 9px 11px; }
-.crm-urun dt { font-size: 12px; color: var(--soluk); }
-.crm-urun dd { margin: 0; font-size: 15px; font-weight: 700; white-space: nowrap; }
-.crm-urun footer { display: flex; justify-content: flex-end; align-items: center; gap: 4px; }
+.crm-urun-tablo td { padding-block: 8px; }
+.crm-urun-tablo td:first-child { min-width: 130px; }
+@media (max-width: 600px) { .crm-urun-tablo th, .crm-urun-tablo td { padding-inline: 6px; } .crm-urun-tablo td:first-child { min-width: 0; } .crm-urun-tablo td:first-child b { white-space: nowrap; } }
+.crm-urun-islem { display: flex; justify-content: flex-end; align-items: center; gap: 4px; }
 
 /* ---- Pencere ve mesaj ---- */
 .crm-pencere { width: min(780px, calc(100vw - 32px)); max-height: calc(100vh - 48px); margin: auto; padding: 0; border: 0; border-radius: 18px; background: #fff; color: var(--metin); box-shadow: 0 30px 80px rgba(8, 40, 48, 0.4); overflow: hidden; text-align: left; white-space: normal; font-size: 14px; font-weight: 400; }

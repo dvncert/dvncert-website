@@ -24,7 +24,7 @@ import CariFormu from "../../_CariFormu";
 import Evraklar from "../../_Evraklar";
 import HareketIkonu from "../../_HareketIkonu";
 import { FaturaSatirlari, IsSatirlari, SertifikaTablosu, TeklifSatirlari } from "../../_Listeler";
-import { Avatar, Bakiye, Bilgiler, Bos, Halka, Ikon, Sekmeler, StdIkon } from "../../_parcalar";
+import { Avatar, Bakiye, Bilgiler, Bos, Halka, Ikon, Sekmeler } from "../../_parcalar";
 import Pencere from "../../_Pencere";
 import Sil from "../../_Sil";
 import { TakipDugmesi } from "../../_TakipFormu";
@@ -200,20 +200,24 @@ export default async function CariSayfasi({ params, searchParams }: { params: Pr
             {urunler.length === 0 ? (
               <Bos ikon={Tags}>Bu tedarikçinin henüz ürünü yok.</Bos>
             ) : (
-              <div className="crm-urunler">
-                {urunler.map((u) => (
-                  <article key={u.id} className="crm-urun">
-                    <header><StdIkon ad={u.ad} /><h3>{u.ad}<small>{u.akreditasyon || "Akreditesiz"}</small></h3></header>
-                    <dl>
-                      <div><dt>Faturasız</dt><dd>{paraYaz(dbKurus(u.fiyat))}</dd></div>
-                      <div><dt>Faturalı (+%{KDV_ORANI})</dt><dd>{paraYaz(kdvHesapla(dbKurus(u.fiyat), KDV_ORANI).toplam)}</dd></div>
-                    </dl>
-                    <footer>
-                      <Pencere baslik="Ürünü düzenle" kimlik={u.id} sinif="crm-btn crm-btn-kucuk" dugme={<><Pencil size={14} /> Düzenle</>}><UrunFormu key={u.guncellenme.getTime()} tedarikciId={id} urun={u} /></Pencere>
-                      <Sil id={u.id} action={urunSil} />
-                    </footer>
-                  </article>
-                ))}
+              <div className="crm-tablo-kap">
+                <table className="crm-tablo crm-urun-tablo">
+                  <thead><tr><th>Standart / ürün</th><th>Akreditasyon</th><th className="sayi">Faturasız</th><th className="sayi">Faturalı (+%{KDV_ORANI})</th><th aria-label="İşlemler" /></tr></thead>
+                  <tbody>
+                    {[...urunler].sort((x, y) => x.ad.localeCompare(y.ad, "tr", { numeric: true }) || x.akreditasyon.localeCompare(y.akreditasyon, "tr")).map((u) => (
+                      <tr key={u.id}>
+                        <td><b>{u.ad}</b></td>
+                        <td>{u.akreditasyon || "Akreditesiz"}</td>
+                        <td className="sayi">{paraYaz(dbKurus(u.fiyat))}</td>
+                        <td className="sayi">{paraYaz(kdvHesapla(dbKurus(u.fiyat), KDV_ORANI).toplam)}</td>
+                        <td><div className="crm-urun-islem">
+                          <Pencere baslik="Ürünü düzenle" kimlik={u.id} sinif="crm-btn crm-btn-kucuk" dugme={<><Pencil size={14} /> Düzenle</>}><UrunFormu key={u.guncellenme.getTime()} tedarikciId={id} urun={u} /></Pencere>
+                          <Sil id={u.id} action={urunSil} />
+                        </div></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             )}
           </div>
