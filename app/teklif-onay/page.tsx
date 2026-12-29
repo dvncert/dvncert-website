@@ -4,7 +4,7 @@ import { gerekenler, mevcutBilgi } from "@/lib/crm/kurulus";
 import { tarihYaz } from "@/lib/crm/hesap";
 import { teklifDurumu } from "@/lib/crm/teklif";
 import { belgeGosterimi } from "@/lib/crm/gozetim-deneme";
-import { evrakiHicYok, teklifEvraklari } from "@/lib/crm/teklif-veri";
+import { evrakiHicYok, karttakiEvraklar, teklifEvraklari } from "@/lib/crm/teklif-veri";
 import { siteConfig } from "@/lib/site-config";
 import MusteriEvraklari from "../crm/_MusteriEvraklari";
 import { Bos } from "../crm/_parcalar";
@@ -47,9 +47,10 @@ export default async function TeklifOnay({ searchParams }: { searchParams: Promi
   const bekliyor = t.durum === "evrak";
   const evraklar = bekliyor || t.durum === "onaylandi" ? await teklifEvraklari(t.id, musteri.id) : [];
   const yuklenen = evraklar.filter((e) => e.teklifId === t.id);
-  const kayitli = new Set(evraklar.map((e) => e.tur));
-  const evrakYok = await evrakiHicYok(t);
-  const gerekli = gerekenler(t.tur === "gozetim", t.detay.teyit, evrakYok);
+  const [evrakYok, kartta] = await Promise.all([evrakiHicYok(t), karttakiEvraklar(t)]);
+  const kayitli = new Set([...kartta, ...evraklar.map((e) => e.tur)]);
+  // Kartta güncel kaydı olan evrak istenmez; ekip güncel belge istediyse (kontrolNotu) hepsi yüklenebilir.
+  const gerekli = gerekenler(t.tur === "gozetim", t.detay.teyit, evrakYok).filter(([tur]) => t.detay.kontrolNotu || !kartta.has(tur) || evraklar.some((e) => e.tur === tur));
   const eksik = gerekli.filter(([tur]) => !kayitli.has(tur));
   const iletilecek = yuklenen.some((e) => !t.evrakBildirimi || e.olusturulma > t.evrakBildirimi);
   return (
@@ -58,7 +59,8 @@ export default async function TeklifOnay({ searchParams }: { searchParams: Promi
       <div className="crm-yazdirma crm-dugmeler" style={{ justifyContent: "flex-end", marginBottom: 12 }}><a href="/teklif-onay/pdf" download className="crm-btn"><Download size={15} /> PDF indir</a><Yazdir /></div>
       {hata && <p role="alert" className="crm-mesaj crm-mesaj-hata crm-yazdirma" style={{ margin: "0 0 12px" }}><TriangleAlert size={18} /> {hata}</p>}
       {t.durum === "inceleme" && <p className="crm-mesaj">Evraklarınız bize ulaştı. Ekibimiz unvan ve adres bilgilerinizi kontrol ediyor.</p>}
-      {t.durum === "onaylandi" && !gerekli.length && <p className="crm-mesaj">Gözetim onayınız alındı. Teşekkür ederiz.</p>}
+      {t.durum === "onaylandi" && !gerekli.length && <p className="crm-mesaj">{t.tur === "gozetim" ? "Gözetim onayınız alındı." : "Onayınız alındı. Resmî evraklarınız kayıtlarımızda mevcut, yeniden yüklemeniz gerekmez."} Teşekkür ederiz.</p>}
+      {bekliyor && !gerekli.length && <p className="crm-mesaj">Onayınız alındı. Resmî evraklarınız tamam, ekibimiz bilgilerinizi kontrol ediyor.</p>}
       {(bekliyor || t.durum === "onaylandi") && gerekli.length > 0 && (
         <div className="crm-yazdirma">
           <p className="crm-mesaj" style={{ margin: "0 0 12px" }}><CircleCheck size={20} /> {bekliyor ? "Yanıtınız kaydedildi. Lütfen aşağıdaki bilgileri doğrulayan güncel evrakları yükleyin." : m === "evrak" ? "Evraklarınız bize ulaştı. Teşekkür ederiz." : evrakYok && eksik.length ? "Gözetim onayınız alındı. Lütfen aşağıdaki resmî evraklarınızı yükleyip iletin." : "Onayınız alındı. Gerekirse ek evrak yükleyebilirsiniz."}</p>
@@ -75,7 +77,7 @@ export default async function TeklifOnay({ searchParams }: { searchParams: Promi
                   <button disabled={bekliyor && (eksik.length > 0 || (!!t.detay.kontrolNotu && !iletilecek))} className="crm-btn crm-btn-ana" style={{ padding: "12px 22px", fontSize: 14 }}><Send size={16} /> {bekliyor ? "Evraklarımı ilet ve süreci başlat" : evrakYok ? "Evraklarımı ilet" : "Ek evraklarımı ilet"}</button>
                 </form>
               )}
-              <p className="crm-not">Aynı bağlantıdan daha sonra devam edebilirsiniz.{!evrakYok && " Önceki dönemlerde ilettiğiniz belgeler bu başvuruya aktarılmaz."}</p>
+              <p className="crm-not">Aynı bağlantıdan daha sonra devam edebilirsiniz.{kartta.size > 0 ? " Güncel hali kayıtlarımızda bulunan evraklar yeniden istenmez." : !evrakYok && " Önceki dönemlerde ilettiğiniz belgeler bu başvuruya aktarılmaz."}</p>
             </div>
           </section>
         </div>
@@ -83,7 +85,7 @@ export default async function TeklifOnay({ searchParams }: { searchParams: Promi
       <TeklifBelgesi dis t={t} musteri={musteri} />
       <div className="crm-yazdirma" style={{ marginTop: 16 }}>
         {durum === "gonderildi" && (
-          <YanitFormu deneme={k.deneme} bilgi={mevcutBilgi(musteri, t.detay)} id={t.id} revizyon={t.revizyon} gozetim={t.tur === "gozetim"} istenen={evrakYok ? gerekli.map(([, ad]) => ad) : []} />
+          <YanitFormu deneme={k.deneme} bilgi={mevcutBilgi(musteri, t.detay)} id={t.id} revizyon={t.revizyon} gozetim={t.tur === "gozetim"} evrakTamam={t.tur === "gozetim" || !gerekli.length} istenen={evrakYok ? gerekli.map(([, ad]) => ad) : []} />
         )}
         {durum === "suredoldu" && <section className="crm-kart"><Bos ikon={CalendarX}>{t.tur === "gozetim" ? "Gözetim bildiriminin yanıt süresi" : "Teklifin yanıt süresi"} {tarihYaz(t.gecerlilik)} tarihinde doldu. Yeni bir bağlantı için {iletisim}</Bos></section>}
         {durum === "reddedildi" && <section className="crm-kart"><Bos ikon={ThumbsDown}>Yanıtınızı aldık. Zaman ayırdığınız için teşekkür ederiz. Kararınız değişirse {iletisim}</Bos></section>}

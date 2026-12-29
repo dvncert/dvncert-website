@@ -6,7 +6,7 @@ import { teklifYanitla } from "./actions";
 import { alanlar, alanAdlari, type Kurulus } from "@/lib/crm/kurulus";
 import { RET_NEDENLERI } from "./nedenler";
 
-export default function YanitFormu({ id, revizyon, gozetim, bilgi, deneme, istenen }: { /** Kartında hiç evrak olmayan gözetim müşterisinden onaydan sonra istenecekler; doluysa değişiklik sorulmaz. */ istenen: string[]; deneme?: boolean; bilgi: Kurulus; id: number; revizyon: number; gozetim: boolean }) {
+export default function YanitFormu({ id, revizyon, gozetim, evrakTamam, bilgi, deneme, istenen }: { /** Değişiklik bildirilmezse evrak istenmeyecek. */ evrakTamam: boolean; /** Kartında hiç evrak olmayan gözetim müşterisinden onaydan sonra istenecekler; doluysa değişiklik sorulmaz. */ istenen: string[]; deneme?: boolean; bilgi: Kurulus; id: number; revizyon: number; gozetim: boolean }) {
   const [sonuc, sonucuYaz] = useState("");
   const [degisti, degistir] = useState(false);
   const [ret, setRet] = useState(false);
@@ -47,14 +47,14 @@ export default function YanitFormu({ id, revizyon, gozetim, bilgi, deneme, isten
           </fieldset>}
           <label className="crm-tam">{ret ? "Eklemek istediğiniz bir şey var mı?" : "Notunuz"} (isteğe bağlı)<textarea name="not" rows={2} maxLength={1000} className="crm-girdi" /></label>
         </div>
-        {!ret && <p className="crm-not">{istenen.length ? "Onayladığınızda evrak yükleme alanı bu sayfada açılır. Evraklarınız hazır değilse aynı bağlantıdan daha sonra da yükleyebilirsiniz." : gozetim ? "Bilgileriniz değişmediyse yeniden evrak yüklemeniz gerekmez." : "Onayınızın ardından resmî evraklarınızı yükleyin. Ekibimiz unvan ve adres bilgilerinizi kontrol edecektir."}</p>}
+        {!ret && <p className="crm-not">{istenen.length ? "Onayladığınızda evrak yükleme alanı bu sayfada açılır. Evraklarınız hazır değilse aynı bağlantıdan daha sonra da yükleyebilirsiniz." : evrakTamam ? "Bilgileriniz değişmediyse yeniden evrak yüklemeniz gerekmez." : "Onayınızın ardından resmî evraklarınızı yükleyin. Ekibimiz unvan ve adres bilgilerinizi kontrol edecektir."}</p>}
         {sonuc && <p role="status" className="crm-mesaj">{sonuc} denemesi tamamlandı. Müşteri kaydı değişmedi.</p>}
         <div className="crm-dugmeler">
           {ret ? <>
             <button name="yanit" value="red" className="crm-btn crm-btn-ana"><ThumbsDown size={17} /> Ret yanıtımı gönder</button>
             <button type="button" className="crm-btn" onClick={() => setRet(false)}>Geri dön</button>
           </> : <>
-            <button name="yanit" value="onay" className="crm-btn crm-btn-ana"><ThumbsUp size={17} /> {gozetim && !degisti && !istenen.length ? "Onayla" : "Onayla ve evrak yükle"}</button>
+            <button name="yanit" value="onay" className="crm-btn crm-btn-ana"><ThumbsUp size={17} /> {evrakTamam && !degisti && !istenen.length ? "Onayla" : "Onayla ve evrak yükle"}</button>
             <button type="button" className="crm-btn" onClick={() => setRet(true)}><ThumbsDown size={17} /> Reddet</button>
           </>}
         </div>

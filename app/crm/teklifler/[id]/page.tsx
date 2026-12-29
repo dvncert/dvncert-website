@@ -1,4 +1,5 @@
 import { evrakIste, evrakKontrol } from "../../teklif-actions";
+import { EVRAK_ADLARI } from "@/lib/crm/hesap";
 import { alanlar, alanAdlari, mevcutBilgi } from "@/lib/crm/kurulus";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -14,7 +15,7 @@ import { bugun, gozetimAdi, isKodu, paraYaz, tarihYaz, TESLIM_DURUMLARI, type Te
 import { dogrudanTedarikci, teklifGozetimleri } from "@/lib/crm/gozetim";
 import { EN_DUSUK_KAR, isAcilir, karOrani, mevcutIsler, TEKLIF_TURLERI, teklifBasligi, teklifDurumu, teklifHesapla, teklifOzeti, type TeklifTuru } from "@/lib/crm/teklif";
 import { teklifPdfAdi } from "@/lib/crm/teklif-pdf";
-import { beklenenEvraklar, evrakiHicYok, teklifGetir } from "@/lib/crm/teklif-veri";
+import { beklenenEvraklar, evrakiHicYok, karttakiEvraklar, teklifGetir } from "@/lib/crm/teklif-veri";
 import { isSatirlari, muhatap } from "@/lib/crm/veri";
 import { oturumGerekli } from "@/lib/crm/yetki";
 import Gonder from "../../_Gonder";
@@ -67,6 +68,7 @@ export default async function TeklifSayfasi({ params }: Props) {
   const yuklenen = t.durum === "inceleme" || t.durum === "evrak" || t.durum === "onaylandi" ? await db.select({ id: crmEvraklar.id, ad: crmEvraklar.ad, tur: crmEvraklar.tur, dosyaAdi: crmEvraklar.dosyaAdi, olusturulma: crmEvraklar.olusturulma }).from(crmEvraklar).where(and(eq(crmEvraklar.teklifId, t.id), eq(crmEvraklar.tamam, true))).orderBy(desc(crmEvraklar.id)) : [];
   const evrakYok = t.durum === "onaylandi" && await evrakiHicYok(t);
   const eksikEvrak = await beklenenEvraklar(t);
+  const kartta = [...(await karttakiEvraklar(t))].filter((x) => !yuklenen.some((e) => e.tur === x));
   const evrakYazisi = eksikEvrak.length ? await evrakIsteYazilari(t, musteri, kime, eksikEvrak) : null;
   const gozetimler = await teklifGozetimleri(t.kalemler);
   const isEmrilik = gozetimler.filter(({ g, is }) => g.durum === "onaylandi" && !dogrudanTedarikci(is));
@@ -194,7 +196,7 @@ export default async function TeklifSayfasi({ params }: Props) {
         <section className="crm-kart crm-yazdirma">
           <div className="crm-kart-ust"><h2>Müşterinin yüklediği evraklar<small>{yuklenen.length}</small></h2></div>
           <div className="crm-kart-ic crm-teklif-serit">
-            <div>{t.durum === "evrak" && <p>{[t.yanitlayan, t.yanitGorev, t.yanitNotu].filter(Boolean).join(" · ")}</p>}<b>Evrak yükleme bağlantısı</b><code>{teklifUrl(t.token)}</code><small style={{ display: "block", marginTop: 4 }}>{t.durum === "evrak" ? "Onay yanıtı kaydedildi. Gerekli evraklar bekleniyor." : t.durum === "inceleme" ? "Evraklar incelenmeyi bekliyor." : evrakYok && eksikEvrak.length ? `Müşterinin kartında resmî evrak yoktu, bu bağlantıdan isteniyor. Eksik: ${eksikEvrak.join(", ")}.` : tur === "gozetim" && !yuklenen.length ? "Değişiklik bildirilmedi. Yeni evrak gerekmiyor." : "Müşteri aynı bağlantıdan ek evrak yükleyebilir."}{t.evrakBildirimi && ` Son iletim: ${zaman(t.evrakBildirimi)}`}</small></div>
+            <div>{t.durum === "evrak" && <p>{[t.yanitlayan, t.yanitGorev, t.yanitNotu].filter(Boolean).join(" · ")}</p>}<b>Evrak yükleme bağlantısı</b><code>{teklifUrl(t.token)}</code><small style={{ display: "block", marginTop: 4 }}>{t.durum === "evrak" ? "Onay yanıtı kaydedildi. Gerekli evraklar bekleniyor." : t.durum === "inceleme" ? "Evraklar incelenmeyi bekliyor." : evrakYok && eksikEvrak.length ? `Müşterinin kartında resmî evrak yoktu, bu bağlantıdan isteniyor. Eksik: ${eksikEvrak.join(", ")}.` : tur === "gozetim" && !yuklenen.length ? "Değişiklik bildirilmedi. Yeni evrak gerekmiyor." : kartta.length && !yuklenen.length ? "Evraklar müşteri kartında kayıtlı, müşteriden istenmedi." : "Müşteri aynı bağlantıdan ek evrak yükleyebilir."}{t.evrakBildirimi && ` Son iletim: ${zaman(t.evrakBildirimi)}`}</small></div>
             <Kopyala metin={teklifUrl(t.token)} />
             {evrakYazisi && <>
               <Pencere baslik="Evrak yükleme bağlantısını gönder" sinif="crm-btn crm-btn-ana" dugme={<><Mail size={15} /> Evrak bağlantısını gönder</>}>
@@ -218,6 +220,7 @@ export default async function TeklifSayfasi({ params }: Props) {
           {yuklenen.map((e) => (
             <div key={e.id} className="crm-olay"><Ikon ikon={FileText} renk="teal" /><div><a href={`/api/crm/evrak/${e.id}`} target="_blank" className="crm-bag"><b>{e.ad}</b></a><small>{e.dosyaAdi} · {zaman(e.olusturulma)}</small></div></div>
           ))}
+          {kartta.length > 0 && <p className="crm-not" style={{ margin: "0 18px 14px" }}>Kartta kayıtlı güncel evraklar, müşteriden istenmez: <Link href={`/crm/cariler/${t.musteriId}?sekme=evraklar`} className="crm-bag">{kartta.map((x) => EVRAK_ADLARI[x]).join(", ")}</Link></p>}
           {t.durum === "inceleme" && <div className="crm-kart-ic">
             <form action={evrakKontrol}>{kimlik}
               <label><input type="checkbox" name="dogrulandi" required /> Güncel belgeleri, unvanı ve her adresi doğruladım. Bildirilen değişiklikleri müşteri kartına uygula.</label>

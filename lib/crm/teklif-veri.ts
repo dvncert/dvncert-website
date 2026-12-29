@@ -1,11 +1,11 @@
 import "server-only";
 import { alias } from "drizzle-orm/pg-core";
 import { cookies } from "next/headers";
-import { and, desc, eq, inArray, isNull, ne, or, type SQL } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, isNull, ne, or, type SQL } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { crmGozetimler, crmIsler, crmCariler, crmEvraklar, crmTedarikciUrunleri, crmTeklifler } from "@/lib/db/schema";
 import { egitimler } from "@/lib/egitimler";
-import { gerekenler } from "./kurulus";
+import { farklar, gerekenler } from "./kurulus";
 import { gozetimAdi, dbKurus, ZORUNLU_EVRAKLAR } from "./hesap";
 import { type Alis, listeMaliyetleri, teklifDurumu, teklifHesapla, type TeklifKalemi, type TeklifTuru } from "./teklif";
 
@@ -111,10 +111,34 @@ export async function evrakiHicYok(t: Teklif): Promise<boolean> {
   return !e;
 }
 
+/** Karta bu süre içinde yüklenen resmî evrak güncel sayılır (yükleme tarihine göre). */
+const EVRAK_GUNCEL_GUN = 180;
+/**
+ * Bu bağlantı dışında (ekipçe ya da önceki bir teklifte) karta yüklenmiş güncel resmî evrakların türleri; müşteriden yeniden istenmez.
+ * Müşteri unvan ya da adres değişikliği bildirdiyse karttakiler eski bilgiyi taşır, hiçbiri sayılmaz.
+ */
+export async function karttakiEvraklar(t: Teklif, teyit = t.detay.teyit): Promise<Set<string>> {
+  if (teyit && farklar(teyit).length) return new Set();
+  const sinir = new Date((t.yanitTarihi ?? new Date()).getTime() - EVRAK_GUNCEL_GUN * 86_400_000);
+  const r = await db.selectDistinct({ tur: crmEvraklar.tur }).from(crmEvraklar).where(and(
+    eq(crmEvraklar.cariId, t.musteriId), eq(crmEvraklar.tamam, true), inArray(crmEvraklar.tur, ZORUNLU_EVRAKLAR.map(([tur]) => tur)),
+    gte(crmEvraklar.olusturulma, sinir), or(isNull(crmEvraklar.teklifId), ne(crmEvraklar.teklifId, t.id))));
+  return new Set(r.map((e) => e.tur));
+}
+
+/** Ekip karta evrak yükleyince: onaylanmış teklifin beklenen evrakı kalmadıysa teklif kontrol adımına geçer. */
+export async function evrakTamamsaIncele(musteriId: number) {
+  const bekleyen = await db.select().from(crmTeklifler).where(and(eq(crmTeklifler.musteriId, musteriId), eq(crmTeklifler.durum, "evrak"), isNull(crmTeklifler.islenme)));
+  for (const t of bekleyen) {
+    if (t.detay.kontrolNotu || (await beklenenEvraklar(t)).length) continue;
+    await db.update(crmTeklifler).set({ durum: "inceleme" }).where(and(eq(crmTeklifler.id, t.id), eq(crmTeklifler.durum, "evrak"), eq(crmTeklifler.revizyon, t.revizyon)));
+  }
+}
+
 /** Onay veren müşterinin bu bağlantıdan yüklemesi beklenen, henüz gelmemiş evraklar. */
 export async function beklenenEvraklar(t: Teklif): Promise<string[]> {
   if (t.islenme || (t.durum !== "evrak" && t.durum !== "onaylandi")) return [];
-  const yuklenen = new Set((await teklifEvraklari(t.id, t.musteriId)).map((e) => e.tur));
+  const yuklenen = new Set([...(await teklifEvraklari(t.id, t.musteriId)).map((e) => e.tur), ...(await karttakiEvraklar(t))]);
   return gerekenler(t.tur === "gozetim", t.detay.teyit, await evrakiHicYok(t)).filter(([tur]) => !yuklenen.has(tur)).map(([, ad]) => ad);
 }
 

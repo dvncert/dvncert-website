@@ -91,7 +91,7 @@ export default async function CrmPanel() {
     return { href: bekler ? `/crm/is-emri?teklif=${t.id}` : `/crm/teklifler/${t.id}`, ad: t.tur !== "gozetim" ? "Teklif onaylandı, işleme alın" : bekler ? "Gözetim onaylandı, iş emrini tedarikçiye gönderin" : isEmriGiden.has(t.id) ? "Gözetim tedarikçide, yapılınca faturalandırın" : "Gözetim onaylandı, yapılınca faturalandırın", alt: `${t.musteri} · ${TEKLIF_TURLERI[t.tur].ad}${eksik ? ` · ${eksik} resmî evrak eksik` : ""}`, ikon: FileSignature, renk: "yesil" };
   };
   const gorevler: Gorev[] = [
-    ...evrakta.map((t) => ({ href: `/crm/teklifler/${t.id}`, ad: t.durum === "inceleme" ? "Müşteri evrakını yükledi, inceleyin" : "Müşteri onayladı, evrakı bekleniyor", alt: `${t.musteri} · ${TEKLIF_TURLERI[t.tur].ad}`, ikon: t.durum === "inceleme" ? FileSearch : FileClock, renk: t.durum === "inceleme" ? "turuncu" : "sari" })),
+    ...evrakta.map((t) => ({ href: `/crm/teklifler/${t.id}`, ad: t.durum === "inceleme" ? "Müşteri onayladı, evrakları tamam, inceleyin" : "Müşteri onayladı, evrakı bekleniyor", alt: `${t.musteri} · ${TEKLIF_TURLERI[t.tur].ad}`, ikon: t.durum === "inceleme" ? FileSearch : FileClock, renk: t.durum === "inceleme" ? "turuncu" : "sari" })),
     ...teklifler.filter((t) => t.durum === "onaylandi").map(onayGorevi),
     ...itiraz.map(({ m, cari }) => ({ href: `/crm/cariler/${cari.id}?sekme=cari`, ad: "Mutabık olunmadı, inceleyin", alt: `${cari.unvan} · ${m.yanitNotu ?? ""}`, ikon: Scale, renk: "kirmizi" })),
     ...sertifika.map((x) => ({ href: `/crm/gonder/sertifika/${x.id}`, ad: "Sertifikaları müşteriye gönderin", alt: `${x.unvan} · ${x.standartlar.join(", ")}${x.kalan ? ` · ${x.kalan} belge daha bekleniyor` : ""}`, ikon: MailCheck, renk: "teal" })),

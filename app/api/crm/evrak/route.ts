@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { crmCariler, crmEvraklar, crmEvrakParcalari, crmIsler } from "@/lib/db/schema";
 import { coz, sifrele } from "@/lib/kripto";
 import { DOSYA_TURLERI, EVRAK_ADLARI, EVRAK_MAKS_BAYT, PARCA_BAYT, uzanti } from "@/lib/crm/hesap";
-import { cerezTeklifi } from "@/lib/crm/teklif-veri";
+import { cerezTeklifi, evrakTamamsaIncele } from "@/lib/crm/teklif-veri";
 
 /**
  * Parçalı evrak yükleme: POST (künye) → PUT ?id&sira (ham parça) → PATCH ?id (doğrula ve tamamla).
@@ -107,5 +107,6 @@ export async function PATCH(req: Request) {
     return hata("Dosya içeriği uzantısıyla uyuşmuyor.");
   }
   await db.update(crmEvraklar).set({ tamam: true, olusturulma: sql`now()` }).where(eq(crmEvraklar.id, e.id));
+  if (y.tip === "ekip") await evrakTamamsaIncele(e.cariId);
   return Response.json({ ok: true });
 }

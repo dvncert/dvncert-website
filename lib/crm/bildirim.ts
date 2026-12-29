@@ -17,7 +17,7 @@ import { EVRAK_DUGMESI, EVRAK_NOTU, type AcikFatura, basimMetni, basimOzeti, typ
 import { bildirimOzeti, TEKLIF_EPOSTA_DUGMESI, TEKLIF_EPOSTA_NOTU, TEKLIF_TURLERI, teklifBasligi, teklifHesapla, teklifOzeti, type TeklifTuru } from "./teklif";
 import { waDoldur } from "./whatsapp";
 import { teklifPdf, teklifPdfAdi } from "./teklif-pdf";
-import { alanAdlari, farklar, gerekenler } from "./kurulus";
+import { alanAdlari, farklar } from "./kurulus";
 import { bakiyeAciklama, bugun, GOZETIM_BILDIRIM, gozetimAdi, gunFarki, kdvHesapla, paraYaz, tarihYaz } from "./hesap";
 
 type Is = typeof crmIsler.$inferSelect;
@@ -337,7 +337,7 @@ export async function ulasmadiBildir(b: typeof crmBildirimler.$inferSelect): Pro
 }
 
 /** Müşteri yanıt verdiği anda ekibe bilgi. Evrak beklenen onayda da gider; müşteri evrakı hiç yüklemezse onay gözden kaçmasın. */
-export async function teklifYanitBildir(t: Teklif, musteri: Cari, evrakYok = false): Promise<boolean> {
+export async function teklifYanitBildir(t: Teklif, musteri: Cari, beklenen: string[]): Promise<boolean> {
   const { ekipEposta } = await crmAyarlari();
   const evrak = t.durum === "evrak", onay = evrak || t.durum === "onaylandi";
   const teyit = onay ? t.detay.teyit : undefined;
@@ -351,7 +351,7 @@ export async function teklifYanitBildir(t: Teklif, musteri: Cari, evrakYok = fal
       ["Tutar", `${paraYaz(teklifHesapla(t).matrah)} + KDV`],
       ["Müşteri notu", t.yanitNotu ?? ""],
       ...(teyit ? farklar(teyit).map((a): [string, string] => [`Yeni ${alanAdlari[a].toLocaleLowerCase("tr-TR")}`, teyit.sonra[a]]) : []),
-      ...(evrak || (onay && evrakYok) ? [["Müşteriden beklenen", gerekenler(t.tur === "gozetim", teyit, evrakYok).map(([, ad]) => ad).join("\n")] as [string, string]] : []),
+      ...(beklenen.length ? [["Müşteriden beklenen", beklenen.join("\n")] as [string, string]] : onay && t.tur !== "gozetim" && !t.evrakBildirimi ? [["Resmî evraklar", "Müşteri kartında kayıtlı, yeniden istenmedi"] as [string, string]] : []),
       ...(onay && t.evrakBildirimi ? [["Resmî evraklar", "Müşteri kartına yüklendi"] as [string, string]] : []),
     ],
     buton: { ad: "Teklifi CRM'de aç", url: `${siteConfig.url}/crm/teklifler/${t.id}` },

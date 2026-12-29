@@ -17,7 +17,7 @@ import { gonderimOku } from "@/lib/crm/gonderim";
 import { bugun, dbKurus, KDV_ORANI, kurusDb, paraYaz, tarihGecerli } from "@/lib/crm/hesap";
 import { parasutHazir } from "@/lib/crm/fatura-kes";
 import { cariyeIslenir, isAcilir, mevcutIsler, otomatikTutar, TEKLIF_TURLERI, teklifHesapla, teklifOku, tutariDagit, type TeklifGirdisi, type TeklifTuru } from "@/lib/crm/teklif";
-import { beklenenEvraklar, kalemleriTamamla, teklifGetir } from "@/lib/crm/teklif-veri";
+import { beklenenEvraklar, kalemleriTamamla, karttakiEvraklar, teklifGetir } from "@/lib/crm/teklif-veri";
 import { gozetimiBitir, gozetimKalemleri, gozetimlereYansit, teklifGozetimleri, teklifiGonderildiYap } from "@/lib/crm/gozetim";
 import { gunEkle, isiCariyeIsle } from "@/lib/crm/veri";
 import { yetkiKontrol } from "@/lib/crm/yetki";
@@ -187,7 +187,7 @@ export async function teklifYanitiIsle(fd: FormData) {
   await yetkiKontrol();
   const k = await getir(fd);
   const secim = String(fd.get("durum"));
-  const durum = secim === "onaylandi" ? (k?.t.tur === "gozetim" ? "onaylandi" : "evrak") : "reddedildi";
+  const durum = secim === "onaylandi" ? (!k || k.t.tur === "gozetim" || !(await beklenenEvraklar({ ...k.t, durum: "evrak" })).length ? "onaylandi" : "evrak") : "reddedildi";
   if (!k || !["taslak", "gonderildi"].includes(k.t.durum) || !["onaylandi", "reddedildi"].includes(secim)) return;
   const yanitNotu = "Yanıt ekip tarafından işlendi";
   await db.transaction(async (tx) => {
@@ -302,7 +302,7 @@ export async function evrakKontrol(fd: FormData) {
   const kontrolNotu = String(fd.get("not") ?? "").trim().slice(0, 500);
   if (kabul ? fd.get("dogrulandi") !== "on" : fd.get("sonuc") !== "eksik" || !kontrolNotu) return;
   const teyit = t.detay.teyit;
-  const gerekli = gerekenler(t.tur === "gozetim", teyit);
+  const gerekli = gerekenler(t.tur === "gozetim", teyit), kartta = await karttakiEvraklar(t);
   const sonuc = await db.transaction(async tx => {
     const [kilit] = await tx.select({ id: crmTeklifler.id }).from(crmTeklifler)
       .where(and(eq(crmTeklifler.id, t.id), eq(crmTeklifler.durum, "inceleme"), eq(crmTeklifler.revizyon, t.revizyon))).for("update");
@@ -310,7 +310,7 @@ export async function evrakKontrol(fd: FormData) {
     if (kabul) {
       const dosyalar = await tx.select({ tur: crmEvraklar.tur }).from(crmEvraklar)
         .where(and(eq(crmEvraklar.teklifId, t.id), eq(crmEvraklar.cariId, musteri.id), eq(crmEvraklar.tamam, true))).for("share");
-      if (!gerekli.every(([tur]) => dosyalar.some(e => e.tur === tur))) return;
+      if (!gerekli.every(([tur]) => kartta.has(tur) || dosyalar.some(e => e.tur === tur))) return;
       if (teyit && farklar(teyit).length) {
         const [m] = await tx.select().from(crmCariler).where(eq(crmCariler.id, musteri.id)).for("update");
         const simdi = mevcutBilgi(m, t.detay);
