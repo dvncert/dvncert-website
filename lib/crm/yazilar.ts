@@ -169,8 +169,8 @@ export const YAZILAR = {
     satirlar: [FIRMA, ["Beklenen evraklar", "Vergi Levhası\nFaaliyet Belgesi\nİmza Sirküsü\nTicaret Sicil Kaydı"]],
     dugme: EVRAK_DUGMESI,
     dipnot: EVRAK_NOTU,
-    konu: "Resmî evraklarınızı bekliyoruz | {firma}",
-    metin: "Sayın {yetkili},\n\n{firma} adına verdiğiniz onay için teşekkür ederiz. İşlemlere başlayabilmemiz için aşağıda yazılı resmî evrakların güncel hallerine ihtiyacımız var.\n\nEvrakları aşağıdaki düğmeye tıklayarak yükleyebilirsiniz. Üyelik veya şifre gerekmez. Yüklemeyi bitirdiğinizde sayfadaki “Evraklarımı ilet” düğmesine basmanız yeterlidir.\n\nSaygılarımızla,\nDVN CERT Belgelendirme",
+    konu: "İşlemlerinizin devamı için gerekli evraklar | {firma}",
+    metin: "Sayın {yetkili},\n\n{firma} adına vermiş olduğunuz onay tarafımıza ulaşmıştır, teşekkür ederiz.\n\nİşlemlerinizin devam edebilmesi için aşağıdaki evrakların güncel hâllerinin tarafımıza iletilmesi gerekmektedir:\n\n{evraklar}\n\nEvraklarınızı, bu e-postada yer alan “Evraklarımı yükle” düğmesine tıklayarak firmanıza özel sayfa üzerinden yükleyebilirsiniz. Üyelik veya şifre gerekmemektedir. Yükleme tamamlandığında sayfadaki “Evraklarımı ilet” düğmesine basmanızı rica ederiz.\n\nEvraklarınız incelendikten sonra işlemlerinize devam edilecektir. Sorularınız için bu e-postayı yanıtlayabilirsiniz.\n\nSaygılarımızla,\nDVN CERT Belgelendirme",
   },
   sertifikaSure: {
     ad: "Sertifika süresi doluyor",
