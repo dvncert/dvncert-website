@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { signOut } from "@/auth";
 import { bekleyenIptal } from "@/lib/crm/iptal";
+import { CRM_SIMGESI } from "@/lib/crm/simge";
 import { menuSayilari } from "@/lib/crm/veri";
 import { oturumGerekli } from "@/lib/crm/yetki";
 import Bildirim from "./_Bildirim";
@@ -10,6 +11,7 @@ import { inter } from "./_yazi";
 import "./crm.css";
 
 export const metadata: Metadata = {
+  ...CRM_SIMGESI,
   title: "CRM",
   robots: { index: false, follow: false },
 };

@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { AuthError, CredentialsSignin } from "next-auth";
 import { signIn } from "@/auth";
+import { CRM_SIMGESI } from "@/lib/crm/simge";
 import { AltBaglanti, Alan, Cerceve, Dugme, FORM, Kutu } from "./_Cerceve";
 
 export const metadata: Metadata = {
+  ...CRM_SIMGESI,
   title: "Admin Girişi",
   robots: { index: false, follow: false },
 };

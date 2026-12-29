@@ -1,0 +1,16 @@
+{
+  "id": "/crm",
+  "name": "DVN CERT CRM",
+  "short_name": "DVN CERT",
+  "lang": "tr",
+  "start_url": "/crm",
+  "scope": "/",
+  "display": "minimal-ui",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "/simge/crm-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/simge/crm-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/simge/crm-maske-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
