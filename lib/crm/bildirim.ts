@@ -146,7 +146,7 @@ export async function mutabakatYanitBildir(m: Mutabakat, cari: Cari): Promise<bo
   }, null, cari.id);
 }
 
-export const basimYazisi = async (musteri: Cari, tedarikci: Pick<Cari, "yetkili">): Promise<Yazi> => yaziDoldur(await yaziSablonu("basim"), { firma: musteri.unvan, yetkili: tedarikci.yetkili || "Yetkili" });
+export const basimYazisi = async (musteri: Cari): Promise<Yazi> => yaziDoldur(await yaziSablonu("basim"), { firma: musteri.unvan, yetkili: "Yetkili" });
 
 /** Tedarikçiye belge basım talebi; gönderim, seçilen her işin e-posta geçmişine yazılır. */
 export async function basimTalebiBildir(p: { musteri: Cari; isler: Is[]; adresler: string[]; evraklar: { ad: string; dosyaAdi: string; veri: Buffer }[]; not: string; gonderim: Gonderim }): Promise<boolean> {

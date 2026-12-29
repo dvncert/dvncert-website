@@ -50,7 +50,7 @@ export default async function TalepSayfasi({ searchParams }: { searchParams: Pro
   const dosyalar = evraklar.filter((e) => e.tur !== "belge").sort((a, b) => Number(enYeni.has(b.id)) - Number(enYeni.has(a.id)));
   const eksik = ZORUNLU_EVRAKLAR.filter(([t]) => !evraklar.some((e) => e.tur === t)).map(([, ad]) => ad);
 
-  const [yazi, { denemeEposta }] = await Promise.all([basimYazisi(musteri, secili), crmAyarlari()]);
+  const [yazi, { denemeEposta }] = await Promise.all([basimYazisi(musteri), crmAyarlari()]);
 
   return (
     <>
