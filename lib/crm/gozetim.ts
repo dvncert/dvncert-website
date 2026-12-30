@@ -1,7 +1,7 @@
 import "server-only";
 import { and, eq, inArray, isNull, ne, notInArray, or } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { crmCariler, crmGozetimler, crmIsler, crmTeklifler } from "@/lib/db/schema";
+import { crmCariHareketleri, crmCariler, crmGozetimler, crmIsler, crmTeklifler } from "@/lib/db/schema";
 import { faturaBildir } from "./bildirim";
 import { parasutHazir } from "./fatura-kes";
 import { dbKurus, gozetimAdi, KAPALI_GOZETIM, kurusDb } from "./hesap";
@@ -71,6 +71,14 @@ export async function gozetimlereYansit(tx: Islem, t: { tur: string; kalemler: T
       })
       .where(and(eq(crmGozetimler.id, k.gozetimId!), notInArray(crmGozetimler.durum, KAPALI_GOZETIM)));
   }
+  if (durum !== "onaylandi") await gozetimAlisiSil(tx, t.kalemler.flatMap((k) => (k.gozetimId ? [k.gozetimId] : [])));
+}
+
+/** İş emriyle tedarikçiye yazılan borcu geri alır; tamamlanmış gözetimin kaydına dokunmaz. */
+export async function gozetimAlisiSil(tx: Islem | typeof db, idler: number[]) {
+  if (!idler.length) return;
+  const acik = await tx.select({ id: crmGozetimler.id }).from(crmGozetimler).where(and(inArray(crmGozetimler.id, idler), ne(crmGozetimler.durum, "tamamlandi")));
+  if (acik.length) await tx.delete(crmCariHareketleri).where(inArray(crmCariHareketleri.kaynak, acik.map((g) => `gozetim:${g.id}:alis`)));
 }
 
 /** Müşteri bağlantısını açar; gözetim teklifiyse gözetimler bildirildi olur. Bu arada yanıtlanan ya da değişen teklife dokunmaz. */
@@ -126,6 +134,8 @@ export async function gozetimiBitir(
           notlar: `Yenileme (önceki iş no: ${is.id})`,
         })
         .returning({ id: crmIsler.id });
+      // İş emriyle yazılan tedarikçi borcu yeni işe geçer; belge çıkınca ikinci kez yazılmaz.
+      await tx.update(crmCariHareketleri).set({ kaynak: `is:${y.id}:alis`, isId: y.id }).where(eq(crmCariHareketleri.kaynak, `gozetim:${g.id}:alis`));
       return y.id;
     });
     if (!yeniIs) return null;
@@ -177,6 +187,7 @@ export async function takiptenCikar(musteriId: number, isIdleri: number[], not: 
     const simdi = new Date();
     if (kapanan.length) await tx.update(crmTeklifler).set({ durum: "reddedildi", yanitTarihi: simdi, yanitNotu: not }).where(inArray(crmTeklifler.id, kapanan.map((t) => t.id)));
     await tx.update(crmGozetimler).set({ durum: "birakildi", yanitTarihi: simdi, yanitNotu: not }).where(inArray(crmGozetimler.id, [...cikan]));
+    await gozetimAlisiSil(tx, [...cikan]);
     const acikIs = await tx.$count(crmIsler, and(or(eq(crmIsler.musteriId, musteriId), eq(crmIsler.faturaCariId, musteriId)), eq(crmIsler.durum, "acik")));
     if (acik.length === cikan.size && yazilar.length === kapanan.length && !acikIs) await tx.update(crmCariler).set({ aktif: false, guncellenme: simdi }).where(eq(crmCariler.id, musteriId));
     return true;

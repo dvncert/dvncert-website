@@ -12,7 +12,7 @@ import { ibanGecerli, ibanSade } from "@/lib/crm/banka";
 import { basimTalebiBildir, faturaBildir } from "@/lib/crm/bildirim";
 import { parasutHazir } from "@/lib/crm/fatura-kes";
 import { gonderimOku } from "@/lib/crm/gonderim";
-import { dogrudanTedarikci, gozetimTeklifleri, gozetimiBitir, takibeAl, takiptenCikar } from "@/lib/crm/gozetim";
+import { dogrudanTedarikci, gozetimAlisiSil, gozetimTeklifleri, gozetimiBitir, takibeAl, takiptenCikar } from "@/lib/crm/gozetim";
 import { kaseImzaYaz, kaseUygun } from "@/lib/crm/kase";
 import { dbKurus, gozetimTakvimi, KAPALI_GOZETIM, danismanMi, HAREKETLER, KART_TURLERI, kartTuru, KDV_ORANI, kurusDb, kurusOku, tarihGecerli } from "@/lib/crm/hesap";
 import { evrakIcerigi, faturasizSatisVar, isiCariyeIsle, parasutaBagli } from "@/lib/crm/veri";
@@ -306,6 +306,7 @@ export async function isIptalDegistir(fd: FormData) {
     .update(crmIsler)
     .set({ durum: is.durum !== "iptal" ? "iptal" : is.belgeTarihi ? "belgelendi" : "acik", guncellenme: new Date() })
     .where(eq(crmIsler.id, id));
+  if (!is.belgeTarihi) await isiCariyeIsle(id);
   don(`/crm/isler/${id}`, "kaydedildi");
 }
 
@@ -337,6 +338,7 @@ export async function gozetimYanitiIsle(fd: FormData) {
   if (!k || KAPALI_GOZETIM.includes(k.g.durum) || !["onaylandi", "reddedildi"].includes(durum)) return;
   if ((await gozetimTeklifleri()).has(k.g.id)) return;
   await db.update(crmGozetimler).set({ durum, yanitTarihi: new Date(), yanitNotu: "Ekip tarafından işlendi" }).where(eq(crmGozetimler.id, k.g.id));
+  if (durum === "reddedildi") await gozetimAlisiSil(db, [k.g.id]);
   don(`/crm/isler/${k.is.id}?sekme=gozetim`, "kaydedildi");
 }
 
@@ -425,6 +427,7 @@ export async function basimTalebiGonder(fd: FormData) {
   for (const e of evraklar) ekler.push({ ad: e.ad, dosyaAdi: e.dosyaAdi, veri: await evrakIcerigi(e.id) });
   const ok = await basimTalebiBildir({ musteri, isler, adresler, evraklar: ekler, not: s(fd, "not"), gonderim });
   if (gonderim.deneme) don(geri, ok ? "denemegitti" : "gonderilemedi");
+  if (ok) for (const i of isler) await isiCariyeIsle(i.id);
   don(ok ? `/crm/isler/${isler[0].id}?sekme=epostalar` : geri, ok ? "talep" : "gonderilemedi");
 }
 

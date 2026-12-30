@@ -2,7 +2,7 @@ import "server-only";
 import { and, asc, desc, eq, gte, inArray, isNull, like, lte, ne, notInArray, or, sql, type SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { db } from "@/lib/db";
-import { crmAdaylar, crmCariHareketleri as h, crmCariler, crmEvrakParcalari, crmEvraklar, crmGozetimler, crmIsler, crmTedarikciUrunleri, crmTeklifler } from "@/lib/db/schema";
+import { crmAdaylar, crmBildirimler, crmCariHareketleri as h, crmCariler, crmEvrakParcalari, crmEvraklar, crmGozetimler, crmIsler, crmTedarikciUrunleri, crmTeklifler } from "@/lib/db/schema";
 import { coz } from "@/lib/kripto";
 import { gunEkle, ayEkle, BORC_TURLERI, bugun, dbKurus, isKodu, danismanMi, kartKodu, type KartTuru, kartTuru, kdvHesapla, kurusDb, ZORUNLU_EVRAKLAR, KAPALI_GOZETIM } from "./hesap";
 import { cepMi, waNumara } from "./whatsapp";
@@ -80,6 +80,8 @@ export async function cariyeIsle(p: {
   alis: number;
   alisFaturali: boolean;
   kdvOrani: number;
+  /** Talep gönderildi, iş henüz bitmedi: yalnızca tedarikçiye borç yazılır, satışa dokunulmaz. */
+  yalnizAlis?: boolean;
 }) {
   const borclu = p.faturaCariId ?? p.musteriId;
   const satisYazilir = !p.satisFaturali || !(await parasutaBagli(borclu));
@@ -89,6 +91,7 @@ export async function cariyeIsle(p: {
   ];
   await db.transaction(async (tx) => {
     for (const k of kayitlar) {
+      if (p.yalnizAlis && k.tur !== "alis") continue;
       const kaynak = `${p.kaynak}:${k.tur}`;
       if (!k.cariId || k.t.toplam === 0) {
         await tx.delete(h).where(eq(h.kaynak, kaynak));
@@ -109,17 +112,39 @@ export async function cariyeIsle(p: {
   });
 }
 
-/** Belgelendirilmiş işin satış/alış tutarlarını cariye yazar. */
+const gunu = (t: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" }).format(t);
+
+/** Açık işin tedarikçiye yazılacağı gün: bugünkü tedarikçisine ilk talebin gittiği gün; yenilemeyle gelen kayıtta kayıttaki gün. Talep gitmediyse null. */
+async function talepGunu(is: typeof crmIsler.$inferSelect): Promise<string | null> {
+  if (is.durum !== "acik" || !is.tedarikciId) return null;
+  const b = crmBildirimler;
+  const [talep] = await db.select({ t: b.olusturulma }).from(b).where(and(eq(b.isId, is.id), eq(b.cariId, is.tedarikciId), eq(b.tur, "basim"), eq(b.basarili, true))).orderBy(asc(b.id)).limit(1);
+  if (talep) return gunu(talep.t);
+  const [kayit] = await db.select({ t: h.tarih }).from(h).where(and(eq(h.kaynak, `is:${is.id}:alis`), eq(h.cariId, is.tedarikciId)));
+  return kayit?.t ?? null;
+}
+
+/**
+ * İşin tutarlarını cariye yazar. Belgelendirilmiş işte satış ve alış; tedarikçiye talebi gönderilmiş açık işte yalnızca alış.
+ * Belge çıkınca aynı alış kaydı güncellenir. Tedarikçisi değişen ya da belgesi çıkmadan iptal edilen işin alış kaydı silinir.
+ */
 export async function isiCariyeIsle(id: number) {
   const [is] = await db.select().from(crmIsler).where(eq(crmIsler.id, id));
-  if (!is || is.durum !== "belgelendi" || !is.belgeTarihi) return;
+  if (!is) return;
+  const belgeli = is.durum === "belgelendi" && is.belgeTarihi;
+  const tarih = belgeli || (await talepGunu(is));
+  if (!tarih) {
+    if (!is.belgeTarihi) await db.delete(h).where(eq(h.kaynak, `is:${id}:alis`));
+    return;
+  }
   await cariyeIsle({
+    yalnizAlis: !belgeli,
     kaynak: `is:${is.id}`,
     isId: is.id,
     musteriId: is.musteriId,
     tedarikciId: is.tedarikciId,
     faturaCariId: is.faturaCariId,
-    tarih: is.belgeTarihi,
+    tarih,
     aciklama: [is.standart, is.akreditasyon, "belgelendirme"].filter(Boolean).join(" "),
     satis: dbKurus(is.satisFiyati),
     satisFaturali: is.satisFaturali,

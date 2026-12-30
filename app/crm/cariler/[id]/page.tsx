@@ -270,7 +270,7 @@ export default async function CariSayfasi({ params, searchParams }: { params: Pr
         {sekme === "cari" && cari.parasutId && <p className="crm-not" style={{ margin: "14px 18px" }}>Satış ve tahsilatlar Paraşüt&apos;teki faturalardan gelir. Belgelendirilen iş, faturası kesilince borca yansır. Faturasız satışlar doğrudan borca yazılır; tahsilatları elle girilir.</p>}
         {sekme === "cari" &&
           (ekstre.length === 0 ? (
-            <Bos ikon={WalletCards}>Henüz hareket yok. Satış ve alış kayıtları, belge bilgisi girildiğinde otomatik oluşur.</Bos>
+            <Bos ikon={WalletCards}>Henüz hareket yok. Satış, belge bilgisi girilince; alış, tedarikçiye talep gönderilince otomatik oluşur.</Bos>
           ) : (
             <div className="crm-tablo-kap">
               <table className="crm-tablo">

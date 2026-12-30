@@ -161,7 +161,7 @@ export async function basimTalebiBildir(p: { musteri: Cari; isler: Is[]; adresle
     ekler: p.evraklar.map((e) => ({ ad: e.dosyaAdi, veri: e.veri })),
   });
   const kayit = { alici, konu, basarili: saglayiciId !== null, saglayiciId };
-  await db.insert(crmBildirimler).values(deneme ? [{ tur: "deneme", ...kayit }] : p.isler.map((i) => ({ tur: "basim", isId: i.id, ...kayit })));
+  await db.insert(crmBildirimler).values(deneme ? [{ tur: "deneme", ...kayit }] : p.isler.map((i) => ({ tur: "basim", isId: i.id, cariId: i.tedarikciId, ...kayit })));
   return saglayiciId !== null;
 }
 

@@ -8,9 +8,9 @@ import { crmCariler, crmEvraklar, crmGozetimler, crmIsler } from "@/lib/db/schem
 import { crmAyarlari } from "@/lib/crm/ayarlar";
 import { isEmriBildir } from "@/lib/crm/bildirim";
 import { gonderimOku } from "@/lib/crm/gonderim";
-import { KAPALI_GOZETIM, kurusDb, kurusOku } from "@/lib/crm/hesap";
+import { bugun, gozetimAdi, KAPALI_GOZETIM, kurusDb, kurusOku } from "@/lib/crm/hesap";
 import { isEmriKaydi, ortakAdres, tedarikciFormu, tedarikciyeAyir } from "@/lib/crm/is-emri";
-import { evrakIcerigi } from "@/lib/crm/veri";
+import { cariyeIsle, evrakIcerigi } from "@/lib/crm/veri";
 import { belgeBilgisi } from "@/lib/crm/yazilar";
 import { yetkiKontrol } from "@/lib/crm/yetki";
 
@@ -23,7 +23,7 @@ function don(yol: string, kod: string): never {
 
 /**
  * Onaylanan gözetimin iş emrini gönderir. Her tedarikçiye yalnızca kendi standartlarını içeren ayrı bir e-posta gider. Seçilen tedarikçi ve akreditasyon gözetime yazılır, işe yazılmaz:
- * işteki tedarikçi ilk belgenin alış kaydına aittir. Kayıtlar yalnızca e-posta gittiyse değişir.
+ * işteki tedarikçi ilk belgenin alış kaydına aittir. Kayıtlar yalnızca e-posta gittiyse değişir; alış o anda tedarikçinin carisine yazılır.
  */
 export async function isEmriGonder(fd: FormData) {
   await yetkiKontrol();
@@ -35,7 +35,7 @@ export async function isEmriGonder(fd: FormData) {
   if (!adresler.length) don(yol, "talepadres");
 
   const secilen = k.satirlar.filter(({ is }) => fd.has(`is-${is.id}`)).map(({ g, is }) => ({
-    tedarikciId: Number(s(`tedarikci-${is.id}`)), gozetimId: g.id, isId: is.id, standart: is.standart, bilgi: belgeBilgisi(g, is),
+    tedarikciId: Number(s(`tedarikci-${is.id}`)), gozetimId: g.id, isId: is.id, is, konu: `${is.standart} ${gozetimAdi(g)}`, standart: is.standart, bilgi: belgeBilgisi(g, is),
     akreditasyon: s(`akreditasyon-${is.id}`).slice(0, 80), alis: s(`alis-${is.id}`) ? kurusOku(s(`alis-${is.id}`)) : null,
     kapsam: s(`kapsam-${is.id}`) || null, kapsamEn: s(`kapsamEn-${is.id}`) || null,
   }));
@@ -82,6 +82,11 @@ export async function isEmriGonder(fd: FormData) {
           .set({ tedarikciId, akreditasyon: x.akreditasyon, alisFiyati: kurusDb(x.alis!), alisFaturali, isEmriTarihi: simdi })
           .where(and(eq(crmGozetimler.id, x.gozetimId), notInArray(crmGozetimler.durum, KAPALI_GOZETIM)));
       }
+    });
+    // Borç iş emriyle yazılır; gözetim tamamlanınca aynı kayıt güncellenir.
+    for (const x of isler) await cariyeIsle({
+      yalnizAlis: true, kaynak: `gozetim:${x.gozetimId}`, isId: x.isId, musteriId: musteri.id, tedarikciId, faturaCariId: x.is.faturaCariId, tarih: bugun(), aciklama: x.konu,
+      satis: 0, satisFaturali: true, alis: x.alis!, alisFaturali, kdvOrani: x.is.kdvOrani,
     });
   }
   if (!giden) don(yol, "gonderilemedi");
