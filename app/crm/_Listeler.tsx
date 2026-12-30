@@ -81,10 +81,10 @@ function Liste<T>({
 const tekil = (x: string[]): [string, string][] => [...new Set(x.filter(Boolean))].sort((a, b) => a.localeCompare(b, "tr")).map((v) => [v, v]);
 
 /** Satırın tamamı tıklanır; klavye erişimi ad sütunundaki bağlantıyla sağlanır. */
-function Satir({ href, children }: { href: string; children: React.ReactNode }) {
+function Satir({ href, sinif = "", children }: { href: string; sinif?: string; children: React.ReactNode }) {
   const router = useRouter();
   return (
-    <tr className="tikla" onClick={(e) => !(e.target as HTMLElement).closest("a,button,input") && router.push(href)}>
+    <tr className={`tikla ${sinif}`} onClick={(e) => !(e.target as HTMLElement).closest("a,button,input") && router.push(href)}>
       {children}
     </tr>
   );
@@ -168,16 +168,42 @@ const SUTUNLAR: { ad: string; ikon: LucideIcon; renk: string; uygun: (s: IsSatir
 ];
 const PANO_SINIRI = 15;
 
+/** Aynı müşterinin işleri tek grupta; grupların ve işlerin sırası listedeki gibidir. */
+function musteriyeAyir(satirlar: IsSatiri[]): IsSatiri[][] {
+  const gruplar = new Map<number, IsSatiri[]>();
+  for (const s of satirlar) gruplar.set(s.musteriId, [...(gruplar.get(s.musteriId) ?? []), s]);
+  return [...gruplar.values()];
+}
+const ilkGozetim = (grup: IsSatiri[]) => grup.flatMap((s) => (s.sonrakiGozetim ? [s.sonrakiGozetim] : [])).sort()[0] ?? null;
+const topla = (grup: IsSatiri[], alan: "satis" | "alis") => grup.reduce((t, s) => t + (s.durum === "iptal" ? 0 : s[alan]), 0);
+
+function PanoGrubu({ grup }: { grup: IsSatiri[] }) {
+  const gozetim = ilkGozetim(grup);
+  return (
+    <div className="crm-is-kart crm-is-grup">
+      <header><strong><Link href={`/crm/cariler/${grup[0].musteriId}?sekme=isler`}>{grup[0].musteri}</Link></strong><span className="crm-kod">{grup.length} belge</span></header>
+      <ul>
+        {grup.map((s) => (
+          <li key={s.id}>
+            <Link href={`/crm/isler/${s.id}`}><Std ad={s.standart} /><small>{[s.akreditasyon || AKREDITESIZ, s.tedarikci].filter(Boolean).join(" · ")}</small></Link>
+          </li>
+        ))}
+      </ul>
+      <footer><span>{paraTam(topla(grup, "satis"))}</span>{gozetim && <Kalan tarih={gozetim} />}</footer>
+    </div>
+  );
+}
+
 function Pano({ satirlar }: { satirlar: IsSatiri[] }) {
   return (
     <div className="crm-pano">
       {SUTUNLAR.map(({ ad, ikon: I, renk, uygun, bos }) => {
-        const kartlar = satirlar.filter(uygun);
+        const kartlar = satirlar.filter(uygun), gruplar = musteriyeAyir(kartlar);
         return (
           <section key={ad}>
             <h2><I size={17} color={renk} aria-hidden />{ad}<b>{kartlar.length}</b></h2>
             {kartlar.length === 0 && <p className="crm-pano-bos">{bos}</p>}
-            {kartlar.slice(0, PANO_SINIRI).map((s) => (
+            {gruplar.slice(0, PANO_SINIRI).map((grup) => grup.length > 1 ? <PanoGrubu key={grup[0].id} grup={grup} /> : grup.map((s) => (
               <Link key={s.id} href={`/crm/isler/${s.id}`} className="crm-is-kart">
                 <header><Std ad={s.standart} /><span className="crm-kod">{s.kod}</span></header>
                 <strong>{s.musteri}</strong>
@@ -185,8 +211,8 @@ function Pano({ satirlar }: { satirlar: IsSatiri[] }) {
                 {s.tedarikci && <p><Handshake size={13} /> {s.tedarikci}</p>}
                 <footer><span>{paraTam(s.satis)}</span>{s.sonrakiGozetim && <Kalan tarih={s.sonrakiGozetim} />}</footer>
               </Link>
-            ))}
-            {kartlar.length > PANO_SINIRI && <p className="crm-pano-bos">{kartlar.length - PANO_SINIRI} iş daha, liste görünümünde</p>}
+            )))}
+            {gruplar.length > PANO_SINIRI && <p className="crm-pano-bos">{gruplar.length - PANO_SINIRI} firma daha, liste görünümünde</p>}
           </section>
         );
       })}
@@ -209,31 +235,78 @@ export function IsTablosu({ satirlar, ilkDurum }: { satirlar: IsSatiri[]; ilkDur
         { ad: "Tedarikçi", secenekler: tekil(satirlar.map((s) => s.tedarikci ?? "")), uygun: (s, v) => s.tedarikci === v },
       ]}
     >
-      {(liste) => <IsSatirlari satirlar={liste} />}
+      {(liste) => <IsGruplari satirlar={liste} />}
     </Liste>
   );
 }
 
+const IS_BASLIKLARI = <><th>Müşteri</th><th>Standart</th><th>Tedarikçi</th><th>Belge</th><th>Sıradaki gözetim</th><th className="sayi">Satış</th><th className="sayi">Kâr</th><th>Durum</th></>;
+
+function IsHucreleri({ s }: { s: IsSatiri }) {
+  return (
+    <>
+      <td><Std ad={s.standart} />{s.akreditasyon && <small>{s.akreditasyon}</small>}</td>
+      <td>{s.tedarikci ?? <span className="crm-etiket crm-etiket-uyari"><UserRoundSearch size={13} /> Seçilmedi</span>}</td>
+      <td>{s.belgeTarihi ? <>{s.belgeNo ?? "Belge no yok"}<small>{tarihYaz(s.belgeTarihi)} – {tarihYaz(s.gecerlilikTarihi)}</small></> : <span className="crm-soluk">—</span>}</td>
+      <td>{s.sonrakiGozetim ? <Kalan tarih={s.sonrakiGozetim} /> : <span className="crm-soluk">—</span>}</td>
+      <td className="sayi">{paraTam(s.satis)}{s.fatura && <small>{s.komisyon ? "Komisyon" : `Fatura: ${s.fatura}`}</small>}</td>
+      <td className={`sayi ${s.satis < s.alis ? "crm-borclu" : "crm-alacakli"}`}>{paraTam(s.satis - s.alis)}</td>
+      <td><Durum kod={s.durum} /></td>
+    </>
+  );
+}
+
+/** Birden fazla işi olan müşteri tek satırdır; tıklanınca işleri altında açılır. İptal edilen iş toplama girmez. */
+function IsGrubu({ grup }: { grup: IsSatiri[] }) {
+  const [acik, setAcik] = useState(false);
+  const { musteriId, musteri } = grup[0];
+  const gozetim = ilkGozetim(grup), satis = topla(grup, "satis"), kar = satis - topla(grup, "alis");
+  const tedarikciler = [...new Set(grup.flatMap((s) => (s.tedarikci ? [s.tedarikci] : [])))];
+  return (
+    <>
+      <tr className="tikla" onClick={(e) => !(e.target as HTMLElement).closest("a,button") && setAcik(!acik)}>
+        <Firma id={musteriId} ad={musteri} href={`/crm/cariler/${musteriId}?sekme=isler`} alt={`${grup.length} belge`} />
+        <td><div className="crm-is-stdler">{[...new Set(grup.map((s) => s.standart))].map((ad) => <Std key={ad} ad={ad} />)}</div></td>
+        <td>{tedarikciler.join(", ")}{grup.some((s) => !s.tedarikci) && <div><span className="crm-etiket crm-etiket-uyari"><UserRoundSearch size={13} /> Seçilmedi</span></div>}</td>
+        <td><button type="button" className="crm-btn crm-btn-kucuk" aria-expanded={acik} aria-label={`${musteri}: ${acik ? "belgeleri kapat" : "belgeleri göster"}`} onClick={() => setAcik(!acik)}>{acik ? "Kapat" : "Belgeler"} <ChevronDown size={14} style={{ transform: acik ? "rotate(180deg)" : undefined }} /></button></td>
+        <td>{gozetim ? <Kalan tarih={gozetim} /> : <span className="crm-soluk">—</span>}</td>
+        <td className="sayi">{paraTam(satis)}</td>
+        <td className={`sayi ${kar < 0 ? "crm-borclu" : "crm-alacakli"}`}>{paraTam(kar)}</td>
+        <td><div className="crm-is-stdler">{[...new Set(grup.map((s) => s.durum))].map((kod) => <Durum key={kod} kod={kod} />)}</div></td>
+      </tr>
+      {acik && grup.map((s) => (
+        <Satir key={s.id} href={`/crm/isler/${s.id}`} sinif="crm-is-alt">
+          <td><Link href={`/crm/isler/${s.id}`} className="crm-bag">{s.kod}</Link></td>
+          <IsHucreleri s={s} />
+        </Satir>
+      ))}
+    </>
+  );
+}
+
+function IsGruplari({ satirlar }: { satirlar: IsSatiri[] }) {
+  return (
+    <table className="crm-tablo">
+      <thead><tr>{IS_BASLIKLARI}</tr></thead>
+      <tbody>
+        {musteriyeAyir(satirlar).map((grup) => grup.length > 1 ? <IsGrubu key={grup[0].musteriId} grup={grup} /> : <IsSatiriTek key={grup[0].musteriId} s={grup[0]} />)}
+      </tbody>
+    </table>
+  );
+}
+
+const IsSatiriTek = ({ s }: { s: IsSatiri }) => (
+  <Satir href={`/crm/isler/${s.id}`}>
+    <Firma id={s.musteriId} ad={s.musteri} href={`/crm/isler/${s.id}`} alt={s.kod} />
+    <IsHucreleri s={s} />
+  </Satir>
+);
+
 export function IsSatirlari({ satirlar }: { satirlar: IsSatiri[] }) {
   return (
     <table className="crm-tablo">
-      <thead>
-        <tr><th>Müşteri</th><th>Standart</th><th>Tedarikçi</th><th>Belge</th><th>Sıradaki gözetim</th><th className="sayi">Satış</th><th className="sayi">Kâr</th><th>Durum</th></tr>
-      </thead>
-      <tbody>
-        {satirlar.map((s) => (
-          <Satir key={s.id} href={`/crm/isler/${s.id}`}>
-            <Firma id={s.musteriId} ad={s.musteri} href={`/crm/isler/${s.id}`} alt={s.kod} />
-            <td><Std ad={s.standart} />{s.akreditasyon && <small>{s.akreditasyon}</small>}</td>
-            <td>{s.tedarikci ?? <span className="crm-etiket crm-etiket-uyari"><UserRoundSearch size={13} /> Seçilmedi</span>}</td>
-            <td>{s.belgeTarihi ? <>{s.belgeNo ?? "Belge no yok"}<small>{tarihYaz(s.belgeTarihi)} – {tarihYaz(s.gecerlilikTarihi)}</small></> : <span className="crm-soluk">—</span>}</td>
-            <td>{s.sonrakiGozetim ? <Kalan tarih={s.sonrakiGozetim} /> : <span className="crm-soluk">—</span>}</td>
-            <td className="sayi">{paraTam(s.satis)}{s.fatura && <small>{s.komisyon ? "Komisyon" : `Fatura: ${s.fatura}`}</small>}</td>
-            <td className={`sayi ${s.satis < s.alis ? "crm-borclu" : "crm-alacakli"}`}>{paraTam(s.satis - s.alis)}</td>
-            <td><Durum kod={s.durum} /></td>
-          </Satir>
-        ))}
-      </tbody>
+      <thead><tr>{IS_BASLIKLARI}</tr></thead>
+      <tbody>{satirlar.map((s) => <IsSatiriTek key={s.id} s={s} />)}</tbody>
     </table>
   );
 }
