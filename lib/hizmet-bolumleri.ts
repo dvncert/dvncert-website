@@ -38,7 +38,7 @@ export const hizmetEkleri: Record<string, HizmetEki> = {
       {
         baslik: "IATF 16949 danışmanlığında hangi core tools uygulanır?",
         metin:
-          "IATF 16949 danışmanlığında APQP, kontrol planı, PPAP, FMEA, MSA ve SPC uygulanır. Bu araçlar birbirinden bağımsız dosyalar değildir: FMEA'da belirlenen risk kontrol planına, kontrol planı ölçüm ve proses izleme çalışmalarına, tamamı da PPAP dosyasına yansır.",
+          "IATF 16949 danışmanlığında APQP, kontrol planı, PPAP, FMEA, MSA ve SPC uygulanır. Bu araçlar birbirinden bağımsız dosyalar değildir: FMEA'da belirlenen risk kontrol planına, kontrol planı ölçüm ve proses izleme çalışmalarına, tamamı da PPAP dosyasına yansır. Ayrıntılar için [APQP nedir](/blog/apqp-nedir) ve [PPAP nedir](/blog/ppap-nedir) rehberlerimize bakabilirsiniz.",
         tablo: {
           sutunlar: ["Araç", "Ne işe yarar?", "Danışmanlıkta yapılan çalışma"],
           satirlar: [

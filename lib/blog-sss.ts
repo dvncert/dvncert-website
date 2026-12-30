@@ -14,6 +14,19 @@
 export type BlogSSSorusu = { soru: string; cevap: string };
 
 export const blogSSS: Record<string, BlogSSSorusu[]> = {
+  // ---------- Otomotiv temel araçlar ----------
+  "apqp-nedir": [
+    { soru: "APQP'nin açılımı nedir?", cevap: "Advanced Product Quality Planning ifadesinin kısaltmasıdır. Türkçede İleri Ürün Kalite Planlaması olarak kullanılır." },
+    { soru: "APQP ile PPAP aynı şey mi?", cevap: "Hayır. APQP ürünün ve prosesin geliştirilme sürecidir; PPAP ise bu sürecin dördüncü aşamasında müşteriye sunulan onay dosyasıdır." },
+    { soru: "APQP'nin güncel baskısı hangisidir?", cevap: "Mart 2024 tarihli 3. baskıdır. Kontrol planı aynı tarihte ayrı bir el kitabı olarak yayımlanmıştır." },
+    { soru: "Tasarım sorumluluğu olmayan firma APQP uygular mı?", cevap: "Evet. Tasarım FMEA gibi tasarıma ait çıktılar müşteride kalır, proses tasarımı, doğrulama ve devreye alma çalışmaları tedarikçi tarafından yürütülür." },
+  ],
+  "ppap-nedir": [
+    { soru: "PSW nedir?", cevap: "Part Submission Warrant, yani parça sunum onay formudur. PPAP dosyasını özetler ve tedarikçinin parçanın şartlara uygun olduğuna dair imzalı beyanını içerir." },
+    { soru: "PPAP seviyesini kim belirler?", cevap: "Müşteri belirler. Müşteri bir seviye bildirmediyse varsayılan olarak seviye 3 uygulanır." },
+    { soru: "PPAP onayı olmadan sevkiyat yapılabilir mi?", cevap: "Hayır. Seri sevkiyat için müşterinin onayı veya geçici onayı gerekir." },
+    { soru: "PPAP yalnızca otomotivde mi kullanılır?", cevap: "Hayır. Otomotiv için geliştirilmiştir ama seri üretim yapan başka sektörlerde de müşteri isteğiyle uygulanabilir." },
+  ],
   // ---------- Danışmanlık kümesi (2026-12-22) ----------
   "danismanlik-ve-belgelendirme-farki": [
     {

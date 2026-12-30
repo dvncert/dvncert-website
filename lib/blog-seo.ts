@@ -7,6 +7,8 @@
  */
 
 export const blogSeoBasliklari: Record<string, string> = {
+  "apqp-nedir": "APQP Nedir? 5 Aşama ve 3. Baskı Değişiklikleri",
+  "ppap-nedir": "PPAP Nedir? 18 Belge ve 5 Sunum Seviyesi",
   "danismanlik-ve-belgelendirme-farki": "Danışmanlık ile Belgelendirme Farkı Nedir? (Tablolu)",
   "iatf-16949-danismanligi-sureci": "IATF 16949 Danışmanlığı: Adımlar, CSR ve Temel Araçlar",
   "iso-27701-nedir-kvkk-iliskisi": "ISO 27701 Nedir? KVKK ile İlişkisi ve Kontroller",
@@ -56,6 +58,8 @@ export function blogSeoBaslik(slug: string, baslik: string): string {
  * kestiği için uzun özetlerin yerine meta açıklamada bu kısa metin kullanılır.
  */
 export const blogSeoAciklamalari: Record<string, string> = {
+  "apqp-nedir": "APQP nedir, 5 aşaması ve çıktıları nelerdir? 3. baskı değişiklikleri, FMEA ve kontrol planı bağlantısı ile en sık yapılan hatalar.",
+  "ppap-nedir": "PPAP nedir, ne zaman yapılır? 18 belgenin listesi, 5 sunum seviyesi, 300 parça kuralı, Ppk ölçütleri ve ret nedenleri tablolarla.",
   "danismanlik-ve-belgelendirme-farki": "Danışmanlık sistemi kurar, belgelendirme uygunluğu bağımsız olarak doğrular. İki hizmetin farkı, sırası ve tarafsızlık kuralı karşılaştırma tablosuyla.",
   "iatf-16949-danismanligi-sureci": "IATF 16949 danışmanlığı hangi adımlarla ilerler? Boşluk analizi, müşteri özel şartları, APQP, PPAP, FMEA, MSA, SPC ve ISO 9001 farkı.",
   "iso-22301-is-surekliligi-nedir": "ISO 22301 nedir? İş sürekliliği yönetim sistemi şartları, iş etki analizi, RTO ve RPO kavramları, plan türleri ve tatbikatlar.",

@@ -1215,7 +1215,7 @@ export const egitimler: Egitim[] = [
     ],
     ilgiliHizmet: "tedarikci-denetimi",
     ilgiliEgitimler: ["fmea-egitimi", "spc-msa-egitimi", "iatf-16949-temel-egitimi"],
-    ilgiliBloglar: ["otomotiv-tedarikci-denetimi"],
+    ilgiliBloglar: ["apqp-nedir", "ppap-nedir", "otomotiv-tedarikci-denetimi"],
   },
   {
     slug: "vda-6-3-bilgilendirme-egitimi",
