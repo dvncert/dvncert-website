@@ -81,7 +81,7 @@ export const isoIcerikler: Record<string, IsoIcerik> = {
     politika: "Kalite politikası",
     metaTitle: "ISO 9001:2026 Kalite Yönetim Sistemi Belgelendirmesi",
     metaDescription:
-      "ISO 9001:2026 kalite yönetim sistemi belgelendirmesi: süreç yönetimi, müşteri memnuniyeti ve sürekli iyileştirme. 2015 sürümünden geçiş ve adım adım başvuru rehberi.",
+      "ISO 9001:2026 belgelendirmesi: süreç yönetimi, müşteri memnuniyeti, sürekli iyileştirme, 2015 sürümünden geçiş ve adım adım başvuru rehberi.",
     keywords: [
       "ISO 9001 belgesi",
       "ISO 9001:2026",

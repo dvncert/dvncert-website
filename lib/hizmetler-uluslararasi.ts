@@ -394,7 +394,7 @@ const sayfalar: Sayfa[] = [
     baslik: "GOTS Belgesi Danışmanlığı",
     seoTitle: "GOTS Belgesi: Organik Tekstil Şartları ve GOTS 8.0 Geçişi",
     seoAciklama:
-      "GOTS belgesi nasıl alınır? 1 Mart 2027'de zorunlu olacak GOTS 8.0, %70 ve %95 organik lif oranları, kimyasal girdi onayı, sosyal şartlar ve hazırlık danışmanlığı.",
+      "GOTS belgesi nasıl alınır? 1 Mart 2027'de zorunlu olacak GOTS 8.0, organik lif oranları, kimyasal girdi onayı, sosyal şartlar ve danışmanlık.",
     kisaAciklama:
       "Organik tekstil üretiminde GOTS şartlarının kurulması, GOTS 8.0 geçişi, kimyasal envanteri, atık su, sosyal uygunluk ve izlenebilirlik için uzman danışmanlık.",
     alternatifAdlar: ["GOTS sertifikası", "GOTS danışmanlığı", "Global Organic Textile Standard", "Organik tekstil belgesi"],

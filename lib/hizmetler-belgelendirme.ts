@@ -135,7 +135,7 @@ const sayfalar: Sayfa[] = [
     baslik: "ISO 27017 Bulut Hizmetleri Bilgi Güvenliği",
     seoTitle: "ISO 27017 Belgesi: Bulut Güvenliği Kontrolleri ve 2026 Sürümü",
     seoAciklama:
-      "ISO 27017 nedir, kimler için gerekir? 2026'da yenilenen bulut güvenliği kılavuzu, sağlayıcı ve müşteri sorumlulukları, ISO 27001 ile ilişkisi ve değerlendirme süreci.",
+      "ISO 27017 nedir, kimler için gerekir? 2026'da yenilenen bulut güvenliği kılavuzu, sağlayıcı ve müşteri sorumlulukları, ISO 27001 ile ilişkisi.",
     kisaAciklama:
       "Bulut hizmeti sunan ve kullanan kuruluşlar için ISO 27001 sistemine eklenen bulut güvenliği kontrollerinin değerlendirilmesi.",
     ikon: "bilgi",
@@ -219,7 +219,7 @@ const sayfalar: Sayfa[] = [
     baslik: "ISO 20000-1 BT Hizmet Yönetim Sistemi",
     seoTitle: "ISO 20000-1 Belgesi: BT Hizmet Yönetimi Belgelendirmesi",
     seoAciklama:
-      "ISO 20000-1 belgesi nedir, kimler alır? BT hizmet yönetim sistemi şartları, ITIL ve ISO 27001 ile farkı, hizmet seviyesi, olay ve değişiklik yönetimi, denetim süreci.",
+      "ISO 20000-1 belgesi nedir, kimler alır? BT hizmet yönetim sistemi şartları, ITIL ve ISO 27001 ile farkı, hizmet seviyesi ve denetim süreci.",
     kisaAciklama:
       "Bilişim hizmetlerini tanımlı seviyelerde, izlenebilir ve sürekli iyileşen süreçlerle sunan kuruluşlar için BT hizmet yönetim sistemi belgelendirmesi.",
     ikon: "sistem",
@@ -260,7 +260,7 @@ const sayfalar: Sayfa[] = [
     baslik: "ISO 42001 Yapay Zekâ Yönetim Sistemi",
     seoTitle: "ISO 42001 Belgesi: Yapay Zekâ Yönetim Sistemi Belgelendirmesi",
     seoAciklama:
-      "ISO 42001 belgesi nedir, kimler alabilir? Yapay zekâ yönetim sistemi şartları, risk ve etki değerlendirmesi, AB Yapay Zekâ Tüzüğü ile ilişkisi ve denetim süreci.",
+      "ISO 42001 belgesi nedir, kimler alabilir? Yapay zekâ yönetim sistemi şartları, risk ve etki değerlendirmesi, AB Yapay Zekâ Tüzüğü ve denetim süreci.",
     kisaAciklama:
       "Yapay zekâ sistemi geliştiren, sunan veya kullanan kuruluşlar için sorumlu yapay zekâ yönetimine ilişkin sistem belgelendirmesi.",
     ikon: "yapayzeka",

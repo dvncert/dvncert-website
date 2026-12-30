@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
     yol: YOL,
     title: "Eğitimler: ISO, Kalite, IATF, Karbon Ayak İzi ve Yapay Zekâ",
     description:
-      "DVN Cert eğitimleri: ISO yönetim sistemleri, kalite araçları, Yalın ve Six Sigma, IATF 16949, karbon ve su ayak izi, ISO/IEC 17021-1 ve yapay zekâ. Online veya yüz yüze.",
+      "DVN Cert eğitimleri: ISO yönetim sistemleri, IATF 16949, kalite araçları, Yalın ve Six Sigma, karbon ayak izi ve yapay zekâ. Online veya yüz yüze.",
   });
 }
 

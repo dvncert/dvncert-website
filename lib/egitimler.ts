@@ -1274,7 +1274,7 @@ export const egitimler: Egitim[] = [
     katilimBelgesi: BELGE,
     kimlerKatilabilir: "Enerji yöneticileri, bakım ve tesis mühendisleri, ISO 50001 ekipleri; enerji tüketimini azaltmak isteyen kuruluşlar.",
     seoTitle: "Enerji Verimliliği ve Enerji Etüdü Eğitimi (ISO 50002)",
-    seoAciklama: "Enerji verimliliği ve enerji etüdü eğitimi: ISO 50002 yaklaşımıyla etüt planlama, ölçüm, verimlilik fırsatları ve tasarrufun doğrulanması. Çevrim içi veya yüz yüze.",
+    seoAciklama: "Enerji verimliliği ve enerji etüdü eğitimi: ISO 50002 yaklaşımıyla etüt planlama, ölçüm, verimlilik fırsatları ve tasarrufun doğrulanması.",
     kisaAciklama: "ISO 50002 yaklaşımıyla enerji etüdünü planlama, verimlilik fırsatlarını belirleme ve tasarrufu ekonomik olarak değerlendirmeyi kazandıran eğitim.",
     giris:
       "Enerji Verimliliği ve Enerji Etüdü Eğitimi, bir tesisteki enerji kullanımını sistematik biçimde inceleyip verimlilik fırsatlarını belirlemeye yönelik enerji etüdü sürecini ISO 50002 yaklaşımıyla anlatır. Etüdün planlanması, veri toplama ve ölçüm, saha incelemesi, fırsatların ekonomik değerlendirmesi ve raporlama örnek bir tesis üzerinden çalışılır.\n\n" +
@@ -1438,7 +1438,7 @@ export const egitimler: Egitim[] = [
     katilimBelgesi: BELGE,
     kimlerKatilabilir: "Gıda üretim, depolama, toplu tüketim ve gıda ambalajı sektörlerinden HACCP ekibi üyeleri, kalite ve üretim sorumluları.",
     seoTitle: "HACCP Eğitimi (Tehlike Analizi ve Kritik Kontrol Noktaları)",
-    seoAciklama: "HACCP eğitimi: Codex Alimentarius'un 7 ilkesi ve 12 uygulama adımı, tehlike analizi, kritik kontrol noktaları, kritik limitler ve doğrulama. Online veya yüz yüze.",
+    seoAciklama: "HACCP eğitimi: Codex Alimentarius'un 7 ilkesi ve 12 adımı, tehlike analizi, kritik kontrol noktaları ve doğrulama. Online veya yüz yüze.",
     kisaAciklama: "Codex Alimentarius'un 7 ilkesi ve 12 uygulama adımıyla HACCP planı hazırlama ve uygulama yetkinliği kazandıran eğitim.",
     giris:
       "HACCP Eğitimi, gıda güvenliği tehlikelerini sistematik olarak belirleyip kontrol altına alan HACCP yöntemini Codex Alimentarius'un 7 ilkesi ve 12 uygulama adımıyla anlatır. HACCP ekibinin kurulmasından akış şemasının doğrulanmasına, kritik kontrol noktalarının belirlenmesinden izleme ve doğrulama faaliyetlerine kadar bir HACCP planı örnek bir ürün üzerinde hazırlanır.\n\n" +
@@ -1481,7 +1481,7 @@ export const egitimler: Egitim[] = [
     katilimBelgesi: BELGE,
     kimlerKatilabilir: "İş sürekliliği, risk, BT ve operasyon sorumluları; kesinti ve krizlere karşı dayanıklılığını artırmak isteyen kuruluşlar.",
     seoTitle: "ISO 22301 İş Sürekliliği Eğitimi",
-    seoAciklama: "ISO 22301:2019 iş sürekliliği yönetim sistemi eğitimi: iş etki analizi, risk değerlendirme, süreklilik stratejileri, planlar ve tatbikatlar. Online veya yüz yüze.",
+    seoAciklama: "ISO 22301:2019 iş sürekliliği eğitimi: iş etki analizi, risk değerlendirme, süreklilik stratejileri, planlar ve tatbikatlar. Online veya yüz yüze.",
     kisaAciklama: "ISO 22301:2019 ile kesintilere hazırlanma, iş etki analizi yapma ve iş sürekliliği planlarını kurup test etme yaklaşımını kazandıran eğitim.",
     giris:
       "ISO 22301 İş Sürekliliği Eğitimi, kuruluşun kritik faaliyetlerini bir kesinti, afet veya kriz anında kabul edilebilir düzeyde sürdürebilmesi için gereken yönetim sistemini ISO 22301:2019 şartlarıyla anlatır. İş etki analizi, risk değerlendirmesi, süreklilik stratejileri, iş sürekliliği planları ve tatbikat programı örnek senaryolarla çalışılır.\n\n" +
@@ -1722,7 +1722,7 @@ export const egitimler: Egitim[] = [
     katilimBelgesi: BELGE,
     kimlerKatilabilir: "Deney ve kalibrasyon laboratuvarlarının yöneticileri, kalite sorumluları ve teknik personeli; akreditasyona hazırlanan laboratuvarlar.",
     seoTitle: "ISO/IEC 17025 Eğitimi (Deney ve Kalibrasyon Laboratuvarları)",
-    seoAciklama: "ISO/IEC 17025:2017 eğitimi: tarafsızlık, yapısal ve kaynak şartları, metot validasyonu, ölçüm belirsizliği, geçerlilik güvencesi ve raporlama. Online veya yüz yüze.",
+    seoAciklama: "ISO/IEC 17025:2017 eğitimi: tarafsızlık, kaynak şartları, metot validasyonu, ölçüm belirsizliği ve raporlama. Online veya yüz yüze.",
     kisaAciklama: "ISO/IEC 17025:2017 ile deney ve kalibrasyon laboratuvarlarının yetkinlik, tarafsızlık ve tutarlı çalışma şartlarını kavratan eğitim.",
     giris:
       "ISO/IEC 17025 Laboratuvar Yetkinliği Eğitimi, deney ve kalibrasyon laboratuvarlarının teknik yetkinliğini, tarafsızlığını ve tutarlı çalışmasını gösteren ISO/IEC 17025:2017 şartlarını anlatır. Genel, yapısal, kaynak, proses ve yönetim sistemi şartları; metot doğrulama ve validasyonu, ölçüm belirsizliği, ölçümsel izlenebilirlik ve sonuçların geçerliliğinin güvencesi uygulama örnekleriyle ele alınır.\n\n" +
@@ -1803,7 +1803,7 @@ export const egitimler: Egitim[] = [
     katilimBelgesi: BELGE,
     kimlerKatilabilir: "Belgelendirme kuruluşlarında planlama, teklif ve program yönetiminden sorumlu personel; baş tetkikçiler ve belgelendirme müdürleri.",
     seoTitle: "Tetkik Planlama ve Tetkik Süresi Eğitimi (IAF MD 5)",
-    seoAciklama: "Belgelendirme tetkik planlama eğitimi: IAF MD 5 ile tetkik süresi hesaplama, çok sahalı ve entegre tetkikler, tetkik programı ve ekip ataması. Online veya yüz yüze.",
+    seoAciklama: "Tetkik planlama eğitimi: IAF MD 5 ile tetkik süresi hesaplama, çok sahalı ve entegre tetkikler, program ve ekip ataması. Online veya yüz yüze.",
     kisaAciklama: "Belgelendirme kuruluşlarında tetkik süresinin IAF MD 5'e göre hesaplanmasını, tetkik programını ve tetkik planlamasını uygulamalı olarak kazandıran eğitim.",
     giris:
       "Belgelendirme Tetkik Planlama ve Tetkik Süresi Hesaplama Eğitimi, bir belgelendirme kuruluşunda başvurunun gözden geçirilmesinden tetkik planının hazırlanmasına kadar planlama sürecini anlatır. Tetkik süresinin etkin personel sayısı ve karmaşıklık kategorisine göre IAF MD 5 ile hesaplanması, artırma ve azaltma gerekçeleri, entegre ve çok sahalı tetkikler ile ekip ataması örnek başvurular üzerinden çalışılır.\n\n" +
@@ -1926,7 +1926,7 @@ export const egitimler: Egitim[] = [
     katilimBelgesi: BELGE,
     kimlerKatilabilir: "Süreç sahipleri, kalite ve operasyon yöneticileri, iş analistleri ve dijital dönüşüm ekipleri; tekrarlayan işleri yapay zekâ ajanlarıyla otomatikleştirmek isteyenler.",
     seoTitle: "Yapay Zekâ Ajanı Geliştirme Eğitimi (İş Süreçleri için)",
-    seoAciklama: "Kendi yapay zekâ ajanınızı kurun: ajan mimarisi, görev tasarımı, araç ve veri bağlantıları, kodsuz iş akışları, test, güvenlik ve insan onayı. Online veya yüz yüze.",
+    seoAciklama: "Kendi yapay zekâ ajanınızı kurun: ajan mimarisi, görev tasarımı, araç ve veri bağlantıları, kodsuz iş akışları, test ve güvenlik.",
     kisaAciklama: "Tekrarlayan iş süreçlerini otomatikleştiren yapay zekâ ajanlarını tasarlamayı, kurmayı, test etmeyi ve güvenli biçimde işletmeyi uygulamalı olarak öğreten eğitim.",
     giris:
       "Kendi Yapay Zekâ Ajanınızı Kurun eğitimi, sohbet etmenin ötesine geçerek bir görevi adım adım planlayıp yürüten, belgeleri okuyan, sistemlere bağlanan ve sonucu raporlayan yapay zekâ ajanlarının iş süreçlerinde nasıl kullanılacağını öğretir. Katılımcılar; uygunsuzluk kaydının ön değerlendirmesi, tedarikçi belgelerinin kontrolü veya müşteri taleplerinin sınıflandırılması gibi bir iş akışı için kendi ajanlarını tasarlayıp kodsuz araçlarla kurar.\n\n" +
@@ -2008,7 +2008,7 @@ export const egitimler: Egitim[] = [
     katilimBelgesi: BELGE,
     kimlerKatilabilir: "Yapay zekâ geliştiren veya kullanan kuruluşların yöneticileri, BT, bilgi güvenliği, uyum ve risk sorumluları.",
     seoTitle: "ISO/IEC 42001 Yapay Zekâ Yönetim Sistemi Eğitimi",
-    seoAciklama: "ISO/IEC 42001:2023 yapay zekâ yönetim sistemi eğitimi: sorumlu yapay zekâ, risk ve etki değerlendirmesi, kontroller ve yaşam döngüsü yönetimi. Online veya yüz yüze.",
+    seoAciklama: "ISO/IEC 42001:2023 eğitimi: sorumlu yapay zekâ, risk ve etki değerlendirmesi, kontroller ve yaşam döngüsü yönetimi. Online veya yüz yüze.",
     kisaAciklama: "ISO/IEC 42001:2023 ile yapay zekânın kurum genelinde sorumlu, güvenli ve izlenebilir biçimde yönetilmesine yönelik yönetim sistemi şartlarını kavratan eğitim.",
     giris:
       "ISO/IEC 42001 Yapay Zekâ Yönetim Sistemi Eğitimi, yapay zekâ sistemleri geliştiren, sağlayan veya kullanan kuruluşların yapay zekâyı sorumlu ve güvenli biçimde yönetmesine yönelik ilk uluslararası yönetim sistemi standardının şartlarını anlatır. Yapay zekâ politikası, yapay zekâ risk değerlendirmesi ve sistem etki değerlendirmesi, Ek A kontrolleri ve yapay zekâ sistemlerinin yaşam döngüsü yönetimi örneklerle ele alınır.\n\n" +

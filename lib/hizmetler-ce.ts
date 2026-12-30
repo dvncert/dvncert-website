@@ -30,7 +30,7 @@ export const ceSayfalari: CeSayfasi[] = [
     baslik: "Makine CE Belgesi",
     seoTitle: "Makine CE Belgesi: 2023/1230/AB Makine Emniyeti Yönetmeliği",
     seoAciklama:
-      "Makine CE belgesi nasıl alınır? 20 Ocak 2027'de uygulanacak 2023/1230/AB yönetmeliği, onaylanmış kuruluş gereken makineler, risk değerlendirmesi ve teknik dosya.",
+      "Makine CE belgesi nasıl alınır? 20 Ocak 2027'de uygulanacak 2023/1230/AB yönetmeliği, onaylanmış kuruluş, risk değerlendirmesi ve teknik dosya.",
     kisaAciklama:
       "Makinenizin risk değerlendirmesi, teknik dosyası, kullanım kılavuzu ve AB uygunluk beyanının Makine Emniyeti Yönetmeliği'ne (2023/1230/AB) göre hazırlanması için uzman danışmanlık.",
     alternatifAdlar: ["Makine CE danışmanlığı", "Makine Emniyeti Yönetmeliği danışmanlığı", "Makine direktifi CE belgesi", "Makine risk değerlendirmesi"],
@@ -671,7 +671,7 @@ export const digerPazarSayfalari: CeSayfasi[] = [
     baslik: "UKCA İşareti Danışmanlığı",
     seoTitle: "UKCA Belgesi: CE ile İngiltere'ye Satış ve UKCA İşareti",
     seoAciklama:
-      "UKCA belgesi zorunlu mu? Birleşik Krallık'ta CE işareti hangi ürünlerde geçerli, UKCA ne zaman gerekir, Kuzey İrlanda kuralları, teknik dosya ve ithalatçı bilgileri.",
+      "UKCA belgesi zorunlu mu? Birleşik Krallık'ta CE hangi ürünlerde geçerli, UKCA ne zaman gerekir, Kuzey İrlanda kuralları ve teknik dosya.",
     kisaAciklama:
       "Birleşik Krallık'a satacağınız ürünlerde CE işaretinin yeterli olup olmadığının belirlenmesi, UKCA teknik dosyası, uygunluk beyanı ve etiket bilgilerinin hazırlanması için uzman danışmanlık.",
     alternatifAdlar: ["UKCA belgesi", "UKCA danışmanlığı", "İngiltere CE belgesi", "UK Conformity Assessed"],
@@ -726,7 +726,7 @@ export const digerPazarSayfalari: CeSayfasi[] = [
     baslik: "EAC Belgesi Danışmanlığı",
     seoTitle: "EAC Belgesi: Rusya ve Kazakistan'a İhracatta TR CU Uygunluğu",
     seoAciklama:
-      "EAC belgesi nedir, nasıl alınır? Rusya, Kazakistan, Belarus, Ermenistan ve Kırgızistan için EAC sertifikası ile beyanı arasındaki fark, yetkili temsilci ve belgeler.",
+      "EAC belgesi nedir, nasıl alınır? Rusya, Kazakistan, Belarus, Ermenistan ve Kırgızistan için sertifika ile beyan farkı, yetkili temsilci ve belgeler.",
     kisaAciklama:
       "Rusya, Kazakistan, Belarus, Ermenistan ve Kırgızistan'a ihraç edeceğiniz ürünler için teknik düzenlemenin belirlenmesi, teknik dosya ve EAC sertifikası veya beyanı sürecine hazırlık danışmanlığı.",
     alternatifAdlar: ["EAC sertifikası", "TR CU belgesi", "EAC uygunluk beyanı", "Gümrük Birliği uygunluk belgesi", "Avrasya uygunluk belgesi"],

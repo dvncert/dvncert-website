@@ -344,7 +344,7 @@ export const hizmetler: Hizmet[] = [
     baslik: "ISO 14001 Danışmanlığı",
     seoTitle: "ISO 14001 Danışmanlığı: Çevre Yönetim Sistemi Kurulumu ve Belgeye Hazırlık",
     seoAciklama:
-      "ISO 14001 danışmanlığı nedir, süreç nasıl ilerler? Çevre boyutları, uyum yükümlülükleri ve çevre yönetim sisteminin kurulması, uygulanması ve belgelendirme denetimine hazırlık.",
+      "ISO 14001 danışmanlığı nedir, süreç nasıl ilerler? Çevre boyutları, uyum yükümlülükleri, sistemin kurulması ve belgelendirme denetimine hazırlık.",
     kisaAciklama:
       "Çevre yönetim sisteminizi ISO 14001 şartlarına göre kurmanız, çevre boyutlarınızı ve yasal yükümlülüklerinizi yönetmeniz ve belgelendirme denetimine hazırlanmanız için uzman danışmanlık.",
     ikon: "cevre",
@@ -420,7 +420,7 @@ export const hizmetler: Hizmet[] = [
     baslik: "ISO 45001 Danışmanlığı",
     seoTitle: "ISO 45001 Danışmanlığı: İSG Yönetim Sistemi Kurulumu ve Belgeye Hazırlık",
     seoAciklama:
-      "ISO 45001 danışmanlığı nedir, süreç nasıl ilerler? Tehlike tanımlama, risk değerlendirmesi, çalışan katılımı ve İSG yönetim sisteminin belgelendirme denetimine hazırlanması.",
+      "ISO 45001 danışmanlığı nedir, süreç nasıl ilerler? Tehlike tanımlama, risk değerlendirmesi, çalışan katılımı ve İSG denetimine hazırlık.",
     kisaAciklama:
       "İş sağlığı ve güvenliği yönetim sisteminizi ISO 45001 şartlarına göre kurmanız, riskleri sistematik yönetmeniz ve belgelendirme denetimine hazırlanmanız için uzman danışmanlık.",
     ikon: "isg",
@@ -496,7 +496,7 @@ export const hizmetler: Hizmet[] = [
     baslik: "ISO 50001 Danışmanlığı",
     seoTitle: "ISO 50001 Danışmanlığı: Enerji Yönetim Sistemi Kurulumu ve Belgeye Hazırlık",
     seoAciklama:
-      "ISO 50001 danışmanlığı nedir, süreç nasıl ilerler? Enerji gözden geçirmesi, önemli enerji kullanımları, enerji performans göstergeleri ve belgelendirme denetimine hazırlık.",
+      "ISO 50001 danışmanlığı nedir, süreç nasıl ilerler? Enerji gözden geçirmesi, önemli enerji kullanımları, performans göstergeleri ve hazırlık.",
     kisaAciklama:
       "Enerji yönetim sisteminizi ISO 50001 şartlarına göre kurmanız, enerji performansınızı ölçülebilir biçimde iyileştirmeniz ve belgelendirme denetimine hazırlanmanız için uzman danışmanlık.",
     ikon: "enerji",
@@ -572,7 +572,7 @@ export const hizmetler: Hizmet[] = [
     baslik: "IATF 16949 Danışmanlığı",
     seoTitle: "IATF 16949 Danışmanlığı: Otomotiv Kalite Yönetim Sistemi ve Core Tools",
     seoAciklama:
-      "IATF 16949 danışmanlığı nedir, kimler için gerekir? Otomotiv kalite yönetim sistemi, müşteri özel şartları, APQP, PPAP, FMEA, MSA, SPC ve belgelendirme denetimine hazırlık.",
+      "IATF 16949 danışmanlığı: müşteri özel şartları, APQP, PPAP, FMEA, MSA, SPC, 2. baskı takvimi ve denetime hazırlık. Türkiye genelinde hizmet.",
     kisaAciklama:
       "Otomotiv tedarik zincirindeki kuruluşların kalite yönetim sistemini IATF 16949 ve müşteri özel şartlarına göre kurması, core tools uygulamaları ve belgelendirme denetimine hazırlık için uzman danışmanlık.",
     ikon: "otomotiv",
@@ -664,7 +664,7 @@ export const hizmetler: Hizmet[] = [
     baslik: "ISO 27001 Danışmanlığı",
     seoTitle: "ISO 27001 Danışmanlığı: Bilgi Güvenliği Yönetim Sistemi Kurulumu",
     seoAciklama:
-      "ISO 27001 danışmanlığı nedir, süreç nasıl ilerler? Bilgi güvenliği risk değerlendirmesi, Ek A kontrolleri, uygulanabilirlik bildirgesi ve belgelendirme denetimine hazırlık.",
+      "ISO 27001 danışmanlığı nedir, nasıl ilerler? Bilgi güvenliği risk değerlendirmesi, Ek A kontrolleri, uygulanabilirlik bildirgesi ve hazırlık.",
     kisaAciklama:
       "Bilgi güvenliği yönetim sisteminizi ISO/IEC 27001 şartlarına göre kurmanız, bilgi güvenliği risklerinizi yönetmeniz ve belgelendirme denetimine hazırlanmanız için uzman danışmanlık.",
     ikon: "bilgi",
@@ -740,7 +740,7 @@ export const hizmetler: Hizmet[] = [
     baslik: "ISO 22000 Danışmanlığı",
     seoTitle: "ISO 22000 Danışmanlığı: Gıda Güvenliği Yönetim Sistemi ve HACCP",
     seoAciklama:
-      "ISO 22000 danışmanlığı nedir, HACCP ile farkı ne? Ön gereksinim programları, tehlike analizi, kritik kontrol noktaları ve gıda güvenliği yönetim sisteminin belgelendirme denetimine hazırlanması.",
+      "ISO 22000 danışmanlığı nedir, HACCP ile farkı ne? Ön gereksinim programları, tehlike analizi, kritik kontrol noktaları ve denetime hazırlık.",
     kisaAciklama:
       "Gıda güvenliği yönetim sisteminizi ISO 22000 ve HACCP ilkelerine göre kurmanız, gıda güvenliği tehlikelerini kontrol altına almanız ve belgelendirme denetimine hazırlanmanız için uzman danışmanlık.",
     ikon: "gida",
@@ -816,7 +816,7 @@ export const hizmetler: Hizmet[] = [
     baslik: "ISO 13485 Danışmanlığı",
     seoTitle: "ISO 13485 Danışmanlığı: Tıbbi Cihaz Kalite Yönetim Sistemi Kurulumu",
     seoAciklama:
-      "ISO 13485 danışmanlığı nedir, kimler için gerekir? Tıbbi cihaz kalite yönetim sistemi, risk yönetimi, tasarım kontrolü, validasyon, izlenebilirlik ve belgelendirme denetimine hazırlık.",
+      "ISO 13485 danışmanlığı nedir, kimler için gerekir? Tıbbi cihazda risk yönetimi, tasarım kontrolü, validasyon, izlenebilirlik ve denetime hazırlık.",
     kisaAciklama:
       "Tıbbi cihaz üreten, dağıtan veya hizmet veren kuruluşların kalite yönetim sistemini ISO 13485 şartlarına göre kurması ve belgelendirme denetimine hazırlanması için uzman danışmanlık.",
     ikon: "lab",
@@ -892,7 +892,7 @@ export const hizmetler: Hizmet[] = [
     baslik: "Entegre Yönetim Sistemi Danışmanlığı",
     seoTitle: "Entegre Yönetim Sistemi Danışmanlığı: ISO 9001, 14001, 45001 ve 50001 Birlikte",
     seoAciklama:
-      "Entegre yönetim sistemi danışmanlığı nedir? ISO 9001, ISO 14001, ISO 45001, ISO 50001 ve ISO 27001'i tek sistemde kurmanın avantajları, süreci ve belgelendirme denetimine hazırlık.",
+      "Entegre yönetim sistemi danışmanlığı nedir? ISO 9001, 14001, 45001, 50001 ve 27001'i tek sistemde kurmanın avantajları ve denetime hazırlık.",
     kisaAciklama:
       "ISO 9001, ISO 14001, ISO 45001, ISO 50001 ve diğer yönetim sistemlerini ortak süreçlerle tek bir sistemde kurmanız ve birlikte denetime hazırlanmanız için uzman danışmanlık.",
     ikon: "sistem",
@@ -969,7 +969,7 @@ export const hizmetler: Hizmet[] = [
     baslik: "ISO 27701 Danışmanlığı",
     seoTitle: "ISO 27701 Danışmanlığı: Kişisel Bilgi Yönetim Sistemi (PIMS) ve KVKK Uyumu",
     seoAciklama:
-      "ISO 27701 danışmanlığı nedir, KVKK ve GDPR ile ilişkisi ne? Kişisel bilgi yönetim sisteminin kurulması, veri sorumlusu ve veri işleyen kontrolleri ve belgelendirme denetimine hazırlık.",
+      "ISO 27701 danışmanlığı nedir, KVKK ve GDPR ile ilişkisi ne? Kişisel bilgi yönetim sistemi, veri sorumlusu ve veri işleyen kontrolleri, hazırlık.",
     kisaAciklama:
       "Kişisel verilerin işlenmesini ISO/IEC 27701 şartlarına göre yöneten bir kişisel bilgi yönetim sistemi (PIMS) kurmanız ve belgelendirme denetimine hazırlanmanız için uzman danışmanlık.",
     ikon: "bilgi",
@@ -1045,7 +1045,7 @@ export const hizmetler: Hizmet[] = [
     baslik: "ISO 22301 Danışmanlığı",
     seoTitle: "ISO 22301 Danışmanlığı: İş Sürekliliği Yönetim Sistemi Kurulumu",
     seoAciklama:
-      "ISO 22301 danışmanlığı nedir, süreç nasıl ilerler? İş etki analizi, risk değerlendirmesi, iş sürekliliği stratejileri ve planları, tatbikatlar ve belgelendirme denetimine hazırlık.",
+      "ISO 22301 danışmanlığı nedir, nasıl ilerler? İş etki analizi, risk değerlendirmesi, iş sürekliliği planları, tatbikatlar ve denetime hazırlık.",
     kisaAciklama:
       "Kesintilere karşı kritik faaliyetlerinizi sürdürmenizi sağlayan iş sürekliliği yönetim sistemini ISO 22301 şartlarına göre kurmanız ve belgelendirme denetimine hazırlanmanız için uzman danışmanlık.",
     ikon: "sureklilik",
@@ -1121,7 +1121,7 @@ export const hizmetler: Hizmet[] = [
     baslik: "ISO 37001 Danışmanlığı",
     seoTitle: "ISO 37001 Danışmanlığı: Rüşvetle Mücadele Yönetim Sistemi Kurulumu",
     seoAciklama:
-      "ISO 37001 danışmanlığı nedir, süreç nasıl ilerler? Rüşvet riski değerlendirmesi, durum tespiti, hediye ve ağırlama kuralları, ihbar kanalı ve belgelendirme denetimine hazırlık.",
+      "ISO 37001 danışmanlığı nedir, nasıl ilerler? Rüşvet riski değerlendirmesi, durum tespiti, hediye kuralları, ihbar kanalı ve denetime hazırlık.",
     kisaAciklama:
       "Rüşvet risklerini önlemek, tespit etmek ve yönetmek için ISO 37001 şartlarına uygun rüşvetle mücadele yönetim sistemi kurmanız ve belgelendirme denetimine hazırlanmanız için uzman danışmanlık.",
     ikon: "uyum",
@@ -1197,7 +1197,7 @@ export const hizmetler: Hizmet[] = [
     baslik: "ISO 37301 Danışmanlığı",
     seoTitle: "ISO 37301 Danışmanlığı: Uyum Yönetim Sistemi Kurulumu",
     seoAciklama:
-      "ISO 37301 danışmanlığı nedir, süreç nasıl ilerler? Uyum yükümlülükleri envanteri, uyum riski değerlendirmesi, uyum fonksiyonu, uyum kültürü ve belgelendirme denetimine hazırlık.",
+      "ISO 37301 danışmanlığı nedir, nasıl ilerler? Uyum yükümlülükleri envanteri, uyum riski değerlendirmesi, uyum kültürü ve denetime hazırlık.",
     kisaAciklama:
       "Yasal, sözleşmesel ve etik yükümlülüklerinizi tek bir sistemde yönetmenizi sağlayan uyum yönetim sistemini ISO 37301 şartlarına göre kurmanız ve belgelendirme denetimine hazırlanmanız için uzman danışmanlık.",
     ikon: "uyum",
@@ -1273,7 +1273,7 @@ export const hizmetler: Hizmet[] = [
     baslik: "ISO 42001 Danışmanlığı",
     seoTitle: "ISO 42001 Danışmanlığı: Yapay Zekâ Yönetim Sistemi Kurulumu",
     seoAciklama:
-      "ISO 42001 danışmanlığı nedir, kimler için gerekir? Yapay zekâ yönetim sistemi, yapay zekâ risk ve etki değerlendirmesi, Ek A kontrolleri, AB Yapay Zekâ Yasası ile ilişkisi ve belgelendirme denetimine hazırlık.",
+      "ISO 42001 danışmanlığı nedir? Yapay zekâ risk ve etki değerlendirmesi, Ek A kontrolleri, AB Yapay Zekâ Yasası ile ilişkisi ve denetime hazırlık.",
     kisaAciklama:
       "Yapay zekâ sistemlerini geliştiren, sağlayan veya kullanan kuruluşların sorumlu yapay zekâ yönetimini ISO/IEC 42001 şartlarına göre kurması ve belgelendirme denetimine hazırlanması için uzman danışmanlık.",
     ikon: "yapayzeka",
@@ -1349,7 +1349,7 @@ export const hizmetler: Hizmet[] = [
     baslik: "Karbon Ayak İzi Danışmanlığı (ISO 14064-1 ve ISO 14067)",
     seoTitle: "Karbon Ayak İzi Danışmanlığı: ISO 14064-1 Sera Gazı Envanteri ve ISO 14067",
     seoAciklama:
-      "Karbon ayak izi danışmanlığı nedir? ISO 14064-1'e göre kurumsal sera gazı envanteri, ISO 14067'ye göre ürün karbon ayak izi hesaplama, raporlama ve doğrulamaya hazırlık.",
+      "Karbon ayak izi danışmanlığı nedir? ISO 14064-1 kurumsal envanter, ISO 14067 ürün karbon ayak izi hesabı, raporlama ve doğrulamaya hazırlık.",
     kisaAciklama:
       "Kurumsal sera gazı envanterinizi ISO 14064-1'e, ürün karbon ayak izinizi ISO 14067'ye göre hesaplamanız, raporlamanız ve bağımsız doğrulamaya hazırlanmanız için uzman danışmanlık.",
     ikon: "karbon",
@@ -1501,7 +1501,7 @@ export const hizmetler: Hizmet[] = [
     baslik: "TSRS Sürdürülebilirlik Raporlama Danışmanlığı",
     seoTitle: "TSRS Danışmanlığı: TSRS 1 ve TSRS 2 Sürdürülebilirlik Raporu Hazırlığı",
     seoAciklama:
-      "TSRS danışmanlığı nedir, kimler için zorunlu? TSRS 1 genel şartlar ve TSRS 2 iklimle ilgili açıklamalar, risk ve fırsatlar, sera gazı emisyonları, rapor hazırlığı ve güvence denetimine hazırlık.",
+      "TSRS danışmanlığı nedir, kimler için zorunlu? TSRS 1 ve TSRS 2 açıklamaları, sera gazı emisyonları, rapor hazırlığı ve güvence denetimi.",
     kisaAciklama:
       "Türkiye Sürdürülebilirlik Raporlama Standartları (TSRS 1 ve TSRS 2) kapsamında sürdürülebilirlik raporunuzu hazırlamanız ve sürdürülebilirlik güvence denetimine hazırlanmanız için uzman danışmanlık.",
     ikon: "analiz",
@@ -1577,7 +1577,7 @@ export const hizmetler: Hizmet[] = [
     baslik: "AS9100 Danışmanlığı",
     seoTitle: "AS9100 Danışmanlığı: Havacılık, Uzay ve Savunma Kalite Yönetim Sistemi",
     seoAciklama:
-      "AS9100 danışmanlığı nedir, kimler için gerekir? Havacılık, uzay ve savunma sanayisinde kalite yönetim sistemi, konfigürasyon yönetimi, ilk parça muayenesi, sahte parça önleme ve belgelendirme denetimine hazırlık.",
+      "AS9100 danışmanlığı nedir? Havacılık, uzay ve savunmada kalite yönetimi, konfigürasyon, ilk parça muayenesi, sahte parça önleme ve denetime hazırlık.",
     kisaAciklama:
       "Havacılık, uzay ve savunma tedarik zincirindeki kuruluşların kalite yönetim sistemini AS9100 şartlarına göre kurması ve belgelendirme denetimine hazırlanması için uzman danışmanlık.",
     ikon: "kalite",
@@ -1756,7 +1756,7 @@ export const hizmetler: Hizmet[] = [
     kategori: "Sistem Belgelendirme",
     baslik: "Sistem Belgelendirme",
     seoTitle: "Sistem Belgelendirme: ISO 9001, 27001, 22000 ve Diğerleri",
-    seoAciklama: "ISO belgelendirme hangi standartları kapsar? Kalite, çevre, bilgi güvenliği, gıda ve uyum sistemleri ile karbon ve su ayak izi doğrulaması, süreç ve karşılaştırma tablosu.",
+    seoAciklama: "ISO belgelendirme hangi standartları kapsar? Kalite, çevre, bilgi güvenliği, gıda ve uyum sistemleri, karbon doğrulaması ve karşılaştırma tablosu.",
     kisaAciklama:
       "Kalite, çevre, iş güvenliği, enerji, bilgi güvenliği, gıda ve uyum sistemlerinde belgelendirme; karbon ve su ayak izinde doğrulama.",
     ikon: "sistem",

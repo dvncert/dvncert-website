@@ -56,6 +56,15 @@ export function blogSeoBaslik(slug: string, baslik: string): string {
  * kestiği için uzun özetlerin yerine meta açıklamada bu kısa metin kullanılır.
  */
 export const blogSeoAciklamalari: Record<string, string> = {
+  "danismanlik-ve-belgelendirme-farki": "Danışmanlık sistemi kurar, belgelendirme uygunluğu bağımsız olarak doğrular. İki hizmetin farkı, sırası ve tarafsızlık kuralı karşılaştırma tablosuyla.",
+  "iatf-16949-danismanligi-sureci": "IATF 16949 danışmanlığı hangi adımlarla ilerler? Boşluk analizi, müşteri özel şartları, APQP, PPAP, FMEA, MSA, SPC ve ISO 9001 farkı.",
+  "iso-22301-is-surekliligi-nedir": "ISO 22301 nedir? İş sürekliliği yönetim sistemi şartları, iş etki analizi, RTO ve RPO kavramları, plan türleri ve tatbikatlar.",
+  "iso-27701-nedir-kvkk-iliskisi": "ISO/IEC 27701 nedir? ISO 27001 ile ilişkisi, KVKK ve GDPR uyumuna katkısı, veri sorumlusu ve veri işleyen için kontroller.",
+  "iso-37001-ve-iso-37301-farki": "ISO 37001 rüşvetle mücadeleye, ISO 37301 tüm uyum yükümlülüklerine odaklanır. İki standardın kapsamı, farkı ve birlikte uygulanması tabloda.",
+  "iso-42001-nedir-yapay-zeka-yonetim-sistemi": "ISO/IEC 42001 nedir? Yapay zekâ yönetim sisteminin kapsamı, risk ve etki değerlendirmesi, AB Yapay Zekâ Yasası ile bağlantısı.",
+  "karbon-ayak-izi-nasil-hesaplanir-iso-14064-iso-14067": "Karbon ayak izi nasıl hesaplanır? Kurumsal hesap için ISO 14064-1, ürün için ISO 14067: emisyon kategorileri, adımlar, doğrulama ve farklar.",
+  "skdm-cbam-ihracatcilari-nasil-etkiler": "SKDM (CBAM) Türk ihracatçıları nasıl etkiler? Kapsamdaki sektörler, ithalatçı ile ihracatçının rolü ve emisyon verisi için hazırlık adımları.",
+  "tsrs-surdurulebilirlik-raporlamasi-nedir": "TSRS nedir? KGK'nın IFRS S1 ve S2 ile uyumlu sürdürülebilirlik standartları: TSRS 1 ve TSRS 2 içeriği, güvence denetimi ve hazırlık adımları.",
   "bayi-denetimi-kontrol-listesi":
     "Bayi denetim formunda olması gereken başlıklar: sözleşme yükümlülükleri, showroom, satış, servis, garanti, orijinal parça ve puanlama. Örnek tabloyla.",
   "franchise-denetimi-nedir":

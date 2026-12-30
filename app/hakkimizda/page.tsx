@@ -16,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
     yol: YOL,
     title: "Hakkımızda",
     description:
-      "DVN Cert, 2011'den bu yana danışmanlık, eğitim ve belgelendirme süreçlerinde edindiği deneyimle yönetim sistemi danışmanlığı, belgelendirme, ikinci taraf denetim ve eğitim hizmetleri sunar.",
+      "DVN Cert, 2011'den bu yana edindiği deneyimle yönetim sistemi danışmanlığı, belgelendirme, ikinci taraf denetim ve eğitim hizmetleri sunar.",
   });
 }
 
