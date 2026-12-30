@@ -7,6 +7,7 @@
     "prebuild": "tsx scripts/sync-content.ts",
     "build": "next build",
     "start": "next start",
+    "indexnow": "tsx scripts/indexnow.ts",
     "content:sync": "tsx scripts/sync-content.ts --force",
     "lint": "eslint",
     "db:generate": "drizzle-kit generate",

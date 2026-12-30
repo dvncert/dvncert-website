@@ -23,6 +23,13 @@ const K = {
   iso50001: { ad: "ISO 50001:2018 Enerji yönetim sistemleri — Şartlar ve kullanım kılavuzu", kurum: "ISO", url: "https://www.iso.org/standard/69426.html" },
   iso22000: { ad: "ISO 22000:2018 Gıda güvenliği yönetim sistemleri — Gıda zincirindeki tüm kuruluşlar için şartlar", kurum: "ISO", url: "https://www.iso.org/standard/65464.html" },
   iso27001: { ad: "ISO/IEC 27001:2022 Bilgi güvenliği yönetim sistemleri — Şartlar", kurum: "ISO", url: "https://www.iso.org/standard/27001" },
+  iso13485: { ad: "ISO 13485:2016 Tıbbi cihazlar — Kalite yönetim sistemleri", kurum: "ISO", url: "https://www.iso.org/obp/ui/#iso:std:iso:13485:ed-3:v1:en" },
+  iso27701: { ad: "ISO/IEC 27701:2025 Kişisel veri (mahremiyet) yönetim sistemleri", kurum: "ISO", url: "https://www.iso.org/standard/27701" },
+  iso22301: { ad: "ISO 22301:2019 İş sürekliliği yönetim sistemleri — Şartlar", kurum: "ISO", url: "https://www.iso.org/standard/75106.html" },
+  iso37001: { ad: "ISO 37001:2025 Rüşvetle mücadele yönetim sistemleri", kurum: "ISO", url: "https://www.iso.org/standard/37001" },
+  iso37301: { ad: "ISO 37301:2021 Uyum yönetim sistemleri", kurum: "ISO", url: "https://www.iso.org/standard/75080.html" },
+  iso42001: { ad: "ISO/IEC 42001:2023 Yapay zekâ yönetim sistemi", kurum: "ISO", url: "https://www.iso.org/standard/42001" },
+  iso14064: { ad: "ISO 14064-1:2018 Sera gazları — Kuruluş seviyesinde hesaplama ve raporlama", kurum: "ISO", url: "https://www.iso.org/standard/66453.html" },
   iso19011: { ad: "ISO 19011:2018 Yönetim sistemlerinin denetimi için kılavuz", kurum: "ISO", url: "https://www.iso.org/standard/70017.html" },
   iso17021: { ad: "ISO/IEC 17021-1:2015 Yönetim sistemlerinin denetimini ve belgelendirmesini yapan kuruluşlar için şartlar", kurum: "ISO", url: "https://www.iso.org/standard/61651.html" },
   iatf: { ad: "International Automotive Task Force (IATF 16949)", kurum: "IATF", url: "https://www.iatfglobaloversight.org/" },
@@ -39,8 +46,15 @@ const KURALLAR: [RegExp, Kaynak][] = [
   [/\b14001\b|çevre yönetim/, K.iso14001],
   [/\b45001\b|iş sağlığı ve güvenliği yönetim/, K.iso45001],
   [/\b50001\b|enerji yönetim/, K.iso50001],
-  [/22000|gıda güvenliği yönetim/, K.iso22000],
-  [/27001|bilgi güvenliği yönetim/, K.iso27001],
+  [/\b22000\b|gıda güvenliği yönetim/, K.iso22000],
+  [/\b27001\b|bilgi güvenliği yönetim/, K.iso27001],
+  [/\b13485\b/, K.iso13485],
+  [/\b27701\b/, K.iso27701],
+  [/\b22301\b/, K.iso22301],
+  [/\b37001\b/, K.iso37001],
+  [/\b37301\b/, K.iso37301],
+  [/\b42001\b/, K.iso42001],
+  [/\b14064\b/, K.iso14064],
   [/iatf|16949/, K.iatf],
   [/vda/, K.vda],
   [/cbam|skdm|sınırda karbon/, K.cbam],
@@ -52,6 +66,12 @@ const KURALLAR: [RegExp, Kaynak][] = [
 ];
 
 const AZAMI_KAYNAK = 5;
+
+/** Danışmanlık sayfasının konusuna (standart kodu ve başlık) uyan resmî kaynaklar. */
+export function hizmetKaynaklari(hizmet: { kod?: string; baslik: string }): Kaynak[] {
+  const konu = `${hizmet.kod ?? ""} ${hizmet.baslik}`.toLocaleLowerCase("tr-TR");
+  return KURALLAR.filter(([kalip]) => kalip.test(konu)).map(([, kaynak]) => kaynak);
+}
 
 /**
  * Önce başlık + slug (yazının asıl konusu) eşleşen kaynaklar, ardından boş yer

@@ -576,7 +576,7 @@ export const hizmetler: Hizmet[] = [
     kisaAciklama:
       "Otomotiv tedarik zincirindeki kuruluşların kalite yönetim sistemini IATF 16949 ve müşteri özel şartlarına göre kurması, core tools uygulamaları ve belgelendirme denetimine hazırlık için uzman danışmanlık.",
     ikon: "otomotiv",
-    guncellenme: "2026-12-22",
+    guncellenme: "2026-12-30",
     alternatifAdlar: ["IATF 16949 danışmanlık", "Otomotiv kalite yönetim sistemi danışmanlığı", "IATF 16949 belgesi danışmanlığı", "Otomotiv core tools danışmanlığı"],
     hedefKitle: ["Otomotiv ana ve yan sanayi üreticileri", "OEM'lere seri üretim parça tedarik eden firmalar", "Otomotiv tedarik zincirine girmek isteyen üreticiler"],
     giris:
@@ -644,6 +644,16 @@ export const hizmetler: Hizmet[] = [
         soru: "Danışmanlık IATF 16949 belgesi alınmasını garanti eder mi?",
         cevap:
           "Hayır. Belgelendirme kararını, denetimi yapan ve IATF tarafından tanınan bağımsız belgelendirme kuruluşu verir. Danışmanlığın sağladığı güvence, sistemin şartlara uygun kurulması ve denetime hazır hale gelmesidir.",
+      },
+      {
+        soru: "IATF 16949 yeni baskısını beklemek gerekir mi?",
+        cevap:
+          "Hayır. Yürürlükteki baskı IATF 16949:2016'dır ve IATF 2. baskıyı 2027 ortasında yayımlamayı planlamaktadır. Sistem bugün 2016 baskısına göre kurulabilir; bu baskıya göre düzenlenen belgelerin geçerlilik tarihi en geç 30 Eylül 2029 olabilir.",
+      },
+      {
+        soru: "DVN Cert IATF 16949 belgesi veriyor mu?",
+        cevap:
+          "Hayır. DVN Cert, IATF 16949 konusunda danışmanlık ve eğitim verir. IATF 16949 belgesi yalnızca IATF tarafından tanınan belgelendirme kuruluşlarının denetimiyle alınır.",
       },
     ],
   },

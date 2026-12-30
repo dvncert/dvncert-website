@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import HizmetBolumleri, { HizmetKaynaklari } from "../../components/HizmetBolumleri";
 import HizmetHero from "../../components/HizmetHero";
 import HizmetFotoKart from "../../components/HizmetFotoKart";
 import HizmetGiris from "../../components/HizmetGiris";
@@ -8,6 +9,8 @@ import HizmetIkon from "../../components/HizmetIkon";
 import IcerikMetin from "../../components/IcerikMetin";
 import IlgiliYazilar from "../../components/IlgiliYazilar";
 import { dogrulamaSluglari } from "@/lib/hizmetler-belgelendirme";
+import { hizmetKaynaklari } from "@/lib/blog-kaynaklar";
+import { hizmetEkleri } from "@/lib/hizmet-bolumleri";
 import { hizmetGorseli } from "@/lib/hizmet-gorselleri";
 import { hizmetler, hizmetGetir, HIZMET_TABAN_GUNCELLEME } from "@/lib/hizmetler";
 import { hizmetIcerikGetirDB, sayfaKapakGetir } from "@/lib/sayfa-icerigi";
@@ -47,6 +50,10 @@ export default async function HizmetDetaySayfasi({ params }: Params) {
     .map((s) => hizmetGetir(s))
     .filter((h): h is NonNullable<typeof h> => Boolean(h));
 
+  const ek = hizmetEkleri[slug];
+  // Resmî kaynaklar yalnızca danışmanlık sayfalarında gösterilir.
+  const kaynaklar = ek?.kaynaklar ?? (hizmet.kategori === "Danışmanlık" ? hizmetKaynaklari(hizmet) : []);
+
   const foto = hizmetGorseli(slug);
   const gorsel = kapakSrc ? { src: kapakSrc, alt: hizmet.baslik } : foto;
   const guncellenme = hizmet.guncellenme ?? HIZMET_TABAN_GUNCELLEME;
@@ -77,6 +84,7 @@ export default async function HizmetDetaySayfasi({ params }: Params) {
             url: `/hizmetler/${hizmet.slug}`,
             guncellenme: guncellenme,
             konuId: `${siteConfig.url}/hizmetler/${hizmet.slug}#service`,
+            kaynaklar,
           })
         )}
       />
@@ -142,6 +150,8 @@ export default async function HizmetDetaySayfasi({ params }: Params) {
           </div>
         </section>
       )}
+
+      {ek && <HizmetBolumleri bolumler={ek.bolumler} />}
 
       {/* Karşılaştırma tablosu */}
       {hizmet.karsilastirma && (
@@ -461,6 +471,8 @@ export default async function HizmetDetaySayfasi({ params }: Params) {
           </div>
         </section>
       )}
+
+      {kaynaklar.length > 0 && <HizmetKaynaklari kaynaklar={kaynaklar} />}
 
       {/* İlgili blog yazıları (hizmet → blog geri linkleme) */}
       <IlgiliYazilar

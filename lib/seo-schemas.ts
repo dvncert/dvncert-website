@@ -58,6 +58,10 @@ export function organizationSchema() {
     ].filter(Boolean),
     knowsAbout: [
       "ISO 9001 danışmanlığı",
+      "IATF 16949 danışmanlığı",
+      "Otomotiv kalite yönetim sistemi",
+      "Otomotiv core tools (APQP, PPAP, FMEA, MSA, SPC)",
+      "Müşteri özel şartları (CSR)",
       "Yönetim sistemi danışmanlığı",
       "ISO 9001 Quality Management System Consulting",
       "ISO 9001 Quality Management System Certification",
@@ -237,6 +241,8 @@ export function webPageSchema(params: {
   guncellenme: string;
   /** Sayfanın anlattığı varlığın @id'si (ör. Service). */
   konuId?: string;
+  /** Sayfada "Kaynaklar" bölümünde gösterilen resmî kaynaklar. */
+  kaynaklar?: { ad: string; kurum: string; url: string }[];
 }) {
   return {
     "@context": "https://schema.org",
@@ -250,6 +256,16 @@ export function webPageSchema(params: {
     isPartOf: { "@id": `${siteConfig.url}/#website` },
     publisher: { "@id": `${siteConfig.url}/#organization` },
     ...(params.konuId ? { about: { "@id": params.konuId } } : {}),
+    ...(params.kaynaklar?.length
+      ? {
+          citation: params.kaynaklar.map((k) => ({
+            "@type": "CreativeWork",
+            name: k.ad,
+            url: k.url,
+            publisher: { "@type": "Organization", name: k.kurum },
+          })),
+        }
+      : {}),
   };
 }
 

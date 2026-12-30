@@ -33,8 +33,8 @@ const YZ_TARAYICILARI = [
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
-      { userAgent: "*", allow: "/", disallow: KAPALI },
-      { userAgent: YZ_TARAYICILARI, allow: ["/", "/llms.txt"], disallow: KAPALI },
+      { userAgent: "*", allow: ["/", "/ai/*.json"], disallow: KAPALI },
+      { userAgent: YZ_TARAYICILARI, allow: ["/", "/llms.txt", "/ai/*.json"], disallow: KAPALI },
     ],
     sitemap: `${siteConfig.url}/sitemap.xml`,
   };
