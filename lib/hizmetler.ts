@@ -200,13 +200,13 @@ export const hizmetler: Hizmet[] = [
     kod: "ISO 9001",
     kategori: "Danışmanlık",
     baslik: "ISO 9001 Danışmanlığı",
-    seoTitle: "ISO 9001 Danışmanlığı: Kalite Yönetim Sistemi Kurulumu ve Belgeye Hazırlık",
+    seoTitle: "ISO 9001 Danışmanlığı: Kurulum ve Belgeye Hazırlık",
     seoAciklama:
-      "ISO 9001 danışmanlığı nedir, süreç nasıl ilerler, ne kadar sürer? Kalite yönetim sisteminin kurulması, uygulanması ve belgelendirme denetimine hazırlık.",
+      "ISO 9001 danışmanlığında neler yapılır, hangi kayıtlar gerekir, firma nasıl seçilir? ISO 9001:2026'ya göre kurulum ve denetime hazırlık adımları.",
     kisaAciklama:
       "Kalite yönetim sisteminizi ISO 9001 şartlarına göre kurmanız, uygulamanız ve belgelendirme denetimine hazırlanmanız için uzman danışmanlık.",
     ikon: "kalite",
-    guncellenme: "2026-12-22",
+    guncellenme: "2026-12-30",
     alternatifAdlar: ["ISO 9001 danışmanlık", "ISO 9001 kalite yönetim sistemi danışmanlığı", "ISO 9001 belgesi danışmanlığı", "Kalite yönetim sistemi kurulumu"],
     hedefKitle: ["Üretim işletmeleri", "Hizmet işletmeleri", "KOBİ'ler", "İhalelere ve tedarik zincirine giren firmalar"],
     giris:

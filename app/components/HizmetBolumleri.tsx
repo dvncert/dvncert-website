@@ -38,11 +38,16 @@ export default function HizmetBolumleri({ bolumler }: { bolumler: HizmetBolumu[]
                     {b.tablo.satirlar.map((satir) => (
                       <tr key={satir[0]}>
                         <th scope="row">{satir[0]}</th>
-                        {satir.slice(1).map((h, i) => <td key={i}>{h}</td>)}
+                        {satir.slice(1).map((h, i) => <td key={i}>{metniBaglantiyaCevir(h)}</td>)}
                       </tr>
                     ))}
                   </tbody>
                 </table>
+              </div>
+            )}
+            {b.son && (
+              <div style={{ maxWidth: 860, marginTop: b.tablo ? 16 : 0 }}>
+                <IcerikMetin metin={b.son} paragrafStil={{ margin: "0 0 16px" }} />
               </div>
             )}
           </div>
