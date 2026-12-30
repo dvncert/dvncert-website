@@ -494,13 +494,13 @@ export const hizmetler: Hizmet[] = [
     kod: "ISO 50001",
     kategori: "Danışmanlık",
     baslik: "ISO 50001 Danışmanlığı",
-    seoTitle: "ISO 50001 Danışmanlığı: Enerji Yönetim Sistemi Kurulumu ve Belgeye Hazırlık",
+    seoTitle: "ISO 50001 Danışmanlığı: Kurulum, Kapsam ve Zorunluluk",
     seoAciklama:
-      "ISO 50001 danışmanlığı nedir, süreç nasıl ilerler? Enerji gözden geçirmesi, önemli enerji kullanımları, performans göstergeleri ve hazırlık.",
+      "ISO 50001 kimler için zorunlu, danışmanlıkta neler yapılır, hangi veriler gerekir? Enerji yönetim sistemi kurulumu ve denetime hazırlık adımları.",
     kisaAciklama:
       "Enerji yönetim sisteminizi ISO 50001 şartlarına göre kurmanız, enerji performansınızı ölçülebilir biçimde iyileştirmeniz ve belgelendirme denetimine hazırlanmanız için uzman danışmanlık.",
     ikon: "enerji",
-    guncellenme: "2026-12-22",
+    guncellenme: "2026-12-30",
     alternatifAdlar: ["ISO 50001 danışmanlık", "Enerji yönetim sistemi danışmanlığı", "Enerji yönetim sistemi kurulumu", "ISO 50001 belgesi danışmanlığı"],
     hedefKitle: ["Enerji yoğun sanayi işletmeleri", "Organize sanayi bölgelerindeki üreticiler", "Hastaneler, oteller ve büyük binalar", "Enerji maliyetini düşürmek isteyen firmalar"],
     giris:
@@ -662,13 +662,13 @@ export const hizmetler: Hizmet[] = [
     kod: "ISO/IEC 27001",
     kategori: "Danışmanlık",
     baslik: "ISO 27001 Danışmanlığı",
-    seoTitle: "ISO 27001 Danışmanlığı: Bilgi Güvenliği Yönetim Sistemi Kurulumu",
+    seoTitle: "ISO 27001 Danışmanlığı: Kurulum, Kapsam ve Zorunluluk",
     seoAciklama:
-      "ISO 27001 danışmanlığı nedir, nasıl ilerler? Bilgi güvenliği risk değerlendirmesi, Ek A kontrolleri, uygulanabilirlik bildirgesi ve hazırlık.",
+      "ISO 27001 kimler için zorunlu, danışmanlıkta neler yapılır, hangi kayıtlar gerekir? Sektör tablosu, kurulum ve denetime hazırlık adımları.",
     kisaAciklama:
       "Bilgi güvenliği yönetim sisteminizi ISO/IEC 27001 şartlarına göre kurmanız, bilgi güvenliği risklerinizi yönetmeniz ve belgelendirme denetimine hazırlanmanız için uzman danışmanlık.",
     ikon: "bilgi",
-    guncellenme: "2026-12-22",
+    guncellenme: "2026-12-30",
     alternatifAdlar: ["ISO 27001 danışmanlık", "Bilgi güvenliği yönetim sistemi danışmanlığı", "BGYS danışmanlığı", "ISO 27001 belgesi danışmanlığı"],
     hedefKitle: ["Yazılım ve bilişim firmaları", "Veri işleyen hizmet şirketleri", "Finans, sağlık ve e-ticaret işletmeleri", "Müşterisinden bilgi güvenliği şartı alan tedarikçiler"],
     giris:

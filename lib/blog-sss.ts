@@ -673,7 +673,7 @@ export const blogSSS: Record<string, BlogSSSorusu[]> = {
     {
       soru: "ISO 50001 belgesi zorunlu mudur?",
       cevap:
-        "ISO 50001 belgelendirmesi gönüllülük esasına dayanır. Bununla birlikte kamu programları, ihale şartnameleri veya müşteri sözleşmeleri belge talep edebilir; kuruluşunuz açısından bağlayıcı bir şart olup olmadığı ilgili mevzuat ve sözleşme hükümlerinden teyit edilmelidir.",
+        "ISO 50001 her kuruluş için zorunlu değildir. Ancak enerji verimliliği yönetmeliği, enerji yöneticisi görevlendirmekle yükümlü işletme ve binalar ile enerji yönetim birimi kurmakla yükümlü organize sanayi bölgeleri ve endüstriyel işletmelerden bu sistemi kurup belgelendirmelerini ister. Sanayide sınır yıllık 1.000 TEP enerji tüketimidir. Bu belgelendirme TÜRKAK tarafından akredite edilmiş kuruluşlar aracılığıyla yapılır.",
     },
     {
       soru: "ISO 50001 tetkik süresi neye göre belirlenir?",

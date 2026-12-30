@@ -264,4 +264,320 @@ export const hizmetEkleri: Record<string, HizmetEki> = {
       { ad: "Belgelendirme hakkında", kurum: "ISO", url: "https://www.iso.org/certification.html" },
     ],
   },
+  "iso-50001-danismanligi": {
+    bolumler: [
+      {
+        baslik: "ISO 50001 zorunlu mu, kimler belge almalı?",
+        metin:
+          "ISO 50001 her kuruluş için zorunlu değildir. Ancak [enerji verimliliği yönetmeliği](https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=15437&MevzuatTur=7&MevzuatTertip=5) (madde 8/2), enerji yöneticisi görevlendirmekle veya enerji yönetim birimi kurmakla yükümlü olan aşağıdaki işletme ve binalardan TS EN ISO 50001 sistemini kurup belgelendirmelerini ister.",
+        tablo: {
+          sutunlar: ["Kuruluş","Yükümlülük sınırı (madde 9)"],
+          satirlar: [
+            ["Endüstriyel işletme", "Yıllık enerji tüketimi 1.000 TEP ve üzeri"],
+            ["Ticari bina ve hizmet binası", "İnşaat alanı en az 20.000 m² veya yıllık tüketim 500 TEP ve üzeri"],
+            ["Kamu binası", "İnşaat alanı en az 10.000 m² veya yıllık tüketim 250 TEP ve üzeri"],
+            ["Organize sanayi bölgesi", "Bölgede faal en az 50 işletme bulunması"],
+          ],
+        },
+        son:
+          "Enerji yöneticisi görevlendirmekle yükümlü elektrik üretim tesisleri de bu kapsamdadır. TEP, farklı enerji kaynaklarını tek birimde toplamaya yarayan ton eşdeğer petrol birimidir. Sınır değerlendirilirken son üç yılın ortalama tüketimine bakılır.\n\n" +
+          "Yönetmelik bu yükümlülük için son tarihi 2023 yılı sonu olarak belirlemiştir (geçici madde 14). Kapsama girip girmediğini takip etmek işletmenin kendi sorumluluğundadır.",
+      },
+      {
+        baslik: "ISO 50001 yükümlülüğü yerine getirilmezse ne olur?",
+        metin:
+          "[Enerji Verimliliği Kanunu](https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=5627&MevzuatTur=1&MevzuatTertip=5) (madde 10), enerji yönetimiyle ilgili kanun ve yönetmelik hükümlerine aykırılıkta işletmenin önce ihtar edilmesini öngörür. Aykırılık otuz gün içinde giderilmezse idari para cezası verilir. Bu cezanın 2027 yılı tutarı 829.150 TL'dir.\n\n" +
+          "Aynı aykırılık bir yıl içinde tekrarlanırsa ceza artırılarak uygulanır. Belgelendirme otuz günde tamamlanabilecek bir çalışma olmadığından, kapsama giren işletmelerin ihtarı beklemeden hazırlığa başlaması uygundur.",
+      },
+      {
+        baslik: "Yükümlü işletme ISO 50001 belgesini nereden almalı?",
+        metin:
+          "Yönetmelik, yükümlü kuruluşların belgelendirmesinde Türk Akreditasyon Kurumu (TÜRKAK) tarafından akredite edilmiş kuruluşları arar. Bu ifade 21 Eylül 2024 değişikliğiyle eklenmiştir. Belgelendirme teklifi alırken kuruluşun ISO 50001 kapsamındaki akreditasyonunu ve geçerlilik tarihini TÜRKAK kayıtlarından kontrol edin.\n\n" +
+          "Yükümlü değilseniz bu şart sizin için yönetmelikten doğmaz. Bu durumda TÜRKAK, DAkkS, IAS veya UAF gibi akreditasyon seçenekleri, belgeyi isteyen müşterinin veya ihale şartnamesinin beklentisine göre değerlendirilir. DVN Cert, hangi akreditasyona ihtiyaç duyduğunuzu teklif aşamasında sorar.",
+      },
+      {
+        baslik: "ISO 50001 danışmanlığında hangi çalışmalar yapılır?",
+        metin:
+          "ISO 50001 danışmanlığında enerji verileri toplanır, en çok enerji tüketen alanlar belirlenir ve iyileşmeyi gösterecek ölçüm düzeni kurulur. Standardın maddelerine göre çalışma şöyle ilerler:",
+        tablo: {
+          sutunlar: ["Madde","Danışmanlıkta yapılan çalışma","Ortaya çıkan sonuç"],
+          satirlar: [
+            ["4. Kuruluşun bağlamı", "Kapsam ve sınırlar, yasal şartlar ve iklim değişikliğinin kuruluşla ilgisi değerlendirilir", "Kapsam ve sınırlar"],
+            ["5. Liderlik", "Enerji politikası hazırlanır, enerji yönetim ekibi kurulur", "Politika, görev ve yetkiler"],
+            ["6. Planlama", "Enerji gözden geçirmesi yapılır, göstergeler, referans ve hedefler belirlenir", "Önemli enerji kullanımları, eylem planı"],
+            ["7. Destek", "Yetkinlik, farkındalık ve doküman düzeni ele alınır", "Eğitim kayıtları"],
+            ["8. Operasyon", "İşletme ve bakım kriterleri, tasarım ve satın alma kuralları belirlenir", "Kontrol kriterleri, satın alma şartları"],
+            ["9. Performans değerlendirme", "Enerji performansı ve yasal uygunluk izlenir, iç tetkik yapılır", "Performans sonuçları, tetkik raporu"],
+            ["10. İyileştirme", "Sapmaların nedeni bulunur, enerji performansındaki iyileşme gösterilir", "Düzeltici faaliyet, iyileşme kanıtı"],
+          ],
+        },
+      },
+      {
+        baslik: "ISO 50001 için hangi veriler gerekir?",
+        metin:
+          "Çalışmaya enerji faturaları, üretim miktarları ve ekipman bilgileriyle başlanır. Her makinede ayrı sayaç bulunması başlangıç için şart değildir. Eksik ölçümler veri toplama planında ele alınır.",
+        tablo: {
+          sutunlar: ["Veri","Ne için kullanılır?"],
+          satirlar: [
+            ["Elektrik, doğal gaz ve diğer yakıt faturaları", "Toplam tüketimi ve yıllar içindeki değişimi görmek"],
+            ["Üretim miktarı, çalışma saati, hava sıcaklığı", "Tüketimi etkileyen değişkenleri belirlemek"],
+            ["Ekipman listesi, güçleri ve çalışma süreleri", "Önemli enerji kullanımlarını bulmak"],
+            ["Ana ve ara sayaç kayıtları", "Bölüm veya hat bazında izleme yapmak"],
+            ["Önceki enerji etüdü raporları", "İyileştirme fırsatlarını değerlendirmek"],
+            ["Bakım ve kalibrasyon kayıtları", "Ekipman verimini ve ölçümün güvenilirliğini görmek"],
+          ],
+        },
+      },
+      {
+        baslik: "Enerji performans göstergesi nasıl belirlenir?",
+        metin:
+          "Enerji performans göstergesi, enerji tüketimini onu etkileyen işle birlikte gösteren ölçüdür. Yalnızca toplam faturaya bakmak yanıltabilir, çünkü üretim arttığında tüketim de artar.\n\n" +
+          "Örneğin bir fabrika ilk yıl 1.000 ton üretim için 500.000 kWh, ikinci yıl 1.200 ton için 540.000 kWh kullanmış olsun. Toplam tüketim artmıştır, ton başına tüketim ise 500 kWh'ten 450 kWh'e inmiştir. Bu rakamlar yalnızca hesabı göstermek içindir.\n\n" +
+          "Üretimden bağımsız sabit bir tüketim varsa ton başına tüketim tek başına yeterli olmaz. Bu durumda üretim ve hava sıcaklığı gibi değişkenleri hesaba katan bir model kurulur, sonuç aynı koşullara göre düzeltilmiş başlangıç referansıyla karşılaştırılır.",
+      },
+      {
+        baslik: "Enerji etüdü yaptırmak ISO 50001 yerine geçer mi?",
+        metin:
+          "Hayır. Enerji etüdü ve ISO 50001 belgelendirmesi yönetmelikte ayrı yükümlülüklerdir. 1.000 TEP ve üzeri tüketen endüstriyel işletmeler etüdü dört yılda bir, kapsamdaki binalar yedi yılda bir yeniler (madde 10).\n\n" +
+          "Etüt raporu ISO 50001 çalışmasında enerji gözden geçirmesine veri sağlar. Etüdü yetkili şirketler veya gerekli sertifikaya sahip personel yapar. Bu konuda ekibinizi [enerji verimliliği ve enerji etüdü eğitimi](/egitimler/enerji-verimliligi-enerji-etudu-egitimi) ile hazırlayabilirsiniz.",
+      },
+      {
+        baslik: "ISO 50001 yenilenecek mi, 2018 sürümüyle başlanır mı?",
+        metin:
+          "Evet, çalışmaya ISO 50001:2018 ile başlanabilir. Yürürlükteki sürüm budur ve 2024'te iklim değişikliğiyle ilgili kısa bir ek yayımlanmıştır. Aralık 2026 kayıtlarında standardın yeni bir sürümü için başlatılmış bir çalışma görünmemektedir.",
+      },
+      {
+        baslik: "Belgelendirme denetiminden önce neler hazır olmalı?",
+        metin:
+          "Denetimden önce sistemin bir süre uygulanmış ve enerji performansındaki değişimi gösterecek veriyi üretmiş olması gerekir. Başvurudan önce şu sorulara evet diyebilmelisiniz:",
+        maddeler: [
+          "Kapsam ve sınırlar içindeki bütün enerji kaynakları hesaba katıldı mı?",
+          "Önemli enerji kullanımları ve bunları etkileyen değişkenler belirlendi mi?",
+          "Göstergeler başlangıç referansıyla karşılaştırıldı mı?",
+          "Hedefler için sorumlusu, kaynağı ve takvimi belli eylem planları var mı?",
+          "Beklenmeyen tüketim artışları incelendi mi?",
+          "Yeni ekipman alımında enerji performansı değerlendiriliyor mu?",
+          "Yasal yükümlülüklere uygunluk değerlendirildi mi?",
+          "İç tetkik ve yönetimin gözden geçirmesi tamamlandı mı?",
+        ],
+      },
+      {
+        baslik: "ISO 50001 danışmanlık firması nasıl seçilir?",
+        metin:
+          "ISO 50001 danışmanlık firması seçilirken doküman hazırlamanın yanında enerji verisini çözümleyebilen bir ekip aranmalıdır. Teklif alırken şunları sorun:",
+        maddeler: [
+          "Projede görev alacak danışmanın enerji yönetimi deneyimi nedir?",
+          "Göstergeler ve başlangıç referansı bizim verilerimizle mi oluşturulacak?",
+          "Enerji etüdü, ölçüm cihazı ve sayaç bedelleri teklife dahil mi?",
+          "Çalışma uzaktan mı, tesisimizde mi yürütülecek?",
+          "Yasal yükümlülüğümüz değerlendirilecek mi?",
+          "Belgelendirme ücreti dahilse belge hangi kuruluştan alınacak, akreditasyonu bizim için yeterli mi?",
+        ],
+        son:
+          "Verilerinizi görmeden belirli bir tasarruf oranı veya kesin belge sözü veren tekliflerde dikkatli olun.",
+      },
+      {
+        baslik: "ISO 50001 danışmanlığı online alınabilir mi?",
+        metin:
+          "Evet. DVN Cert, ISO 50001 danışmanlığını tercihinize göre uzaktan, tesisinizde veya ikisini birleştirerek yürütür. Fatura, üretim ve sayaç verileri çevrim içi ortamda incelenebilir.\n\n" +
+          "Ekipmanların ve ölçüm noktalarının yerinde görülmesi gereken konular ön görüşmede belirlenir. Belgelendirme ücretinin teklife dahil edilip edilmeyeceği de tercihinize göre kararlaştırılır.\n\n" +
+          "DVN Cert, danışmanlığı Türkiye genelinde verir. Kapsamı görüşmek için [bizimle iletişime geçebilir](/iletisim) veya [danışmanlık başvurusu](/basvuru?tur=danismanlik) yapabilirsiniz.",
+      },
+    ],
+    kaynaklar: [
+      { ad: "ISO 50001:2018 Enerji yönetim sistemleri", kurum: "ISO", url: "https://www.iso.org/standard/69426.html" },
+      { ad: "Enerji Kaynaklarının ve Enerjinin Kullanımında Verimliliğin Artırılmasına Dair Yönetmelik", kurum: "Mevzuat Bilgi Sistemi", url: "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=15437&MevzuatTur=7&MevzuatTertip=5" },
+      { ad: "5627 sayılı Enerji Verimliliği Kanunu", kurum: "Mevzuat Bilgi Sistemi", url: "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=5627&MevzuatTur=1&MevzuatTertip=5" },
+      { ad: "21 Eylül 2024 tarihli yönetmelik değişikliği", kurum: "Resmî Gazete", url: "https://www.resmigazete.gov.tr/eskiler/2024/09/20240921-4.htm" },
+    ],
+  },
+  "iso-27001-danismanligi": {
+    bolumler: [
+      {
+        baslik: "ISO 27001 danışmanlığında hangi çalışmalar yapılır?",
+        metin:
+          "ISO 27001 danışmanlığında korunması gereken bilgiler belirlenir, riskler değerlendirilir ve bu risklere uygun güvenlik kontrolleri uygulanır. Standardın maddelerine göre çalışma şöyle ilerler:",
+        tablo: {
+          sutunlar: ["Madde","Danışmanlıkta yapılan çalışma","Ortaya çıkan sonuç"],
+          satirlar: [
+            ["4. Kuruluşun bağlamı", "Müşteri şartları, yasal şartlar ve sistemin sınırları belirlenir", "Kapsam dokümanı"],
+            ["5. Liderlik", "Üst yönetimin rolü ve bilgi güvenliği sorumlulukları netleştirilir", "Politika, görev ve yetkiler"],
+            ["6. Planlama", "Riskler değerlendirilir, uygulanacak kontroller seçilir", "Risk işleme planı, uygulanabilirlik bildirgesi"],
+            ["7. Destek", "Yetkinlik, farkındalık ve doküman düzeni ele alınır", "Eğitim kayıtları"],
+            ["8. Operasyon", "Risk işleme planı uygulanır, değişiklikler kontrol edilir", "Uygulanan kontroller ve kayıtları"],
+            ["9. Performans değerlendirme", "Kontrollerin etkinliği ölçülür, iç tetkik yapılır", "Ölçüm sonuçları, tetkik raporu"],
+            ["10. İyileştirme", "Uygunsuzlukların nedeni bulunur ve giderilir", "Kapatılmış düzeltici faaliyetler"],
+          ],
+        },
+      },
+      {
+        baslik: "ISO 27001 kapsamı nasıl belirlenir?",
+        metin:
+          "Kapsam, bilgi güvenliği yönetim sisteminin hangi hizmetleri, birimleri, lokasyonları ve sistemleri içerdiğini gösterir. Müşteriniz hangi hizmetinizi güvence altında görmek istiyorsa kapsam o hizmeti açıkça içermelidir.\n\n" +
+          "Bir yazılım firması kapsamına yazılım geliştirme, bulut ortamı ve destek hizmetini alabilir. Barındırma dış firmadan alınıyorsa bu tedarikçiyle olan bağlantı da değerlendirilir. Yalnızca bilgi işlem birimini kapsama almak, müşteri verisi başka birimlerde işleniyorsa beklentiyi karşılamayabilir.",
+      },
+      {
+        baslik: "ISO 27001 risk değerlendirmesi nasıl yapılır?",
+        metin:
+          "Risk değerlendirmesinde bilginin gizliliğini, bütünlüğünü ve erişilebilirliğini bozabilecek durumlar belirlenir, olasılık ve etkilerine göre sıralanır. Standart belirli bir puanlama yöntemi şart koşmaz. Kullanılan yöntemin tutarlı ve karşılaştırılabilir sonuç vermesi gerekir.",
+        tablo: {
+          sutunlar: ["Örnek risk","Olası etki","Ele alma yolu"],
+          satirlar: [
+            ["İşten ayrılan çalışanın hesabının açık kalması", "Müşteri verisine yetkisiz erişim", "Ayrılış günü hesap kapatma, düzenli yetki kontrolü"],
+            ["Fidye yazılımı bulaşması", "Dosyalara erişilememesi, hizmetin durması", "Ayrı ortamda yedek, geri yükleme denemesi, güncelleme takibi"],
+            ["Dizüstü bilgisayarın çalınması", "Cihazdaki bilginin açığa çıkması", "Disk şifreleme, uzaktan silme"],
+            ["Bulut hizmetinin yanlış ayarlanması", "Dosyaların herkese açık hale gelmesi", "Yapılandırma standardı ve düzenli kontrol"],
+          ],
+        },
+        son:
+          "Her riskin bir sahibi olur. Risk sahibi işleme planını ve geriye kalan riski onaylar.",
+      },
+      {
+        baslik: "Uygulanabilirlik bildirgesi nasıl hazırlanır?",
+        metin:
+          "Uygulanabilirlik bildirgesi, risk değerlendirmesinden sonra gerekli kontrolleri ve bunların uygulanma durumunu gösterir. Ek A'daki 93 kontrolün tümünü uygulamak zorunlu değildir, ancak hariç tutulan her kontrolün gerekçesi yazılır.",
+        tablo: {
+          sutunlar: ["Kontrol","Durum","Örnek gerekçe"],
+          satirlar: [
+            ["5.23 Bulut hizmetlerinin kullanımında bilgi güvenliği", "Uygulanıyor", "Müşteri verisi bulut ortamında tutuluyor"],
+            ["8.13 Bilgi yedekleme", "Uygulanıyor", "Veri kaybı riski yüksek değerlendirildi"],
+            ["8.28 Güvenli kodlama", "Uygulanıyor", "Müşterilere yazılım geliştiriliyor"],
+            ["8.30 Dış kaynaklı geliştirme", "Hariç", "Geliştirme işi dışarıya verilmiyor"],
+          ],
+        },
+        son:
+          "\"Uygulanıyor\" yazılan her satırın karşılığı denetimde gösterilebilmelidir. Bildirge, kapsam veya riskler değiştiğinde güncellenir.",
+      },
+      {
+        baslik: "ISO 27001 için hangi belge ve kayıtlar gerekir?",
+        metin:
+          "Yazılı olması gereken başlıca dokümanlar kapsam, bilgi güvenliği politikası, risk değerlendirme ve işleme yöntemi, uygulanabilirlik bildirgesi ve hedeflerdir. Bunların yanında uygulamanın kanıtı olan kayıtlar tutulur.",
+        tablo: {
+          sutunlar: ["Konu","Saklanan kanıt örneği"],
+          satirlar: [
+            ["Riskler", "Risk değerlendirme sonuçları, risk işleme sonuçları"],
+            ["Yetkinlik", "Eğitim ve farkındalık kayıtları"],
+            ["Erişim", "Yetki talebi, onayı ve düzenli yetki kontrolü"],
+            ["Yedekleme", "Yedekleme raporu, geri yükleme denemesi"],
+            ["Olaylar", "Olay kaydı, yapılan müdahale ve çıkarılan ders"],
+            ["Tedarikçiler", "Güvenlik şartları, sözleşme ve değerlendirme"],
+            ["Denetim ve yönetim", "İç tetkik raporu, gözden geçirme kararları"],
+          ],
+        },
+        son:
+          "Kayıtların ayrı formlarda tutulması gerekmez. Kullandığınız destek, insan kaynakları veya bulut yönetim yazılımından alınan raporlar da kanıt olabilir.",
+      },
+      {
+        baslik: "ISO 27001 hangi sektörlerde yasal olarak zorunlu?",
+        metin:
+          "Bütün firmaları kapsayan genel bir ISO 27001 zorunluluğu yoktur. Ancak aşağıdaki faaliyetleri yürüten kuruluşlardan kendi mevzuatları gereği ISO 27001 belgesi istenir.",
+        tablo: {
+          sutunlar: ["Kim yükümlü?","Dayanak","Aranan akreditasyon"],
+          satirlar: [
+            ["Kurulu gücü 100 MWe ve üzeri elektrik üretim tesisleri (OSB üretim lisansları hariç)", "[Elektrik Piyasası Lisans Yönetmeliği](https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=18985&MevzuatTur=7&MevzuatTertip=5), madde 30", "TÜRKAK"],
+            ["Elektrik iletim, piyasa işletim ve dağıtım lisansı sahipleri (OSB dağıtım lisansları hariç), görevli tedarik şirketleri", "Aynı yönetmelik, madde 31, 32, 33 ve 34", "TÜRKAK"],
+            ["Doğal gaz iletim lisansı sahipleri, sevkiyat kontrol merkezi kurmakla yükümlü dağıtım şirketleri", "[Doğal Gaz Piyasası Lisans Yönetmeliği](https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=5717&MevzuatTur=7&MevzuatTertip=5), madde 21 ve 28", "TÜRKAK"],
+            ["Rafinerici lisansı sahipleri", "[Petrol Piyasası Lisans Yönetmeliği değişikliği](https://www.resmigazete.gov.tr/eskiler/2017/07/20170713-6.htm), madde 20", "TÜRKAK"],
+            ["Elektrikli araç şarj ağı işletmecileri", "[Şarj Hizmeti Yönetmeliği](https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=39454&MevzuatTur=7&MevzuatTertip=5), madde 18 ve geçici madde 4", "Metinde belirtilmemiş"],
+            ["BTK düzenlemesine göre yükümlü elektronik haberleşme işletmecileri", "[Şebeke ve Bilgi Güvenliği Yönetmeliği](https://www.resmigazete.gov.tr/eskiler/2014/07/20140713-4.htm), madde 36", "Akredite kuruluş"],
+            ["e-Fatura özel entegratörleri", "[GİB Özel Entegrasyon Kılavuzu](https://ebelge.gib.gov.tr/dosyalar/kilavuzlar/e-Fatura_Uygulamasi_Ozel_Entegrasyon_Kilavuzu_v1.14.pdf), Haziran 2026", "TÜRKAK"],
+            ["Yetkilendirilmiş yükümlü sertifikası (YYS) başvurusu yapan firmalar", "[Gümrük İşlemlerinin Kolaylaştırılması Yönetmeliği](https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=19689&MevzuatTur=7&MevzuatTertip=5), madde 10", "Avrupa Akreditasyon Birliği karşılıklı tanıma anlaşmasını imzalamış kurum"],
+          ],
+        },
+        son:
+          "Mart 2026'da mevcut şarj ağı işletmecilerine sistemlerini ISO 27001 belgeli hale getirmeleri için bir yıl süre verilmiştir. e-Fatura özel entegratörlerinden ISO 22301 ve ISO 20000 belgeleri, YYS başvurusunda ise ISO 9001 belgesi de istenir. Gümrük mevzuatındaki şart yalnızca bu statüyü almak isteyen firmalar içindir.\n\n" +
+          "Bu tablo Aralık 2026'da incelenen resmî metinlere dayanır ve bütün sektörleri kapsamaz. Başvurudan önce ilgili kurumun güncel düzenlemesini kontrol edin.",
+      },
+      {
+        baslik: "Yasal zorunluluk yoksa ISO 27001 belgesi neden istenir?",
+        metin:
+          "Belge, bu sektörlerin dışında çoğunlukla ihale şartı veya müşteri sözleşmesi nedeniyle istenir. Müşterisinin verisini işleyen yazılım, barındırma ve destek firmaları bu taleple sık karşılaşır.\n\n" +
+          "Belgeyi bir düzenleme, ihale veya müşteri şartı için alacaksanız hangi akreditasyonun kabul edildiğini önceden öğrenin. Mevzuat belirli bir akreditasyon istemiyorsa TÜRKAK, DAkkS, IAS veya UAF gibi seçenekler değerlendirilebilir. DVN Cert, hangisine ihtiyaç duyduğunuzu teklif aşamasında sorar.",
+      },
+      {
+        baslik: "ISO 27001'in yanında hangi standartlar gerekir?",
+        metin:
+          "Çoğu kuruluş için başlangıç noktası ISO 27001'dir. İşlediğiniz veriye ve sunduğunuz hizmete göre aşağıdaki standartlar eklenebilir.",
+        tablo: {
+          sutunlar: ["İhtiyaç","Standart"],
+          satirlar: [
+            ["Kontrollerin nasıl uygulanacağına dair rehber", "ISO/IEC 27002"],
+            ["Bilgi güvenliği risklerinin yönetimi için rehber", "ISO/IEC 27005"],
+            ["Bulut hizmeti sunan veya kullanan kuruluşlar", "[ISO 27017](/hizmetler/iso-27017)"],
+            ["Bulutta kişisel veri işleyen hizmet sağlayıcılar", "[ISO 27018](/hizmetler/iso-27018)"],
+            ["Kişisel verilerin sistemli yönetimi", "[ISO 27701](/hizmetler/iso-27701-danismanligi)"],
+            ["Kesinti ve felaket durumunda hizmetin sürmesi", "[ISO 22301](/hizmetler/iso-22301-danismanligi)"],
+            ["Yapay zekâ geliştiren veya kullanan kuruluşlar", "[ISO 42001](/hizmetler/iso-42001-danismanligi)"],
+          ],
+        },
+        son:
+          "ISO 27002 ve ISO 27005 rehber standartlardır, bunlara göre yönetim sistemi belgesi alınmaz.",
+      },
+      {
+        baslik: "2022 sürümünde hangi yeni kontroller var?",
+        metin:
+          "ISO/IEC 27001:2022 Ek A'ya 11 yeni kontrol eklenmiştir. Sistemini 2013 sürümüne göre kurmuş kuruluşların özellikle bu konuları gözden geçirmesi gerekir:",
+        maddeler: [
+          "Tehdit istihbaratı (5.7)",
+          "Bulut hizmetlerinin kullanımında bilgi güvenliği (5.23)",
+          "İş sürekliliği için bilgi ve iletişim teknolojilerinin hazır olması (5.30)",
+          "Fiziksel güvenliğin izlenmesi (7.4)",
+          "Yapılandırma yönetimi (8.9)",
+          "Bilgi silme (8.10)",
+          "Veri maskeleme (8.11)",
+          "Veri sızıntısını önleme (8.12)",
+          "İzleme faaliyetleri (8.16)",
+          "Web filtreleme (8.23)",
+          "Güvenli kodlama (8.28)",
+        ],
+        son:
+          "2013 sürümünden geçiş süresi 31 Ekim 2025'te dolmuştur. Yeni kurulumlar 2022 sürümüne ve iklim değişikliğiyle ilgili 2024 ekine göre yapılır.",
+      },
+      {
+        baslik: "Belgelendirme denetiminden önce neler hazır olmalı?",
+        metin:
+          "Denetimden önce kontrollerin uygulanmış ve kayıt üretmiş olması gerekir. Başvurudan önce şu sorulara evet diyebilmelisiniz:",
+        maddeler: [
+          "Kapsam, müşterilere verdiğiniz hizmeti doğru anlatıyor mu?",
+          "Risk sahipleri işleme planını ve kalan riskleri onayladı mı?",
+          "Uygulanabilirlik bildirgesi gerçek durumla aynı mı?",
+          "Ayrılan çalışanların hesapları kapatıldı mı?",
+          "Yedekten geri yükleme denendi mi?",
+          "Çalışanlar şüpheli bir durumu kime bildireceğini biliyor mu?",
+          "Kritik tedarikçilerin güvenlik şartları yazılı mı?",
+          "İç tetkik ve yönetimin gözden geçirmesi tamamlandı mı?",
+        ],
+      },
+      {
+        baslik: "ISO 27001 danışmanlık firması nasıl seçilir?",
+        metin:
+          "ISO 27001 danışmanlık firması seçilirken riskleri sizin sistemlerinize göre değerlendiren ve bilgi işlem ekibinizle birlikte çalışan bir firma aranmalıdır. Teklif alırken şunları sorun:",
+        maddeler: [
+          "Projede görev alacak danışmanın bilgi güvenliği deneyimi nedir?",
+          "Risk değerlendirmesi bizim ekibimizle mi yapılacak, hazır liste mi verilecek?",
+          "Teknik önlemleri kim uygulayacak, yazılım ve lisans bedelleri teklife dahil mi?",
+          "Sızma testi gerekiyorsa teklife dahil mi, kim yapacak?",
+          "Danışman hangi bilgilerimize erişecek, gizlilik sözleşmesi yapılacak mı?",
+          "Belgelendirme ücreti dahilse belge hangi kuruluştan alınacak, akreditasyonu bizim için yeterli mi?",
+        ],
+        son:
+          "Sistemlerinizi sormadan hazır politika seti gönderen veya kesin belge sözü veren tekliflerde dikkatli olun.",
+      },
+      {
+        baslik: "ISO 27001 danışmanlığı online alınabilir mi?",
+        metin:
+          "Evet. DVN Cert, ISO 27001 danışmanlığını tercihinize göre uzaktan, işletmenizde veya ikisini birleştirerek yürütür. Risk görüşmeleri, doküman hazırlığı ve eğitimler çevrim içi yapılabilir.\n\n" +
+          "Sunucu odası, giriş kontrolü ve arşiv gibi fiziksel güvenlik konularının nasıl inceleneceği ön görüşmede belirlenir. Belgelendirme ücretinin teklife dahil edilip edilmeyeceği de tercihinize göre kararlaştırılır.\n\n" +
+          "DVN Cert, danışmanlığı Türkiye genelinde verir. Kapsamı görüşmek için [bizimle iletişime geçebilir](/iletisim) veya [danışmanlık başvurusu](/basvuru?tur=danismanlik) yapabilirsiniz.",
+      },
+    ],
+    kaynaklar: [
+      { ad: "ISO/IEC 27001:2022 Bilgi güvenliği yönetim sistemleri", kurum: "ISO", url: "https://www.iso.org/standard/27001" },
+      { ad: "ISO/IEC 27002:2022 Bilgi güvenliği kontrolleri", kurum: "ISO", url: "https://www.iso.org/standard/75652.html" },
+      { ad: "Elektrik Piyasası Lisans Yönetmeliği", kurum: "Mevzuat Bilgi Sistemi", url: "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=18985&MevzuatTur=7&MevzuatTertip=5" },
+      { ad: "e-Fatura Özel Entegrasyon Kılavuzu, Haziran 2026", kurum: "GİB", url: "https://ebelge.gib.gov.tr/dosyalar/kilavuzlar/e-Fatura_Uygulamasi_Ozel_Entegrasyon_Kilavuzu_v1.14.pdf" },
+      { ad: "Gümrük İşlemlerinin Kolaylaştırılması Yönetmeliği", kurum: "Mevzuat Bilgi Sistemi", url: "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=19689&MevzuatTur=7&MevzuatTertip=5" },
+      { ad: "Şebeke ve Bilgi Güvenliği Yönetmeliği", kurum: "Resmî Gazete", url: "https://www.resmigazete.gov.tr/eskiler/2014/07/20140713-4.htm" },
+    ],
+  },
 };
