@@ -7,6 +7,9 @@
  */
 
 export const blogSeoBasliklari: Record<string, string> = {
+  "fmea-nedir": "FMEA Nedir? 7 Adım, AP ve PFMEA Örneği",
+  "spc-nedir": "SPC Nedir? Kontrol Kartları, Cp ve Cpk Hesabı",
+  "msa-nedir": "MSA Nedir? Gage R&R ve Kabul Ölçütleri",
   "apqp-nedir": "APQP Nedir? 5 Aşama ve 3. Baskı Değişiklikleri",
   "ppap-nedir": "PPAP Nedir? 18 Belge ve 5 Sunum Seviyesi",
   "danismanlik-ve-belgelendirme-farki": "Danışmanlık ile Belgelendirme Farkı Nedir? (Tablolu)",
@@ -58,6 +61,9 @@ export function blogSeoBaslik(slug: string, baslik: string): string {
  * kestiği için uzun özetlerin yerine meta açıklamada bu kısa metin kullanılır.
  */
 export const blogSeoAciklamalari: Record<string, string> = {
+  "fmea-nedir": "FMEA nedir, DFMEA ve PFMEA farkı ne? AIAG & VDA'nın 7 adımı, eylem önceliği (AP) ile RPN farkı ve örnek bir PFMEA satırı.",
+  "spc-nedir": "SPC nedir, hangi kontrol kartı ne zaman kullanılır? Cp ve Cpk hesabı örnekle, 2026 AIAG & VDA SPC el kitabında değişenler tabloyla.",
+  "msa-nedir": "MSA nedir, kalibrasyondan farkı ne? Gage R&R adımları, %GRR ve ndc kabul ölçütleri, geçer-geçmez mastarlarda uygulama.",
   "apqp-nedir": "APQP nedir, 5 aşaması ve çıktıları nelerdir? 3. baskı değişiklikleri, FMEA ve kontrol planı bağlantısı ile en sık yapılan hatalar.",
   "ppap-nedir": "PPAP nedir, ne zaman yapılır? 18 belgenin listesi, 5 sunum seviyesi, 300 parça kuralı, Ppk ölçütleri ve ret nedenleri tablolarla.",
   "danismanlik-ve-belgelendirme-farki": "Danışmanlık sistemi kurar, belgelendirme uygunluğu bağımsız olarak doğrular. İki hizmetin farkı, sırası ve tarafsızlık kuralı karşılaştırma tablosuyla.",

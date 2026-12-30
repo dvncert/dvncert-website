@@ -15,6 +15,24 @@ export type BlogSSSorusu = { soru: string; cevap: string };
 
 export const blogSSS: Record<string, BlogSSSorusu[]> = {
   // ---------- Otomotiv temel araçlar ----------
+  "fmea-nedir": [
+    { soru: "FMEA'nın açılımı nedir?", cevap: "Failure Mode and Effects Analysis ifadesinin kısaltmasıdır. Türkçede Hata Türleri ve Etkileri Analizi olarak kullanılır." },
+    { soru: "RPN artık kullanılmıyor mu?", cevap: "AIAG & VDA el kitabı RPN yerine eylem önceliğini kullanır. Eski biçimi isteyen müşteriler ve otomotiv dışındaki sektörler RPN kullanmayı sürdürebilir." },
+    { soru: "DFMEA ile PFMEA arasındaki fark nedir?", cevap: "DFMEA ürün tasarımından, PFMEA üretim prosesinden doğabilecek hataları inceler. PFMEA'da tasarımın doğru olduğu kabul edilir ve üretimin bu tasarımı bozma yolları aranır." },
+    { soru: "FMEA'yı tek kişi hazırlayabilir mi?", cevap: "Hayır. FMEA üretim, kalite, mühendislik ve bakım gibi bölümlerin birlikte çalışmasını gerektirir. Tek kişinin hazırladığı FMEA sahadaki gerçek riskleri kaçırır." },
+  ],
+  "spc-nedir": [
+    { soru: "SPC'nin açılımı nedir?", cevap: "Statistical Process Control ifadesinin kısaltmasıdır. Türkçede İstatistiksel Proses Kontrol olarak kullanılır." },
+    { soru: "Cpk ile Ppk arasındaki fark nedir?", cevap: "2026 AIAG & VDA kitabına göre Cpk kararlılığı gösterilmiş, Ppk ise kararlılığı henüz gösterilmemiş proseste kullanılır. Eski kitapta fark, kullanılan standart sapmadan geliyordu." },
+    { soru: "Cpk değeri Cp'den büyük olabilir mi?", cevap: "Hayır. Cpk en fazla Cp'ye eşit olabilir. Eşitlik, ortalama toleransın tam ortasındayken görülür." },
+    { soru: "SPC her ölçü için gerekli mi?", cevap: "Hayır. SPC öncelikle müşterinin veya FMEA'nın özel saydığı karakteristiklerde uygulanır. Diğer ölçüler kontrol planındaki yöntemle izlenir." },
+  ],
+  "msa-nedir": [
+    { soru: "MSA'nın açılımı nedir?", cevap: "Measurement Systems Analysis ifadesinin kısaltmasıdır. Türkçede Ölçüm Sistemleri Analizi olarak kullanılır." },
+    { soru: "Gage R&R ile MSA aynı şey mi?", cevap: "Hayır. Gage R&R, MSA'nın bir parçasıdır ve tekrarlanabilirlik ile tekrar üretilebilirliği inceler. MSA ayrıca sapma, doğrusallık ve kararlılığı da kapsar." },
+    { soru: "Kalibrasyonu yapılan alete MSA gerekir mi?", cevap: "Evet. Kalibrasyon aletin doğruluğunu gösterir, operatörün ve ölçüm koşullarının etkisini göstermez." },
+    { soru: "ndc kaç olmalı?", cevap: "Genel kabul ölçütü 5 veya üzeridir. Daha düşük değer, ölçüm sisteminin parçalar arasındaki farkı yeterince ayırt edemediğini gösterir." },
+  ],
   "apqp-nedir": [
     { soru: "APQP'nin açılımı nedir?", cevap: "Advanced Product Quality Planning ifadesinin kısaltmasıdır. Türkçede İleri Ürün Kalite Planlaması olarak kullanılır." },
     { soru: "APQP ile PPAP aynı şey mi?", cevap: "Hayır. APQP ürünün ve prosesin geliştirilme sürecidir; PPAP ise bu sürecin dördüncü aşamasında müşteriye sunulan onay dosyasıdır." },

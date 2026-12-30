@@ -1010,7 +1010,7 @@ export const egitimler: Egitim[] = [
     ],
     ilgiliHizmet: "tedarikci-denetimi",
     ilgiliEgitimler: ["apqp-ppap-kontrol-plani-egitimi", "spc-msa-egitimi", "iatf-16949-temel-egitimi"],
-    ilgiliBloglar: ["otomotiv-tedarikci-denetimi"],
+    ilgiliBloglar: ["fmea-nedir", "otomotiv-tedarikci-denetimi"],
   },
   {
     slug: "spc-msa-egitimi",
@@ -1051,7 +1051,7 @@ export const egitimler: Egitim[] = [
     ],
     ilgiliHizmet: "tedarikci-denetimi",
     ilgiliEgitimler: ["fmea-egitimi", "apqp-ppap-kontrol-plani-egitimi", "yedi-temel-kalite-araci-egitimi"],
-    ilgiliBloglar: ["otomotiv-tedarikci-denetimi"],
+    ilgiliBloglar: ["spc-nedir", "msa-nedir", "otomotiv-tedarikci-denetimi"],
   },
   {
     slug: "yedi-temel-kalite-araci-egitimi",
