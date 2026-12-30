@@ -296,7 +296,7 @@ export const blogSSS: Record<string, BlogSSSorusu[]> = {
     {
       soru: "Belgelendirme kuruluşu danışmanlık verebilir mi?",
       cevap:
-        "Hayır. ISO/IEC 17021-1 gereği belgelendirme kuruluşu, belgelendireceği kuruluşa yönetim sisteminin kurulması için danışmanlık veremez. Sistem kurulumu ve belgelendirmeyi birlikte sunan paket teklifler bu ilkeye aykırıdır.",
+        "Hayır. ISO/IEC 17021-1 gereği belgelendirme kuruluşu, belgelendireceği kuruluşa yönetim sisteminin kurulması için danışmanlık veremez. Danışmanlık firması ise belgelendirme ücretini teklifine ekleyebilir, ancak belgeyi bağımsız bir belgelendirme kuruluşu vermeli ve bu kuruluşun adı müşteriye açıkça söylenmelidir.",
     },
     {
       soru: "En ucuz belgelendirme teklifi seçilmeli mi?",
