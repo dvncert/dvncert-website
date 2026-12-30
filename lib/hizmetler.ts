@@ -738,13 +738,13 @@ export const hizmetler: Hizmet[] = [
     kod: "ISO/IEC 42001",
     kategori: "Danışmanlık",
     baslik: "ISO 42001 Yapay Zekâ Yönetim Sistemi Danışmanlığı",
-    seoTitle: "ISO 42001 Danışmanlığı: Yapay Zekâ Yönetim Sistemi Kurulumu",
+    seoTitle: "ISO 42001 Danışmanlığı: Yapay Zekâ Yönetim Sistemi",
     seoAciklama:
-      "ISO 42001 danışmanlığı nedir? Yapay zekâ risk ve etki değerlendirmesi, Ek A kontrolleri, AB Yapay Zekâ Yasası ile ilişkisi ve denetime hazırlık.",
+      "ISO 42001 danışmanlığında neler yapılır? Yapay zekâ envanteri, risk ve etki değerlendirmesi, çalışan kuralları, AB yasası tarihleri ve hazırlık.",
     kisaAciklama:
       "Yapay zekâ sistemlerini geliştiren, sağlayan veya kullanan kuruluşların sorumlu yapay zekâ yönetimini ISO/IEC 42001 şartlarına göre kurması ve belgelendirme denetimine hazırlanması için uzman danışmanlık.",
     ikon: "yapayzeka",
-    guncellenme: "2026-12-22",
+    guncellenme: "2026-12-31",
     alternatifAdlar: ["ISO 42001 danışmanlık", "Yapay zekâ yönetim sistemi danışmanlığı", "AIMS danışmanlığı", "Sorumlu yapay zekâ danışmanlığı"],
     hedefKitle: ["Yapay zekâ ürünü geliştiren yazılım şirketleri", "Yapay zekâyı müşteri hizmetlerinde ve karar süreçlerinde kullanan şirketler", "Finans, sağlık, insan kaynakları ve kamu hizmetlerinde yapay zekâ kullananlar", "AB pazarına yapay zekâ sistemi sunan firmalar"],
     giris:
@@ -1794,6 +1794,11 @@ export const hizmetler: Hizmet[] = [
         soru: "Sistem belgelendirmesi hangi standartları kapsıyor?",
         cevap:
           "Kalite (ISO 9001), çevre (ISO 14001), iş sağlığı ve güvenliği (ISO 45001), enerji (ISO 50001), bilgi güvenliği (ISO 27001 ve ISO 27701), BT hizmetleri (ISO 20000-1), yapay zekâ (ISO 42001), iş sürekliliği (ISO 22301), gıda güvenliği (ISO 22000), tıbbi cihaz (ISO 13485), rüşvetle mücadele (ISO 37001) ve uyum (ISO 37301) standartlarını kapsar. Karbon ve su ayak izi için doğrulama yapılır.",
+      },
+      {
+        soru: "Akredite belge zorunlu mu?",
+        cevap:
+          "Genel bir zorunluluk yoktur, ancak bazı alanlarda mevzuat akredite belge ister. Örneğin enerji verimliliği yönetmeliği, yükümlü işletmelerin ISO 50001 belgesini TÜRKAK tarafından akredite edilmiş kuruluşlardan almasını şart koşar. Bazı enerji lisansı sahipleri ve e-Fatura özel entegratörleri için de ISO 27001 belgesinde TÜRKAK akreditasyonu aranır. Bunların dışında ihale veya müşteri şartnameleri akredite belge isteyebilir. Ayrıca kamu ihalelerinde, istenen yönetim sistemi belgelerinin TÜRKAK tarafından akredite edilmiş kuruluşlardan alınmış olması genellikle aranır.",
       },
       {
         soru: "Birden fazla standardı tek denetimde birlikte belgelendirebilir miyiz?",

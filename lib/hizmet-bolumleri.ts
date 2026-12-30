@@ -580,4 +580,162 @@ export const hizmetEkleri: Record<string, HizmetEki> = {
       { ad: "Şebeke ve Bilgi Güvenliği Yönetmeliği", kurum: "Resmî Gazete", url: "https://www.resmigazete.gov.tr/eskiler/2014/07/20140713-4.htm" },
     ],
   },
+  "iso-42001-danismanligi": {
+    bolumler: [
+      {
+        baslik: "ISO 42001 danışmanlığında hangi çalışmalar yapılır?",
+        metin:
+          "ISO 42001 danışmanlığında kuruluşun kullandığı ve geliştirdiği yapay zekâ sistemleri belirlenir, riskleri ve insanlar üzerindeki etkileri değerlendirilir, kullanım kuralları kurulur. Standardın maddelerine göre çalışma şöyle ilerler:",
+        tablo: {
+          sutunlar: ["Madde","Danışmanlıkta yapılan çalışma","Ortaya çıkan sonuç"],
+          satirlar: [
+            ["4. Kuruluşun bağlamı", "Kuruluşun yapay zekâdaki rolü, beklentiler ve sınırlar belirlenir", "Kapsam dokümanı"],
+            ["5. Liderlik", "Yapay zekâ politikası hazırlanır, sorumlular atanır", "Politika, görev ve yetkiler"],
+            ["6. Planlama", "Risk değerlendirmesi yapılır, kontroller seçilir, etki değerlendirme yöntemi kurulur", "Risk işleme planı, uygulanabilirlik bildirgesi"],
+            ["7. Destek", "Yetkinlik, farkındalık ve doküman düzeni ele alınır", "Eğitim kayıtları"],
+            ["8. Operasyon", "Risk işleme planı uygulanır, sistemlerin etkileri değerlendirilir", "Etki değerlendirmeleri, uygulama kayıtları"],
+            ["9. Performans değerlendirme", "Sistemler ve kontroller izlenir, iç tetkik yapılır", "İzleme sonuçları, tetkik raporu"],
+            ["10. İyileştirme", "Hatalı sonuçların ve uygunsuzlukların nedeni bulunur", "Düzeltici faaliyet kayıtları"],
+          ],
+        },
+      },
+      {
+        baslik: "Yapay zekâ envanteri nasıl çıkarılır?",
+        metin:
+          "Yapay zekâ envanteri, kuruluşta kullanılan bütün yapay zekâ araçlarını amacı, verisi ve sorumlusuyla birlikte gösteren listedir. Çalışanların kendi hesaplarıyla kullandığı araçlar ve satın alınan yazılımların içindeki yapay zekâ özellikleri de listeye alınır.",
+        tablo: {
+          sutunlar: ["Örnek sistem","Kullanım amacı","Öncelikle sorulacak soru"],
+          satirlar: [
+            ["Üretken yapay zekâ sohbet aracı", "Metin yazma, özetleme, çeviri", "Çalışanlar hangi bilgileri araca giriyor?"],
+            ["Müşteri hizmetleri sohbet botu", "Soruları yanıtlama", "Müşteri yapay zekâyla görüştüğünü biliyor mu?"],
+            ["Özgeçmiş ön eleme aracı", "Aday sıralama", "Sonuç bir gruba karşı ayrımcılık yaratıyor mu?"],
+            ["Görüntüyle kalite kontrol", "Hatalı ürünü ayırma", "Işık veya ürün değişince doğruluk düşüyor mu?"],
+            ["Talep tahmin modeli", "Stok ve üretim planı", "Tahmin sapınca kim müdahale ediyor?"],
+          ],
+        },
+      },
+      {
+        baslik: "Yapay zekâ risk değerlendirmesi ile etki değerlendirmesi arasındaki fark nedir?",
+        metin:
+          "Risk değerlendirmesi yapay zekânın kuruluşun hedeflerine etkisine, etki değerlendirmesi ise sistemin kişiler ve toplum üzerindeki sonuçlarına odaklanır. ISO 42001 ikisini de ister.",
+        tablo: {
+          sutunlar: ["Konu","Risk değerlendirmesi","Etki değerlendirmesi"],
+          satirlar: [
+            ["Temel soru", "Bu sistem kuruluşa ne kaybettirebilir?", "Bu sistem insanları nasıl etkileyebilir?"],
+            ["Örnek", "Hatalı tahmin nedeniyle fazla stok", "Uygun bir adayın haksız yere elenmesi"],
+            ["İlgili standart", "ISO/IEC 23894", "ISO/IEC 42005"],
+            ["Çıktı", "Risk işleme planı", "Etki değerlendirme kaydı"],
+          ],
+        },
+        son:
+          "Etki değerlendirmesinin sonucu risk değerlendirmesinde de dikkate alınır. Sistemin amacı, verisi veya kullanıcı grubu değiştiğinde değerlendirme yenilenir.",
+      },
+      {
+        baslik: "ISO 42001 Ek A kontrolleri hangi konuları kapsar?",
+        metin:
+          "ISO/IEC 42001 Ek A, dokuz konu altında 38 kontrol içerir. Kuruluş bu kontrolleri risklerine göre seçer ve hariç tuttuklarının gerekçesini uygulanabilirlik bildirgesine yazar.",
+        tablo: {
+          sutunlar: ["Konu","Uygulama örneği"],
+          satirlar: [
+            ["A.2 Yapay zekâ politikaları", "Hangi araçların hangi işlerde kullanılabileceğinin yazılması"],
+            ["A.3 İç organizasyon", "Her sistem için sorumlu atanması, sorun bildirme yolu"],
+            ["A.4 Kaynaklar", "Veri, araç, altyapı ve uzmanlığın kayda geçirilmesi"],
+            ["A.5 Etkilerin değerlendirilmesi", "Kişiler ve toplum üzerindeki sonuçların incelenmesi"],
+            ["A.6 Yaşam döngüsü", "Gereksinim, test, devreye alma, izleme ve olay kayıtları"],
+            ["A.7 Veri", "Verinin kaynağı, kalitesi ve hazırlanma yöntemi"],
+            ["A.8 İlgili taraflara bilgi", "Kullanıcı bilgilendirmesi, olayların duyurulması"],
+            ["A.9 Kullanım", "Amaç dışı kullanımın önlenmesi, insan gözetimi"],
+            ["A.10 Üçüncü taraflar", "Model ve yazılım sağlayıcılarıyla sorumluluk paylaşımı"],
+          ],
+        },
+      },
+      {
+        baslik: "Çalışanların yapay zekâ kullanımı için hangi kurallar gerekir?",
+        metin:
+          "Çalışanlar için onaylı araçları, girilmemesi gereken bilgileri ve sonucun nasıl kontrol edileceğini anlatan kısa bir kullanım kuralı gerekir. Kural en az şu konuları açıklamalıdır:",
+        maddeler: [
+          "İş için kullanılabilecek araçlar ve hesap türleri",
+          "Araca girilmeyecek bilgiler: kişisel veriler, müşteri sırları, parolalar ve yayımlanmamış mali bilgiler",
+          "Yapay zekâ çıktısını kullanmadan önce kimin kontrol edeceği",
+          "Yapay zekâ kullanıldığının ne zaman belirtileceği",
+          "Hatalı veya sakıncalı bir sonucun kime bildirileceği",
+          "Yeni bir araç için onayın nasıl alınacağı",
+        ],
+        son:
+          "Kişisel veri girilen araçlarda kişisel verilerin korunması mevzuatı ayrıca uygulanır. Kişisel Verileri Koruma Kurumu bu konuda [üretken yapay zekâ rehberi](https://www.kvkk.gov.tr/Icerik/8547/uretken-yapay-zeka-ve-kisisel-verilerin-korunmasi-rehberi-15-soruda) yayımlamıştır.",
+      },
+      {
+        baslik: "ISO 42001 zorunlu mu?",
+        metin:
+          "Hayır, ISO 42001 gönüllü bir standarttır. Belge, müşterinin, yatırımcının veya ihale makamının talebiyle istenebilir. Faaliyet alanınızdaki kurumun yapay zekâ ve bilgi sistemleri kurallarını ayrıca kontrol edin.\n\n" +
+          "Belge istenirse hangi akreditasyonun kabul edildiğini de önceden öğrenin. DVN Cert, hangi akreditasyona ihtiyaç duyduğunuzu teklif aşamasında sorar.",
+      },
+      {
+        baslik: "AB Yapay Zekâ Yasası Türkiye'deki firmaları etkiler mi?",
+        metin:
+          "Evet, etkileyebilir. [Yasanın 2. maddesi](https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-2), AB pazarına yapay zekâ sistemi sunan sağlayıcıları nerede kurulu olduklarına bakmadan kapsar. Yapay zekâ sisteminin çıktısı AB'de kullanılıyorsa AB dışındaki sağlayıcı ve kullanıcılar da kapsama girer.",
+        tablo: {
+          sutunlar: ["Tarih","Uygulanmaya başlayan kurallar"],
+          satirlar: [
+            ["2 Şubat 2025", "Yasaklanan uygulamalar ve yapay zekâ okuryazarlığı"],
+            ["2 Ağustos 2025", "Genel amaçlı yapay zekâ modelleri"],
+            ["2 Ağustos 2026", "Şeffaflık yükümlülükleri"],
+            ["2 Aralık 2027", "Ek III'teki yüksek riskli sistemler, örneğin işe alım ve kredi puanlama"],
+            ["2 Ağustos 2028", "Ek I kapsamındaki ürünlerin içinde yer alan yüksek riskli sistemler"],
+          ],
+        },
+        son:
+          "Yüksek riskli sistemlere ait son iki tarih, 27 Temmuz 2026'da yürürlüğe giren değişiklikle ertelenmiştir. Avrupa Komisyonu'nun [uygulama takvimi](https://ai-act-service-desk.ec.europa.eu/en/ai-act/timeline/timeline-implementation-eu-ai-act) güncel durumu gösterir.\n\n" +
+          "ISO 42001 belgesi bu yasaya uyum belgesi değildir. Hazırlıkta envanter, risk yönetimi ve insan gözetimi için düzen kurar, ürününüzün yasal yükümlülükleri ayrıca değerlendirilir.",
+      },
+      {
+        baslik: "ISO 27001 belgesi olan firma ISO 42001'e nasıl geçer?",
+        metin:
+          "ISO 27001 sistemi kurulu olan firma, ortak yapıyı koruyup yapay zekâya özgü çalışmaları ekler. Doküman düzeni, iç tetkik, yönetimin gözden geçirmesi ve düzeltici faaliyet süreçleri ortak yürütülebilir.\n\n" +
+          "Eklenmesi gereken başlıca konular yapay zekâ envanteri, etki değerlendirmesi, veri kalitesi, model testleri ve insan gözetimidir. Ek A kontrolleri farklı olduğu için iki standardın uygulanabilirlik bildirgeleri ayrı ayrı ele alınır. Bilgi güvenliği sisteminiz yoksa [ISO 27001 danışmanlığı](/hizmetler/iso-27001-danismanligi) ile birlikte planlanabilir.",
+      },
+      {
+        baslik: "Belgelendirme denetiminden önce neler hazır olmalı?",
+        metin:
+          "Denetimden önce sistemin uygulanmış ve kayıt üretmiş olması gerekir. Başvurudan önce şu sorulara evet diyebilmelisiniz:",
+        maddeler: [
+          "Bütün yapay zekâ sistemleri envanterde ve her birinin sorumlusu belli mi?",
+          "Kuruluşun geliştirici, sağlayıcı veya kullanıcı rolü tanımlandı mı?",
+          "Risk ve etki değerlendirmeleri tamamlandı mı?",
+          "Uygulanabilirlik bildirgesi gerçek durumla aynı mı?",
+          "Önemli kararlarda insan kontrolü nasıl yapılıyor, kaydı var mı?",
+          "Çalışanlar kullanım kurallarını biliyor mu?",
+          "Dış model ve yazılım sağlayıcıları değerlendirildi mi?",
+          "İç tetkik ve yönetimin gözden geçirmesi tamamlandı mı?",
+        ],
+      },
+      {
+        baslik: "ISO 42001 danışmanlık firması nasıl seçilir?",
+        metin:
+          "ISO 42001 danışmanlık firması seçilirken hem yönetim sistemini hem de yapay zekâ kullanımını anlayan bir ekip aranmalıdır. Teklif alırken şunları sorun:",
+        maddeler: [
+          "Projede görev alacak danışmanın yapay zekâ ve bilgi güvenliği deneyimi nedir?",
+          "Envanter bizim ekiplerimizle görüşülerek mi çıkarılacak?",
+          "Etki değerlendirmesi hangi yöntemle yapılacak?",
+          "Model testi gibi teknik çalışmalar teklife dahil mi?",
+          "Danışman hangi verilerimize erişecek, bunları yapay zekâ araçlarına girecek mi?",
+          "Belgelendirme ücreti dahilse belge hangi kuruluştan alınacak, akreditasyonu bizim için yeterli mi?",
+        ],
+        son:
+          "Yapay zekâ sistemlerinizi sormadan hazır politika gönderen veya belgenin AB yasasına uyum sağladığını söyleyen tekliflerde dikkatli olun.",
+      },
+      {
+        baslik: "ISO 42001 danışmanlığı online alınabilir mi?",
+        metin:
+          "Evet. DVN Cert, ISO 42001 danışmanlığını tercihinize göre uzaktan, işletmenizde veya ikisini birleştirerek yürütür. Envanter görüşmeleri, risk çalışmaları ve eğitimler çevrim içi yapılabilir.\n\n" +
+          "Belgelendirme ücretinin teklife dahil edilip edilmeyeceği de tercihinize göre kararlaştırılır. DVN Cert, danışmanlığı Türkiye genelinde verir. Kapsamı görüşmek için [bizimle iletişime geçebilir](/iletisim) veya [danışmanlık başvurusu](/basvuru?tur=danismanlik) yapabilirsiniz.",
+      },
+    ],
+    kaynaklar: [
+      { ad: "ISO/IEC 42001:2023 Yapay zekâ yönetim sistemi", kurum: "ISO", url: "https://www.iso.org/standard/42001" },
+      { ad: "AB Yapay Zekâ Yasası uygulama takvimi", kurum: "Avrupa Komisyonu", url: "https://ai-act-service-desk.ec.europa.eu/en/ai-act/timeline/timeline-implementation-eu-ai-act" },
+      { ad: "AB Yapay Zekâ Yasası madde 2, kapsam", kurum: "Avrupa Komisyonu", url: "https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-2" },
+      { ad: "Üretken Yapay Zekâ ve Kişisel Verilerin Korunması Rehberi", kurum: "Kişisel Verileri Koruma Kurumu", url: "https://www.kvkk.gov.tr/Icerik/8547/uretken-yapay-zeka-ve-kisisel-verilerin-korunmasi-rehberi-15-soruda" },
+    ],
+  },
 };
