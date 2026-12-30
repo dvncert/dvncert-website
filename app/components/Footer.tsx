@@ -68,6 +68,7 @@ export default function Footer() {
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
               <Link href="/hizmetler/danismanlik" style={{ fontSize: 12, color: "#94a3b8" }}>Danışmanlık</Link>
               <Link href="/hizmetler/iso-9001-danismanligi" style={{ fontSize: 12, color: "#94a3b8" }}>ISO 9001 Danışmanlığı</Link>
+              <Link href="/hizmetler/iso-42001-danismanligi" style={{ fontSize: 12, color: "#94a3b8" }}>Yapay Zekâ Yönetim Sistemi</Link>
               <Link href="/hizmetler/ce-belgesi-danismanligi" style={{ fontSize: 12, color: "#94a3b8" }}>CE Belgesi Danışmanlığı</Link>
               <Link href="/hizmetler/uluslararasi-belgeler" style={{ fontSize: 12, color: "#94a3b8" }}>Uluslararası Belgeler</Link>
               <Link href="/hizmetler/tekstil-belgeleri" style={{ fontSize: 12, color: "#94a3b8" }}>Tekstil Belgeleri</Link>

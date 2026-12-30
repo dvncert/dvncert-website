@@ -145,6 +145,7 @@ export const hizmetler: Hizmet[] = [
         { baslik: "ISO 50001 Danışmanlığı", aciklama: "Enerji yönetim sistemi, enerji gözden geçirmesi ve performans göstergeleri.", href: "/hizmetler/iso-50001-danismanligi", ikon: "enerji" },
         { baslik: "IATF 16949 Danışmanlığı", aciklama: "Otomotiv kalite yönetim sistemi, müşteri özel şartları ve core tools.", href: "/hizmetler/iatf-16949-danismanligi", ikon: "otomotiv" },
         { baslik: "ISO 27001 Danışmanlığı", aciklama: "Bilgi güvenliği yönetim sistemi, risk değerlendirmesi ve Ek A kontrolleri.", href: "/hizmetler/iso-27001-danismanligi", ikon: "bilgi" },
+        { baslik: "ISO 42001 Yapay Zekâ Yönetim Sistemi Danışmanlığı", aciklama: "Yapay zekâ envanteri, risk ve etki değerlendirmesi, kullanım kuralları ve denetime hazırlık.", href: "/hizmetler/iso-42001-danismanligi", ikon: "yapayzeka" },
         { baslik: "ISO 22000 Danışmanlığı", aciklama: "Gıda güvenliği yönetim sistemi, ön gereksinim programları ve HACCP.", href: "/hizmetler/iso-22000-danismanligi", ikon: "gida" },
         { baslik: "ISO 13485 Danışmanlığı", aciklama: "Tıbbi cihaz kalite yönetim sistemi, risk yönetimi ve validasyon.", href: "/hizmetler/iso-13485-danismanligi", ikon: "lab" },
         { baslik: "Entegre Yönetim Sistemi Danışmanlığı", aciklama: "Birden fazla standardın ortak süreçlerle tek sistemde kurulması.", href: "/hizmetler/entegre-yonetim-sistemi-danismanligi", ikon: "sistem" },
@@ -152,7 +153,6 @@ export const hizmetler: Hizmet[] = [
         { baslik: "ISO 22301 Danışmanlığı", aciklama: "İş sürekliliği yönetim sistemi, iş etki analizi ve tatbikatlar.", href: "/hizmetler/iso-22301-danismanligi", ikon: "sureklilik" },
         { baslik: "ISO 37001 Danışmanlığı", aciklama: "Rüşvetle mücadele yönetim sistemi, risk değerlendirmesi ve durum tespiti.", href: "/hizmetler/iso-37001-danismanligi", ikon: "uyum" },
         { baslik: "ISO 37301 Danışmanlığı", aciklama: "Uyum yönetim sistemi, uyum yükümlülükleri ve uyum riski yönetimi.", href: "/hizmetler/iso-37301-danismanligi", ikon: "uyum" },
-        { baslik: "ISO 42001 Danışmanlığı", aciklama: "Yapay zekâ yönetim sistemi, yapay zekâ risk ve etki değerlendirmesi.", href: "/hizmetler/iso-42001-danismanligi", ikon: "yapayzeka" },
         { baslik: "Karbon Ayak İzi Danışmanlığı", aciklama: "ISO 14064-1 kurumsal sera gazı envanteri ve ISO 14067 ürün karbon ayak izi.", href: "/hizmetler/karbon-ayak-izi-danismanligi", ikon: "karbon" },
         { baslik: "SKDM (CBAM) Danışmanlığı", aciklama: "AB Sınırda Karbon Düzenleme Mekanizması için gömülü emisyon hesabı.", href: "/hizmetler/skdm-cbam-danismanligi", ikon: "karbon" },
         { baslik: "TSRS Raporlama Danışmanlığı", aciklama: "TSRS 1 ve TSRS 2 sürdürülebilirlik raporu ve güvence denetimine hazırlık.", href: "/hizmetler/tsrs-surdurulebilirlik-raporlama-danismanligi", ikon: "analiz" },
@@ -734,6 +734,82 @@ export const hizmetler: Hizmet[] = [
     ],
   },
   {
+    slug: "iso-42001-danismanligi",
+    kod: "ISO/IEC 42001",
+    kategori: "Danışmanlık",
+    baslik: "ISO 42001 Yapay Zekâ Yönetim Sistemi Danışmanlığı",
+    seoTitle: "ISO 42001 Danışmanlığı: Yapay Zekâ Yönetim Sistemi Kurulumu",
+    seoAciklama:
+      "ISO 42001 danışmanlığı nedir? Yapay zekâ risk ve etki değerlendirmesi, Ek A kontrolleri, AB Yapay Zekâ Yasası ile ilişkisi ve denetime hazırlık.",
+    kisaAciklama:
+      "Yapay zekâ sistemlerini geliştiren, sağlayan veya kullanan kuruluşların sorumlu yapay zekâ yönetimini ISO/IEC 42001 şartlarına göre kurması ve belgelendirme denetimine hazırlanması için uzman danışmanlık.",
+    ikon: "yapayzeka",
+    guncellenme: "2026-12-22",
+    alternatifAdlar: ["ISO 42001 danışmanlık", "Yapay zekâ yönetim sistemi danışmanlığı", "AIMS danışmanlığı", "Sorumlu yapay zekâ danışmanlığı"],
+    hedefKitle: ["Yapay zekâ ürünü geliştiren yazılım şirketleri", "Yapay zekâyı müşteri hizmetlerinde ve karar süreçlerinde kullanan şirketler", "Finans, sağlık, insan kaynakları ve kamu hizmetlerinde yapay zekâ kullananlar", "AB pazarına yapay zekâ sistemi sunan firmalar"],
+    giris:
+      "ISO 42001 danışmanlığı, yapay zekâ sistemlerini geliştiren, sağlayan veya kullanan bir kuruluşun bu sistemleri güvenli, şeffaf ve sorumlu biçimde yönetmesi için ISO/IEC 42001 standardına uygun bir yapay zekâ yönetim sistemi kurması ve belgelendirme denetimine hazırlanması için verilen uzman desteğidir. ISO/IEC 42001, yapay zekâ için yayımlanmış ilk belgelendirilebilir yönetim sistemi standardıdır.\n\n" +
+      "DVN Cert çalışmaya kuruluşta kullanılan ve geliştirilen yapay zekâ sistemlerinin envanteriyle başlar: hangi sistemin hangi amaçla, hangi veriyle çalıştığı ve kimin üzerinde etkisi olduğu belirlenir. Ardından yapay zekâ risk değerlendirmesi ve yapay zekâ sistemi etki değerlendirmesi yapılır; veri kalitesi, insan gözetimi, şeffaflık, açıklanabilirlik, yanlılık, güvenlik ve tedarikçi modelleri gibi konularda Ek A kontrolleri kuruluşa göre seçilir ve uygulanabilirlik bildirgesinde gerekçelendirilir.\n\n" +
+      "AB Yapay Zekâ Yasası (AI Act) kapsamındaki yükümlülükler, ISO 42001 belgesiyle otomatik olarak karşılanmış sayılmaz; ancak standardın risk yönetimi, dokümantasyon ve insan gözetimi şartları bu yükümlülüklere hazırlık için sağlam bir temel sunar. Sistem, [ISO 27001](/hizmetler/iso-27001-danismanligi) ve [ISO 27701](/hizmetler/iso-27701-danismanligi) ile birlikte kurulabilir. Ekip eğitimi için [ISO 42001 yapay zekâ yönetim sistemi eğitimi](/egitimler/iso-42001-yapay-zeka-yonetim-sistemi-egitimi) sayfamıza bakabilirsiniz.",
+    faydalar: [
+      "Kuruluşta kullanılan yapay zekâ sistemlerinin envanteri ve sorumluları",
+      "Yapay zekâya özgü risklerin ve insanlar üzerindeki etkilerin değerlendirilmesi",
+      "Veri kalitesi, yanlılık, şeffaflık ve insan gözetimi için tanımlı kontroller",
+      "Üçüncü taraf yapay zekâ modelleri ve tedarikçileri için değerlendirme kuralları",
+      "AB Yapay Zekâ Yasası ve benzeri düzenlemelere hazırlık",
+      "Müşterilerin ve yatırımcıların sorumlu yapay zekâ beklentilerine yanıt",
+    ],
+    surec: [
+      { baslik: "Yapay Zekâ Envanteri", aciklama: "Geliştirilen, satın alınan ve kullanılan yapay zekâ sistemleri; amaçları, verileri ve etkilenen taraflarıyla listelenir." },
+      { baslik: "Risk ve Etki Değerlendirmesi", aciklama: "Yapay zekâ riskleri ve sistemlerin bireyler ile toplum üzerindeki etkileri değerlendirilir." },
+      { baslik: "Kontrollerin Uygulanması", aciklama: "Politika, roller, yaşam döngüsü süreçleri ve Ek A kontrolleri kurulur; ekiplere eğitim verilir." },
+      { baslik: "Denetime Hazırlık", aciklama: "Kontrollerin etkinliği izlenir; iç tetkik ve yönetimin gözden geçirmesi tamamlanır." },
+    ],
+    karsilastirma: {
+      baslik: "ISO 42001 ile AB Yapay Zekâ Yasası arasındaki fark",
+      aciklama: "Biri gönüllü bir yönetim sistemi standardı, diğeri bağlayıcı bir düzenlemedir; birbirini tamamlar.",
+      sutunlar: ["Konu", "ISO/IEC 42001", "AB Yapay Zekâ Yasası"],
+      satirlar: [
+        ["Niteliği", "Gönüllü uluslararası yönetim sistemi standardı", "Avrupa Birliği'nde bağlayıcı düzenleme"],
+        ["Kapsam", "Kuruluşun tüm yapay zekâ sistemlerinin yönetimi", "Risk sınıfına göre yasaklı, yüksek riskli ve diğer sistemler"],
+        ["Odak", "Risk yönetimi, etki değerlendirmesi, kontroller ve sürekli iyileştirme", "Ürün ve kullanım düzeyinde yasal yükümlülükler"],
+        ["Doğrulama", "Belgelendirme denetimi", "Uygunluk değerlendirmesi ve piyasa gözetimi"],
+      ],
+    },
+    sss: [
+      {
+        soru: "ISO 42001 danışmanlığı nedir?",
+        cevap:
+          "ISO 42001 danışmanlığı, yapay zekâ sistemlerini geliştiren, sağlayan veya kullanan bir kuruluşun ISO/IEC 42001 standardına uygun bir yapay zekâ yönetim sistemi kurması ve belgelendirme denetimine hazırlanması için aldığı uzman desteğidir. Danışmanlık; yapay zekâ envanteri, risk ve etki değerlendirmesi, kontrollerin seçilmesi ve uygulanması, eğitim ve iç tetkik çalışmalarını kapsar.",
+      },
+      {
+        soru: "ISO 42001 kimler için uygundur?",
+        cevap:
+          "ISO/IEC 42001; yapay zekâ ürünü geliştiren yazılım şirketlerinden, yapay zekâyı müşteri hizmetleri, işe alım, kredi değerlendirme veya üretim süreçlerinde kullanan kuruluşlara kadar, büyüklüğü ve sektörü ne olursa olsun yapay zekâ sistemi sağlayan veya kullanan her kuruluşa uygulanabilir.",
+      },
+      {
+        soru: "Yapay zekâ sistemi etki değerlendirmesi nedir?",
+        cevap:
+          "Yapay zekâ sistemi etki değerlendirmesi, bir yapay zekâ sisteminin kullanımının bireyler, gruplar ve toplum üzerinde doğurabileceği olası sonuçların incelenmesidir. Ayrımcılık, mahremiyet, güvenlik ve temel haklar gibi konular değerlendirilir; sonuçlar sistemin tasarımına ve kontrollerine yansıtılır.",
+      },
+      {
+        soru: "ISO 42001 belgesi AB Yapay Zekâ Yasası'na uyum sağlar mı?",
+        cevap:
+          "Tek başına sağlamaz. AB Yapay Zekâ Yasası, sistemin risk sınıfına göre kendine özgü yükümlülükler getirir. ISO 42001 ise risk yönetimi, dokümantasyon, veri yönetişimi ve insan gözetimi gibi konularda bu yükümlülüklere hazırlık için yönetim çerçevesi sunar.",
+      },
+      {
+        soru: "Hazır yapay zekâ araçlarını kullanan bir şirket ISO 42001 uygulayabilir mi?",
+        cevap:
+          "Evet. Standart yalnızca yapay zekâ geliştirenler için değildir. Üçüncü taraf yapay zekâ araçlarını veya modellerini kullanan bir kuruluş da bu araçların nerede ve nasıl kullanıldığını, hangi verilerin paylaşıldığını ve çıktıların nasıl denetlendiğini ISO 42001 ile yönetebilir.",
+      },
+      {
+        soru: "Danışmanlık ISO 42001 belgesi alınmasını garanti eder mi?",
+        cevap:
+          "Hayır. Belgelendirme kararını denetimi yapan bağımsız belgelendirme kuruluşu verir. Danışmanlığın sağladığı güvence, sistemin ISO/IEC 42001 şartlarına uygun kurulması ve denetime hazır hale gelmesidir.",
+      },
+    ],
+  },
+  {
     slug: "iso-22000-danismanligi",
     kod: "ISO 22000",
     kategori: "Danışmanlık",
@@ -1263,82 +1339,6 @@ export const hizmetler: Hizmet[] = [
         soru: "Danışmanlık ISO 37301 belgesi alınmasını garanti eder mi?",
         cevap:
           "Hayır. Belgelendirme kararını denetimi yapan bağımsız belgelendirme kuruluşu verir. Danışmanlığın sağladığı güvence, sistemin ISO 37301 şartlarına uygun kurulması ve denetime hazır hale gelmesidir.",
-      },
-    ],
-  },
-  {
-    slug: "iso-42001-danismanligi",
-    kod: "ISO/IEC 42001",
-    kategori: "Danışmanlık",
-    baslik: "ISO 42001 Danışmanlığı",
-    seoTitle: "ISO 42001 Danışmanlığı: Yapay Zekâ Yönetim Sistemi Kurulumu",
-    seoAciklama:
-      "ISO 42001 danışmanlığı nedir? Yapay zekâ risk ve etki değerlendirmesi, Ek A kontrolleri, AB Yapay Zekâ Yasası ile ilişkisi ve denetime hazırlık.",
-    kisaAciklama:
-      "Yapay zekâ sistemlerini geliştiren, sağlayan veya kullanan kuruluşların sorumlu yapay zekâ yönetimini ISO/IEC 42001 şartlarına göre kurması ve belgelendirme denetimine hazırlanması için uzman danışmanlık.",
-    ikon: "yapayzeka",
-    guncellenme: "2026-12-22",
-    alternatifAdlar: ["ISO 42001 danışmanlık", "Yapay zekâ yönetim sistemi danışmanlığı", "AIMS danışmanlığı", "Sorumlu yapay zekâ danışmanlığı"],
-    hedefKitle: ["Yapay zekâ ürünü geliştiren yazılım şirketleri", "Yapay zekâyı müşteri hizmetlerinde ve karar süreçlerinde kullanan şirketler", "Finans, sağlık, insan kaynakları ve kamu hizmetlerinde yapay zekâ kullananlar", "AB pazarına yapay zekâ sistemi sunan firmalar"],
-    giris:
-      "ISO 42001 danışmanlığı, yapay zekâ sistemlerini geliştiren, sağlayan veya kullanan bir kuruluşun bu sistemleri güvenli, şeffaf ve sorumlu biçimde yönetmesi için ISO/IEC 42001 standardına uygun bir yapay zekâ yönetim sistemi kurması ve belgelendirme denetimine hazırlanması için verilen uzman desteğidir. ISO/IEC 42001, yapay zekâ için yayımlanmış ilk belgelendirilebilir yönetim sistemi standardıdır.\n\n" +
-      "DVN Cert çalışmaya kuruluşta kullanılan ve geliştirilen yapay zekâ sistemlerinin envanteriyle başlar: hangi sistemin hangi amaçla, hangi veriyle çalıştığı ve kimin üzerinde etkisi olduğu belirlenir. Ardından yapay zekâ risk değerlendirmesi ve yapay zekâ sistemi etki değerlendirmesi yapılır; veri kalitesi, insan gözetimi, şeffaflık, açıklanabilirlik, yanlılık, güvenlik ve tedarikçi modelleri gibi konularda Ek A kontrolleri kuruluşa göre seçilir ve uygulanabilirlik bildirgesinde gerekçelendirilir.\n\n" +
-      "AB Yapay Zekâ Yasası (AI Act) kapsamındaki yükümlülükler, ISO 42001 belgesiyle otomatik olarak karşılanmış sayılmaz; ancak standardın risk yönetimi, dokümantasyon ve insan gözetimi şartları bu yükümlülüklere hazırlık için sağlam bir temel sunar. Sistem, [ISO 27001](/hizmetler/iso-27001-danismanligi) ve [ISO 27701](/hizmetler/iso-27701-danismanligi) ile birlikte kurulabilir. Ekip eğitimi için [ISO 42001 yapay zekâ yönetim sistemi eğitimi](/egitimler/iso-42001-yapay-zeka-yonetim-sistemi-egitimi) sayfamıza bakabilirsiniz.",
-    faydalar: [
-      "Kuruluşta kullanılan yapay zekâ sistemlerinin envanteri ve sorumluları",
-      "Yapay zekâya özgü risklerin ve insanlar üzerindeki etkilerin değerlendirilmesi",
-      "Veri kalitesi, yanlılık, şeffaflık ve insan gözetimi için tanımlı kontroller",
-      "Üçüncü taraf yapay zekâ modelleri ve tedarikçileri için değerlendirme kuralları",
-      "AB Yapay Zekâ Yasası ve benzeri düzenlemelere hazırlık",
-      "Müşterilerin ve yatırımcıların sorumlu yapay zekâ beklentilerine yanıt",
-    ],
-    surec: [
-      { baslik: "Yapay Zekâ Envanteri", aciklama: "Geliştirilen, satın alınan ve kullanılan yapay zekâ sistemleri; amaçları, verileri ve etkilenen taraflarıyla listelenir." },
-      { baslik: "Risk ve Etki Değerlendirmesi", aciklama: "Yapay zekâ riskleri ve sistemlerin bireyler ile toplum üzerindeki etkileri değerlendirilir." },
-      { baslik: "Kontrollerin Uygulanması", aciklama: "Politika, roller, yaşam döngüsü süreçleri ve Ek A kontrolleri kurulur; ekiplere eğitim verilir." },
-      { baslik: "Denetime Hazırlık", aciklama: "Kontrollerin etkinliği izlenir; iç tetkik ve yönetimin gözden geçirmesi tamamlanır." },
-    ],
-    karsilastirma: {
-      baslik: "ISO 42001 ile AB Yapay Zekâ Yasası arasındaki fark",
-      aciklama: "Biri gönüllü bir yönetim sistemi standardı, diğeri bağlayıcı bir düzenlemedir; birbirini tamamlar.",
-      sutunlar: ["Konu", "ISO/IEC 42001", "AB Yapay Zekâ Yasası"],
-      satirlar: [
-        ["Niteliği", "Gönüllü uluslararası yönetim sistemi standardı", "Avrupa Birliği'nde bağlayıcı düzenleme"],
-        ["Kapsam", "Kuruluşun tüm yapay zekâ sistemlerinin yönetimi", "Risk sınıfına göre yasaklı, yüksek riskli ve diğer sistemler"],
-        ["Odak", "Risk yönetimi, etki değerlendirmesi, kontroller ve sürekli iyileştirme", "Ürün ve kullanım düzeyinde yasal yükümlülükler"],
-        ["Doğrulama", "Belgelendirme denetimi", "Uygunluk değerlendirmesi ve piyasa gözetimi"],
-      ],
-    },
-    sss: [
-      {
-        soru: "ISO 42001 danışmanlığı nedir?",
-        cevap:
-          "ISO 42001 danışmanlığı, yapay zekâ sistemlerini geliştiren, sağlayan veya kullanan bir kuruluşun ISO/IEC 42001 standardına uygun bir yapay zekâ yönetim sistemi kurması ve belgelendirme denetimine hazırlanması için aldığı uzman desteğidir. Danışmanlık; yapay zekâ envanteri, risk ve etki değerlendirmesi, kontrollerin seçilmesi ve uygulanması, eğitim ve iç tetkik çalışmalarını kapsar.",
-      },
-      {
-        soru: "ISO 42001 kimler için uygundur?",
-        cevap:
-          "ISO/IEC 42001; yapay zekâ ürünü geliştiren yazılım şirketlerinden, yapay zekâyı müşteri hizmetleri, işe alım, kredi değerlendirme veya üretim süreçlerinde kullanan kuruluşlara kadar, büyüklüğü ve sektörü ne olursa olsun yapay zekâ sistemi sağlayan veya kullanan her kuruluşa uygulanabilir.",
-      },
-      {
-        soru: "Yapay zekâ sistemi etki değerlendirmesi nedir?",
-        cevap:
-          "Yapay zekâ sistemi etki değerlendirmesi, bir yapay zekâ sisteminin kullanımının bireyler, gruplar ve toplum üzerinde doğurabileceği olası sonuçların incelenmesidir. Ayrımcılık, mahremiyet, güvenlik ve temel haklar gibi konular değerlendirilir; sonuçlar sistemin tasarımına ve kontrollerine yansıtılır.",
-      },
-      {
-        soru: "ISO 42001 belgesi AB Yapay Zekâ Yasası'na uyum sağlar mı?",
-        cevap:
-          "Tek başına sağlamaz. AB Yapay Zekâ Yasası, sistemin risk sınıfına göre kendine özgü yükümlülükler getirir. ISO 42001 ise risk yönetimi, dokümantasyon, veri yönetişimi ve insan gözetimi gibi konularda bu yükümlülüklere hazırlık için yönetim çerçevesi sunar.",
-      },
-      {
-        soru: "Hazır yapay zekâ araçlarını kullanan bir şirket ISO 42001 uygulayabilir mi?",
-        cevap:
-          "Evet. Standart yalnızca yapay zekâ geliştirenler için değildir. Üçüncü taraf yapay zekâ araçlarını veya modellerini kullanan bir kuruluş da bu araçların nerede ve nasıl kullanıldığını, hangi verilerin paylaşıldığını ve çıktıların nasıl denetlendiğini ISO 42001 ile yönetebilir.",
-      },
-      {
-        soru: "Danışmanlık ISO 42001 belgesi alınmasını garanti eder mi?",
-        cevap:
-          "Hayır. Belgelendirme kararını denetimi yapan bağımsız belgelendirme kuruluşu verir. Danışmanlığın sağladığı güvence, sistemin ISO/IEC 42001 şartlarına uygun kurulması ve denetime hazır hale gelmesidir.",
       },
     ],
   },

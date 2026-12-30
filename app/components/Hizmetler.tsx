@@ -36,7 +36,7 @@ const hizmetler = [
     ikon: "danismanlik",
     baslik: "Danışmanlık",
     aciklama:
-      "ISO 9001 başta olmak üzere yönetim sistemlerinin kurulması, sahada uygulanması ve belgelendirme denetimine hazırlanması.",
+      "Kalite, bilgi güvenliği, enerji ve yapay zekâ yönetim sistemlerinin kurulması, sahada uygulanması ve belgelendirme denetimine hazırlanması.",
     maddeler: ["Ön değerlendirme", "Sistem kurulumu", "Denetime hazırlık"],
     gorsel: "/gorseller/ana-sayfa/danismanlik-toplantisi.webp",
     alt: "Ofiste toplantı masasında yürütülen danışmanlık görüşmesi",
