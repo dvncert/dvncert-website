@@ -7,6 +7,8 @@
  */
 
 export const blogSeoBasliklari: Record<string, string> = {
+  "turkak-ias-farki": "TÜRKAK mı IAS mı? ISO Belgesinde Akreditasyon Seçimi",
+  "ucuz-iso-belgesi-gecerli-mi": "Ucuz ISO Belgesi Geçerli mi? Denetimsiz Belge Riskleri",
   "fmea-nedir": "FMEA Nedir? 7 Adım, AP ve PFMEA Örneği",
   "spc-nedir": "SPC Nedir? Kontrol Kartları, Cp ve Cpk Hesabı",
   "msa-nedir": "MSA Nedir? Gage R&R ve Kabul Ölçütleri",
@@ -61,6 +63,8 @@ export function blogSeoBaslik(slug: string, baslik: string): string {
  * kestiği için uzun özetlerin yerine meta açıklamada bu kısa metin kullanılır.
  */
 export const blogSeoAciklamalari: Record<string, string> = {
+  "turkak-ias-farki": "TÜRKAK ve IAS nedir, farkı ne, hangisini seçmelisiniz? İhale, ihracat ve yasal zorunluluk için tablo, teyit yazısı kuralı ve belge kontrol adımları.",
+  "ucuz-iso-belgesi-gecerli-mi": "Denetimsiz ve akreditasyonsuz ucuz ISO belgesi nerede geçmez, firma neyle karşılaşır? Uyarı işaretleri ve ödemeden önce sorulacak 6 soru.",
   "fmea-nedir": "FMEA nedir, DFMEA ve PFMEA farkı ne? AIAG & VDA'nın 7 adımı, eylem önceliği (AP) ile RPN farkı ve örnek bir PFMEA satırı.",
   "spc-nedir": "SPC nedir, hangi kontrol kartı ne zaman kullanılır? Cp ve Cpk hesabı örnekle, 2026 AIAG & VDA SPC el kitabında değişenler tabloyla.",
   "msa-nedir": "MSA nedir, kalibrasyondan farkı ne? Gage R&R adımları, %GRR ve ndc kabul ölçütleri, geçer-geçmez mastarlarda uygulama.",

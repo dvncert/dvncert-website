@@ -75,6 +75,22 @@ const KURALLAR: [RegExp, Kaynak][] = [
   [/akreditasyon|akredite|\biaf\b/, K.iaf],
 ];
 
+/** Konu kuralı yerine kendi kaynak listesi kullanılan yazılar (metinde dayanılan mevzuat ve duyurular). */
+const YAZIYA_OZEL: Record<string, Kaynak[]> = {
+  "turkak-ias-farki": [
+    { ad: "TÜRKAK duyurusu: Yetkisiz yapılarca verilen geçersiz belgeler, 2 Mart 2026", kurum: "TÜRKAK", url: "https://turkak.org.tr/duyurular/kamuoyuna-onemli-duyuru-yetkisiz-yapilarca-verilen-gecersiz-belgeler" },
+    { ad: "Mal Alımı İhaleleri Uygulama Yönetmeliği, madde 42", kurum: "Lexpera", url: "https://www.lexpera.com.tr/mevzuat/yonetmelikler/mal-alimi-ihaleleri-uygulama-yonetmeligi-2009-27159-1-2" },
+    { ad: "Hizmet Alımı İhaleleri Uygulama Yönetmeliği, madde 42", kurum: "Herpoz", url: "https://herpoz.com/mevzuat/hizmet-alimi-ihaleleri-uygulama-yonetmeligi/madde-42/pdf" },
+    { ad: "IAS hakkında ve tanıma anlaşmaları", kurum: "IAS", url: "https://www.iasonline.org/?page_id=2" },
+    { ad: "IAF CertSearch ile belge doğrulama", kurum: "TÜRKAK", url: "https://turkak.org.tr/haberler/iaf-cert-search-dogrulamasi-ile-yonetim-sistemi-sertifikalari-teyit-edilebilecek" },
+  ],
+  "ucuz-iso-belgesi-gecerli-mi": [
+    { ad: "Mal Alımı İhaleleri Uygulama Yönetmeliği, madde 42", kurum: "Lexpera", url: "https://www.lexpera.com.tr/mevzuat/yonetmelikler/mal-alimi-ihaleleri-uygulama-yonetmeligi-2009-27159-1-2" },
+    { ad: "Kamu İhale Genel Tebliği, madde 56", kurum: "Herpoz", url: "https://herpoz.com/mevzuat/kamu-ihale-genel-tebligi/madde-56/pdf" },
+    { ad: "TÜRKAK duyurusu: Yetkisiz yapılarca verilen geçersiz belgeler, 2 Mart 2026", kurum: "TÜRKAK", url: "https://turkak.org.tr/duyurular/kamuoyuna-onemli-duyuru-yetkisiz-yapilarca-verilen-gecersiz-belgeler" },
+  ],
+};
+
 const AZAMI_KAYNAK = 5;
 
 /** Danışmanlık sayfasının konusuna (standart kodu ve başlık) uyan resmî kaynaklar. */
@@ -90,6 +106,7 @@ export function hizmetKaynaklari(hizmet: { kod?: string; baslik: string }): Kayn
  * numaraları aranır.
  */
 export function blogKaynaklari(yazi: Pick<BlogYazisi, "slug" | "baslik" | "icerik">): Kaynak[] {
+  if (YAZIYA_OZEL[yazi.slug]) return YAZIYA_OZEL[yazi.slug];
   const konu = `${yazi.baslik} ${yazi.slug.replace(/-/g, " ")}`.toLocaleLowerCase("tr-TR");
   const govde = (yazi.icerik || "").toLocaleLowerCase("tr-TR");
   const sonuc: Kaynak[] = [];

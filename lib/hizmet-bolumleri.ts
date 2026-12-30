@@ -293,7 +293,7 @@ export const hizmetEkleri: Record<string, HizmetEki> = {
         baslik: "Yükümlü işletme ISO 50001 belgesini nereden almalı?",
         metin:
           "Yönetmelik, yükümlü kuruluşların belgelendirmesinde Türk Akreditasyon Kurumu (TÜRKAK) tarafından akredite edilmiş kuruluşları arar. Bu ifade 21 Eylül 2024 değişikliğiyle eklenmiştir. Belgelendirme teklifi alırken kuruluşun ISO 50001 kapsamındaki akreditasyonunu ve geçerlilik tarihini TÜRKAK kayıtlarından kontrol edin.\n\n" +
-          "Yükümlü değilseniz bu şart sizin için yönetmelikten doğmaz. Bu durumda TÜRKAK, DAkkS, IAS veya UAF gibi akreditasyon seçenekleri, belgeyi isteyen müşterinin veya ihale şartnamesinin beklentisine göre değerlendirilir. DVN Cert, hangi akreditasyona ihtiyaç duyduğunuzu teklif aşamasında sorar.",
+          "Yükümlü değilseniz bu şart sizin için yönetmelikten doğmaz. Bu durumda TÜRKAK, DAkkS, IAS veya UAF gibi akreditasyon seçenekleri, belgeyi isteyen müşterinin veya ihale şartnamesinin beklentisine göre değerlendirilir. DVN Cert, hangi akreditasyona ihtiyaç duyduğunuzu teklif aşamasında sorar. Karar tablosu için [TÜRKAK mı IAS mı](/blog/turkak-ias-farki) yazımıza bakabilirsiniz.",
       },
       {
         baslik: "ISO 50001 danışmanlığında hangi çalışmalar yapılır?",
@@ -492,7 +492,7 @@ export const hizmetEkleri: Record<string, HizmetEki> = {
         baslik: "Yasal zorunluluk yoksa ISO 27001 belgesi neden istenir?",
         metin:
           "Belge, bu sektörlerin dışında çoğunlukla ihale şartı veya müşteri sözleşmesi nedeniyle istenir. Müşterisinin verisini işleyen yazılım, barındırma ve destek firmaları bu taleple sık karşılaşır.\n\n" +
-          "Belgeyi bir düzenleme, ihale veya müşteri şartı için alacaksanız hangi akreditasyonun kabul edildiğini önceden öğrenin. Mevzuat belirli bir akreditasyon istemiyorsa TÜRKAK, DAkkS, IAS veya UAF gibi seçenekler değerlendirilebilir. DVN Cert, hangisine ihtiyaç duyduğunuzu teklif aşamasında sorar.",
+          "Belgeyi bir düzenleme, ihale veya müşteri şartı için alacaksanız hangi akreditasyonun kabul edildiğini önceden öğrenin. Mevzuat belirli bir akreditasyon istemiyorsa TÜRKAK, DAkkS, IAS veya UAF gibi seçenekler değerlendirilebilir. DVN Cert, hangisine ihtiyaç duyduğunuzu teklif aşamasında sorar. Karar tablosu için [TÜRKAK mı IAS mı](/blog/turkak-ias-farki) yazımıza bakabilirsiniz.",
       },
       {
         baslik: "ISO 27001'in yanında hangi standartlar gerekir?",
@@ -668,7 +668,7 @@ export const hizmetEkleri: Record<string, HizmetEki> = {
         baslik: "ISO 42001 zorunlu mu?",
         metin:
           "Hayır, ISO 42001 gönüllü bir standarttır. Belge, müşterinin, yatırımcının veya ihale makamının talebiyle istenebilir. Faaliyet alanınızdaki kurumun yapay zekâ ve bilgi sistemleri kurallarını ayrıca kontrol edin.\n\n" +
-          "Belge istenirse hangi akreditasyonun kabul edildiğini de önceden öğrenin. DVN Cert, hangi akreditasyona ihtiyaç duyduğunuzu teklif aşamasında sorar.",
+          "Belge istenirse hangi akreditasyonun kabul edildiğini de önceden öğrenin. DVN Cert, hangi akreditasyona ihtiyaç duyduğunuzu teklif aşamasında sorar. Karar tablosu için [TÜRKAK mı IAS mı](/blog/turkak-ias-farki) yazımıza bakabilirsiniz.",
       },
       {
         baslik: "AB Yapay Zekâ Yasası Türkiye'deki firmaları etkiler mi?",

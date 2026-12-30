@@ -20,6 +20,7 @@ import { bayiKumesi } from "./blog-bayi-kumesi";
 import { surecKumesi } from "./blog-surec-kumesi";
 import { danismanlikKumesi } from "./blog-danismanlik-kumesi";
 import { otomotivKumesi } from "./blog-otomotiv-kumesi";
+import { akreditasyonKumesi } from "./blog-akreditasyon-kumesi";
 
 export type BlogYazisi = {
   slug: string;
@@ -46,6 +47,7 @@ export type BlogYazisi = {
 export const blogYazilari: BlogYazisi[] = [
   // Danışmanlık kümesi (2026-12-22) — lib/blog-danismanlik-kumesi.ts
   ...otomotivKumesi,
+  ...akreditasyonKumesi,
   ...danismanlikKumesi,
   // Belgelendirme süreci kümesi (Drive onay kuyruğu, 2026-11-24) — lib/blog-surec-kumesi.ts
   ...surecKumesi,

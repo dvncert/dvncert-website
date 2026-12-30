@@ -14,6 +14,19 @@
 export type BlogSSSorusu = { soru: string; cevap: string };
 
 export const blogSSS: Record<string, BlogSSSorusu[]> = {
+  // ---------- Akreditasyon seçimi ve denetimsiz belge ----------
+  "turkak-ias-farki": [
+    { soru: "TÜRKAK ISO belgesi verir mi?", cevap: "Hayır. TÜRKAK belgelendirme kuruluşlarını denetler ve akredite eder. ISO belgesini, TÜRKAK'ın akredite ettiği belgelendirme kuruluşu düzenler." },
+    { soru: "TÜRKAK mı IAS mı tercih edilmeli?", cevap: "Belgeyi isteyen tarafın şartı belirler. Mevzuat TÜRKAK istiyorsa TÜRKAK gerekir. Yurt dışındaki müşteri için onun kabul ettiğini yazılı bildirdiği akreditasyon seçilir." },
+    { soru: "IAS akreditasyonlu belge kamu ihalesinde geçer mi?", cevap: "Mal ve hizmet alımı ihalelerinde kabul edilebilir, ancak kuruluşun akreditasyonunun ve belgenin geçerliliğinin TÜRKAK'tan alınan bir yazıyla teyit edilmesi gerekir. Teyit yazısı bir yıl kullanılabilir." },
+    { soru: "ISO belgesinin akreditasyonu nereden sorgulanır?", cevap: "Belgelendirme kuruluşu, belgede adı yazan akreditasyon kurumunun kendi sitesinde aranır ve kapsamında ilgili standardın bulunduğu kontrol edilir. Belgenin kendisi IAF CertSearch veri tabanında sorgulanabilir." },
+  ],
+  "ucuz-iso-belgesi-gecerli-mi": [
+    { soru: "Akreditasyonsuz ISO belgesi geçerli mi?", cevap: "Akreditasyon istenen ihale, resmî başvuru ve müşteri onaylarında kabul edilmez. Bunların dışında belgenin değeri karşı tarafın kabul etmesine bağlıdır." },
+    { soru: "Denetim yapılmadan ISO belgesi alınır mı?", cevap: "Kurallara uygun biçimde alınamaz. Belgelendirme, iki aşamalı denetimden ve denetimi yapmayan bir kişinin kararından sonra tamamlanır." },
+    { soru: "Akreditasyonsuz belge sahte belge midir?", cevap: "Hayır. Akreditasyonsuz belgeyi gerçek bir kuruluş düzenler, ancak o kuruluşu denetleyen bir akreditasyon kurumu yoktur. Sahte belgede kuruluş, belge numarası veya akreditasyon logosu gerçek değildir." },
+    { soru: "Ucuz ISO belgesi teklifi nasıl anlaşılır?", cevap: "Denetimden söz edilmemesi, aynı gün belge vaadi, akreditasyon kurumunun adının yazılmaması ve faaliyetle ilgisi olmayan standartların pakete eklenmesi başlıca uyarı işaretleridir." },
+  ],
   // ---------- Otomotiv temel araçlar ----------
   "fmea-nedir": [
     { soru: "FMEA'nın açılımı nedir?", cevap: "Failure Mode and Effects Analysis ifadesinin kısaltmasıdır. Türkçede Hata Türleri ve Etkileri Analizi olarak kullanılır." },
