@@ -185,7 +185,7 @@ export async function isEmriBildir(p: { musteri: Cari; isler: { isId: number; st
 export async function yaziTestGonder(kod: YaziKodu, y: Yazi, alici: string): Promise<boolean> {
   const t = yaziTanimi(kod), o = yaziDoldur(y, ornekDegerler);
   return gonderVeKaydet("deneme", null, {
-    alici, konu: `[Test] ${o.konu}`, baslik: t.baslik, paragraflar: paragraflaraBol(o.metin), satirlar: t.satirlar, gonderenKutu: t.kutu,
+    alici, konu: `[Test] ${o.konu}`, baslik: t.baslik, paragraflar: paragraflaraBol(o.metin), satirlar: t.satirlar,
     buton: t.dugme ? { ad: t.dugme, url: siteConfig.url } : undefined, altParagraflar: t.dipnot ? [t.dipnot] : [],
     banka: t.banka ? await bankamiz() : [],
   });
@@ -248,7 +248,6 @@ export async function teklifBildir(t: Teklif, musteri: Cari, p: Gonderim): Promi
     alici: p.alici,
     cc: p.cc,
     konu: p.deneme ? `[Test] ${p.konu}` : p.konu,
-    gonderenKutu: "teklif",
     baslik: teklifBasligi(t.tur),
     paragraflar: paragraflaraBol(p.metin),
     ...(bilgi ? {} : {
@@ -269,7 +268,7 @@ export async function evrakIsteYazilari(t: Teklif, musteri: Cari, m: Muhatap, ev
 export const evrakIsteOzeti = (musteri: Cari, evraklar: string[]): [string, string][] => [["Firma", musteri.unvan], ["Beklenen evraklar", evraklar.join("\n")]];
 export async function evrakIsteBildir(t: Teklif, musteri: Cari, evraklar: string[], p: Gonderim): Promise<boolean> {
   const ok = await gonderVeKaydet(p.deneme ? "deneme" : "teklif", null, {
-    alici: p.alici, cc: p.cc, konu: p.deneme ? `[Test] ${p.konu}` : p.konu, gonderenKutu: "teklif",
+    alici: p.alici, cc: p.cc, konu: p.deneme ? `[Test] ${p.konu}` : p.konu,
     baslik: YAZILAR.evrakIste.baslik, paragraflar: paragraflaraBol(p.metin), satirlar: evrakIsteOzeti(musteri, evraklar),
     buton: { ad: EVRAK_DUGMESI, url: teklifUrl(t.token) }, altParagraflar: [EVRAK_NOTU],
   }, t.id);
@@ -292,7 +291,7 @@ export async function sertifikaSuresiBildir(t: Teklif, musteri: Cari, bitis: str
         : `${yazi} henüz yanıtınız ulaşmadı. Belgelendirmenin kesintisiz devam edebilmesi için bildirimi aşağıdaki bağlantıdan yanıtlamanızı rica ederiz.`,
   }, Boolean(m.danisman));
   return gonderVeKaydet("teklif", null, {
-    alici, konu: y.konu, gonderenKutu: "teklif", baslik: YAZILAR.sertifikaSure.baslik, paragraflar: paragraflaraBol(y.metin),
+    alici, konu: y.konu, baslik: YAZILAR.sertifikaSure.baslik, paragraflar: paragraflaraBol(y.metin),
     satirlar: [["Firma", musteri.unvan], ...kalemler.map((k): [string, string] => [[k.ad, k.akreditasyon].filter(Boolean).join(" · "), `Geçerlilik sonu ${tarihYaz(bitis)}`]), ["Bildirim no", t.no]],
     ...(kapandi ? {} : { buton: { ad: t.durum === "evrak" ? "Evrakları yükle" : GOZETIM_DUGMESI, url: teklifUrl(t.token) } }),
     banka: await bankamiz(),

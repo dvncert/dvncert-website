@@ -61,14 +61,14 @@ export const KIMLER = {
 export type Kim = keyof typeof KIMLER;
 
 /** satirlar: e-postada metnin altındaki tablo, gönderirken kayıtlardan dolar; burada önizleme örneğidir. */
-type Tanim = Yazi & { ad: string; baslik: string; kime: Kim; zaman: string; otomatik?: boolean; alanlar: Alan[]; satirlar: [string, string][]; dugme?: string; dipnot?: string; ek?: string; kutu?: string; /** Ayarlar'daki ünvan ve IBAN e-postada görünür. */ banka?: boolean };
+type Tanim = Yazi & { ad: string; baslik: string; kime: Kim; zaman: string; otomatik?: boolean; alanlar: Alan[]; satirlar: [string, string][]; dugme?: string; dipnot?: string; ek?: string; /** Ayarlar'daki ünvan ve IBAN e-postada görünür. */ banka?: boolean };
 const FIRMA: [string, string] = ["Firma", ALANLAR.firma[1]];
 const TEKLIF = {
-  kime: "musteri", alanlar: ["yetkili", "firma", "teklifNo", "teklifTuru", "gecerlilik"], dugme: TEKLIF_EPOSTA_DUGMESI, dipnot: TEKLIF_EPOSTA_NOTU, ek: "Teklifin PDF'i", kutu: "teklif", banka: true, baslik: "Sistem Belgelendirme Teklifi",
+  kime: "musteri", alanlar: ["yetkili", "firma", "teklifNo", "teklifTuru", "gecerlilik"], dugme: TEKLIF_EPOSTA_DUGMESI, dipnot: TEKLIF_EPOSTA_NOTU, ek: "Teklifin PDF'i", banka: true, baslik: "Sistem Belgelendirme Teklifi",
   satirlar: [["Teklif no", "TKF-2026-0001"], FIRMA, ["Konu", "ISO 9001:2015 · UAF\nISO 14001:2015 · UAF"], ["Toplam", "35.000,00 TL + KDV"], ["Geçerlilik", "15.01.2027"]],
 } satisfies Partial<Tanim>;
 const GOZETIM = {
-  kime: "musteri", alanlar: ["yetkili", "firma", "standart", "bildirimKonusu", "bildirimGirisi", "belgeTakvimi", "odemeRicasi", "gozetimTarihi", "teklifNo", "gecerlilik"], dugme: GOZETIM_DUGMESI, dipnot: GOZETIM_NOTU, ek: "Fiyatlı bildirimin PDF'i", kutu: "teklif", banka: true, baslik: "Gözetim ve yenileme yazısı",
+  kime: "musteri", alanlar: ["yetkili", "firma", "standart", "bildirimKonusu", "bildirimGirisi", "belgeTakvimi", "odemeRicasi", "gozetimTarihi", "teklifNo", "gecerlilik"], dugme: GOZETIM_DUGMESI, dipnot: GOZETIM_NOTU, ek: "Fiyatlı bildirimin PDF'i", banka: true, baslik: "Gözetim ve yenileme yazısı",
   satirlar: [["Bildirim no", "GZT-26-001"], FIRMA, ["Konu", "ISO 9001:2015 · 1. gözetim 15.12.2027"], ["Toplam", "20.000,00 TL + KDV"], ["Geçerlilik", "15.01.2027"]],
 } satisfies Partial<Tanim>;
 
@@ -164,7 +164,6 @@ export const YAZILAR = {
     baslik: "Resmî Evrak Talebi",
     kime: "musteri",
     zaman: "Onay veren ama evrakı eksik müşteriye, teklif ya da gözetim sayfasındaki Evrak bağlantısını gönder düğmesiyle",
-    kutu: "teklif",
     alanlar: ["yetkili", "firma", "teklifNo", "evraklar"],
     satirlar: [FIRMA, ["Beklenen evraklar", "Vergi Levhası\nFaaliyet Belgesi\nİmza Sirküsü\nTicaret Sicil Kaydı"]],
     dugme: EVRAK_DUGMESI,
@@ -178,7 +177,6 @@ export const YAZILAR = {
     kime: "musteri",
     zaman: "Gözetim yazısı gönderilen müşteriye, sertifikanın bitişine 7 gün kala (tatilse önceki iş günü)",
     otomatik: true,
-    kutu: "teklif",
     banka: true,
     alanlar: ["yetkili", "firma", "standart", "sertifikaBitis", "kalanGun", "yanitCagrisi", "teklifNo"],
     satirlar: [FIRMA, ["ISO 9001:2015", "Geçerlilik sonu 15.12.2027"], ["Bildirim no", "GZT-27-001"]],

@@ -217,16 +217,17 @@ export async function kariyerEpostaGonder(
 
 /**
  * CRM e-postaları için genel gönderim. Başarılıysa Resend'in e-posta kimliği döner (teslim takibi için), değilse null.
- * gonderenKutu: RESEND_FROM ile aynı alan adında başka bir gönderen kutusu (ör. "teklif").
+ * Dışarıya giden her e-posta info@ adresinden çıkar: müşteri gönderen adresini elle yazarsa da bize ulaşır.
+ * Kendi kutularımıza giden bildirimler RESEND_FROM ile gider; info@ kendine yazmış görünmesin.
  */
 export async function epostaGonder(
-  p: EpostaIcerigi & { alici: string; cc?: string[]; konu: string; gonderenKutu?: string; ekler?: { ad: string; veri: Buffer }[] },
+  p: EpostaIcerigi & { alici: string; cc?: string[]; konu: string; ekler?: { ad: string; veri: Buffer }[] },
 ): Promise<string | null> {
   const resend = resendClient();
   const varsayilan = process.env.RESEND_FROM;
   if (!resend || !varsayilan) return null;
-  const alanAdi = varsayilan.match(/@([^>\s]+)/)?.[1];
-  const from = p.gonderenKutu && alanAdi ? `DVN CERT <${p.gonderenKutu}@${alanAdi}>` : varsayilan;
+  const alanAdi = siteConfig.email.slice(siteConfig.email.indexOf("@"));
+  const from = p.alici.trim().toLowerCase().endsWith(alanAdi) ? varsayilan : `DVN CERT <${siteConfig.email}>`;
   try {
     const { data, error } = await resend.emails.send({
       from,
