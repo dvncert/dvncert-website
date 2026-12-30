@@ -409,7 +409,7 @@ export const surecKumesi: BlogYazisi[] = [
         "| Sonucu nedir? | Akreditasyon sertifikası ve kapsam eki | Yönetim sistemi belgesi (sertifika) |",
       ].join("\n"),
       "## Akreditasyon zorunlu mudur?",
-      "Hayır, yönetim sistemi belgelendirmesi için akreditasyon yasal bir zorunluluk değildir. ISO 9001, ISO 14001, ISO 45001 ve ISO 50001 standartları belgenin akredite bir kuruluştan alınmasını şart koşmaz. Ancak bazı kamu ihaleleri, müşteri şartnameleri veya sektörel düzenlemeler akredite belge isteyebilir. Belge almadan önce, belgeyi sunacağınız tarafın böyle bir şartı olup olmadığını teyit etmek en sağlıklı yoldur.",
+      "Genel bir zorunluluk yoktur, ancak bazı alanlarda mevzuat akredite belge ister. Örneğin enerji verimliliği yönetmeliği, yükümlü işletmelerin [ISO 50001 belgesini](/hizmetler/iso-50001-danismanligi) TÜRKAK tarafından akredite edilmiş kuruluşlardan almasını şart koşar. Bazı enerji lisansı sahipleri ve e-Fatura özel entegratörleri için de [ISO 27001 belgesinde](/hizmetler/iso-27001-danismanligi) TÜRKAK akreditasyonu aranır. Bunların dışında ihale veya müşteri şartnameleri akredite belge isteyebilir. Ayrıca kamu ihalelerinde, istenen yönetim sistemi belgelerinin TÜRKAK tarafından akredite edilmiş kuruluşlardan alınmış olması genellikle aranır.",
       "## Akreditasyonun uluslararası tanınırlığı nasıl sağlanır?",
       "Uluslararası tanınırlık, akreditasyon kurumları arasındaki karşılıklı tanıma anlaşmalarıyla sağlanır. TÜRKAK; Avrupa Akreditasyon Birliği (EA) ve Uluslararası Akreditasyon Forumu (IAF) bünyesindeki çok taraflı tanıma anlaşmalarına taraftır. Bu anlaşmalar sayesinde anlaşmaya taraf bir akreditasyon kurumunun akredite ettiği kuruluşların düzenlediği belgeler, diğer taraf ülkelerde de eşdeğer kabul edilir.",
       "## Akreditasyon nasıl sürdürülür, askıya alınabilir mi?",
@@ -422,7 +422,7 @@ export const surecKumesi: BlogYazisi[] = [
       liste(
         "TÜRKAK, Türkiye'nin ulusal akreditasyon kurumudur; işletmelere belge vermez, belgelendirme kuruluşlarını değerlendirir.",
         "Yönetim sistemi belgelendirme kuruluşları ISO/IEC 17021-1 standardına göre akredite edilir.",
-        "Akreditasyon yasal bir zorunluluk değildir; ihale veya müşteri şartnamesi gerektirebilir.",
+        "Akreditasyon için genel bir yasal zorunluluk yoktur; bazı mevzuat hükümleri, kamu ihaleleri ve müşteri şartnameleri akredite belge ister.",
         "Akreditasyon durumu akreditasyon kurumunun listesinden, belge geçerliliği belgelendirme kuruluşunun sorgulama sisteminden doğrulanır.",
       ),
       `Belgelendirme sürecinin nasıl işlediği için [sistem belgelendirme hizmetimizi](${SB}), belgelendirme kuruluşlarının uyması gereken tarafsızlık şartları için [belgelendirmede tarafsızlık ilkesi](/blog/belgelendirmede-tarafsizlik-ilkesi) yazımızı inceleyebilirsiniz.`,

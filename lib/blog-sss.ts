@@ -249,7 +249,7 @@ export const blogSSS: Record<string, BlogSSSorusu[]> = {
     {
       soru: "ISO belgesi için akreditasyon zorunlu mu?",
       cevap:
-        "Hayır. ISO 9001, ISO 14001, ISO 45001 ve ISO 50001 standartları belgenin akredite bir kuruluştan alınmasını şart koşmaz. Bazı ihale veya müşteri şartnameleri akredite belge isteyebileceğinden, belgeyi sunacağınız tarafın şartı önceden kontrol edilmelidir.",
+        "Genel bir zorunluluk yoktur, ancak bazı alanlarda mevzuat akredite belge ister. Örneğin enerji verimliliği yönetmeliği, yükümlü işletmelerin ISO 50001 belgesini TÜRKAK tarafından akredite edilmiş kuruluşlardan almasını şart koşar. Bazı enerji lisansı sahipleri ve e-Fatura özel entegratörleri için de ISO 27001 belgesinde TÜRKAK akreditasyonu aranır. Bunların dışında ihale veya müşteri şartnameleri akredite belge isteyebilir. Ayrıca kamu ihalelerinde, istenen yönetim sistemi belgelerinin TÜRKAK tarafından akredite edilmiş kuruluşlardan alınmış olması genellikle aranır.",
     },
     {
       soru: "Bir belgelendirme kuruluşunun akreditasyonu nasıl doğrulanır?",
