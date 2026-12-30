@@ -1,4 +1,4 @@
-import { AlarmClock, Award, CalendarClock, FilePenLine, Landmark, Pencil, Radar, ReceiptText, Settings2, SlidersHorizontal, Stamp, type LucideIcon, Users, Wallet } from "lucide-react";
+import { AlarmClock, Award, BellRing, CalendarClock, FilePenLine, Landmark, Pencil, Radar, ReceiptText, Settings2, SlidersHorizontal, Stamp, type LucideIcon, Users, Wallet } from "lucide-react";
 import { adayAyarlari } from "@/lib/crm/aday";
 import { crmAyarlari, waSablonu, yaziSablonu } from "@/lib/crm/ayarlar";
 import { bankaSatirlari, ibanYaz } from "@/lib/crm/banka";
@@ -24,6 +24,7 @@ const MODULLER: Modul[] = [
   { kod: "teklif", ad: "Teklif ayarları", alt: "Teklif gönderimi ve yanıtları", ikon: FilePenLine, renk: "turuncu", mailler: ["teklif", "teklifHatirlatma", "teklifYanit", "teklifEvrak", "teklifSure"], whatsapp: ["teklif", "teklifHatirlatma"] },
   { kod: "gozetim", ad: "Gözetim ayarları", alt: "Yıllık gözetim ve belge yenileme", ikon: CalendarClock, renk: "teal", mailler: ["gozetim", "yenileme", "evrakIste", "sertifikaSure", "iptal", "gozetimOzet"], whatsapp: ["gozetim", "yenileme", "evrakIste"] },
   { kod: "sertifika", ad: "Sertifika ve tedarikçi ayarları", alt: "Belge basımı ve sertifika gönderimi", ikon: Award, renk: "yesil", mailler: ["basim", "isEmri", "sertifika"] },
+  { kod: "standart", ad: "Standart takibi ayarları", alt: "ISO revizyonları ve yeni standartlar", ikon: BellRing, renk: "mavi", mailler: ["isoRapor"] },
   { kod: "fatura", ad: "Fatura ayarları", alt: "Fatura gönderimi ve muhasebe", ikon: ReceiptText, renk: "mor", mailler: ["fatura", "faturaKes"], whatsapp: ["fatura"] },
   { kod: "odeme", ad: "Ödeme hatırlatma ayarları", alt: "Vadesi geçmiş faturalar için hatırlatma ve ihtar", ikon: AlarmClock, renk: "turuncu", mailler: ["odeme", "ihtar", "odemeOzet"], whatsapp: ["odeme"] },
   { kod: "cari", ad: "Cari hesap ayarları", alt: "Ekstre ve mutabakat", ikon: Wallet, renk: "teal", mailler: ["ekstre", "mutabakatYanit"] },

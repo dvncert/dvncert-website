@@ -8,6 +8,7 @@ import { epostaGonder } from "@/lib/email";
 import { paragraflaraBol } from "@/lib/eposta-sablon";
 import { siteConfig } from "@/lib/site-config";
 import { type Aday, belgeAdi } from "./aday";
+import { type IsoRapor, isoRaporSatirlari } from "./iso-standart";
 import { crmAyarlari, waSablonu, yaziSablonu } from "./ayarlar";
 import { bankaSatirlari } from "./banka";
 import { EKSTRE_DUGMESI, EKSTRE_NOTU, ekstreOzeti } from "./ekstre";
@@ -397,5 +398,18 @@ export async function adayRaporBildir(gun: string, liste: Aday[], hata: string):
       ...(hata ? [["Uyarı", hata] as [string, string]] : []),
     ],
     buton: { ad: "CRM'de aç", url: `${siteConfig.url}/crm/adaylar` },
+  });
+}
+
+/** Her sabah ekibe giden standart takibi özeti (bkz. lib/crm/iso-takip.ts). */
+export async function isoRaporBildir(gun: string, r: IsoRapor): Promise<boolean> {
+  const { ekipEposta } = await crmAyarlari();
+  return gonderVeKaydet("isorapor", null, {
+    alici: ekipEposta,
+    ...(await hazirYazi("isoRapor", { sayi: String(r.olaylar.length), tarih: tarihYaz(gun) })),
+    baslik: YAZILAR.isoRapor.baslik,
+    satirlar: isoRaporSatirlari(r),
+    buton: { ad: "CRM'de aç", url: `${siteConfig.url}/crm/standartlar` },
+    altParagraflar: ["Standart bilgileri ISO Open Data (iso_deliverables_metadata, ODC-By v1.0) verisinden, Relaton kataloğu üzerinden alınır. Bilgi ISO'nun sitesinden birkaç gün veya hafta geç gelebilir; müşteriye bildirmeden önce ISO sayfasından doğrulayın."],
   });
 }

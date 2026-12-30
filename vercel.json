@@ -12,6 +12,9 @@
     },
     "app/api/gorev/crm-aday-rapor/route.ts": {
       "experimentalTriggers": [{ "type": "schedule/v1beta" }]
+    },
+    "app/api/gorev/crm-iso/route.ts": {
+      "experimentalTriggers": [{ "type": "schedule/v1beta" }]
     }
   },
   "schedules": {
@@ -34,6 +37,11 @@
       "schedule": "0 8,23 * * *",
       "timezone": "Europe/Istanbul",
       "function": "api/gorev/crm-aday-rapor"
+    },
+    "crm-iso": {
+      "schedule": "15 8,12 * * *",
+      "timezone": "Europe/Istanbul",
+      "function": "api/gorev/crm-iso"
     }
   }
 }

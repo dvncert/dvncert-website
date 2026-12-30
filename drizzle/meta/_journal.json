@@ -204,6 +204,13 @@
       "when": 1798466213081,
       "tag": "0028_gozetim_is_emri",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1798644941280,
+      "tag": "0029_iso_takip",
+      "breakpoints": true
     }
   ]
 }

@@ -788,3 +788,41 @@ export const crmAdayCalismalari = pgTable("crm_aday_calismalari", {
   maliyet: numeric("maliyet", { precision: 10, scale: 4 }).notNull().default("0"),
   olusturulma: timestamp("olusturulma", { withTimezone: true }).defaultNow().notNull(),
 });
+
+/** İzlenen ISO standartlarının son bilinen aşaması (bkz. lib/crm/iso-takip.ts). Anahtar, ISO'nun proje numarasıdır; taslak ilerledikçe kod değişir, numara değişmez. */
+export const crmIsoStandartlar = pgTable("crm_iso_standartlar", {
+  proje: integer("proje").primaryKey(),
+  dosya: varchar("dosya", { length: 160 }).notNull(),
+  kod: varchar("kod", { length: 120 }).notNull(),
+  baslik: text("baslik").notNull(),
+  komite: varchar("komite", { length: 60 }).notNull(),
+  /** ISO aşama kodu, noktasız: 4060, 6060, 9092. */
+  asama: varchar("asama", { length: 4 }).notNull(),
+  yayin: varchar("yayin", { length: 10 }).notNull().default(""),
+  guncellenme: timestamp("guncellenme", { withTimezone: true }).defaultNow().notNull(),
+});
+
+/** Standart değişiklikleri ve resmî duyurular; günlük e-postaya girince bildirildi olur. */
+export const crmIsoOlaylar = pgTable("crm_iso_olaylar", {
+  id: serial("id").primaryKey(),
+  gun: varchar("gun", { length: 10 }).notNull(),
+  /** standart | Global ACI | komite adı */
+  kaynak: varchar("kaynak", { length: 60 }).notNull(),
+  baslik: text("baslik").notNull(),
+  metin: text("metin").notNull(),
+  url: text("url").notNull(),
+  /** Aynı olay iki kez yazılmasın: proje:aşama veya duyurunun adresi. */
+  anahtar: text("anahtar").notNull().unique(),
+  oncelikli: boolean("oncelikli").notNull().default(false),
+  bildirildi: boolean("bildirildi").notNull().default(false),
+});
+
+/** Tek satır (id = 1): katalogun son okunan sürümü ve bilinen dosyaları (gzip). */
+export const crmIsoDurum = pgTable("crm_iso_durum", {
+  id: integer("id").primaryKey(),
+  veriTarihi: varchar("veri_tarihi", { length: 40 }).notNull(),
+  dosyalar: bytea("dosyalar").notNull(),
+  kontrol: timestamp("kontrol", { withTimezone: true }),
+  hata: text("hata").notNull().default(""),
+  raporGunu: varchar("rapor_gunu", { length: 10 }).notNull().default(""),
+});

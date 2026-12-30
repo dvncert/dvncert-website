@@ -321,6 +321,18 @@ export const YAZILAR = {
     satirlar: [["ÖRNEK SANAYİ A.Ş.", "Adres: Organize Sanayi Bölgesi 1. Cadde No: 5, Bursa\nE-posta: info@ornek.com\nSite: https://www.ornek.com\nÜrünler: Metal raf sistemleri\nMevcut belgeler: ISO 9001\nÖnerilen belgeler:\n- ISO 14001 Çevre Yönetim Sistemi: Boya hattının çevresel etkileri için."]],
     dugme: "CRM'de aç",
   },
+  isoRapor: {
+    ad: "Günlük standart takibi raporu",
+    baslik: "ISO Standart Takibi",
+    kime: "ekip",
+    zaman: "Her sabah 08.15'te",
+    otomatik: true,
+    alanlar: ["sayi", "tarih"],
+    konu: "ISO standart takibi: {sayi} yeni gelişme ({tarih})",
+    metin: "Bugünkü kontrolde {sayi} yeni gelişme bulundu. Hizmet verdiğiniz standartlar önce, diğer standartlar ve resmî duyurular sonra listelenir.",
+    satirlar: [["ISO 45001 İş Sağlığı ve Güvenliği", "Taslak standart (DIS) aşamasından son taslak (FDIS) aşamasına geçti\nhttps://www.iso.org/standard/00000.html"]],
+    dugme: "CRM'de aç",
+  },
   ulasmadi: {
     ad: "E-posta ulaşmadı",
     baslik: "E-posta Alıcıya Ulaşmadı",

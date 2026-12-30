@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  AlarmClock, Award, Building2, CalendarClock, ChevronsLeft, FileX2, ChevronsRight, ExternalLink, FileSignature, Radar, Handshake, LayoutDashboard,
+  AlarmClock, Award, BellRing, Building2, CalendarClock, ChevronsLeft, FileX2, ChevronsRight, ExternalLink, FileSignature, Radar, Handshake, LayoutDashboard,
   LogOut, Menu as MenuIkon, ReceiptText, RefreshCw, Search, Settings2, Tags, UserRoundCheck, Wallet, type LucideIcon,
 } from "lucide-react";
 
@@ -28,6 +28,7 @@ const MENU: { baslik?: string; ogeler: Oge[] }[] = [
       { href: "/crm/isler", ad: "İşler ve Belgeler", ikon: Award, sayi: "acik" },
       { href: "/crm/gozetimler", ad: "Gözetim Takibi", ikon: CalendarClock, sayi: "gozetim" },
       { href: "/crm/iptaller", ad: "İptal Bildirimleri", ikon: FileX2, sayi: "iptal" },
+      { href: "/crm/standartlar", ad: "Standart Takibi", ikon: BellRing },
     ],
   },
   { baslik: "Finans", ogeler: [{ href: "/crm/faturalar", ad: "Faturalar", ikon: ReceiptText }, { href: "/crm/odemeler", ad: "Ödeme Hatırlatma", ikon: AlarmClock }, { href: "/crm/cari", ad: "Cari ve Muhasebe", ikon: Wallet }, { href: "/crm/parasut", ad: "Paraşüt", ikon: RefreshCw }] },
